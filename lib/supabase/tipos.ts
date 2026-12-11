@@ -718,6 +718,9 @@ isOneToOne: false
 "actualizar_telefono_cliente":
 { Args: { "p_cliente": string,"p_telefono": string }; Returns: undefined
                            },
+"alquiler_tubo_anio":
+{ Args: { "p_anio": number,"p_tubo": string }; Returns: number
+                           },
 "alta_tubo":
 { Args: { "p_anio"?: number,"p_capacidad"?: string,"p_codigo": string,"p_estado"?: Database["public"]['Enums']["estado_tubo"],"p_gas": string,"p_idempotency"?: string,"p_material"?: string,"p_numero_grabado"?: string,"p_ph_ultima"?: string }; Returns: string
                            },
@@ -748,11 +751,29 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"cargos_acarreo":
+{ Args: { "p_anio": number,"p_mes": number }; Returns: {
+              "cliente": string,"cliente_id": string,"codigo": string,"fecha": string,"gas": string,"movimiento_id": string,"precio": number,"remito_numero": number,"tubo_id": string
+            }[]
+                           },
+"cargos_alquiler":
+{ Args: { "p_anio": number,"p_hoy"?: string,"p_mes": number }; Returns: {
+              "cliente": string,"cliente_id": string,"codigo": string,"cumplido": string,"desde": string,"dias": number,"estadia_id": string,"gas": string,"hasta": string,"importe": number,"mes_numero": number,"precio": number,"tubo_id": string
+            }[]
+                           },
 "cerrar_jornada":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "cerrar_visita":
 { Args: { "p_firma_path"?: string,"p_firmante"?: string,"p_visita": string }; Returns: string
+                           },
+"cobro_mes":
+{ Args: { "p_anio": number,"p_hoy"?: string,"p_mes": number }; Returns: Json
+                           },
+"condicion_cliente":
+{ Args: { "p_cliente": string,"p_dia": string }; Returns: {
+              "paga": boolean,"propio": number
+            }[]
                            },
 "confirmar_pago":
 { Args: { "p_pago": string }; Returns: undefined
@@ -789,6 +810,9 @@ isOneToOne: false
                            },
 "hoy_ar":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"precio_vigente":
+{ Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number
                            },
 "reaplicar_cliente":
 { Args: { "p_cliente": string }; Returns: undefined
