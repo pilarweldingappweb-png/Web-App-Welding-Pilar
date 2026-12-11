@@ -37,3 +37,8 @@ export function fechaRelativa(fecha: Date, ahora: Date = new Date()): string {
   if (dias < 7) return `hace ${dias} días`;
   return fechaCorta(fecha);
 }
+
+/** Fecha de hoy en Argentina, "AAAA-MM-DD" (igual que `hoy_ar()` en la base). */
+export function hoyAr(ahora: Date = new Date()): string {
+  return formatInTimeZone(ahora, ZONA_AR, "yyyy-MM-dd");
+}

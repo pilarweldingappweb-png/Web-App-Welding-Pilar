@@ -89,6 +89,6 @@ function redirigir(request: NextRequest, base: NextResponse, destino: string | U
 export const config = {
   matcher: [
     // Todo menos estáticos, imágenes, marca, manifest y service worker.
-    "/((?!_next/static|_next/image|marca/|favicon|manifest.webmanifest|serwist/|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|marca/|zxing/|favicon|manifest.webmanifest|serwist/|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
   ],
 };

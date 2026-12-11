@@ -34,6 +34,11 @@ const serwist = new Serwist({
       handler: new StaleWhileRevalidate({ cacheName: "shell-marca" }),
     },
     {
+      // Lector de códigos (zxing) para los celulares sin BarcodeDetector nativo, como el iPhone.
+      matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/zxing/"),
+      handler: new CacheFirst({ cacheName: "shell-lector" }),
+    },
+    {
       // Todo lo demás (páginas, datos, Supabase, remitos): solo red.
       matcher: () => true,
       handler: new NetworkOnly(),

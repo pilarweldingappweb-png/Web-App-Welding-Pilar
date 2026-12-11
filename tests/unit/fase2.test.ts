@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { normalizarCodigo, numeroGrabadoDeCodigo, esSoloNumeros } from "@/lib/codigo";
+import { accionesPosibles } from "@/lib/estados";
+import { distanciaMetros, sugerirClientes } from "@/lib/geo";
+import { normalizarTelefono, numeroWhatsApp, telefonoParaMostrar } from "@/lib/telefono";
+import { linkWhatsApp, numeroRemito, textoRecordatorio, textoRemito, textoTuboParado } from "@/lib/whatsapp";
+
+describe("código del tubo (§1)", () => {
+  it("normaliza y saca el número grabado si cumple el patrón", () => {
+    expect(normalizarCodigo(" p1130291wp ")).toBe("P1130291WP");
+    expect(numeroGrabadoDeCodigo("P1130291WP")).toBe("1130291");
+    expect(numeroGrabadoDeCodigo("ABC123")).toBeNull();
+    expect(esSoloNumeros("1130291")).toBe(true);
+    expect(esSoloNumeros("P1130291WP")).toBe(false);
+  });
+});
+
+describe("teléfono (§3, prueba 3.14)", () => {
+  it("11 5303-8409 → +5491153038409 y el link usa 5491153038409", () => {
+    const e164 = normalizarTelefono("11 5303-8409");
+    expect(e164).toBe("+5491153038409");
+    expect(numeroWhatsApp(e164 ?? "")).toBe("5491153038409");
+  });
+  it("acepta formatos con 0, 15 y +54 9", () => {
+    expect(normalizarTelefono("011 15 5303-8409")).toBe("+5491153038409");
+    expect(normalizarTelefono("+54 9 11 5303 8409")).toBe("+5491153038409");
+    expect(normalizarTelefono("0230 15 442-1234")).toBe("+542304421234".replace("+54", "+549"));
+  });
+  it("rechaza lo que no es un teléfono", () => {
+    expect(normalizarTelefono("123")).toBeNull();
+    expect(normalizarTelefono("")).toBeNull();
+  });
+  it("se muestra lindo", () => {
+    expect(telefonoParaMostrar("+5491153038409")).toBe("11 5303-8409");
+  });
+});
+
+describe("WhatsApp (§8.8)", () => {
+  it("arma el link del remito", () => {
+    const texto = textoRemito({ cliente: "GLO Industrial", numero: 318, url: "https://x.ar/r/abc", negocio: "Welding Pilar" });
+    expect(texto).toBe("Hola GLO Industrial, te dejo el remito N° 000318 de hoy: https://x.ar/r/abc. ¡Gracias! — Welding Pilar");
+    expect(linkWhatsApp("+5491153038409", texto)).toBe(`https://wa.me/5491153038409?text=${encodeURIComponent(texto)}`);
+    expect(numeroRemito(7)).toBe("000007");
+  });
+  it("recordatorio de pago y tubo parado", () => {
+    expect(textoRecordatorio({ cliente: "GLO", factura: "F1", fecha: "01/11", importe: "$50.000", vencimiento: "10/11" })).toBe(
+      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendiente la factura F1 del 01/11 por $50.000, vencida el 10/11. Cualquier cosa avisame. ¡Gracias!",
+    );
+    expect(textoTuboParado({ cliente: "GLO", codigo: "P1", dias: 70, pagaAlquiler: false })).toBe(
+      "Hola GLO, el tubo P1 lleva 70 días con ustedes. ¿Lo pasamos a buscar o lo cambiamos por uno lleno?",
+    );
+    expect(textoTuboParado({ cliente: "Taller", codigo: "P1", dias: 40, pagaAlquiler: true })).toContain(
+      "con ustedes. Cada 30 días se cobra un mes de alquiler. ¿Lo pasamos",
+    );
+  });
+});
+
+describe("cercanía (§8.5)", () => {
+  const base = { lat: -34.4521, lng: -58.9013 };
+  it("haversine aproximado", () => {
+    expect(distanciaMetros(base, { lat: -34.4521, lng: -58.9013 })).toBe(0);
+    expect(Math.round(distanciaMetros(base, { lat: -34.4530, lng: -58.9013 }))).toBe(100);
+  });
+  it("sugiere hasta 2 clientes dentro de 150 m, el más cercano primero", () => {
+    const clientes = [
+      { id: "lejos", lat: -34.47, lng: -58.93 },
+      { id: "cerca2", lat: -34.4532, lng: -58.9013 },
+      { id: "cerca1", lat: -34.4522, lng: -58.9013 },
+      { id: "sin", lat: null, lng: null },
+      { id: "cerca3", lat: -34.4533, lng: -58.9013 },
+    ];
+    expect(sugerirClientes(base, clientes).map((c) => c.id)).toEqual(["cerca1", "cerca2"]);
+    expect(sugerirClientes({ lat: -34.6, lng: -58.4 }, clientes)).toEqual([]);
+  });
+});
+
+describe("acciones según estado (§8.1, §9.5)", () => {
+  it("la más probable primero y el empleado limitado", () => {
+    expect(accionesPosibles("galpon_lleno", true)[0]).toBe("entrega");
+    expect(accionesPosibles("cliente", true)[0]).toBe("retiro");
+    expect(accionesPosibles("galpon_vacio", true)[0]).toBe("envio_recarga");
+    expect(accionesPosibles("galpon_vacio", false)).toEqual(["entrega"]);
+    expect(accionesPosibles("recarga", false)).toEqual([]);
+  });
+});
+
+import { crearConfirmador } from "@/lib/escaneo";
+
+describe("escaneo (§10)", () => {
+  it("acepta solo 2 lecturas iguales seguidas", () => {
+    const c = crearConfirmador();
+    expect(c("P1")).toBeNull();
+    expect(c("P2")).toBeNull();
+    expect(c("P2")).toBe("P2");
+    expect(c("P2")).toBeNull();
+    expect(c(null)).toBeNull();
+    expect(c("P2")).toBeNull();
+  });
+});

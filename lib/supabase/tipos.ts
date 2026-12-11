@@ -711,17 +711,53 @@ isOneToOne: false
             "abrir_visita":
 { Args: { "p_cliente": string,"p_lat"?: number,"p_lng"?: number,"p_precision"?: number }; Returns: string
                            },
+"actualizar_telefono_cliente":
+{ Args: { "p_cliente": string,"p_telefono": string }; Returns: undefined
+                           },
+"alta_tubo":
+{ Args: { "p_anio"?: number,"p_capacidad"?: string,"p_codigo": string,"p_estado"?: Database["public"]['Enums']["estado_tubo"],"p_gas": string,"p_idempotency"?: string,"p_material"?: string,"p_numero_grabado"?: string,"p_ph_ultima"?: string }; Returns: string
+                           },
 "anular_pago":
 { Args: { "p_motivo": string,"p_pago": string }; Returns: undefined
                            },
 "aplicar_pago":
 { Args: { "p_pago": string }; Returns: undefined
                            },
+"buscar_tubo":
+{ Args: { "p_texto": string }; Returns: {
+              "capacidad": string | null,
+"cliente_id": string | null,
+"cliente_nombre": string | null,
+"codigo": string,
+"estado": Database["public"]['Enums']["estado_tubo"],
+"gas": string,
+"id": string,
+"numero_grabado": string | null,
+"ph_vence": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "v_tubo_publico"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "cerrar_visita":
 { Args: { "p_firma_path"?: string,"p_firmante"?: string,"p_visita": string }; Returns: string
                            },
 "confirmar_pago":
 { Args: { "p_pago": string }; Returns: undefined
+                           },
+"datos_negocio":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"datos_remito":
+{ Args: { "p_remito": string }; Returns: Json
+                           },
+"detalle_remito":
+{ Args: { "p_remito": string }; Returns: Json
+                           },
+"detalle_visita":
+{ Args: { "p_visita": string }; Returns: Json
                            },
 "es_duenio":
 { Args: Record<PropertyKey, never>; Returns: boolean
