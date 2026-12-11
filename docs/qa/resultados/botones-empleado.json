@@ -1,0 +1,119 @@
+{
+  "inicio": {
+    "links": 10,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "escanear": {
+    "links": 0,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tubos": {
+    "links": 10,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tubo-ficha": {
+    "links": 10,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tubo-accion": {
+    "links": 1,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "visita-cliente": {
+    "links": 1,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "clientes": {
+    "links": 13,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "cliente-largo": {
+    "links": 10,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "pago": {
+    "links": 1,
+    "botones": 5,
+    "tocados": 4,
+    "linksMal": [],
+    "muertos": [
+      "Efectivo",
+      "Transferencia"
+    ],
+    "noTocados": [
+      "Guardar pago"
+    ]
+  },
+  "avisos": {
+    "links": 6,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "camion": {
+    "links": 7,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "camion-cargar": {
+    "links": 0,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "urlDirecta": {
+    "/cobros": "/",
+    "/cobros?ver=deben": "/",
+    "/configuracion": "/",
+    "/configuracion/usuarios": "/",
+    "/tandas": "/",
+    "/tandas/nueva": "/",
+    "/mapa": "/",
+    "/recorrido": "/",
+    "/tubos/nuevo": "/",
+    "/clientes/nuevo": "/",
+    "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b?ver=cuenta": "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b?ver=cuenta",
+    "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b/factura": "/",
+    "/remitos/281fc6bf-9ede-41f5-8c2c-0009e67d14b2": "/remitos/281fc6bf-9ede-41f5-8c2c-0009e67d14b2"
+  },
+  "consola": []
+}

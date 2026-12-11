@@ -1,0 +1,68 @@
+{
+  "login": {
+    "url": "http://localhost:3100/login",
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Entrar"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "recuperar": {
+    "url": "http://localhost:3100/recuperar",
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Mandarme el link"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "sin-conexion": {
+    "url": "http://localhost:3100/sin-conexion",
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Reintentar"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "remito público": {
+    "estado": 200,
+    "tipo": "application/pdf",
+    "disposicion": "inline; filename=\"remito-000056.pdf\"",
+    "esPdf": true,
+    "linkRoto": {
+      "estado": 404,
+      "texto": "Este remito no existe o el link está mal copiado."
+    }
+  },
+  "login error": [
+    "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo."
+  ],
+  "login vacío": "Entrar\n\nCon tu mail o usuario y tu contraseña.\n\nMail o usuario\n\nEscribí tu mail o usuario.\n\nContraseña\nMostrar\n\nEscribí tu contraseña.\n\nEntrar\n\n¿Te olvidaste la contraseña? Si sos empleado, pedile una nueva al dueño.\n\nSoy el dueño y me olvidé la contraseña",
+  "privadas": {
+    "/": "/login",
+    "/tubos": "/login",
+    "/clientes": "/login",
+    "/cobros": "/login",
+    "/configuracion": "/login",
+    "/clientes/04265d74-da3e-4f0c-8386-bb7b6dfd6eae": "/login",
+    "/remitos/41437c1e-3ebe-4ea3-b7c8-cc6a6909c256": "/login"
+  },
+  "consola": []
+}

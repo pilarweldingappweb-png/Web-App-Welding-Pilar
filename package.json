@@ -17,7 +17,9 @@
     "db:tipos": "node scripts/supabase.mjs --tipos",
     "db:usuarios": "node --env-file=.env.local scripts/usuarios-prueba.ts",
     "db:seed": "node scripts/supabase.mjs db push --remote --include-seed",
-    "manual:capturas": "playwright test --config playwright.manual.config.ts"
+    "manual:capturas": "playwright test --config playwright.manual.config.ts",
+    "qa:recorrido": "playwright test --config playwright.qa.config.ts",
+    "qa:hojas": "node scripts/hojas-qa.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",

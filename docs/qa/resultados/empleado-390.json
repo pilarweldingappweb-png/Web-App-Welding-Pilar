@@ -1,0 +1,294 @@
+{
+  "inicio": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tuboApuntá la cámara a la et",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 979,
+    "axe": [],
+    "consola": [],
+    "url": "/",
+    "titulo": "Buenas tardes, César."
+  },
+  "escanear": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escribir el número grabado"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/escanear",
+    "titulo": "Apuntá a la etiqueta con código de barras"
+  },
+  "tubos": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tuboApuntá la cámara a la et",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 979,
+    "axe": [],
+    "consola": [],
+    "url": "/",
+    "titulo": "Buenas tardes, César."
+  },
+  "tubo-ficha": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tuboApuntá la cámara a la et",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 979,
+    "axe": [],
+    "consola": [],
+    "url": "/",
+    "titulo": "Buenas tardes, César."
+  },
+  "tubo-en-cliente-largo": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tuboApuntá la cámara a la et",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 979,
+    "axe": [],
+    "consola": [],
+    "url": "/",
+    "titulo": "Buenas tardes, César."
+  },
+  "tubo-accion": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [
+      "P1130291WP"
+    ],
+    "tocablesChicos": [],
+    "naranjas": [],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/tubos/00000000-0000-4000-c000-000000000001/accion",
+    "titulo": "¿Qué hacés con este tubo?"
+  },
+  "visita-cliente": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/visita/cliente?tubo=00000000-0000-4000-c000-000000000001",
+    "titulo": "¿Dónde lo dejás?"
+  },
+  "clientes": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 1059,
+    "axe": [],
+    "consola": [],
+    "url": "/clientes",
+    "titulo": "Clientes"
+  },
+  "cliente-largo": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [
+      "P8000001QAMXJE6D5N",
+      "P9000000QAMXJE6D5N",
+      "P9000001QAMXJE6D5N",
+      "P9000002QAMXJE6D5N",
+      "P9000003QAMXJE6D5N",
+      "P9000004QAMXJE6D5N",
+      "P9000005QAMXJE6D5N",
+      "P9000006QAMXJE6D5N",
+      "P9000007QAMXJE6D5N",
+      "P9000008QAMXJE6D5N",
+      "P9000009QAMXJE6D5N",
+      "P9000010QAMXJE6D5N",
+      "P9000011QAMXJE6D5N",
+      "P9000012QAMXJE6D5N",
+      "P9000013QAMXJE6D5N",
+      "P9000014QAMXJE6D5N",
+      "P9000015QAMXJE6D5N",
+      "P9000016QAMXJE6D5N",
+      "P9000017QAMXJE6D5N",
+      "P9000018QAMXJE6D5N",
+      "P9000019QAMXJE6D5N",
+      "P9000020QAMXJE6D5N",
+      "P9000021QAMXJE6D5N",
+      "P9000022QAMXJE6D5N",
+      "P9000023QAMXJE6D5N",
+      "P9000024QAMXJE6D5N",
+      "P9000025QAMXJE6D5N",
+      "P9000026QAMXJE6D5N",
+      "P9000027QAMXJE6D5N",
+      "P9000028QAMXJE6D5N",
+      "P9000029QAMXJE6D5N",
+      "P9000030QAMXJE6D5N",
+      "P9000031QAMXJE6D5N",
+      "P9000032QAMXJE6D5N",
+      "P9000033QAMXJE6D5N",
+      "P9000034QAMXJE6D5N",
+      "P9000035QAMXJE6D5N",
+      "P9000036QAMXJE6D5N",
+      "P9000037QAMXJE6D5N",
+      "P9000038QAMXJE6D5N",
+      "P9000039QAMXJE6D5N",
+      "P9000040QAMXJE6D5N",
+      "P9000041QAMXJE6D5N",
+      "P9000042QAMXJE6D5N",
+      "P9000043QAMXJE6D5N",
+      "P9000044QAMXJE6D5N",
+      "P9000045QAMXJE6D5N",
+      "P9000046QAMXJE6D5N",
+      "P9000047QAMXJE6D5N",
+      "P9000048QAMXJE6D5N",
+      "P9000049QAMXJE6D5N",
+      "P9000050QAMXJE6D5N",
+      "P9000051QAMXJE6D5N",
+      "P9000052QAMXJE6D5N",
+      "P9000053QAMXJE6D5N",
+      "P9000054QAMXJE6D5N",
+      "P9000055QAMXJE6D5N",
+      "P9000056QAMXJE6D5N",
+      "P9000057QAMXJE6D5N",
+      "P9000058QAMXJE6D5N",
+      "P9000059QAMXJE6D5N"
+    ],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Cargar un pago",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 4571,
+    "axe": [],
+    "consola": [],
+    "url": "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b",
+    "titulo": "Metalúrgica y Tornería Hermanos Fernández S.R.L."
+  },
+  "pago": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Guardar pago"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 901,
+    "axe": [],
+    "consola": [],
+    "url": "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b/pago",
+    "titulo": "Cargar pago"
+  },
+  "avisos": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/avisos",
+    "titulo": "Avisos"
+  },
+  "camion": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [
+      "P1130291WP"
+    ],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Cargar tubos al camión",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/camion",
+    "titulo": "Tu camión"
+  },
+  "camion-cargar": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Listo, terminé de cargar"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/camion/cargar",
+    "titulo": "Escaneá cada tubo lleno que subís al camión"
+  },
+  "camion-cerrar": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Terminar y cerrar el día"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/camion/cerrar",
+    "titulo": "Escaneá cada tubo que bajás del camión"
+  }
+}

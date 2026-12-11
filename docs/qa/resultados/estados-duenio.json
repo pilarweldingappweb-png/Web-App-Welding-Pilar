@@ -1,0 +1,142 @@
+{
+  "cargando inicio": {
+    "loaderVisible": false,
+    "pantallaEnBlanco": false
+  },
+  "cargando tubos": {
+    "loaderVisible": false,
+    "pantallaEnBlanco": false
+  },
+  "cargando cliente-largo": {
+    "loaderVisible": true,
+    "pantallaEnBlanco": false
+  },
+  "cargando cobros-mes": {
+    "loaderVisible": false,
+    "pantallaEnBlanco": false
+  },
+  "cargando avisos": {
+    "loaderVisible": false,
+    "pantallaEnBlanco": false
+  },
+  "cargando cuenta": {
+    "loaderVisible": false,
+    "pantallaEnBlanco": false
+  },
+  "vacío tubos-busqueda": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Agregar tubos",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "vacío cliente-vacio": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "vacío cliente-vacio-cuenta": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Cargar pago",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "vacío camion": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [
+      "P8000001QAMXJEP3V5",
+      "P1130291WP"
+    ],
+    "tocablesChicos": [],
+    "naranjas": [
+      "Cargar tubos al camión",
+      "Escanear un tubo"
+    ],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": []
+  },
+  "vacío clientes-busqueda": {
+    "texto": "Clientes\nCliente nuevo\n\nNo encontramos ningún cliente con «zzzz sin resultado»"
+  },
+  "error factura": {
+    "boton": true,
+    "mensajes": [
+      "Poné el número de la factura.",
+      "Poné el importe."
+    ]
+  },
+  "error pago": {
+    "boton": true,
+    "mensajes": [
+      "Poné el importe."
+    ]
+  },
+  "error cliente-nuevo": {
+    "boton": true,
+    "mensajes": [
+      "Escribí el nombre del cliente."
+    ]
+  },
+  "error tubo-nuevo": {
+    "boton": true,
+    "mensajes": [
+      "Escribí el código de la etiqueta.",
+      "Elegí el gas."
+    ]
+  },
+  "sin conexión pago": {
+    "avisa": true,
+    "conservaImporte": "1234",
+    "guardaAlReintentar": false
+  },
+  "sin conexión navegar": {
+    "texto": "Tubos\nAgregar tubos\nEscanear\nTodos · 74\nEn clientes · 65\nLlenos · 5\nVacíos · 2\nRecarga, prueba y camión · 2\nPrueba por vencer · 2\n1150333\nCO₂ · 25 kg · hace 3 días\nVacío, en tu galpón\n1150334\nMix20 · "
+  },
+  "red lenta pago": {
+    "botonOcupado": {
+      "texto": "Guardar pago",
+      "deshabilitado": true
+    },
+    "confirmacion": " | Listo: pago de $1 cargado"
+  },
+  "consola": [
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: net::ERR_FAILED"
+  ]
+}

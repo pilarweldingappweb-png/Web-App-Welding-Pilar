@@ -1,0 +1,281 @@
+{
+  "inicio": {
+    "links": 12,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "escanear": {
+    "links": 0,
+    "botones": 2,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tubos": {
+    "links": 141,
+    "botones": 6,
+    "tocados": 6,
+    "linksMal": [],
+    "muertos": [
+      "Todos · 134"
+    ],
+    "noTocados": []
+  },
+  "tubo-ficha": {
+    "links": 9,
+    "botones": 2,
+    "tocados": 1,
+    "linksMal": [
+      "link roto «Imprimir etiqueta nueva» /api/tubos/00000000-0000-4000-c000-000000000001/etiqueta → 404"
+    ],
+    "muertos": [],
+    "noTocados": [
+      "Dar de baja"
+    ]
+  },
+  "tubo-accion": {
+    "links": 2,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tubo-nuevo": {
+    "links": 1,
+    "botones": 9,
+    "tocados": 8,
+    "linksMal": [],
+    "muertos": [
+      "Argón",
+      "CO₂",
+      "Mix20",
+      "Nitrógeno",
+      "Oxígeno",
+      "Lleno, en el galpón",
+      "Vacío, en el galpón"
+    ],
+    "noTocados": [
+      "Guardar tubo"
+    ]
+  },
+  "visita-cliente": {
+    "links": 2,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "clientes": {
+    "links": 14,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "cliente-largo": {
+    "links": 72,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [
+      "Todos · 61"
+    ],
+    "noTocados": []
+  },
+  "cliente-largo-cuenta": {
+    "links": 14,
+    "botones": 3,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": [
+      "Borrar pago"
+    ]
+  },
+  "cliente-vacio": {
+    "links": 8,
+    "botones": 1,
+    "tocados": 1,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "cliente-nuevo": {
+    "links": 0,
+    "botones": 3,
+    "tocados": 2,
+    "linksMal": [],
+    "muertos": [
+      "No, solo acarreo",
+      "Sí, paga alquiler"
+    ],
+    "noTocados": [
+      "Guardar cliente"
+    ]
+  },
+  "factura": {
+    "links": 1,
+    "botones": 1,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": [
+      "Guardar factura"
+    ]
+  },
+  "pago": {
+    "links": 1,
+    "botones": 8,
+    "tocados": 7,
+    "linksMal": [],
+    "muertos": [
+      "Efectivo",
+      "Transferencia",
+      "Automático: a la más vieja",
+      "N° A-0001-QAMXJE6D5N del 27/10/2026 · debe $733.33",
+      "N° A-0002-QAMXJE6D5N del 06/12/2026 · debe $30.000"
+    ],
+    "noTocados": [
+      "Guardar pago"
+    ]
+  },
+  "cobros-mes": {
+    "links": 19,
+    "botones": 4,
+    "tocados": 4,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "cobros-deben": {
+    "links": 10,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "cobros-confirmar": {
+    "links": 8,
+    "botones": 6,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": [
+      "Confirmar",
+      "Rechazar"
+    ]
+  },
+  "avisos": {
+    "links": 60,
+    "botones": 47,
+    "tocados": 24,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "recorrido": {
+    "links": 6,
+    "botones": 9,
+    "tocados": 1,
+    "linksMal": [],
+    "muertos": [
+      "Agregar parada"
+    ],
+    "noTocados": [
+      "Bajar Herrería López",
+      "Subir Cervecería Sur",
+      "Bajar Cervecería Sur",
+      "Subir Metalúrgica y Tornería Hermanos Fernández S.",
+      "Bajar Metalúrgica y Tornería Hermanos Fernández S.",
+      "Subir GLO Industrial"
+    ]
+  },
+  "mapa": {
+    "links": 5,
+    "botones": 6,
+    "tocados": 6,
+    "linksMal": [],
+    "muertos": [
+      "●GLO Industrial1 tubo · Sin alquiler",
+      "●Herrería López1 tubo · Sin alquiler",
+      "■Metalúrgica y Tornería Hermanos Fernández S.R.L.6",
+      "■Metalúrgica y Tornería Hermanos Fernández S.R.L.6",
+      "■Taller Ruta 31 tubo · Paga alquiler"
+    ],
+    "noTocados": []
+  },
+  "tandas": {
+    "links": 10,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "tanda-nueva": {
+    "links": 6,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [
+      "A recargar",
+      "A prueba hidráulica"
+    ],
+    "noTocados": []
+  },
+  "camion": {
+    "links": 6,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "camion-cargar": {
+    "links": 0,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "remito": {
+    "links": 4,
+    "botones": 0,
+    "tocados": 0,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "configuracion": {
+    "links": 6,
+    "botones": 14,
+    "tocados": 10,
+    "linksMal": [],
+    "muertos": [
+      "Mes de alquiler",
+      "Acarreo"
+    ],
+    "noTocados": [
+      "Guardar",
+      "Guardar precio"
+    ]
+  },
+  "usuarios": {
+    "links": 6,
+    "botones": 3,
+    "tocados": 3,
+    "linksMal": [],
+    "muertos": [],
+    "noTocados": []
+  },
+  "consola": []
+}
