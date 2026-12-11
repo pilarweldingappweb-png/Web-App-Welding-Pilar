@@ -232,7 +232,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     ))}
                   </ol>
                 )}
-                <Link href="/recorrido" className="text-cuerpo font-bold underline underline-offset-4">
+                <Link href="/recorrido" className="inline-flex min-h-11 items-center text-cuerpo font-bold underline underline-offset-4">
                   Ver el recorrido
                 </Link>
               </section>

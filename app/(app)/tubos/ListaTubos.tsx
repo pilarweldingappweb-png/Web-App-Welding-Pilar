@@ -302,7 +302,7 @@ function TablaTubos({
             {actual.phVence ? dia(actual.phVence) : "Sin dato"}
           </dd>
         </dl>
-        <ButtonLink href={`/tubos/${actual.id}`} tamanio="M">
+        <ButtonLink href={`/tubos/${actual.id}`} variante="dark" tamanio="M">
           Ver hoja de vida
         </ButtonLink>
         <Link

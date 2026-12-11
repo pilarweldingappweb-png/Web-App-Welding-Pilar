@@ -75,7 +75,7 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
 
     // 8.7: el número del menú coincide con la pantalla.
     const total = Number((await page.getByText(/^\d+ avisos?$/).textContent())?.split(" ")[0]);
-    await expect(page.getByRole("link", { name: new RegExp(`^Avisos, ${total > 99 ? "\\d+" : total} sin ver$`) })).toBeVisible();
+    await expect(page.getByRole("link", { name: new RegExp(`^${total > 99 ? "99\\+" : total} Avisos sin ver$`) })).toBeVisible();
 
     await fila.getByRole("button", { name: "Sumar al recorrido" }).click();
     await expect(fila.getByText("En el recorrido de hoy")).toBeVisible();

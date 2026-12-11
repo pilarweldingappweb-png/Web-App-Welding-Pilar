@@ -123,7 +123,7 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
           <img src={logoUrl} alt="Logo actual" className="h-16 w-auto self-start rounded-boton-s border border-borde bg-tarjeta object-contain p-1" />
         )}
         <FileUpload etiqueta={logoUrl ? "Cambiar el logo (PNG o JPG)" : "Logo (PNG o JPG)"} modo="foto" onArchivo={setLogo} />
-        <Button type="submit" tamanio="M" procesando={isSubmitting} className="self-start">
+        <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar
         </Button>
       </form>
@@ -189,7 +189,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
           <Campo etiqueta="Precio nuevo" inputMode="decimal" placeholder="22.680" error={errors.precio?.message} {...register("precio")} />
           <Campo etiqueta="Vale desde" type="date" error={errors.desde?.message} {...register("desde")} />
         </div>
-        <Button type="submit" tamanio="M" procesando={isSubmitting} className="self-start">
+        <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar precio
         </Button>
       </form>
@@ -237,7 +237,7 @@ export function SeccionAlquiler({ periodo, sinCargo }: { periodo: number; sinCar
           <Campo etiqueta="Días de un mes" inputMode="numeric" error={errors.periodo?.message} {...register("periodo")} />
           <Campo etiqueta="Meses sin cargo" inputMode="numeric" error={errors.sinCargo?.message} ayuda="Al principio de cada entrega." {...register("sinCargo")} />
         </div>
-        <Button type="submit" tamanio="M" procesando={isSubmitting} className="self-start">
+        <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar
         </Button>
       </form>
@@ -341,7 +341,7 @@ export function SeccionAvisos(p: { avisoPh: number; parado: number; sinMovimient
           <input type="checkbox" checked={bloquear} onChange={(e) => setBloquear(e.target.checked)} className="size-6 accent-accion" />
           No dejar entregar tubos con la prueba vencida
         </label>
-        <Button type="submit" tamanio="M" procesando={isSubmitting} className="self-start">
+        <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar
         </Button>
       </form>

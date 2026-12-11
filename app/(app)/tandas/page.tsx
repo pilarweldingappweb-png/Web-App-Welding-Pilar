@@ -76,7 +76,7 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
       {faltan.length === 0 && atrasada && <AlertRow tono="alerta" titulo="Ya tendría que haber vuelto." />}
       <div className="flex flex-wrap gap-3">
         {tanda.items.length > 0 && (
-          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=vuelta`} tamanio="M" icono={<ScanLine aria-hidden />}>
+          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=vuelta`} variante="dark" tamanio="M" icono={<ScanLine aria-hidden />}>
             {tanda.tipo === "prueba" ? "Llegó: fotografiar certificado y escanear" : "Llegó: escanear al recibir"}
           </ButtonLink>
         )}

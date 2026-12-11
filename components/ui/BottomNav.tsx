@@ -51,7 +51,7 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
         key={href}
         href={href}
         aria-current={esActivo ? "page" : undefined}
-        aria-label={conContador ? `${texto}, ${avisos} sin ver` : undefined}
+        aria-label={conContador ? `${avisos > 99 ? "99+" : avisos} ${texto} sin ver` : undefined}
         className={cn(
           "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-minimo font-bold",
           esActivo ? "text-accion" : "text-tinta-media",

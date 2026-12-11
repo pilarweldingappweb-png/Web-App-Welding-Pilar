@@ -39,7 +39,7 @@ export async function TeDeben() {
           {filas.map((f) => (
             <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Link href={`/clientes/${f.id}?ver=cuenta`} className="text-cuerpo-l font-bold underline-offset-4 hover:underline">
+                <Link href={`/clientes/${f.id}?ver=cuenta`} className="inline-flex min-h-11 items-center text-cuerpo-l font-bold underline-offset-4 hover:underline">
                   {f.nombre}
                 </Link>
                 <Money monto={f.saldo} className="text-h2 text-peligro-texto" />

@@ -36,7 +36,7 @@ export function AccionesPagoPendiente({ pagoId }: { pagoId: string }) {
 
   return (
     <div className="flex flex-wrap gap-3">
-      <Button tamanio="M" icono={<Check aria-hidden />} procesando={procesando === "confirmar"} disabled={procesando !== null} onClick={() => void ejecutar("confirmar")}>
+      <Button variante="dark" tamanio="M" icono={<Check aria-hidden />} procesando={procesando === "confirmar"} disabled={procesando !== null} onClick={() => void ejecutar("confirmar")}>
         Confirmar
       </Button>
       <Button variante="outline" tamanio="M" icono={<X aria-hidden />} disabled={procesando !== null} onClick={() => setRechazar(true)}>
