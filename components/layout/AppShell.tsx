@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+import { BottomNav } from "@/components/ui/BottomNav";
+import { TopNav } from "@/components/ui/TopNav";
+import { cn } from "@/lib/cn";
+
+type AppShellProps = {
+  children: ReactNode;
+  /** Cantidad de avisos para el contador del menú. */
+  avisos?: number;
+  /** Pantallas de flujo (escanear, firmar, confirmar): sin menú inferior, con `BackLink` (§5.5). */
+  flujo?: boolean;
+};
+
+/**
+ * Estructura común de todas las pantallas (§5.5).
+ * - Celu (< 1024 px): contenido de ancho de diseño 390 px, padding lateral de 20 px y `BottomNav` fijo.
+ * - Compu (≥ 1024 px): `TopNav` y contenido con `max-width: 1280px` y padding de 32 px.
+ */
+export function AppShell({ children, avisos = 0, flujo = false }: AppShellProps) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <div className="hidden compu:block">
+        <TopNav />
+      </div>
+      <main
+        id="contenido"
+        className={cn(
+          "mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-4 px-5 pt-[max(0.75rem,env(safe-area-inset-top))]",
+          "compu:max-w-[80rem] compu:gap-6 compu:px-8 compu:pt-8 compu:pb-12",
+          flujo ? "pb-8" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]",
+        )}
+      >
+        {children}
+      </main>
+      {!flujo && <BottomNav avisos={avisos} />}
+    </div>
+  );
+}
+
+/** Vista en dos columnas de compu (§5.5): principal y costado, que pasa abajo si no entra. */
+export function DosColumnas({ principal, costado }: { principal: ReactNode; costado: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-6">{principal}</div>
+      <aside className="flex min-w-0 flex-[1_1_18.75rem] flex-col gap-6">{costado}</aside>
+    </div>
+  );
+}
