@@ -39,7 +39,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
     e.preventDefault();
     const texto = busqueda.trim();
     if (!texto) return;
-    router.push(`/tubos?buscar=${encodeURIComponent(texto)}`);
+    router.push(`/tubos?buscar=${encodeURIComponent(texto)}&abrir=1`);
   }
 
   return (

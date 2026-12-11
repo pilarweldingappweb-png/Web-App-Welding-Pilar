@@ -96,8 +96,8 @@ test.describe("cuenta corriente", () => {
     await expect(factura(page, "0001-00000101")).toContainText("Pagada");
     await expect(factura(page, "0001-00000102")).toContainText("Parcial");
     await expect(factura(page, "0001-00000102")).toContainText("debe $20.000");
-    await expect(page.getByText("Te debe")).toBeVisible();
-    await expect(page.getByRole("main").getByText("$20.000").first()).toBeVisible();
+    await expect(page.getByText("Te debe", { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("$20.000", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
     // 6.14: recordatorio por WhatsApp.
     const wa = page.getByRole("link", { name: "Recordarle por WhatsApp" });
@@ -106,14 +106,14 @@ test.describe("cuenta corriente", () => {
     // 6.6: $20.000 en efectivo → al día.
     await cargarPago(page, { importe: "20000", medio: "Efectivo" });
     await page.getByRole("button", { name: "Guardar pago" }).click();
-    await expect(page.getByText("Está al día")).toBeVisible();
+    await expect(page.getByText("Está al día").filter({ visible: true })).toBeVisible();
 
     // 6.8: más de lo que debe → avisa y deja guardar como saldo a favor.
     await cargarPago(page, { importe: "5.000", medio: "Efectivo" });
     await page.getByRole("button", { name: "Guardar pago" }).click();
     await expect(page.getByRole("alertdialog")).toContainText("$5.000 de saldo a favor");
     await page.getByRole("button", { name: "Guardar igual" }).click();
-    await expect(page.getByText("Tiene saldo a favor")).toBeVisible();
+    await expect(page.getByText("Tiene saldo a favor").filter({ visible: true })).toBeVisible();
 
     // 6.10: borrar el pago de $60.000 con motivo → se recalcula.
     const pago60 = cuenta(page).getByRole("listitem").filter({ hasText: "Transferencia" });
@@ -121,7 +121,7 @@ test.describe("cuenta corriente", () => {
     await page.getByRole("alertdialog").getByRole("textbox").fill("Transferencia rebotada");
     await page.getByRole("alertdialog").getByRole("button", { name: "Borrar pago" }).click();
     await expect(pago60).toContainText("Borrado");
-    await expect(page.getByText("Te debe")).toBeVisible();
+    await expect(page.getByText("Te debe", { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(factura(page, "0001-00000101")).toContainText("Vencida · parcial");
 
     // 6.11: el más nuevo arriba, con el saldo después de cada uno.

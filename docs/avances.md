@@ -41,3 +41,10 @@
 - Recorrido del día con mapa, orden, Google Maps y pedidos por teléfono; mapa de clientes con tarjeta y "Sin ubicación".
 - Tests: 56 de unidad, 63 de RLS y 52 e2e en verde (uno de acceso es lento bajo carga y pasa solo).
 - Pruebas del plan que ya pasan: 6.13, 6.15, 7.1, 8.1–8.16.
+
+## Fase 7 · Compu y configuración (2026-12-16)
+
+- Configuración: negocio y logo (sale en el remito), precios con fecha de vigencia, alquiler, tipos de gas y umbrales de avisos.
+- Recuperar la contraseña del dueño por mail. Compu: buscador/lector USB que abre la ficha, tabla de tubos con ficha al costado, clientes en dos columnas con indicadores.
+- Tests: 56 de unidad, 63 de RLS y 57 e2e en verde.
+- Pruebas del plan que ya pasan: 9.1–9.4, 5.10 desde la pantalla; 9.5 queda para el pulido (Fase 8).

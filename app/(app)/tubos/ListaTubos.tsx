@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, ScanLine } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Plus, Printer, ScanLine } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -24,7 +26,8 @@ export type FilaTubo = {
   cliente: string | null;
 };
 
-type Filtro = "todos" | "cliente" | "galpon_lleno" | "galpon_vacio" | "fuera" | "ph";
+type Filtro =
+  "todos" | "cliente" | "galpon_lleno" | "galpon_vacio" | "fuera" | "ph";
 
 const FILTROS: { valor: Filtro; texto: string }[] = [
   { valor: "todos", texto: "Todos" },
@@ -36,16 +39,36 @@ const FILTROS: { valor: Filtro; texto: string }[] = [
 ];
 
 /** Lista de tubos del dueño (§9 compu "Tubos"): filtros con contador y búsqueda (también por lector USB). */
-export function ListaTubos({ tubos, hoy, avisoPhDias, buscarInicial }: { tubos: FilaTubo[]; hoy: string; avisoPhDias: number; buscarInicial: string }) {
+export function ListaTubos({
+  tubos,
+  hoy,
+  avisoPhDias,
+  buscarInicial,
+}: {
+  tubos: FilaTubo[];
+  hoy: string;
+  avisoPhDias: number;
+  buscarInicial: string;
+}) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [buscar, setBuscar] = useState(buscarInicial);
+  const [elegido, setElegido] = useState<string | null>(null);
+  const router = useRouter();
 
-  const activos = useMemo(() => tubos.filter((t) => t.estado !== "baja"), [tubos]);
+  const activos = useMemo(
+    () => tubos.filter((t) => t.estado !== "baja"),
+    [tubos],
+  );
   const cumple = useMemo(() => {
-    const porVencer = (t: FilaTubo) => t.phVence !== null && diasEntreFechas(hoy, t.phVence) <= avisoPhDias;
+    const porVencer = (t: FilaTubo) =>
+      t.phVence !== null && diasEntreFechas(hoy, t.phVence) <= avisoPhDias;
     return (t: FilaTubo, f: Filtro) =>
       f === "todos" ||
-      (f === "fuera" ? ["recarga", "prueba", "camion"].includes(t.estado) : f === "ph" ? porVencer(t) : t.estado === f);
+      (f === "fuera"
+        ? ["recarga", "prueba", "camion"].includes(t.estado)
+        : f === "ph"
+          ? porVencer(t)
+          : t.estado === f);
   }, [hoy, avisoPhDias]);
 
   const texto = normalizarCodigo(buscar);
@@ -63,15 +86,46 @@ export function ListaTubos({ tubos, hoy, avisoPhDias, buscarInicial }: { tubos: 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/escanear?censo=1" tamanio="M" icono={<Plus aria-hidden />}>
+        <ButtonLink
+          href="/escanear?censo=1"
+          tamanio="M"
+          icono={<Plus aria-hidden />}
+        >
           Agregar tubos
         </ButtonLink>
-        <ButtonLink href="/escanear" variante="outline" tamanio="M" icono={<ScanLine aria-hidden />}>
+        <ButtonLink
+          href="/escanear"
+          variante="outline"
+          tamanio="M"
+          icono={<ScanLine aria-hidden />}
+        >
           Escanear
         </ButtonLink>
       </div>
-      <SearchInput etiqueta="Buscar tubo, cliente o gas" placeholder="Código, número grabado, cliente o gas" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar tubos">
+      <form
+        role="search"
+        onSubmit={(e) => {
+          // El lector USB escribe el código y manda Enter: si es un solo tubo, se abre su ficha (9.2).
+          e.preventDefault();
+          const exactos = activos.filter(
+            (t) =>
+              t.codigo.toUpperCase() === texto || t.numeroGrabado === texto,
+          );
+          if (exactos.length === 1) router.push(`/tubos/${exactos[0]!.id}`);
+        }}
+      >
+        <SearchInput
+          etiqueta="Buscar tubo, cliente o gas"
+          placeholder="Código, número grabado, cliente o gas"
+          value={buscar}
+          onChange={(e) => setBuscar(e.target.value)}
+        />
+      </form>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filtrar tubos"
+      >
         {FILTROS.map((f) => {
           const n = activos.filter((t) => cumple(t, f.valor)).length;
           return (
@@ -82,7 +136,9 @@ export function ListaTubos({ tubos, hoy, avisoPhDias, buscarInicial }: { tubos: 
               onClick={() => setFiltro(f.valor)}
               className={cn(
                 "min-h-12 rounded-full border-[1.5px] px-4 text-boton-s font-bold",
-                filtro === f.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                filtro === f.valor
+                  ? "border-tinta bg-tinta text-tarjeta"
+                  : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
               {f.texto} · {n}
@@ -91,24 +147,173 @@ export function ListaTubos({ tubos, hoy, avisoPhDias, buscarInicial }: { tubos: 
         })}
       </div>
       {filtrados.length === 0 ? (
-        <EmptyState titulo="No hay tubos con ese filtro" bajada={buscar ? `Nada coincide con «${buscar}».` : undefined} />
+        <EmptyState
+          titulo="No hay tubos con ese filtro"
+          bajada={buscar ? `Nada coincide con «${buscar}».` : undefined}
+        />
       ) : (
-        <ListGroup>
-          {filtrados.map((t) => {
-            const dias = Math.max(0, diasEntreFechas(t.desde.slice(0, 10), hoy));
-            return (
-              <ListRow
-                key={t.id}
-                href={`/tubos/${t.id}`}
-                titulo={<span className="codigo">{t.codigo}</span>}
-                bajada={`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}
-                extra={<StatusBadge estado={ESTADOS_TUBO[t.estado].tono}>{textoEstado(t.estado, t.cliente)}</StatusBadge>}
-              />
-            );
-          })}
-        </ListGroup>
+        <>
+          <ListGroup className="compu:hidden">
+            {filtrados.map((t) => {
+              const dias = Math.max(
+                0,
+                diasEntreFechas(t.desde.slice(0, 10), hoy),
+              );
+              return (
+                <ListRow
+                  key={t.id}
+                  href={`/tubos/${t.id}`}
+                  titulo={<span className="codigo">{t.codigo}</span>}
+                  bajada={`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}
+                  extra={
+                    <StatusBadge estado={ESTADOS_TUBO[t.estado].tono}>
+                      {textoEstado(t.estado, t.cliente)}
+                    </StatusBadge>
+                  }
+                />
+              );
+            })}
+          </ListGroup>
+          <TablaTubos
+            tubos={filtrados}
+            hoy={hoy}
+            elegido={elegido}
+            onElegir={setElegido}
+          />
+        </>
       )}
-      {bajas > 0 && <p className="text-secundario text-tinta-media">{bajas === 1 ? "1 tubo dado de baja no se cuenta." : `${bajas} tubos dados de baja no se cuentan.`}</p>}
+      {bajas > 0 && (
+        <p className="text-secundario text-tinta-media">
+          {bajas === 1
+            ? "1 tubo dado de baja no se cuenta."
+            : `${bajas} tubos dados de baja no se cuentan.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const dia = (f: string) =>
+  `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
+
+/** Compu: tabla ancha con la fila elegida resaltada y la ficha al costado (prueba 9.3). */
+function TablaTubos({
+  tubos,
+  hoy,
+  elegido,
+  onElegir,
+}: {
+  tubos: FilaTubo[];
+  hoy: string;
+  elegido: string | null;
+  onElegir: (id: string) => void;
+}) {
+  const actual = tubos.find((t) => t.id === elegido) ?? tubos[0]!;
+  return (
+    <div className="hidden items-start gap-6 compu:flex">
+      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+        <table className="w-full text-left text-cuerpo">
+          <thead className="text-secundario text-tinta-media">
+            <tr>
+              {[
+                "Tubo",
+                "Gas",
+                "Dónde está",
+                "Desde",
+                "Días",
+                "Estado",
+                "Prueba hasta",
+              ].map((h) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className="px-4 py-3 font-bold whitespace-nowrap"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-divisor">
+            {tubos.map((t) => {
+              const dias = Math.max(
+                0,
+                diasEntreFechas(t.desde.slice(0, 10), hoy),
+              );
+              const sel = t.id === actual.id;
+              return (
+                <tr
+                  key={t.id}
+                  aria-selected={sel}
+                  className={cn(sel ? "bg-seleccion" : "hover:bg-hover")}
+                >
+                  <td className="px-4 py-2">
+                    <button
+                      type="button"
+                      onClick={() => onElegir(t.id)}
+                      className="codigo min-h-11 text-left font-bold underline-offset-4 hover:underline"
+                    >
+                      {t.codigo}
+                    </button>
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    {t.gas}
+                    {t.capacidad ? ` · ${t.capacidad}` : ""}
+                  </td>
+                  <td className="px-4 py-2">
+                    {textoEstado(t.estado, t.cliente)}
+                  </td>
+                  <td className="cifra px-4 py-2 whitespace-nowrap">
+                    {dia(t.desde.slice(0, 10))}
+                  </td>
+                  <td className="cifra px-4 py-2 text-right">{dias}</td>
+                  <td className="px-4 py-2">
+                    <StatusBadge estado={ESTADOS_TUBO[t.estado].tono}>
+                      {ESTADOS_TUBO[t.estado].texto}
+                    </StatusBadge>
+                  </td>
+                  <td className="cifra px-4 py-2 whitespace-nowrap">
+                    {t.phVence ? dia(t.phVence) : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <aside
+        aria-label={`Ficha de ${actual.codigo}`}
+        className="sticky top-6 flex w-80 shrink-0 flex-col gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-5"
+      >
+        <p className="codigo text-h2 font-bold">{actual.codigo}</p>
+        <p className="text-cuerpo text-tinta-media">
+          {actual.gas}
+          {actual.capacidad ? ` · ${actual.capacidad}` : ""}
+          {actual.numeroGrabado ? ` · N° ${actual.numeroGrabado}` : ""}
+        </p>
+        <StatusBadge estado={ESTADOS_TUBO[actual.estado].tono}>
+          {textoEstado(actual.estado, actual.cliente)}
+        </StatusBadge>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-cuerpo">
+          <dt className="text-tinta-media">Desde</dt>
+          <dd className="cifra">{dia(actual.desde.slice(0, 10))}</dd>
+          <dt className="text-tinta-media">Prueba hasta</dt>
+          <dd className="cifra">
+            {actual.phVence ? dia(actual.phVence) : "Sin dato"}
+          </dd>
+        </dl>
+        <ButtonLink href={`/tubos/${actual.id}`} tamanio="M">
+          Ver hoja de vida
+        </ButtonLink>
+        <Link
+          href={`/api/tubos/${actual.id}/etiqueta`}
+          target="_blank"
+          className="inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline underline-offset-4"
+        >
+          <Printer aria-hidden className="size-5" />
+          Imprimir etiqueta
+        </Link>
+      </aside>
     </div>
   );
 }

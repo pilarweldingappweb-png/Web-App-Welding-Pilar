@@ -87,6 +87,14 @@
 - **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
 - **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
 
+## 2026-12-16 · Fase 7
+
+- **Configuración** en una sola pantalla con secciones (en la compu, dos columnas): Tu negocio (nombre, teléfono y logo PNG o JPG en el bucket público `logos`; el remito usa ese logo si hay, si no el de la marca), Precios (alquiler y acarreo vigentes, precio nuevo con "Vale desde" y precios anteriores; la UI maneja solo los precios generales, como dice §6), Alquiler (días de un mes y meses sin cargo), Tipos de gas (agregar y ocultar; ocultar no cambia los tubos que ya lo tienen) y Avisos (umbrales y "No dejar entregar tubos con la prueba vencida"). Usuarios sigue en su pantalla.
+- **Me olvidé la contraseña (dueño)**: desde Entrar, "Soy el dueño y me olvidé la contraseña" → mail de Supabase con link a `/auth/confirmar` → `/restablecer` (contraseña nueva) → clave. Siempre contesta lo mismo exista o no el mail. Los usuarios sin mail (empleados) reciben "pedile una contraseña nueva al dueño". El link hay que abrirlo en el mismo celu o compu donde se pidió. **Al publicar**: agregar la dirección de producción en Supabase › Authentication › URL Configuration (Site URL y Redirect URLs con `/auth/confirmar`).
+- **Buscador de la compu y lector USB**: si lo escrito coincide exacto con un código o número grabado de un solo tubo, se abre su ficha; si no, la lista filtrada. Lo mismo con Enter en el buscador de la pantalla Tubos.
+- **Tubos en la compu**: tabla (tubo, gas, dónde está, desde, días, estado, prueba hasta) con la fila elegida en `#F6D5C3` y la ficha al costado (Ver hoja de vida, Imprimir etiqueta).
+- **Clientes en la compu**: lista fija a la izquierda (layout de `/clientes`) y detalle a la derecha, sin recargar. El detalle suma 4 indicadores: tubos, paga alquiler, meses cobrados este mes y saldo.
+
 ## 2026-12-15 · Fase 6
 
 - **Avisos**: `avisos()` (security definer, filtra por rol) y la vista `v_avisos` encima. El empleado solo ve las pruebas vencidas. Se calculan al pedirlos, sin cron. Orden de urgencia: prueba vencida, deuda vencida, pagos a confirmar, faltantes del camión, tandas que no volvieron, prueba por vencer, parados y "¿Dónde está este tubo?".

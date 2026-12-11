@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { Banknote, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { StatTile } from "@/components/ui/StatTile";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BackLink } from "@/components/ui/LinkText";
@@ -175,6 +176,12 @@ async function Contenido({
         .order("created_at"),
     ]);
   if (!c) notFound();
+  const [{ data: saldo }, { data: cargosMes }] = await Promise.all([
+    supabase.from("v_cliente_saldo").select("saldo").eq("cliente_id", id).maybeSingle(),
+    supabase.rpc("cargos_alquiler", { p_anio: Number(hoy.slice(0, 4)), p_mes: Number(hoy.slice(5, 7)) }),
+  ]);
+  const mesesEsteMes = (cargosMes ?? []).filter((x) => x.cliente_id === id).length;
+  const saldoCliente = Number(saldo?.saldo ?? 0);
   const periodo = cfg?.periodo_alquiler_dias ?? 30;
   const umbral = cfg?.umbral_parado_dias ?? 60;
   const precio =
@@ -214,6 +221,18 @@ async function Contenido({
           Teléfono {telefonoParaMostrar(c.telefono_e164)}
         </p>
       )}
+
+      <div className="hidden grid-cols-4 gap-3 compu:grid">
+        <StatTile orden="arriba" cifra={filas.length} etiqueta="Tubos" />
+        <StatTile orden="arriba" cifra={c.paga_alquiler ? "Sí" : "No"} etiqueta="Paga alquiler" />
+        <StatTile orden="arriba" cifra={mesesEsteMes} etiqueta="Meses cobrados este mes" />
+        <StatTile
+          oscuro={saldoCliente > 0}
+          orden="arriba"
+          cifra={formatearDinero(Math.abs(saldoCliente))}
+          etiqueta={saldoCliente > 0 ? "Te debe" : saldoCliente < 0 ? "Saldo a favor" : "Saldo"}
+        />
+      </div>
 
       {(pedidos ?? []).map((p) => {
         const enRecorrido = p.paradas.some((x) => x.fecha === hoy && !x.hecha);

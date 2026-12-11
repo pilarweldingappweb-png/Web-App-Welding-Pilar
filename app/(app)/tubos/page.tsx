@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SkeletonLista } from "@/components/ui/Skeleton";
+import { redirect } from "next/navigation";
+import { normalizarCodigo } from "@/lib/codigo";
 import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { ListaTubos, type FilaTubo } from "./ListaTubos";
@@ -15,6 +17,12 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos">["
     supabase.from("negocio_config").select("aviso_ph_dias").maybeSingle(),
   ]);
   if (error) throw error;
+  // Buscador de la compu y lector USB (prueba 9.2): si el código coincide con un solo tubo, se abre su ficha.
+  const buscado = typeof sp.buscar === "string" ? normalizarCodigo(sp.buscar) : "";
+  if (sp.abrir === "1" && buscado) {
+    const exactos = (data ?? []).filter((t) => t.codigo.toUpperCase() === buscado || t.numero_grabado === buscado);
+    if (exactos.length === 1) redirect(`/tubos/${exactos[0]!.id}`);
+  }
   const filas: FilaTubo[] = (data ?? []).map((t) => ({
     id: t.id,
     codigo: t.codigo,
