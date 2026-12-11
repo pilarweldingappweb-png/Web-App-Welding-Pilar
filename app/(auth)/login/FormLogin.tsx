@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -74,6 +75,9 @@ export function FormLogin({ aviso, volver }: { aviso?: string; volver: string })
       <p className="text-secundario text-tinta-media">
         ¿Te olvidaste la contraseña? Si sos empleado, pedile una nueva al dueño.
       </p>
+      <Link href="/recuperar" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+        Soy el dueño y me olvidé la contraseña
+      </Link>
     </form>
   );
 }

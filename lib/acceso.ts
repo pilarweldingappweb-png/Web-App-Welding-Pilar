@@ -22,6 +22,9 @@ const esquemaContrasena = z
   .min(6, "La contraseña tiene que tener 6 letras o números como mínimo.")
   .max(72, "La contraseña es demasiado larga.");
 
+/** Contraseña nueva del dueño (recuperación por mail). */
+export const esquemaContrasenaNueva = esquemaContrasena;
+
 export const esquemaUsuarioNuevo = z.object({
   nombre: z.string().trim().min(1, "Escribí el nombre.").max(60, "El nombre es demasiado largo."),
   usuario: z
@@ -41,7 +44,7 @@ export const esquemaCambioContrasena = z.object({
 // ─── Rutas (§7) ──────────────────────────────────────────────────────────────
 
 /** Rutas que no piden sesión. */
-const PUBLICAS = ["/login", "/r/", "/api/salud", "/sin-conexion", "/serwist/", "/dev/"];
+const PUBLICAS = ["/login", "/recuperar", "/auth/", "/r/", "/api/salud", "/sin-conexion", "/serwist/", "/dev/"];
 
 /**
  * Rutas solo del dueño. El empleado registra entregas, retiros y remitos, y carga pagos:

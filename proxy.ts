@@ -65,7 +65,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const desbloqueado = request.cookies.get(COOKIE_DESBLOQUEO)?.value === usuarioId;
-  if (pathname === "/clave") return respuesta;
+  // La clave y la contraseña nueva (después del mail de recuperación) no piden clave.
+  if (pathname === "/clave" || pathname === "/restablecer") return respuesta;
   if (!desbloqueado) {
     const destino = new URL("/clave", request.url);
     if (pathname !== "/") destino.searchParams.set("volver", pathname + search);
