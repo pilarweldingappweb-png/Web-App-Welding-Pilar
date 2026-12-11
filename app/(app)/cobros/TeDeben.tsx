@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { MessageCircle } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatTile } from "@/components/ui/StatTile";
+import { Money } from "@/components/ui/Texto";
+import { cn } from "@/lib/cn";
+import { formatearDinero } from "@/lib/dinero";
+import { supabaseServidor } from "@/lib/supabase/servidor";
+import { linkWhatsApp, textoRecordatorio } from "@/lib/whatsapp";
+
+const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
+
+/** Deudores (§9.18, prueba 6.12): quién debe, cuánto, desde cuándo y días de atraso; el más atrasado arriba. */
+export async function TeDeben() {
+  const supabase = await supabaseServidor();
+  const [{ data: saldos, error }, { data: pendientes }, { data: clientes }] = await Promise.all([
+    supabase.from("v_cliente_saldo").select("*").gt("saldo", 0),
+    supabase.from("v_factura_estado").select("cliente_id, numero, fecha, vencimiento, saldo").gt("saldo", 0).order("fecha"),
+    supabase.from("clientes").select("id, telefono_e164"),
+  ]);
+  if (error) throw error;
+  const telefonos = new Map((clientes ?? []).map((c) => [c.id, c.telefono_e164]));
+  const filas = (saldos ?? [])
+    .flatMap((s) => {
+      if (!s.cliente_id || !s.nombre) return [];
+      const vieja = (pendientes ?? []).find((f) => f.cliente_id === s.cliente_id);
+      return [{ id: s.cliente_id, nombre: s.nombre, saldo: Number(s.saldo), atraso: s.dias_atraso ?? 0, vieja, telefono: telefonos.get(s.cliente_id) ?? null }];
+    })
+    .sort((a, b) => b.atraso - a.atraso || b.saldo - a.saldo);
+  const total = filas.reduce((a, f) => a + f.saldo, 0);
+
+  return (
+    <>
+      <StatTile oscuro orden="arriba" cifra={formatearDinero(total)} etiqueta="Te deben en total" detalle={`${filas.length} ${filas.length === 1 ? "cliente" : "clientes"}`} />
+      {filas.length === 0 ? (
+        <EmptyState titulo="Nadie te debe" bajada="Todas las facturas están pagadas." />
+      ) : (
+        <ul className="flex flex-col gap-3" aria-label="Clientes que deben">
+          {filas.map((f) => (
+            <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <Link href={`/clientes/${f.id}?ver=cuenta`} className="text-cuerpo-l font-bold underline-offset-4 hover:underline">
+                  {f.nombre}
+                </Link>
+                <Money monto={f.saldo} className="text-h2 text-peligro-texto" />
+              </div>
+              <p className={cn("text-secundario", f.atraso > 0 ? "font-bold text-peligro-texto" : "text-tinta-media")}>
+                {f.vieja ? `Debe desde el ${dia(f.vieja.fecha)} (factura N° ${f.vieja.numero})` : "Debe"}
+                {f.atraso > 0 ? ` · ${f.atraso} ${f.atraso === 1 ? "día" : "días"} de atraso` : " · sin vencer"}
+              </p>
+              {f.telefono && f.vieja?.numero && f.vieja.fecha && (
+                <a
+                  href={linkWhatsApp(
+                    f.telefono,
+                    textoRecordatorio({
+                      cliente: f.nombre,
+                      factura: `N° ${f.vieja.numero}`,
+                      fecha: dia(f.vieja.fecha),
+                      importe: formatearDinero(Number(f.vieja.saldo)),
+                      vencimiento: dia(f.vieja.vencimiento ?? f.vieja.fecha),
+                    }),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 self-start text-cuerpo font-bold underline"
+                >
+                  <MessageCircle aria-hidden className="size-5" />
+                  Recordarle por WhatsApp
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

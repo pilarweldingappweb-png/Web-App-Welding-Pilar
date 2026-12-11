@@ -110,7 +110,7 @@ test.describe("usuarios (dueño)", () => {
     await duenio.getByLabel("Usuario").fill(usuario);
     await duenio.getByLabel("Contraseña", { exact: true }).fill("primera1");
     await duenio.getByRole("button", { name: "Crear usuario" }).click();
-    await expect(duenio.getByText("César E2E")).toBeVisible();
+    await expect(duenio.getByRole("button", { name: /César E2E/ })).toBeVisible();
 
     // 1.11: entra escribiendo solo el usuario, sin mail.
     const ctxEmp = await browser.newContext();

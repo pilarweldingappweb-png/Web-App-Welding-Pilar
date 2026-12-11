@@ -27,3 +27,10 @@
 - Pantallas: Cobro del mes con detalle y Excel, lista de clientes con buscador, ficha del cliente (alquiler con barra de días, "Cambiar" condición, Llamar, WhatsApp, Cómo llegar), versión simple para el empleado.
 - Tests: 46 de unidad, 52 de RLS (casos A–H contra la base) y 43 e2e en verde.
 - Pruebas del plan que ya pasan: 5.1–5.8, 5.10–5.13; 5.9 (recambio) por regla de estadías.
+
+## Fase 5 · Cuenta corriente (2026-12-14)
+
+- Cargar factura (con PDF o foto achicada) y cargar pago (medio, cheque, comprobante, factura elegida, saldo a favor); el del empleado queda a confirmar.
+- Cuenta corriente en la ficha del cliente con saldo después de cada movimiento y borrar pago con motivo; Cobros con Te deben y Pagos a confirmar.
+- Tests: 50 de unidad, 57 de RLS (FIFO F1/F2, factura elegida, a confirmar, rechazo) y 46 e2e en verde.
+- Pruebas del plan que ya pasan: 6.1–6.12 y 6.14 (6.13 y 6.15 en la Fase 6).

@@ -13,10 +13,13 @@ import { diaMes, esquemaCobro, leerMes, mesPorDefecto, nombreMes, sumarMeses, te
 import { formatearDinero } from "@/lib/dinero";
 import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { cn } from "@/lib/cn";
+import { PagosAConfirmar } from "./PagosAConfirmar";
+import { TeDeben } from "./TeDeben";
 
 export const metadata: Metadata = { title: "Cobros" };
 
-function FilaCliente({ c }: { c: ClienteCobro }) {
+function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   const acarreos = c.acarreos.length;
   return (
     <details className="group rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
@@ -70,16 +73,22 @@ function FilaCliente({ c }: { c: ClienteCobro }) {
             </ul>
           </div>
         )}
-        <Link href={`/clientes/${c.cliente_id}`} className="self-start text-cuerpo font-bold underline">
-          Ver cliente
-        </Link>
+        <div className="flex flex-wrap gap-x-6">
+          {!c.facturado && c.total > 0 && (
+            <Link href={`/clientes/${c.cliente_id}/factura?periodo=${periodo}&importe=${c.total}`} className="inline-flex min-h-12 items-center text-cuerpo font-bold underline">
+              Cargar factura
+            </Link>
+          )}
+          <Link href={`/clientes/${c.cliente_id}`} className="inline-flex min-h-12 items-center text-cuerpo font-bold underline">
+            Ver cliente
+          </Link>
+        </div>
       </div>
     </details>
   );
 }
 
-async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">["searchParams"] }) {
-  const sp = await searchParams;
+async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams"]> }) {
   const hoy = hoyAr();
   const mes = leerMes(typeof sp.mes === "string" ? sp.mes : null) ?? mesPorDefecto(hoy);
   const supabase = await supabaseServidor();
@@ -124,7 +133,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
       ) : (
         <div className="flex flex-col gap-3">
           {cobro.clientes.map((c) => (
-            <FilaCliente key={c.cliente_id} c={c} />
+            <FilaCliente key={c.cliente_id} c={c} periodo={cobro.periodo} />
           ))}
         </div>
       )}
@@ -132,10 +141,45 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
   );
 }
 
+const PESTANIAS = [
+  { ver: "mes", texto: "Alquiler del mes" },
+  { ver: "deben", texto: "Te deben" },
+  { ver: "confirmar", texto: "Pagos a confirmar" },
+] as const;
+
+async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">["searchParams"] }) {
+  const sp = await searchParams;
+  const ver = sp.ver === "deben" || sp.ver === "confirmar" ? sp.ver : "mes";
+  const supabase = await supabaseServidor();
+  const { count } = await supabase.from("pagos").select("id", { count: "exact", head: true }).eq("estado", "a_confirmar");
+  return (
+    <>
+      <nav aria-label="Secciones de cobros" className="grid grid-cols-3 gap-1 rounded-boton-m bg-hover p-1">
+        {PESTANIAS.map((p) => (
+          <Link
+            key={p.ver}
+            href={p.ver === "mes" ? "/cobros" : `/cobros?ver=${p.ver}`}
+            replace
+            aria-current={ver === p.ver ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 items-center justify-center rounded-boton-s px-2 text-center text-boton-s font-bold",
+              ver === p.ver ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
+            )}
+          >
+            {p.texto}
+            {p.ver === "confirmar" && count ? ` · ${count}` : ""}
+          </Link>
+        ))}
+      </nav>
+      {ver === "deben" ? <TeDeben /> : ver === "confirmar" ? <PagosAConfirmar /> : <CobroMes sp={sp} />}
+    </>
+  );
+}
+
 export default function PaginaCobros({ searchParams }: PageProps<"/cobros">) {
   return (
     <>
-      <h1 className="text-display compu:text-h1-compu">Cobro del mes</h1>
+      <h1 className="text-display compu:text-h1-compu">Cobros</h1>
       <Suspense
         fallback={
           <Card className="flex flex-col gap-3" aria-busy>

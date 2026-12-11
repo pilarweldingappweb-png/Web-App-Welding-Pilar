@@ -87,6 +87,15 @@
 - **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
 - **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
 
+## 2026-12-14 · Fase 5
+
+- **Cargar factura** (`/clientes/[id]/factura`): número, fecha (hoy), vence (opcional), importe, período (`AAAA-MM`, opcional) y archivo. Desde el Cobro del mes llega con importe y período precargados ("Cargar factura" solo si ese mes no tiene factura). El número repetido para el mismo cliente se frena en la base (único por cliente) y se avisa "Ya existe la factura N° …".
+- **Fotos**: se achican antes de subir (lado mayor 2000 px, JPG ~0,8 MB); los PDF van tal cual. Facturas en el bucket `facturas/{cliente}/`, comprobantes en `comprobantes/{cliente}/`. Se ven con links firmados de 10 minutos.
+- **Cargar pago** (`/clientes/[id]/pago`): importe, medio (4 botones grandes), fecha, fecha de cobro si es cheque, comprobante y, solo el dueño, "¿A qué factura?" (por defecto automático a la más vieja). Si el pago supera la deuda, avisa y deja guardarlo como saldo a favor. El empleado lo carga desde la ficha del cliente; queda a confirmar con el aviso "Lo confirma [nombre del dueño]" (`nombre_duenio()`).
+- **Cuenta corriente**: pestaña de la ficha (`?ver=cuenta`). Arriba "Te debe / Tiene saldo a favor / Está al día" y la vencida más vieja; después facturas y pagos, el más nuevo arriba, con el saldo después de cada uno (los pagos sin confirmar, rechazados o borrados no bajan el saldo). "Borrar pago" pide motivo (anular_pago) y queda tachado como "Borrado".
+- **Cobros**: tres pestañas: Alquiler del mes, Te deben (el más atrasado arriba, con "Debe desde" y días de atraso, y Recordarle por WhatsApp con la factura más vieja pendiente) y Pagos a confirmar (con la foto, quién lo cargó, Confirmar o Rechazar con motivo; la pestaña muestra cuántos hay).
+- El aviso de deuda vencida (6.13) y el "Te deben" del inicio (6.15) van con los avisos y el inicio de la Fase 6.
+
 ## 2026-12-13 · Fase 4
 
 - **Cálculo en la base**: `cargos_alquiler`, `cargos_acarreo` y `cobro_mes` (solo dueño). La condición del cliente se toma de `clientes_alquiler_hist` el día en que se cumple cada mes; el precio, de `alquiler_mes_propio` vigente ese día o de la tarifa vigente ese día (la de su gas y capacidad gana sobre la general). Los casos A–H, los totales de noviembre y diciembre, el cambio de precio (5.10) y el mes sin cargo (5.13) se prueban contra la base real.

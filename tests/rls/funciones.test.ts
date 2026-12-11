@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { Database } from "@/lib/supabase/tipos";
-import { IDS, clienteAdmin, clienteComo, type Cliente } from "./ayuda";
+import { IDS, clienteAdmin, clienteAnonimo, clienteComo, type Cliente } from "./ayuda";
 
 type TipoMovimiento = Database["public"]["Enums"]["tipo_movimiento"];
 
@@ -192,6 +192,72 @@ describe("cuenta corriente: FIFO (§8.3)", () => {
     ]);
     const { data: aud } = await duenio.from("auditoria").select("motivo").eq("registro_id", String(p1.data)).eq("accion", "update");
     expect(aud?.some((a) => a.motivo === "Transferencia rebotada")).toBe(true);
+  });
+
+  it("6.7 · un pago con factura elegida va a esa factura, no a la más vieja", async () => {
+    const cliente = await crearCliente("Elegida");
+    const { data: fs } = await duenio
+      .from("facturas")
+      .insert([
+        { cliente_id: cliente, numero: "V1", fecha: "2026-10-01", importe: 40000 },
+        { cliente_id: cliente, numero: "F3", fecha: "2026-12-05", importe: 25000 },
+      ])
+      .select("id, numero");
+    const f3 = fs?.find((f) => f.numero === "F3")?.id;
+    const r = await duenio.rpc("registrar_pago", { p_cliente: cliente, p_importe: 10000, p_medio: "efectivo", p_factura_elegida: f3 });
+    expect(r.error).toBeNull();
+    const { data } = await duenio.from("v_factura_estado").select("numero, estado, saldo").eq("cliente_id", cliente).order("numero");
+    expect(data).toEqual([
+      { numero: "F3", estado: "parcial", saldo: 15000 },
+      { numero: "V1", estado: "impaga", saldo: 40000 },
+    ]);
+  });
+
+  it("6.8 · un pago mayor a la deuda queda como saldo a favor", async () => {
+    const cliente = await crearCliente("A favor");
+    await duenio.from("facturas").insert({ cliente_id: cliente, numero: "S1", fecha: "2026-12-01", importe: 10000 });
+    await duenio.rpc("registrar_pago", { p_cliente: cliente, p_importe: 15000, p_medio: "efectivo" });
+    const { data } = await duenio.from("v_cliente_saldo").select("saldo, saldo_a_favor").eq("cliente_id", cliente).single();
+    expect(data).toEqual({ saldo: -5000, saldo_a_favor: 5000 });
+  });
+
+  it("el pago del empleado queda a confirmar y no cambia el saldo hasta que el dueño lo confirma", async () => {
+    const cliente = await crearCliente("A confirmar");
+    await duenio.from("facturas").insert({ cliente_id: cliente, numero: "E1", fecha: "2026-12-01", importe: 30000 });
+    const saldo = async () => (await duenio.from("v_cliente_saldo").select("saldo").eq("cliente_id", cliente).single()).data?.saldo;
+
+    const r = await empleado.rpc("registrar_pago", { p_cliente: cliente, p_importe: 30000, p_medio: "cheque", p_cheque_fecha_cobro: "2027-01-15" });
+    expect(r.error).toBeNull();
+    expect(await saldo()).toBe(30000);
+    // El empleado no ve pagos ni facturas.
+    expect((await empleado.from("pagos").select("id").eq("cliente_id", cliente)).data).toEqual([]);
+    expect((await empleado.from("v_cliente_saldo").select("saldo").eq("cliente_id", cliente)).data).toEqual([]);
+    // Ni puede confirmarlo él mismo.
+    expect((await empleado.rpc("confirmar_pago", { p_pago: String(r.data) })).error).not.toBeNull();
+
+    const { data: p } = await duenio.from("pagos").select("estado, cheque_fecha_cobro").eq("id", String(r.data)).single();
+    expect(p).toEqual({ estado: "a_confirmar", cheque_fecha_cobro: "2027-01-15" });
+    expect((await duenio.rpc("confirmar_pago", { p_pago: String(r.data) })).error).toBeNull();
+    expect(await saldo()).toBe(0);
+
+    const r2 = await empleado.rpc("registrar_pago", { p_cliente: cliente, p_importe: 5000, p_medio: "efectivo" });
+    expect((await duenio.rpc("rechazar_pago", { p_pago: String(r2.data), p_motivo: "" })).error).not.toBeNull();
+    expect((await duenio.rpc("rechazar_pago", { p_pago: String(r2.data), p_motivo: "No lo recibí" })).error).toBeNull();
+    expect(await saldo()).toBe(0);
+  });
+
+  it("6.4 · no deja repetir el número de factura del mismo cliente", async () => {
+    const cliente = await crearCliente("Duplicada");
+    await duenio.from("facturas").insert({ cliente_id: cliente, numero: "D1", fecha: "2026-12-01", importe: 1000 });
+    const { error } = await duenio.from("facturas").insert({ cliente_id: cliente, numero: "D1", fecha: "2026-12-02", importe: 2000 });
+    expect(error?.code).toBe("23505");
+  });
+
+  it("el empleado ve el nombre del dueño para el aviso de pago", async () => {
+    const { data, error } = await empleado.rpc("nombre_duenio");
+    expect(error).toBeNull();
+    expect(typeof data).toBe("string");
+    expect((await clienteAnonimo().rpc("nombre_duenio")).error).not.toBeNull();
   });
 });
 
