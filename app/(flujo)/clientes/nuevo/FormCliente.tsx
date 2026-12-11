@@ -52,8 +52,8 @@ export function FormCliente({ volver }: { volver: string | null }) {
         .single();
       if (e) throw e;
       mostrar(`Listo: ${d.nombre} cargado`);
-      if (volver) router.replace(`${volver}${volver.includes("?") ? "&" : "?"}cliente=${data.id}`);
-      else router.replace("/clientes");
+      if (volver && volver !== "/clientes") router.replace(`${volver}${volver.includes("?") ? "&" : "?"}cliente=${data.id}`);
+      else router.replace(`/clientes/${data.id}`);
     } catch (e) {
       setError(mensajeDeError(e));
     }

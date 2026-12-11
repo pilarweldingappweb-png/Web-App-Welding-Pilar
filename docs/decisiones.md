@@ -87,6 +87,17 @@
 - **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
 - **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
 
+## 2026-12-13 · Fase 4
+
+- **Cálculo en la base**: `cargos_alquiler`, `cargos_acarreo` y `cobro_mes` (solo dueño). La condición del cliente se toma de `clientes_alquiler_hist` el día en que se cumple cada mes; el precio, de `alquiler_mes_propio` vigente ese día o de la tarifa vigente ese día (la de su gas y capacidad gana sobre la general). Los casos A–H, los totales de noviembre y diciembre, el cambio de precio (5.10) y el mes sin cargo (5.13) se prueban contra la base real.
+- **Mes en curso**: el alquiler suma los meses que se cumplen hasta hoy (§8.2: "o hoy, si sigue"); la pantalla lo aclara. Los tests fijan "hoy" con el parámetro `p_hoy`.
+- **Meses sin cargo**: se usa el mayor entre el que se copió a la estadía al entregar (§8.2) y el de la configuración actual, para que la prueba 5.13 baje el alquiler de diciembre sin tocar estadías y volverlo a 0 lo deje como estaba.
+- **Facturado**: un cliente figura con factura del mes si tiene una factura con período `AAAA-MM` (el formulario de factura de la Fase 5 lo completa así).
+- **Cobros**: por ahora la pantalla muestra el cobro del mes (selector con flechas, 4 indicadores, "No incluye el gas", fila por cliente que se abre con el detalle de acarreos y meses, Excel). Las pestañas "Te deben" y "Pagos a confirmar" se suman en la Fase 5.
+- **Excel**: hojas Resumen (con fila Total y "No incluye el gas."), Acarreos y Alquiler; montos con formato `"$" #,##0`, fechas `dd/mm/aaaa`, encabezados en negrita y fila de encabezado fija.
+- **Clientes**: lista con buscador sin tildes ("herre", "cerveceria"). Ficha del dueño: iniciales, WhatsApp, Llamar, Cómo llegar, condiciones con "Cambiar" (sí/no y precio propio opcional, vale desde hoy) y tubos con barra de días y filtro "Se cumple esta semana" (faltan 7 días o menos) si paga alquiler, o "Hace N días" (en rojo desde el umbral de tubo parado) si no paga. El empleado ve nombre, dirección, acciones y los códigos de los tubos, sin condiciones ni montos. La pestaña Cuenta corriente llega en la Fase 5; el pedido pendiente, en la 6.
+- **Hoja de vida**: suma la franja "Alquiler cobrado en [año]" (`alquiler_tubo_anio`).
+
 ## 2026-12-11 · Deploy
 
 - El deploy en Vercel (previews por fase) queda para más adelante, cuando lo pida el cliente. Las fases cierran con tests, commit y push.

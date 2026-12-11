@@ -12,6 +12,7 @@ import { StatTile } from "@/components/ui/StatTile";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Timeline, type TimelineItem } from "@/components/ui/Timeline";
 import { TuboDibujo } from "@/components/ui/TuboDibujo";
+import { Money } from "@/components/ui/Texto";
 import { ESTADOS_TUBO, textoEstado } from "@/lib/estados";
 import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO, alquilerEstadia, estadisticasTubo, linkMapa, pasoRonda } from "@/lib/hoja-de-vida";
@@ -40,6 +41,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
     supabase.from("negocio_config").select("periodo_alquiler_dias, aviso_ph_dias").maybeSingle(),
     supabase.from("auditoria").select("id, antes, despues, usuario_id, motivo, created_at").eq("tabla", "tubos").eq("registro_id", id),
   ]);
+  const { data: alquilerAnio } = await supabase.rpc("alquiler_tubo_anio", { p_tubo: id, p_anio: Number(hoyAr().slice(0, 4)) });
   if (!tubo) notFound();
 
   const hoy = hoyAr();
@@ -172,6 +174,11 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       <div className="grid grid-cols-2 gap-3">
         <StatTile orden="arriba" cifra={vueltas} etiqueta={`Vueltas en ${hoy.slice(0, 4)}`} />
         <StatTile orden="arriba" cifra={promedioDias ?? "—"} etiqueta="Días promedio por cliente" />
+      </div>
+
+      <div className="superficie-oscura flex items-center justify-between gap-3 rounded-tarjeta bg-marca-oscuro px-4.5 py-3.5 text-blanco">
+        <span className="text-cuerpo">Alquiler cobrado en {hoy.slice(0, 4)}</span>
+        <Money monto={Number(alquilerAnio ?? 0)} className="text-h2" />
       </div>
 
       <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja" }} />

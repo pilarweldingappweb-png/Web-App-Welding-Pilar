@@ -20,3 +20,10 @@
 - Pantallas: hoja de vida (historial, mapa, prueba, cambio de fecha, baja, etiqueta Code 128), lista de tubos, tandas (armar, salida y vuelta escaneando, certificado), Tu camión (cargar, lo hecho hoy, cerrar el día con faltantes).
 - Tests: 43 de unidad, 44 de RLS y 39 e2e en verde.
 - Pruebas del plan que ya pasan: 4.1–4.4, 4.5 (cálculo), 4.6–4.11, 4.13, 4.14 y 2.18. 4.12 (entregar y retirar con el camión) pasa a nivel base.
+
+## Fase 4 · Alquiler y acarreo (2026-12-13)
+
+- Base: precio vigente, condición del cliente por fecha, cargos de alquiler (mes vencido) y de acarreo, cobro del mes y alquiler por tubo en el año.
+- Pantallas: Cobro del mes con detalle y Excel, lista de clientes con buscador, ficha del cliente (alquiler con barra de días, "Cambiar" condición, Llamar, WhatsApp, Cómo llegar), versión simple para el empleado.
+- Tests: 46 de unidad, 52 de RLS (casos A–H contra la base) y 43 e2e en verde.
+- Pruebas del plan que ya pasan: 5.1–5.8, 5.10–5.13; 5.9 (recambio) por regla de estadías.

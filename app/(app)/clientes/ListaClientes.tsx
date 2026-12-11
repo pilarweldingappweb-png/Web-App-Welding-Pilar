@@ -1,0 +1,49 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Store } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+
+export type FilaCliente = { id: string; nombre: string; direccion: string | null; tubos: number; pagaAlquiler: boolean | null };
+
+/** Sin tildes y en minúscula, para buscar "herre" o "cerveceria". */
+function plano(texto: string): string {
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/** Lista de clientes con buscador (pruebas 5.1 y 5.2). */
+export function ListaClientes({ clientes, esDuenio }: { clientes: FilaCliente[]; esDuenio: boolean }) {
+  const [buscar, setBuscar] = useState("");
+  const t = plano(buscar.trim());
+  const filtrados = t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes;
+  return (
+    <div className="flex flex-col gap-4">
+      {esDuenio && (
+        <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" icono={<Plus aria-hidden />} className="self-start">
+          Cliente nuevo
+        </ButtonLink>
+      )}
+      <SearchInput etiqueta="Buscar cliente por nombre o dirección" placeholder="Nombre o dirección" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      {filtrados.length === 0 ? (
+        <EmptyState titulo={buscar ? `No encontramos ningún cliente con «${buscar}»` : "Todavía no hay clientes"} />
+      ) : (
+        <ListGroup>
+          {filtrados.map((c) => (
+            <ListRow
+              key={c.id}
+              href={`/clientes/${c.id}`}
+              icono={<Store />}
+              titulo={c.nombre}
+              bajada={`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
+              extra={c.pagaAlquiler ? <StatusBadge estado="info">Paga alquiler</StatusBadge> : undefined}
+            />
+          ))}
+        </ListGroup>
+      )}
+    </div>
+  );
+}
