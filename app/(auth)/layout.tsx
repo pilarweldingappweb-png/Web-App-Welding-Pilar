@@ -1,0 +1,30 @@
+import Image from "next/image";
+
+/**
+ * Pantallas de entrada: franja superior azul marino con el logo original (§9.1) y el contenido
+ * en una columna angosta, también en la compu.
+ */
+export default function LayoutAuth({ children }: LayoutProps<"/">) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="superficie-oscura bg-marca-oscuro pt-seguro text-blanco">
+        <div className="mx-auto flex max-w-[30rem] items-center px-5 py-4">
+          <Image
+            src="/marca/logo-welding-pilar-fondo-oscuro.png"
+            alt="Welding Pilar"
+            width={600}
+            height={164}
+            priority
+            className="h-12 w-auto"
+          />
+        </div>
+      </header>
+      <main
+        id="contenido"
+        className="mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-5 px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      >
+        {children}
+      </main>
+    </div>
+  );
+}

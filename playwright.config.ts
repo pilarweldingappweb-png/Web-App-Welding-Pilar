@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // En CI las variables llegan por el entorno.
+}
+
 const PUERTO = 3100;
 
 export default defineConfig({

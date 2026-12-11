@@ -1,8 +1,23 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { BloqueoClave } from "@/components/layout/BloqueoClave";
+import { MenuSesion } from "@/components/layout/MenuSesion";
 
 /**
- * Layout de la app. En la Fase 1 se suman las guardas de sesión, clave y rol (§7).
+ * Layout de la app. Las guardas de sesión, clave y rol corren en `proxy.ts` (§7);
+ * acá se vuelve a pedir la clave por inactividad (§8.6).
  */
 export default function LayoutApp({ children }: LayoutProps<"/">) {
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell
+      menu={
+        <Suspense fallback={null}>
+          <MenuSesion claro />
+        </Suspense>
+      }
+    >
+      <BloqueoClave />
+      {children}
+    </AppShell>
+  );
 }

@@ -9,6 +9,8 @@ type AppShellProps = {
   avisos?: number;
   /** Pantallas de flujo (escanear, firmar, confirmar): sin menú inferior, con `BackLink` (§5.5). */
   flujo?: boolean;
+  /** Menú de la cuenta para la barra de compu. */
+  menu?: ReactNode;
 };
 
 /**
@@ -16,11 +18,11 @@ type AppShellProps = {
  * - Celu (< 1024 px): contenido de ancho de diseño 390 px, padding lateral de 20 px y `BottomNav` fijo.
  * - Compu (≥ 1024 px): `TopNav` y contenido con `max-width: 1280px` y padding de 32 px.
  */
-export function AppShell({ children, avisos = 0, flujo = false }: AppShellProps) {
+export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="hidden compu:block">
-        <TopNav />
+        <TopNav accion={menu} />
       </div>
       <main
         id="contenido"

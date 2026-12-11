@@ -11,9 +11,17 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "verificar": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e"
+    "verificar": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:rls && pnpm test:e2e",
+    "test:rls": "vitest run --config vitest.rls.config.mts",
+    "db:push": "supabase db push --remote",
+    "db:tipos": "supabase gen types --remote --schema public --lang typescript > lib/supabase/tipos.ts",
+    "db:usuarios": "node --env-file=.env.local scripts/usuarios-prueba.ts",
+    "db:seed": "supabase db push --remote --include-seed"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.13",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "leaflet": "^1.9.4",
@@ -21,8 +29,11 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
     "react-leaflet": "^5.0.0",
-    "signature_pad": "^5.1.9"
+    "server-only": "^0.0.1",
+    "signature_pad": "^5.1.9",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

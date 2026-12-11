@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { Button } from "@/components/ui/Button";
+import { Campo } from "@/components/ui/Campo";
+import { esquemaLogin, type DatosLogin } from "@/lib/acceso";
+import { mensajeDeError } from "@/lib/errores";
+import { iniciarSesion } from "../acciones";
+
+export function FormLogin({ aviso, volver }: { aviso?: string; volver: string }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<DatosLogin>({
+    resolver: zodResolver(esquemaLogin),
+    defaultValues: { usuario: "", contrasena: "" },
+  });
+
+  async function enviar(datos: DatosLogin) {
+    setError(null);
+    try {
+      const r = await iniciarSesion(datos);
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      const destino = volver === "/" ? "/clave" : `/clave?volver=${encodeURIComponent(volver)}`;
+      router.replace(destino);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-5">
+      {aviso && !error && <AlertRow tono="alerta" titulo={aviso} />}
+      {error && (
+        <div role="alert">
+          <AlertRow tono="peligro" titulo={error} />
+        </div>
+      )}
+      <Campo
+        etiqueta="Mail o usuario"
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        inputMode="email"
+        error={errors.usuario?.message}
+        {...register("usuario")}
+      />
+      <Campo
+        etiqueta="Contraseña"
+        type="password"
+        autoComplete="current-password"
+        error={errors.contrasena?.message}
+        {...register("contrasena")}
+      />
+      <Button type="submit" tamanio="L" ancho procesando={isSubmitting}>
+        Entrar
+      </Button>
+      <p className="text-secundario text-tinta-media">
+        ¿Te olvidaste la contraseña? Si sos empleado, pedile una nueva al dueño.
+      </p>
+    </form>
+  );
+}

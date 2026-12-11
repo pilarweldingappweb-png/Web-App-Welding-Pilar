@@ -15,6 +15,7 @@ export { PhStamp, PlazoBar } from "./PhStamp";
 export { RondaSteps, type PasoRonda } from "./RondaSteps";
 export { SegmentedTabs, type Opcion } from "./SegmentedTabs";
 export { SearchInput } from "./SearchInput";
+export { Campo } from "./Campo";
 export { NumberKeypad, PinDots } from "./NumberKeypad";
 export { SignaturePad, type SignaturePadHandle } from "./SignaturePad";
 export { FileUpload } from "./FileUpload";

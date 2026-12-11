@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Barcode } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +23,7 @@ function activo(pathname: string, href: string): boolean {
  * Barra de compu (§5.4): azul marino con el logo original, links y buscador de tubos.
  * El lector USB escribe en el buscador y manda Enter (§9 compu). Se acomoda en varias líneas si no entra.
  */
-export function TopNav({ pathnameFijo }: { pathnameFijo?: string }) {
+export function TopNav({ pathnameFijo, accion }: { pathnameFijo?: string; accion?: ReactNode }) {
   const actual = usePathname();
   const pathname = pathnameFijo ?? actual;
   const router = useRouter();
@@ -91,6 +91,7 @@ export function TopNav({ pathnameFijo }: { pathnameFijo?: string }) {
             Buscar
           </button>
         </form>
+        {accion}
       </div>
     </header>
   );

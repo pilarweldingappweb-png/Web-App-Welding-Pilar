@@ -37,8 +37,24 @@
 - **Contador del menú Avisos** a 14 px (el mínimo de §5.2), no más chico.
 - **Botón `peligro`**: variante extra de `Button`, solo para confirmar acciones destructivas en `ConfirmDialog` (§11).
 
-## Pendiente para la Fase 1
+## 2026-12-11 · Fase 1
 
-- Next 16 renombró `middleware` a **`proxy`** (`proxy.ts`): las redirecciones de §7 van ahí.
-- Revisar `cacheComponents` (activo por defecto en Next 16) antes de leer sesión y datos: con esa opción los datos son dinámicos por defecto y las lecturas de cookies tienen que ir dentro de `<Suspense>`.
+- **Proxy (Next 16)**: `proxy.ts` hace las redirecciones de §7 (sin sesión → `/login`, sin clave → `/clave`, empleado en ruta del dueño → `/`, usuario desactivado → cierra sesión). Cada Server Action vuelve a validar el rol. Si la base no contesta, el proxy no cierra la sesión.
+- **cacheComponents**: toda lectura de sesión o cookies va dentro de `<Suspense>` (layout, menú, páginas).
+- **Clave desbloqueada**: la clave es un bloqueo local (§8.6), así que el servidor se entera por una cookie de sesión `wp-desbloqueo` (vale el id del usuario) que pone el navegador al acertar la clave. La apertura de la app se detecta con `sessionStorage` (`wp-abierta`); los 10 minutos cuentan sin uso, en primer o segundo plano.
+- **5 intentos fallidos**: además de cerrar la sesión se borra la clave del dispositivo, así que después del mail se crea una nueva.
+- **Cerrar sesión**: botón "Menú" en el encabezado del Inicio (celu) y en la barra de compu, con Configuración (dueño) y Cerrar sesión, con confirmación.
+- **Rutas del dueño**: `/cobros`, `/configuracion`, `/tandas`, `/mapa`, `/recorrido`, `/tubos` (lista), `/tubos/[id]` (hoja de vida), `/tubos/nuevo`, `/clientes/nuevo` y `/clientes/[id]/factura`. El empleado usa Inicio, Escanear, `/tubos/[id]/accion`, visitas, remitos, camión, clientes (versión simple), cargar pago y avisos.
+- **Usuarios de prueba**: `duenio-prueba` y `empleado-prueba` (dominio ficticio, `app_metadata.prueba = true`), con contraseñas generadas en `.env.local`. No se usa el mail real de Rubén hasta la entrega. `limpiar-datos-prueba.sql` borra los marcados y todos los del dominio `@usuarios.weldingpilar.com.ar`.
+- **Usuarios**: desactivar = `profiles.activo = false` (la RLS corta los datos en el acto) + bloqueo en Supabase Auth (no puede volver a entrar ni renovar la sesión). Solo se administran empleados; el dueño no se edita desde ahí.
+- **Vistas del empleado**: `v_tubo_publico` suma `numero_grabado` (para buscar a mano) y `ph_vence` (para no entregar vencidos); `v_cliente_publico` suma `lat`/`lng` (sugerencia por cercanía) y los códigos de los tubos actuales. Ningún monto.
+- **`registrar_movimiento`** suma parámetros opcionales a los de §6: `p_notas` (motivo de baja), `p_ph_nueva` y `p_certificado_path` (vuelta de prueba) y `p_tanda`. Devuelve `{movimiento_id, estado, repetido}`. Errores como códigos (`requiere_confirmacion`, `ph_vencida`…) con el texto en `details`.
+- **La prueba vencida bloquea toda entrega** (también al mover de un cliente a otro o entregar un vacío), si `bloquear_entrega_ph_vencida` está activo.
+- **Retiro de un tubo que figura en otro cliente**: pide confirmación ("Figura en X, ¿lo retirás igual?").
+- **Pagos**: `pagos.idempotency_key` (no está en §6) para los reintentos de §11. Anular un pago rehace las aplicaciones de todo el cliente en orden de fecha. Las funciones de pagos ya quedan en la Fase 1 porque los tests de RLS las usan.
+- **Seed**: no trae facturas: el plan de pruebas las carga a mano (6.1, 6.2) y si vinieran cargadas chocaría con 6.4. Las capacidades de los gases son de ejemplo hasta tener las reales (§15).
+- **Recuperar contraseña del dueño por mail** (§8.10): queda para la Fase 7, con Configuración.
+
+## Pendiente
+
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

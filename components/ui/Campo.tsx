@@ -1,0 +1,66 @@
+"use client";
+
+import { useId, useState, type ComponentProps } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+type CampoProps = Omit<ComponentProps<"input">, "className"> & {
+  etiqueta: string;
+  /** Mensaje de error del campo (marca el borde en rojo y lo anuncia). */
+  error?: string;
+  /** Texto chico de ayuda debajo. */
+  ayuda?: string;
+  className?: string;
+};
+
+/** Campo de texto de 56 px con etiqueta visible arriba y error abajo (§5.4, §11). */
+export function Campo({ etiqueta, error, ayuda, className, type = "text", id, ...resto }: CampoProps) {
+  const idAuto = useId();
+  const idCampo = id ?? idAuto;
+  const idMensaje = `${idCampo}-mensaje`;
+  const esContrasena = type === "password";
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={idCampo} className="text-cuerpo font-bold">
+        {etiqueta}
+      </label>
+      <div className="relative">
+        <input
+          id={idCampo}
+          type={esContrasena && visible ? "text" : type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || ayuda ? idMensaje : undefined}
+          className={cn(
+            "h-14 w-full min-w-0 rounded-boton-m border-[1.5px] bg-tarjeta px-4 text-cuerpo-l text-tinta",
+            "placeholder:text-tinta-suave",
+            error ? "border-peligro" : "border-tinta",
+            esContrasena && "pr-28",
+          )}
+          {...resto}
+        />
+        {esContrasena && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-pressed={visible}
+            className="absolute top-1 right-1 bottom-1 flex items-center gap-1.5 rounded-boton-s px-3 text-boton-s font-bold text-tinta-media hover:bg-hover"
+          >
+            {visible ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+            {visible ? "Ocultar" : "Mostrar"}
+          </button>
+        )}
+      </div>
+      {error ? (
+        <p id={idMensaje} role="alert" className="text-secundario font-bold text-peligro-texto">
+          {error}
+        </p>
+      ) : ayuda ? (
+        <p id={idMensaje} className="text-secundario text-tinta-media">
+          {ayuda}
+        </p>
+      ) : null}
+    </div>
+  );
+}
