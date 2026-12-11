@@ -13,7 +13,7 @@ import { MapView } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { mensajeDeError } from "@/lib/errores";
-import { sugerirClientes } from "@/lib/geo";
+import { PILAR, sugerirClientes } from "@/lib/geo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { obtenerPosicion, type Posicion } from "@/lib/ubicacion";
 
@@ -36,7 +36,7 @@ type Props = {
 };
 
 const CLAVE_RECIENTES = "wp-clientes-recientes";
-const PILAR = { lat: -34.4587, lng: -58.9142 };
+
 
 function leerRecientes(): string[] {
   try {

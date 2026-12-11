@@ -10,12 +10,13 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { formatearDinero } from "@/lib/dinero";
-import { hoyAr } from "@/lib/fechas";
+import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { telefonoParaMostrar } from "@/lib/telefono";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import Link from "next/link";
+import { SumarAlRecorrido } from "../../avisos/SumarAlRecorrido";
 import { CondicionesAlquiler } from "./CondicionesAlquiler";
 import { CuentaCorriente } from "./CuentaCorriente";
 import { FiltroTubos } from "./FiltroTubos";
@@ -142,7 +143,7 @@ async function Contenido({
     );
   }
 
-  const [{ data: c }, { data: tubos }, { data: cfg }, { data: tarifa }] =
+  const [{ data: c }, { data: tubos }, { data: cfg }, { data: tarifa }, { data: pedidos }] =
     await Promise.all([
       supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
       supabase
@@ -166,6 +167,12 @@ async function Contenido({
         .order("vigente_desde", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from("pedidos")
+        .select("id, tipo, cantidad, nota, fecha, created_at, paradas(id, fecha, hecha)")
+        .eq("cliente_id", id)
+        .eq("hecho", false)
+        .order("created_at"),
     ]);
   if (!c) notFound();
   const periodo = cfg?.periodo_alquiler_dias ?? 30;
@@ -207,6 +214,25 @@ async function Contenido({
           Teléfono {telefonoParaMostrar(c.telefono_e164)}
         </p>
       )}
+
+      {(pedidos ?? []).map((p) => {
+        const enRecorrido = p.paradas.some((x) => x.fecha === hoy && !x.hecha);
+        const cuando = new Date(p.created_at);
+        return (
+          <div key={p.id} className="flex flex-col gap-1 rounded-tarjeta bg-alerta-bg px-4 py-3.5 text-alerta-texto">
+            <p className="text-cuerpo font-bold">
+              Pidió {p.tipo === "retiro" ? "retirar" : "llevar"} {p.cantidad === 1 ? "1 tubo" : `${p.cantidad} tubos`}{" "}
+              {p.fecha === hoy ? "hoy" : `el ${fechaCorta(cuando)}`}, {hora(cuando)}
+            </p>
+            {p.nota && <p className="text-secundario">{p.nota}</p>}
+            {enRecorrido ? (
+              <p className="text-secundario font-bold">Ya está en el recorrido de hoy.</p>
+            ) : (
+              <SumarAlRecorrido clienteId={c.id} pedidoId={p.id} texto="Sumar al recorrido de hoy" />
+            )}
+          </div>
+        );
+      })}
 
       <nav
         aria-label="Secciones del cliente"

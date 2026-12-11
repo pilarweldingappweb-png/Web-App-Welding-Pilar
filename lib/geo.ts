@@ -28,3 +28,6 @@ export function sugerirClientes<T extends { lat: number | null; lng: number | nu
     .sort((a, b) => a.distancia - b.distancia)
     .slice(0, 2);
 }
+
+/** Centro por defecto de los mapas: Pilar. */
+export const PILAR = { lat: -34.4587, lng: -58.9142 };
