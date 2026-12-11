@@ -48,3 +48,10 @@
 - Recuperar la contraseña del dueño por mail. Compu: buscador/lector USB que abre la ficha, tabla de tubos con ficha al costado, clientes en dos columnas con indicadores.
 - Tests: 56 de unidad, 63 de RLS y 57 e2e en verde.
 - Pruebas del plan que ya pasan: 9.1–9.4, 5.10 desde la pantalla; 9.5 queda para el pulido (Fase 8).
+
+## Fase 8 · Pulido y entrega (2026-12-17)
+
+- Keep-alive diario, copia de seguridad semanal con restauración documentada y manual del dueño con capturas.
+- Desbordes de 1440 a 320 px, letra grande, axe e Inicio sin scroll verificados; archivos privados probados contra la base.
+- Tests: 56 de unidad, 66 de RLS y 59 e2e en verde.
+- Pruebas del plan que ya pasan: 9.5, 9.11–9.15 (axe), 10.3–10.7. Quedan para la entrega: 10.8–10.15 (deploy, restauración real, datos y usuarios reales, capacitación).

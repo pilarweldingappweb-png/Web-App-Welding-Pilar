@@ -16,7 +16,8 @@
     "db:push": "node scripts/supabase.mjs db push --remote",
     "db:tipos": "node scripts/supabase.mjs --tipos",
     "db:usuarios": "node --env-file=.env.local scripts/usuarios-prueba.ts",
-    "db:seed": "node scripts/supabase.mjs db push --remote --include-seed"
+    "db:seed": "node scripts/supabase.mjs db push --remote --include-seed",
+    "manual:capturas": "playwright test --config playwright.manual.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -41,6 +42,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@serwist/turbopack": "^9.6.0",
     "@tailwindcss/turbopack": "4.3.3",

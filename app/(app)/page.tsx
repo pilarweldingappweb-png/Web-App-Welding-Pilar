@@ -39,7 +39,7 @@ function BotonEscanear() {
       </span>
       <span className="min-w-0">
         <span className="block text-h2 font-extrabold">Escanear un tubo</span>
-        <span className="block text-secundario opacity-90">Apuntá la cámara a la etiqueta</span>
+        <span className="block text-secundario">Apuntá la cámara a la etiqueta</span>
       </span>
     </Link>
   );
@@ -51,7 +51,7 @@ function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono
       <Link
         href={href}
         className={cn(
-          "flex min-h-13 items-center gap-3 px-4 py-2.5 hover:bg-hover",
+          "flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-hover",
           tono === "peligro" && "text-peligro-texto",
           tono === "alerta" && "text-alerta-texto",
         )}
@@ -117,7 +117,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   return (
     <>
       {/* Celu */}
-      <div className="flex flex-col gap-3.5 compu:hidden">
+      <div className="flex flex-col gap-3 compu:hidden">
         <EncabezadoCelu
           accion={
             <div className="flex shrink-0 items-center gap-2">

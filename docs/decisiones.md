@@ -87,6 +87,13 @@
 - **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
 - **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
 
+## 2026-12-17 · Fase 8
+
+- **Keep-alive**: `/api/salud` pide `Authorization: Bearer CRON_SECRET` (el cron de Vercel lo manda solo) y hace una consulta mínima. Cron diario en `vercel.json` a las 08:00 de Argentina.
+- **Copias**: GitHub Action semanal (lunes 03:00) con `pg_dump` de public, auth y storage, más los archivos de los buckets (`scripts/backup-storage.mjs`, que también restaura). Artefacto privado por 90 días. La ida y vuelta de archivos se probó; la restauración completa en otro proyecto (10.9) queda para hacer antes de entregar (`docs/backups.md`).
+- **Pulido**: tests de desbordes (1440, 1024, 390 y 320 px), letra grande a 390 px, axe sin problemas graves en las pantallas principales y el Inicio del dueño entra en 844 px. Se corrigió el contraste de la bajada del botón Escanear.
+- **Manual**: `docs/manual-dueno.md` con capturas a 390×844 que se regeneran con `pnpm manual:capturas`.
+
 ## 2026-12-16 · Fase 7
 
 - **Configuración** en una sola pantalla con secciones (en la compu, dos columnas): Tu negocio (nombre, teléfono y logo PNG o JPG en el bucket público `logos`; el remito usa ese logo si hay, si no el de la marca), Precios (alquiler y acarreo vigentes, precio nuevo con "Vale desde" y precios anteriores; la UI maneja solo los precios generales, como dice §6), Alquiler (días de un mes y meses sin cargo), Tipos de gas (agregar y ocultar; ocultar no cambia los tubos que ya lo tienen) y Avisos (umbrales y "No dejar entregar tubos con la prueba vencida"). Usuarios sigue en su pantalla.
