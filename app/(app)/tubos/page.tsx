@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SkeletonLista } from "@/components/ui/Skeleton";
+import { hoyAr } from "@/lib/fechas";
+import { supabaseServidor } from "@/lib/supabase/servidor";
+import { ListaTubos, type FilaTubo } from "./ListaTubos";
+
+export const metadata: Metadata = { title: "Tubos" };
+
+async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos">["searchParams"] }) {
+  const sp = await searchParams;
+  const supabase = await supabaseServidor();
+  const [{ data, error }, { data: cfg }] = await Promise.all([
+    supabase.from("tubos").select("id, codigo, numero_grabado, estado, desde, ph_vence, capacidad, tipos_gas(nombre), clientes(nombre)").order("codigo"),
+    supabase.from("negocio_config").select("aviso_ph_dias").maybeSingle(),
+  ]);
+  if (error) throw error;
+  const filas: FilaTubo[] = (data ?? []).map((t) => ({
+    id: t.id,
+    codigo: t.codigo,
+    numeroGrabado: t.numero_grabado,
+    estado: t.estado,
+    desde: t.desde,
+    phVence: t.ph_vence,
+    capacidad: t.capacidad,
+    gas: t.tipos_gas?.nombre ?? "",
+    cliente: t.clientes?.nombre ?? null,
+  }));
+  return (
+    <ListaTubos
+      tubos={filas}
+      hoy={hoyAr()}
+      avisoPhDias={cfg?.aviso_ph_dias ?? 60}
+      buscarInicial={typeof sp.buscar === "string" ? sp.buscar : ""}
+    />
+  );
+}
+
+export default function PaginaTubos({ searchParams }: PageProps<"/tubos">) {
+  return (
+    <>
+      <h1 className="text-display compu:text-h1-compu">Tubos</h1>
+      <Suspense fallback={<SkeletonLista filas={6} />}>
+        <Contenido searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
