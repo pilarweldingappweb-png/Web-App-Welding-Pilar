@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { Banknote, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BackLink } from "@/components/ui/LinkText";
@@ -14,7 +15,9 @@ import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { telefonoParaMostrar } from "@/lib/telefono";
 import { linkWhatsApp } from "@/lib/whatsapp";
+import Link from "next/link";
 import { CondicionesAlquiler } from "./CondicionesAlquiler";
+import { CuentaCorriente } from "./CuentaCorriente";
 import { FiltroTubos } from "./FiltroTubos";
 
 export const metadata: Metadata = { title: "Cliente" };
@@ -28,13 +31,34 @@ function iniciales(nombre: string): string {
     .join("");
 }
 
-function Acciones({ telefono, lat, lng, direccion }: { telefono: string | null; lat: number | null; lng: number | null; direccion: string | null }) {
-  const destino = lat != null && lng != null ? `${lat},${lng}` : direccion ? encodeURIComponent(direccion) : null;
-  const clase = "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border-[1.5px] border-borde bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
+function Acciones({
+  telefono,
+  lat,
+  lng,
+  direccion,
+}: {
+  telefono: string | null;
+  lat: number | null;
+  lng: number | null;
+  direccion: string | null;
+}) {
+  const destino =
+    lat != null && lng != null
+      ? `${lat},${lng}`
+      : direccion
+        ? encodeURIComponent(direccion)
+        : null;
+  const clase =
+    "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border-[1.5px] border-borde bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
   return (
     <div className="flex gap-2.5">
       {telefono && (
-        <a href={linkWhatsApp(telefono, "")} target="_blank" rel="noopener noreferrer" className={clase}>
+        <a
+          href={linkWhatsApp(telefono, "")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={clase}
+        >
           <MessageCircle aria-hidden className="size-6" />
           WhatsApp
         </a>
@@ -46,7 +70,12 @@ function Acciones({ telefono, lat, lng, direccion }: { telefono: string | null; 
         </a>
       )}
       {destino && (
-        <a href={`https://www.google.com/maps/dir/?api=1&destination=${destino}`} target="_blank" rel="noopener noreferrer" className={clase}>
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${destino}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={clase}
+        >
           <MapPin aria-hidden className="size-6" />
           Cómo llegar
         </a>
@@ -55,8 +84,16 @@ function Acciones({ telefono, lat, lng, direccion }: { telefono: string | null; 
   );
 }
 
-async function Contenido({ params }: { params: PageProps<"/clientes/[id]">["params"] }) {
-  const [{ id }, sesion] = await Promise.all([params, sesionActual()]);
+async function Contenido({
+  params,
+  searchParams,
+}: PageProps<"/clientes/[id]">) {
+  const [{ id }, sp, sesion] = await Promise.all([
+    params,
+    searchParams,
+    sesionActual(),
+  ]);
+  const verCuenta = sp.ver === "cuenta";
   if (!sesion) redirect("/login");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await supabaseServidor();
@@ -64,17 +101,40 @@ async function Contenido({ params }: { params: PageProps<"/clientes/[id]">["para
 
   // Empleado: versión simple con lo que muestra la vista pública (§9.11).
   if (sesion.rol !== "duenio") {
-    const { data: c } = await supabase.from("v_cliente_publico").select("*").eq("id", id).maybeSingle();
+    const { data: c } = await supabase
+      .from("v_cliente_publico")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
     if (!c?.nombre) notFound();
     return (
       <>
         <Encabezado nombre={c.nombre} detalle={c.direccion} />
-        <Acciones telefono={c.telefono_e164} lat={c.lat} lng={c.lng} direccion={c.direccion} />
-        <h2 className="text-h2">Tiene {c.tubos?.length === 1 ? "1 tubo" : `${c.tubos?.length ?? 0} tubos`}</h2>
+        <Acciones
+          telefono={c.telefono_e164}
+          lat={c.lat}
+          lng={c.lng}
+          direccion={c.direccion}
+        />
+        <ButtonLink
+          href={`/clientes/${id}/pago`}
+          tamanio="L"
+          ancho
+          icono={<Banknote aria-hidden />}
+        >
+          Cargar un pago
+        </ButtonLink>
+        <h2 className="text-h2">
+          Tiene{" "}
+          {c.tubos?.length === 1 ? "1 tubo" : `${c.tubos?.length ?? 0} tubos`}
+        </h2>
         {c.tubos && c.tubos.length > 0 && (
           <ListGroup>
             {c.tubos.map((codigo) => (
-              <ListRow key={codigo} titulo={<span className="codigo">{codigo}</span>} />
+              <ListRow
+                key={codigo}
+                titulo={<span className="codigo">{codigo}</span>}
+              />
             ))}
           </ListGroup>
         )}
@@ -82,70 +142,181 @@ async function Contenido({ params }: { params: PageProps<"/clientes/[id]">["para
     );
   }
 
-  const [{ data: c }, { data: tubos }, { data: cfg }, { data: tarifa }] = await Promise.all([
-    supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
-    supabase.from("tubos").select("id, codigo, capacidad, desde, tipos_gas(nombre), estadias(desde, hasta)").eq("cliente_id", id).eq("estado", "cliente").order("codigo"),
-    supabase.from("negocio_config").select("periodo_alquiler_dias, umbral_parado_dias").maybeSingle(),
-    supabase.from("tarifas").select("precio").eq("concepto", "alquiler_mes").is("gas_id", null).lte("vigente_desde", hoy).order("vigente_desde", { ascending: false }).limit(1).maybeSingle(),
-  ]);
+  const [{ data: c }, { data: tubos }, { data: cfg }, { data: tarifa }] =
+    await Promise.all([
+      supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
+      supabase
+        .from("tubos")
+        .select(
+          "id, codigo, capacidad, desde, tipos_gas(nombre), estadias(desde, hasta)",
+        )
+        .eq("cliente_id", id)
+        .eq("estado", "cliente")
+        .order("codigo"),
+      supabase
+        .from("negocio_config")
+        .select("periodo_alquiler_dias, umbral_parado_dias")
+        .maybeSingle(),
+      supabase
+        .from("tarifas")
+        .select("precio")
+        .eq("concepto", "alquiler_mes")
+        .is("gas_id", null)
+        .lte("vigente_desde", hoy)
+        .order("vigente_desde", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
   if (!c) notFound();
   const periodo = cfg?.periodo_alquiler_dias ?? 30;
   const umbral = cfg?.umbral_parado_dias ?? 60;
-  const precio = c.alquiler_mes_propio ?? (tarifa?.precio != null ? Number(tarifa.precio) : null);
+  const precio =
+    c.alquiler_mes_propio ??
+    (tarifa?.precio != null ? Number(tarifa.precio) : null);
   const filas = (tubos ?? []).map((t) => {
-    const desde = t.estadias.find((e) => e.hasta === null)?.desde ?? t.desde.slice(0, 10);
+    const desde =
+      t.estadias.find((e) => e.hasta === null)?.desde ?? t.desde.slice(0, 10);
     const dias = Math.max(0, diasEntreFechas(desde, hoy));
-    return { id: t.id, codigo: t.codigo, gas: t.tipos_gas?.nombre ?? "", capacidad: t.capacidad, desde, dias, enPeriodo: dias % periodo };
+    return {
+      id: t.id,
+      codigo: t.codigo,
+      gas: t.tipos_gas?.nombre ?? "",
+      capacidad: t.capacidad,
+      desde,
+      dias,
+      enPeriodo: dias % periodo,
+    };
   });
 
   return (
     <>
-      <Encabezado nombre={c.nombre} detalle={[c.razon_social, c.direccion].filter(Boolean).join(" · ") || null} />
-      <Acciones telefono={c.telefono_e164} lat={c.lat} lng={c.lng} direccion={c.direccion} />
-      {c.telefono_e164 && <p className="text-secundario text-tinta-media">Teléfono {telefonoParaMostrar(c.telefono_e164)}</p>}
+      <Encabezado
+        nombre={c.nombre}
+        detalle={
+          [c.razon_social, c.direccion].filter(Boolean).join(" · ") || null
+        }
+      />
+      <Acciones
+        telefono={c.telefono_e164}
+        lat={c.lat}
+        lng={c.lng}
+        direccion={c.direccion}
+      />
+      {c.telefono_e164 && (
+        <p className="text-secundario text-tinta-media">
+          Teléfono {telefonoParaMostrar(c.telefono_e164)}
+        </p>
+      )}
 
-      <section className="flex flex-col gap-3" aria-labelledby="tubos-cliente">
-        <h2 id="tubos-cliente" className="text-h2">
-          Tiene {filas.length === 1 ? "1 tubo" : `${filas.length} tubos`}
-        </h2>
-        <CondicionesAlquiler
-          cliente={{ id: c.id, paga: c.paga_alquiler, propio: c.alquiler_mes_propio }}
-          texto={c.paga_alquiler ? `Paga alquiler · ${precio != null ? formatearDinero(precio) : "precio sin cargar"} cada ${periodo} días cumplidos` : "No paga alquiler · solo acarreo"}
+      <nav
+        aria-label="Secciones del cliente"
+        className="grid grid-cols-2 gap-1 rounded-boton-m bg-hover p-1"
+      >
+        {(
+          [
+            ["Tubos", `/clientes/${c.id}`, !verCuenta],
+            ["Cuenta corriente", `/clientes/${c.id}?ver=cuenta`, verCuenta],
+          ] as const
+        ).map(([texto, href, activo]) => (
+          <Link
+            key={texto}
+            href={href}
+            replace
+            aria-current={activo ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 items-center justify-center rounded-boton-s px-3 text-boton-s font-bold",
+              activo ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
+            )}
+          >
+            {texto}
+          </Link>
+        ))}
+      </nav>
+
+      {verCuenta ? (
+        <CuentaCorriente
+          supabase={supabase}
+          cliente={{ id: c.id, nombre: c.nombre, telefono: c.telefono_e164 }}
         />
-        {filas.length === 0 ? (
-          <EmptyState titulo="No tiene tubos tuyos ahora" />
-        ) : c.paga_alquiler ? (
-          <FiltroTubos
-            tubos={filas.map((f) => ({ id: f.id, codigo: f.codigo, detalle: `${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`, desde: f.desde, porCumplirse: periodo - f.enPeriodo <= 7 }))}
-            periodo={periodo}
-            hoy={hoy}
+      ) : (
+        <section
+          className="flex flex-col gap-3"
+          aria-labelledby="tubos-cliente"
+        >
+          <h2 id="tubos-cliente" className="text-h2">
+            Tiene {filas.length === 1 ? "1 tubo" : `${filas.length} tubos`}
+          </h2>
+          <CondicionesAlquiler
+            cliente={{
+              id: c.id,
+              paga: c.paga_alquiler,
+              propio: c.alquiler_mes_propio,
+            }}
+            texto={
+              c.paga_alquiler
+                ? `Paga alquiler · ${precio != null ? formatearDinero(precio) : "precio sin cargar"} cada ${periodo} días cumplidos`
+                : "No paga alquiler · solo acarreo"
+            }
           />
-        ) : (
-          <ListGroup>
-            {filas.map((f) => (
-              <ListRow
-                key={f.id}
-                href={`/tubos/${f.id}`}
-                titulo={<span className="codigo">{f.codigo}</span>}
-                bajada={`${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`}
-                extra={
-                  <span className={cn("text-cuerpo font-bold", f.dias >= umbral ? "text-peligro-texto" : "text-tinta-media")}>
-                    {f.dias === 0 ? "Desde hoy" : `Hace ${f.dias} ${f.dias === 1 ? "día" : "días"}`}
-                  </span>
-                }
-              />
-            ))}
-          </ListGroup>
-        )}
-      </section>
+          {filas.length === 0 ? (
+            <EmptyState titulo="No tiene tubos tuyos ahora" />
+          ) : c.paga_alquiler ? (
+            <FiltroTubos
+              tubos={filas.map((f) => ({
+                id: f.id,
+                codigo: f.codigo,
+                detalle: `${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`,
+                desde: f.desde,
+                porCumplirse: periodo - f.enPeriodo <= 7,
+              }))}
+              periodo={periodo}
+              hoy={hoy}
+            />
+          ) : (
+            <ListGroup>
+              {filas.map((f) => (
+                <ListRow
+                  key={f.id}
+                  href={`/tubos/${f.id}`}
+                  titulo={<span className="codigo">{f.codigo}</span>}
+                  bajada={`${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`}
+                  extra={
+                    <span
+                      className={cn(
+                        "text-cuerpo font-bold",
+                        f.dias >= umbral
+                          ? "text-peligro-texto"
+                          : "text-tinta-media",
+                      )}
+                    >
+                      {f.dias === 0
+                        ? "Desde hoy"
+                        : `Hace ${f.dias} ${f.dias === 1 ? "día" : "días"}`}
+                    </span>
+                  }
+                />
+              ))}
+            </ListGroup>
+          )}
+        </section>
+      )}
     </>
   );
 }
 
-function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | null }) {
+function Encabezado({
+  nombre,
+  detalle,
+}: {
+  nombre: string;
+  detalle: string | null;
+}) {
   return (
     <div className="flex items-center gap-4">
-      <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-marca-oscuro text-h2 text-blanco">
+      <span
+        aria-hidden
+        className="flex size-16 shrink-0 items-center justify-center rounded-full bg-marca-oscuro text-h2 text-blanco"
+      >
         {iniciales(nombre)}
       </span>
       <div className="min-w-0">
@@ -156,7 +327,10 @@ function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | nul
   );
 }
 
-export default function PaginaCliente({ params }: PageProps<"/clientes/[id]">) {
+export default function PaginaCliente({
+  params,
+  searchParams,
+}: PageProps<"/clientes/[id]">) {
   return (
     <>
       <BackLink href="/clientes" texto="Clientes" />
@@ -168,9 +342,8 @@ export default function PaginaCliente({ params }: PageProps<"/clientes/[id]">) {
           </Card>
         }
       >
-        <Contenido params={params} />
+        <Contenido params={params} searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
-
