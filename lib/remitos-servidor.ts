@@ -4,8 +4,17 @@ import { supabaseAdmin } from "./supabase/admin";
 
 const TOKEN = /^[A-Za-z0-9_-]{32}$/;
 
-/** Logo para fondo claro (§8.7.4). Se pide al propio sitio: los archivos de public no viajan con las funciones. */
+/**
+ * Logo del remito (§8.7.4): el que subió el dueño en Configuración o, si no hay, el de la marca
+ * (se pide al propio sitio: los archivos de public no viajan con las funciones).
+ */
 async function logo(origen: string): Promise<Uint8Array> {
+  const admin = supabaseAdmin();
+  const { data: cfg } = await admin.from("negocio_config").select("logo_path").eq("id", 1).maybeSingle();
+  if (cfg?.logo_path) {
+    const { data } = await admin.storage.from("logos").download(cfg.logo_path);
+    if (data) return new Uint8Array(await data.arrayBuffer());
+  }
   const r = await fetch(new URL("/marca/logo-welding-pilar-fondo-claro.png", origen));
   if (!r.ok) throw new Error("No se pudo leer el logo");
   return new Uint8Array(await r.arrayBuffer());

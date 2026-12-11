@@ -1,10 +1,36 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Users } from "lucide-react";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { SkeletonLista } from "@/components/ui/Skeleton";
+import { hoyAr } from "@/lib/fechas";
+import { supabaseServidor } from "@/lib/supabase/servidor";
+import { SeccionAlquiler, SeccionAvisos, SeccionGases, SeccionNegocio, SeccionPrecios } from "./Secciones";
 
 export const metadata: Metadata = { title: "Configuración" };
 
-/** Configuración del dueño (§9.19). Negocio, precios, alquiler y avisos se suman en la Fase 7. */
+async function Contenido() {
+  const supabase = await supabaseServidor();
+  const [{ data: cfg, error }, { data: tarifas }, { data: gases }] = await Promise.all([
+    supabase.from("negocio_config").select("*").eq("id", 1).single(),
+    supabase.from("tarifas").select("id, concepto, precio, vigente_desde").is("gas_id", null).is("capacidad", null).order("vigente_desde", { ascending: false }),
+    supabase.from("tipos_gas").select("id, nombre, activo").order("nombre"),
+  ]);
+  if (error) throw error;
+  const logoUrl = cfg.logo_path ? supabase.storage.from("logos").getPublicUrl(cfg.logo_path).data.publicUrl : null;
+  const precios = (tarifas ?? []).map((t) => ({ id: t.id, concepto: t.concepto as "alquiler_mes" | "acarreo", precio: Number(t.precio), desde: t.vigente_desde }));
+  return (
+    <>
+      <SeccionNegocio nombre={cfg.nombre} telefono={cfg.telefono ?? ""} logoUrl={logoUrl} />
+      <SeccionPrecios precios={precios} hoy={hoyAr()} />
+      <SeccionAlquiler periodo={cfg.periodo_alquiler_dias} sinCargo={cfg.periodos_sin_cargo} />
+      <SeccionGases gases={gases ?? []} />
+      <SeccionAvisos avisoPh={cfg.aviso_ph_dias} parado={cfg.umbral_parado_dias} sinMovimiento={cfg.umbral_sin_movimiento_dias} bloquearPh={cfg.bloquear_entrega_ph_vencida} />
+    </>
+  );
+}
+
+/** Configuración del dueño (§9.19). */
 export default function PaginaConfiguracion() {
   return (
     <>
@@ -18,6 +44,11 @@ export default function PaginaConfiguracion() {
           bajada="Crear al empleado, cambiarle la contraseña o desactivarlo"
         />
       </ListGroup>
+      <Suspense fallback={<SkeletonLista filas={5} />}>
+        <div className="grid gap-4 compu:grid-cols-2 compu:items-start">
+          <Contenido />
+        </div>
+      </Suspense>
     </>
   );
 }

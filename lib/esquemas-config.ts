@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { leerMonto } from "./esquemas-cuenta";
+
+const entero = (min: number, max: number, mensaje: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d+$/, mensaje)
+    .refine((v) => Number(v) >= min && Number(v) <= max, mensaje);
+
+/** Datos del negocio (§9.19). */
+export const esquemaNegocio = z.object({
+  nombre: z.string().trim().min(2, "Poné el nombre del negocio.").max(80, "El nombre es demasiado largo."),
+  telefono: z.string().trim().max(30, "Revisá el teléfono."),
+});
+export type DatosNegocio = z.infer<typeof esquemaNegocio>;
+
+/** Alquiler: cada cuántos días se cumple un mes y cuántos meses van sin cargo. */
+export const esquemaAlquiler = z.object({
+  periodo: entero(1, 365, "Poné los días, de 1 a 365."),
+  sinCargo: entero(0, 24, "Poné cuántos meses, de 0 a 24."),
+});
+export type DatosAlquiler = z.infer<typeof esquemaAlquiler>;
+
+/** Precio nuevo con su fecha de vigencia (prueba 5.10). */
+export const esquemaPrecio = z.object({
+  concepto: z.enum(["alquiler_mes", "acarreo"]),
+  precio: z.string().trim().min(1, "Poné el precio.").refine((v) => leerMonto(v) !== null, "Poné un precio mayor a cero, por ejemplo 22.680."),
+  desde: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Poné desde cuándo vale."),
+});
+export type DatosPrecio = z.infer<typeof esquemaPrecio>;
+
+/** Umbrales de avisos (§8.4). */
+export const esquemaUmbrales = z.object({
+  avisoPh: entero(0, 365, "Poné los días, de 0 a 365."),
+  parado: entero(1, 365, "Poné los días, de 1 a 365."),
+  sinMovimiento: entero(1, 730, "Poné los días, de 1 a 730."),
+  bloquearPh: z.boolean(),
+});
+export type DatosUmbrales = z.infer<typeof esquemaUmbrales>;
+
+export const esquemaGas = z.object({
+  nombre: z.string().trim().min(2, "Poné el nombre del gas.").max(40, "El nombre es demasiado largo."),
+});
+
+export const TEXTO_CONCEPTO = { alquiler_mes: "Mes de alquiler", acarreo: "Acarreo" } as const;

@@ -87,7 +87,9 @@ export async function generarPdfRemito(
     negrita: await pdf.embedFont(StandardFonts.HelveticaBold),
     mono: await pdf.embedFont(StandardFonts.CourierBold),
   };
-  const logo = await pdf.embedPng(logoPng);
+  // El logo propio puede ser PNG o JPG (§9.19); el de la marca es PNG.
+  const esJpg = logoPng[0] === 0xff && logoPng[1] === 0xd8;
+  const logo = esJpg ? await pdf.embedJpg(logoPng) : await pdf.embedPng(logoPng);
   const firma = firmaPng ? await pdf.embedPng(firmaPng) : null;
   const fecha = new Date(datos.fecha);
 

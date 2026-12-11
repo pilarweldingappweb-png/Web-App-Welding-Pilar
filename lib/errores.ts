@@ -22,6 +22,7 @@ const FRASES: Record<string, string> = {
   fecha_invalida: "Revisá la fecha.",
   no_existe: "No encontramos lo que buscabas. Volvé atrás y probá de nuevo.",
   telefono_invalido: "Ese número no parece un teléfono. Escribilo con el código de área.",
+  formato_invalido: "El logo tiene que ser una imagen PNG o JPG.",
   // Acceso
   sesion_vencida: "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario.",
   credenciales: "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo.",
