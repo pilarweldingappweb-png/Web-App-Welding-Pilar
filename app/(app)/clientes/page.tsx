@@ -7,7 +7,8 @@ import { ListaClientes, type FilaCliente } from "./ListaClientes";
 
 export const metadata: Metadata = { title: "Clientes" };
 
-async function Contenido() {
+async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes">["searchParams"] }) {
+  const paraPago = (await searchParams).para === "pago";
   const sesion = await sesionActual();
   if (!sesion) redirect("/login");
   const supabase = await supabaseServidor();
@@ -27,15 +28,15 @@ async function Contenido() {
     if (error) throw error;
     filas = (data ?? []).flatMap((c) => (c.id && c.nombre ? [{ id: c.id, nombre: c.nombre, direccion: c.direccion, tubos: c.tubos?.length ?? 0, pagaAlquiler: null }] : []));
   }
-  return <ListaClientes clientes={filas} esDuenio={esDuenio} />;
+  return <ListaClientes clientes={filas} esDuenio={esDuenio} paraPago={paraPago} />;
 }
 
-export default function PaginaClientes() {
+export default function PaginaClientes({ searchParams }: PageProps<"/clientes">) {
   return (
     <>
       <h1 className="text-display compu:text-h1-compu">Clientes</h1>
       <Suspense fallback={<SkeletonLista filas={6} />}>
-        <Contenido />
+        <Contenido searchParams={searchParams} />
       </Suspense>
     </>
   );

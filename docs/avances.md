@@ -34,3 +34,10 @@
 - Cuenta corriente en la ficha del cliente con saldo después de cada movimiento y borrar pago con motivo; Cobros con Te deben y Pagos a confirmar.
 - Tests: 50 de unidad, 57 de RLS (FIFO F1/F2, factura elegida, a confirmar, rechazo) y 46 e2e en verde.
 - Pruebas del plan que ya pasan: 6.1–6.12 y 6.14 (6.13 y 6.15 en la Fase 6).
+
+## Fase 6 · Avisos e inicio (2026-12-15)
+
+- Avisos calculados en la base (por rol) con contador en el menú; inicio del dueño (celu y compu) y del empleado.
+- Recorrido del día con mapa, orden, Google Maps y pedidos por teléfono; mapa de clientes con tarjeta y "Sin ubicación".
+- Tests: 56 de unidad, 63 de RLS y 52 e2e en verde (uno de acceso es lento bajo carga y pasa solo).
+- Pruebas del plan que ya pasan: 6.13, 6.15, 7.1, 8.1–8.16.

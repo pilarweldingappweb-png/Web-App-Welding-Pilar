@@ -1,15 +1,123 @@
-import { Suspense } from "react";
-import { Wrench } from "lucide-react";
+import type { Metadata } from "next";
+import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { formatInTimeZone } from "date-fns-tz";
+import { Banknote, ChevronRight, Clock, PackageOpen, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
+import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
 import { MenuSesion } from "@/components/layout/MenuSesion";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
+import { StatTile } from "@/components/ui/StatTile";
+import { leerAvisos, textoAviso, TONO_AVISO } from "@/lib/avisos";
+import { cn } from "@/lib/cn";
+import { formatearDinero } from "@/lib/dinero";
+import { fechaLarga, hora, ZONA_AR } from "@/lib/fechas";
+import { TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
+import { sesionActual, supabaseServidor, type Sesion } from "@/lib/supabase/servidor";
 
-/** Inicio provisorio. El Inicio real (dueño y empleado) se arma en la Fase 6. */
-export default function Inicio() {
+export const metadata: Metadata = { title: "Hoy" };
+
+function saludo(ahora: Date): string {
+  const h = Number(formatInTimeZone(ahora, ZONA_AR, "H"));
+  return h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
+}
+
+/** Botón grande "Escanear un tubo" (§9.2): tarjeta naranja con ícono blanco en cuadrado de 58 px. */
+function BotonEscanear() {
+  return (
+    <Link
+      href="/escanear"
+      className="flex items-center gap-4 rounded-tarjeta bg-accion p-4.5 text-blanco transition-transform hover:bg-accion-hover active:translate-y-0.5"
+    >
+      <span className="flex size-14.5 shrink-0 items-center justify-center rounded-boton-m bg-blanco/20">
+        <ScanLine aria-hidden className="size-8" strokeWidth={2.4} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-h2 font-extrabold">Escanear un tubo</span>
+        <span className="block text-secundario opacity-90">Apuntá la cámara a la etiqueta</span>
+      </span>
+    </Link>
+  );
+}
+
+function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono: ReactNode; titulo: string; tono?: "neutro" | "peligro" | "alerta" }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className={cn(
+          "flex min-h-13 items-center gap-3 px-4 py-2.5 hover:bg-hover",
+          tono === "peligro" && "text-peligro-texto",
+          tono === "alerta" && "text-alerta-texto",
+        )}
+      >
+        <span aria-hidden className="shrink-0 [&_svg]:size-6">
+          {icono}
+        </span>
+        <span className="min-w-0 flex-1 text-cuerpo font-bold">{titulo}</span>
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-tinta-suave" />
+      </Link>
+    </li>
+  );
+}
+
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+async function InicioDuenio({ sesion }: { sesion: Sesion }) {
+  const supabase = await supabaseServidor();
+  const [{ data: tubos }, { data: paradas }, { data: pedidos }, { data: avisos }, { data: saldos }, { data: movs }] = await Promise.all([
+    supabase.from("tubos").select("estado").neq("estado", "baja"),
+    supabase.from("paradas").select("id, hecha, orden, cliente_id, destino, clientes(nombre)").eq("fecha", formatInTimeZone(new Date(), ZONA_AR, "yyyy-MM-dd")).order("orden"),
+    supabase.from("pedidos").select("id, cliente_id, cantidad, clientes(nombre)").eq("tipo", "retiro").eq("hecho", false),
+    supabase.from("v_avisos").select("*"),
+    supabase.from("v_cliente_saldo").select("saldo").gt("saldo", 0),
+    supabase.from("movimientos").select("id, tipo, ocurrido_en, tubos(codigo), clientes(nombre)").order("ocurrido_en", { ascending: false }).limit(8),
+  ]);
+  const cuenta = (e: string) => (tubos ?? []).filter((t) => t.estado === e).length;
+  const pendientes = (paradas ?? []).filter((p) => !p.hecha);
+  const lista = leerAvisos(avisos ?? []);
+  const phPorVencer = lista.filter((a) => a.tipo === "ph_por_vencer" || a.tipo === "ph_vencida").length;
+  const parados = lista.filter((a) => a.tipo === "parado").length;
+  const teDeben = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
+  const ahora = new Date();
+
+  const paraHoy = (
+    <section aria-labelledby="para-hoy" className="flex flex-col gap-2">
+      <h2 id="para-hoy" className="text-h2">
+        Para hoy
+      </h2>
+      <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+        <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
+        {(pedidos ?? []).slice(0, 2).map((p) => (
+          <FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />
+        ))}
+        {phPorVencer > 0 && <FilaHoy href="/avisos" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por vencer o vencidas`} />}
+        {parados > 0 && <FilaHoy href="/avisos" icono={<Clock />} tono="alerta" titulo={`${plural(parados, "tubo parado", "tubos parados")}`} />}
+        <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono={teDeben > 0 ? "peligro" : "neutro"} titulo={teDeben > 0 ? `Te deben ${formatearDinero(teDeben)}` : "Nadie te debe"} />
+      </ul>
+    </section>
+  );
+
+  const total = (tubos ?? []).length;
+  const tiles = (compu: boolean) => (
+    <div className={cn("grid gap-2.5", compu ? "grid-cols-5" : "grid-cols-4")}>
+      <StatTile oscuro cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} />
+      <StatTile cifra={cuenta("galpon_lleno")} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} />
+      <StatTile cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} />
+      <StatTile cifra={cuenta("recarga") + cuenta("prueba")} etiqueta="En recarga" orden={compu ? "arriba" : "abajo"} />
+      {compu && <StatTile cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
+    </div>
+  );
+
   return (
     <>
-      <div className="compu:hidden">
+      {/* Celu */}
+      <div className="flex flex-col gap-3.5 compu:hidden">
         <EncabezadoCelu
           accion={
             <div className="flex shrink-0 items-center gap-2">
@@ -20,13 +128,208 @@ export default function Inicio() {
             </div>
           }
         />
+        <div>
+          <p className="text-secundario text-tinta-media">{fechaLarga(ahora)}</p>
+          <h1 className="text-h1-compu font-extrabold">
+            {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
+          </h1>
+        </div>
+        <BotonEscanear />
+        {paraHoy}
+        <section aria-labelledby="tus-tubos" className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="tus-tubos" className="text-h2">
+              Tus tubos: {total}
+            </h2>
+            <Link href="/camion" className="inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4">
+              <Truck aria-hidden className="size-5" />
+              Mi camión
+            </Link>
+          </div>
+          {tiles(false)}
+        </section>
       </div>
-      <h1 className="text-display compu:text-h1-compu">Welding Pilar</h1>
-      <EmptyState
-        icono={<Wrench />}
-        titulo="La app se está armando"
-        bajada="Pronto vas a poder escanear tubos, entregar y cobrar desde acá."
-      />
+
+      {/* Compu */}
+      <div className="hidden flex-col gap-6 compu:flex">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-h1-compu">
+              {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
+            </h1>
+            <p className="text-cuerpo-l text-tinta-media">así están tus tubos hoy · {fechaLarga(ahora)}</p>
+          </div>
+          <ButtonLink href="/escanear" tamanio="L" icono={<ScanLine aria-hidden />}>
+            Registrar un movimiento
+          </ButtonLink>
+        </div>
+        {tiles(true)}
+        <DosColumnas
+          principal={
+            <>
+              <section aria-labelledby="para-atender" className="flex flex-col gap-3">
+                <h2 id="para-atender" className="text-h2">
+                  Para atender
+                </h2>
+                {lista.length === 0 ? (
+                  <AlertRow tono="ok" titulo="Todo en orden" />
+                ) : (
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-3">
+                    {lista.slice(0, 6).map((a, i) => {
+                      const t = textoAviso(a, formatearDinero);
+                      return <AlertRow key={i} tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} href="/avisos" />;
+                    })}
+                  </div>
+                )}
+              </section>
+              <section aria-labelledby="ultimos" className="flex flex-col gap-3">
+                <h2 id="ultimos" className="text-h2">
+                  Últimos movimientos
+                </h2>
+                <div className="overflow-x-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+                  <table className="w-full text-left text-cuerpo">
+                    <thead className="text-secundario text-tinta-media">
+                      <tr>
+                        <th className="px-4 py-3 font-bold">Hora</th>
+                        <th className="px-4 py-3 font-bold">Tubo</th>
+                        <th className="px-4 py-3 font-bold">Qué pasó</th>
+                        <th className="px-4 py-3 font-bold">Cliente</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-divisor">
+                      {(movs ?? []).map((m) => (
+                        <tr key={m.id}>
+                          <td className="cifra px-4 py-3 whitespace-nowrap">
+                            {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
+                          </td>
+                          <td className="codigo px-4 py-3 font-bold">{m.tubos?.codigo}</td>
+                          <td className="px-4 py-3">{TEXTO_MOVIMIENTO[m.tipo]}</td>
+                          <td className="px-4 py-3">{m.clientes?.nombre ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          }
+          costado={
+            <>
+              {paraHoy}
+              <section aria-labelledby="recorrido-hoy" className="flex flex-col gap-2">
+                <h2 id="recorrido-hoy" className="text-h2">
+                  Recorrido de hoy
+                </h2>
+                {(paradas ?? []).length === 0 ? (
+                  <p className="text-cuerpo text-tinta-media">Sin paradas todavía.</p>
+                ) : (
+                  <ol className="flex flex-col gap-1.5">
+                    {(paradas ?? []).map((p, i) => (
+                      <li key={p.id} className={cn("flex gap-2 text-cuerpo", p.hecha && "text-tinta-suave line-through")}>
+                        <span className="cifra font-bold">{i + 1}.</span>
+                        {p.clientes?.nombre ?? p.destino}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <Link href="/recorrido" className="text-cuerpo font-bold underline underline-offset-4">
+                  Ver el recorrido
+                </Link>
+              </section>
+            </>
+          }
+        />
+      </div>
     </>
+  );
+}
+
+async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
+  const supabase = await supabaseServidor();
+  const hoy = formatInTimeZone(new Date(), ZONA_AR, "yyyy-MM-dd");
+  const { data: paradas } = await supabase.from("paradas").select("id, hecha, cliente_id, destino").eq("fecha", hoy).order("orden");
+  const ids = (paradas ?? []).flatMap((p) => (p.cliente_id ? [p.cliente_id] : []));
+  const { data: clientes } = ids.length ? await supabase.from("v_cliente_publico").select("id, nombre, direccion").in("id", ids) : { data: [] };
+  const porId = new Map((clientes ?? []).map((c) => [c.id, c]));
+  const ahora = new Date();
+  return (
+    <>
+      <EncabezadoCelu
+        accion={
+          <div className="flex shrink-0 items-center gap-2">
+            <BotonLetraGrande />
+            <Suspense fallback={null}>
+              <MenuSesion />
+            </Suspense>
+          </div>
+        }
+      />
+      <div>
+        <p className="text-secundario text-tinta-media">{fechaLarga(ahora)}</p>
+        <h1 className="text-h1-compu font-extrabold">
+          {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
+        </h1>
+      </div>
+      <BotonEscanear />
+      <section aria-labelledby="entregas-hoy" className="flex flex-col gap-2">
+        <h2 id="entregas-hoy" className="text-h2">
+          Tus entregas de hoy
+        </h2>
+        {(paradas ?? []).length === 0 ? (
+          <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." />
+        ) : (
+          <ol className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+            {(paradas ?? []).map((p, i) => {
+              const c = p.cliente_id ? porId.get(p.cliente_id) : null;
+              const contenido = (
+                <>
+                  <span className="cifra flex size-9 shrink-0 items-center justify-center rounded-full bg-tinta text-cuerpo font-bold text-tarjeta">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-cuerpo-l font-bold", p.hecha && "line-through")}>{c?.nombre ?? p.destino}</span>
+                    {c?.direccion && <span className="block text-secundario text-tinta-media">{c.direccion}</span>}
+                  </span>
+                  {p.hecha && <span className="text-secundario font-bold text-ok-texto">Hecha</span>}
+                </>
+              );
+              return (
+                <li key={p.id} className={cn(p.hecha && "opacity-70")}>
+                  {p.cliente_id ? (
+                    <Link href={`/clientes/${p.cliente_id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-hover">
+                      {contenido}
+                    </Link>
+                  ) : (
+                    <div className="flex min-h-16 items-center gap-3 px-4 py-3">{contenido}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+      <ButtonLink href="/clientes?para=pago" variante="outline" tamanio="L" ancho icono={<Banknote aria-hidden />}>
+        Cargar un pago
+      </ButtonLink>
+    </>
+  );
+}
+
+async function Contenido() {
+  const sesion = await sesionActual();
+  if (!sesion) redirect("/login");
+  return sesion.rol === "duenio" ? <InicioDuenio sesion={sesion} /> : <InicioEmpleado sesion={sesion} />;
+}
+
+export default function Inicio() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24 w-full" />
+          <SkeletonLista filas={4} />
+        </div>
+      }
+    >
+      <Contenido />
+    </Suspense>
   );
 }

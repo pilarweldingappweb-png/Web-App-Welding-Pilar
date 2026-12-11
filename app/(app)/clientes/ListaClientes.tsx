@@ -16,13 +16,14 @@ function plano(texto: string): string {
 }
 
 /** Lista de clientes con buscador (pruebas 5.1 y 5.2). */
-export function ListaClientes({ clientes, esDuenio }: { clientes: FilaCliente[]; esDuenio: boolean }) {
+export function ListaClientes({ clientes, esDuenio, paraPago = false }: { clientes: FilaCliente[]; esDuenio: boolean; paraPago?: boolean }) {
   const [buscar, setBuscar] = useState("");
   const t = plano(buscar.trim());
   const filtrados = t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes;
   return (
     <div className="flex flex-col gap-4">
-      {esDuenio && (
+      {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
+      {esDuenio && !paraPago && (
         <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" icono={<Plus aria-hidden />} className="self-start">
           Cliente nuevo
         </ButtonLink>
@@ -35,7 +36,7 @@ export function ListaClientes({ clientes, esDuenio }: { clientes: FilaCliente[];
           {filtrados.map((c) => (
             <ListRow
               key={c.id}
-              href={`/clientes/${c.id}`}
+              href={paraPago ? `/clientes/${c.id}/pago` : `/clientes/${c.id}`}
               icono={<Store />}
               titulo={c.nombre}
               bajada={`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}

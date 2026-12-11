@@ -87,6 +87,19 @@
 - **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
 - **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
 
+## 2026-12-15 · Fase 6
+
+- **Avisos**: `avisos()` (security definer, filtra por rol) y la vista `v_avisos` encima. El empleado solo ve las pruebas vencidas. Se calculan al pedirlos, sin cron. Orden de urgencia: prueba vencida, deuda vencida, pagos a confirmar, faltantes del camión, tandas que no volvieron, prueba por vencer, parados y "¿Dónde está este tubo?".
+- **Faltante del camión**: se avisa mientras el tubo no se haya vuelto a mover después del cierre (columna nueva `jornadas_camion.cerrada_en`, la pone un trigger). Así desaparece solo cuando aparece (8.8).
+- **Tanda incompleta**: tanda abierta con tubos sin volver y vuelta estimada vencida. Las tandas se cierran solas al volver todos, así que "cerrada con faltantes" no se da.
+- **Contador del menú**: se cuenta del lado del navegador en cada cambio de pantalla, para que coincida con Avisos (8.7).
+- **Menú del empleado**: el Mapa es del dueño (decisión de la Fase 1). En su lugar el empleado tiene "Camión".
+- **Recorrido**: paradas del día en `paradas`; `sumar_parada` no repite un cliente con parada pendiente y la suma al final; `ordenar_paradas` guarda el orden. Para reordenar se usan botones grandes Subir/Bajar en lugar de arrastrar: con una mano y al sol es más seguro. "Agregar parada" anota un pedido (retirar vacíos o llevar llenos, cantidad y nota) y lo suma. Entregar o retirar en ese cliente marca la parada hecha y cumple el pedido de ese tipo (trigger en `movimientos`). "Arrancar con Google Maps" usa la última parada pendiente como destino y las demás como waypoints (coordenadas, o la dirección si no tiene ubicación).
+- **Pedidos en la ficha**: tarjeta amarilla "Pidió retirar N tubos hoy, HH:MM" con "Sumar al recorrido de hoy" o "Ya está en el recorrido de hoy".
+- **Inicio del dueño**: "Para hoy" con el recorrido, hasta dos retiros pedidos, pruebas por vencer o vencidas, tubos parados y "Te deben" (suma de saldos positivos, igual que Cobros › Te deben). "En recarga" suma recarga y prueba hidráulica. En la compu: saludo, "Registrar un movimiento", 5 indicadores (con Te deben), "Para atender", "Últimos movimientos" y el recorrido al costado.
+- **Inicio del empleado**: Escanear, "Tus entregas de hoy" (las paradas, tachadas cuando están hechas) y "Cargar un pago", que pide elegir el cliente.
+- **Mapa**: un punto por cliente con tubos (círculo sin alquiler, cuadrado paga alquiler, rombo prueba por vencer o vencida); al tocarlo, tarjeta con cuántos tubos tiene, "Ver ficha" y "Sumar al recorrido". Los clientes sin ubicación quedan en la lista como "Sin ubicación".
+
 ## 2026-12-14 · Fase 5
 
 - **Cargar factura** (`/clientes/[id]/factura`): número, fecha (hoy), vence (opcional), importe, período (`AAAA-MM`, opcional) y archivo. Desde el Cobro del mes llega con importe y período precargados ("Cargar factura" solo si ese mes no tiene factura). El número repetido para el mismo cliente se frena en la base (único por cliente) y se avisa "Ya existe la factura N° …".
