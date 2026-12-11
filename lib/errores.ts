@@ -59,7 +59,8 @@ export function codigoDeError(error: unknown): string {
   if (codigo === "over_request_rate_limit" || error.status === 429) return "demasiados_intentos";
   if (codigo === "email_exists" || codigo === "user_already_exists") return "usuario_existe";
   if (codigo === "session_not_found" || codigo === "refresh_token_not_found") return "sesion_vencida";
-  if (/failed to fetch|network|fetch failed|load failed/i.test(mensaje)) return "sin_conexion";
+  if (/failed to fetch|network|fetch failed|load failed|timed? ?out|aborted/i.test(mensaje)) return "sin_conexion";
+  if ((error as { name?: string }).name === "TimeoutError" || (error as { name?: string }).name === "AbortError") return "sin_conexion";
   return "desconocido";
 }
 

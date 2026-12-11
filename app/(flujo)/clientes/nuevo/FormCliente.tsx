@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
-import { mensajeDeError } from "@/lib/errores";
+import { mensajeDeError, frase } from "@/lib/errores";
 import { esquemaCliente, formatearCuit, type DatosCliente } from "@/lib/esquemas-cliente";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { normalizarTelefono } from "@/lib/telefono";
@@ -93,7 +93,7 @@ export function FormCliente({ volver }: { volver: string | null }) {
         </div>
       </fieldset>
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        Guardar cliente
+        {error === frase("sin_conexion") ? "Reintentar" : "Guardar cliente"}
       </Button>
     </form>
   );

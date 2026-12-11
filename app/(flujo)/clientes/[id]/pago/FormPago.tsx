@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { subirArchivo } from "@/lib/archivos";
 import { cn } from "@/lib/cn";
 import { formatearDinero } from "@/lib/dinero";
-import { mensajeDeError } from "@/lib/errores";
+import { mensajeDeError, frase } from "@/lib/errores";
 import { MEDIOS, esquemaPago, leerMonto, type DatosPago } from "@/lib/esquemas-cuenta";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
@@ -149,7 +149,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
         </fieldset>
       )}
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        Guardar pago
+        {error === frase("sin_conexion") ? "Reintentar" : "Guardar pago"}
       </Button>
       <ConfirmDialog
         abierto={aFavor !== null}

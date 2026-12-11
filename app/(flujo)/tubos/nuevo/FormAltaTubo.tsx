@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
-import { codigoDeError, detalleDeError, mensajeDeError } from "@/lib/errores";
+import { codigoDeError, detalleDeError, mensajeDeError, frase } from "@/lib/errores";
 import { esquemaAltaTubo, vencePrueba, type DatosAltaTubo } from "@/lib/esquemas-tubo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
@@ -158,7 +158,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
       </fieldset>
 
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        {censo ? "Guardar y escanear otro" : "Guardar tubo"}
+        {error === frase("sin_conexion") ? "Reintentar" : censo ? "Guardar y escanear otro" : "Guardar tubo"}
       </Button>
     </form>
   );

@@ -72,6 +72,9 @@ describe("errores (§11)", () => {
     expect(codigoDeError({ code: "invalid_credentials", message: "Invalid login credentials" })).toBe("credenciales");
     expect(codigoDeError({ code: "user_banned", message: "User is banned" })).toBe("desactivado");
     expect(codigoDeError(new TypeError("Failed to fetch"))).toBe("sin_conexion");
+    // Red que no contesta: fetchConCorte corta con TimeoutError (QA de entrega, pago sin conexión).
+    expect(codigoDeError(new DOMException("The operation timed out.", "TimeoutError"))).toBe("sin_conexion");
+    expect(codigoDeError(new DOMException("signal is aborted without reason", "AbortError"))).toBe("sin_conexion");
   });
   it("nunca devuelve texto técnico", () => {
     const m = mensajeDeError({ message: "relation \"x\" does not exist", code: "42P01" });

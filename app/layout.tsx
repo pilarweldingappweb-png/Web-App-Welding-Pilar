@@ -59,6 +59,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           swUrl="/serwist/sw.js"
           disable={process.env.NODE_ENV === "development"}
           cacheOnNavigation={false}
+          // Sin recargar al volver la señal: borraría lo cargado (firma incluida). Se reintenta con el botón (§11).
+          reloadOnOnline={false}
         >
           <ToastProvider>{children}</ToastProvider>
         </SerwistProvider>

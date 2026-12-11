@@ -11,7 +11,7 @@ import { FileUpload } from "@/components/ui/FileUpload";
 import { useToast } from "@/components/ui/Toast";
 import { subirArchivo } from "@/lib/archivos";
 import { formatearDinero } from "@/lib/dinero";
-import { codigoDeError, mensajeDeError } from "@/lib/errores";
+import { codigoDeError, mensajeDeError, frase } from "@/lib/errores";
 import { esquemaFactura, leerMonto, type DatosFactura } from "@/lib/esquemas-cuenta";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
@@ -87,7 +87,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe }: Props) {
       <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
       <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} />
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        Guardar factura
+        {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}
       </Button>
     </form>
   );

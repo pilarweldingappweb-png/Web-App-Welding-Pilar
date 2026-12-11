@@ -91,7 +91,7 @@ export function Firma({ visitaId, cliente, cantidad }: Props) {
         onChange={(e) => setNombre(e.target.value)}
       />
       <Button tamanio="L" ancho icono={<Save aria-hidden />} procesando={guardando} onClick={guardar}>
-        Guardar remito
+        {error === frase("sin_conexion") ? "Reintentar" : "Guardar remito"}
       </Button>
     </div>
   );
