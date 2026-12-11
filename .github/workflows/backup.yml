@@ -1,0 +1,56 @@
+# Copia de seguridad semanal (§13): el plan gratis de Supabase no hace backups.
+# Guarda la base (pg_dump) y los archivos de Storage como artefacto privado del repositorio, por 90 días.
+# Secretos necesarios (Settings › Secrets and variables › Actions):
+#   SUPABASE_DB_URL            cadena de conexión de Postgres (Project Settings › Database › Connection string, modo Session)
+#   SUPABASE_URL               https://<proyecto>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  clave secreta (service role)
+# Cómo restaurar: docs/backups.md
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # lunes 03:00 de Argentina
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar cliente de Postgres 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Volcar la base
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p copia
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --schema=auth --schema=storage \
+            --format=custom --file=copia/base.dump
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --schema-only --file=copia/esquema-public.sql
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bajar los archivos de Storage
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/backup-storage.mjs copia/storage
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ github.run_id }}
+          path: copia
+          retention-days: 90
