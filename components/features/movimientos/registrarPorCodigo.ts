@@ -1,0 +1,56 @@
+"use client";
+
+import { codigoDeError, detalleDeError, frase } from "@/lib/errores";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
+import type { TipoMovimiento } from "./useMovimiento";
+
+export type TuboLeido = { id: string; codigo: string; gas: string; capacidad: string | null; estado: string };
+
+export type ResultadoPorCodigo =
+  | { ok: true; tubo: TuboLeido; estado: string }
+  | { ok: false; tubo: TuboLeido | null; codigo: string; mensaje: string };
+
+/** Busca el tubo por lo leído o escrito. */
+export async function buscarTubo(texto: string): Promise<TuboLeido | null> {
+  const { data, error } = await supabaseNavegador().rpc("buscar_tubo", { p_texto: texto });
+  if (error) throw error;
+  const t = data?.[0];
+  return t?.id && t.codigo ? { id: t.id, codigo: t.codigo, gas: t.gas ?? "", capacidad: t.capacidad, estado: t.estado ?? "" } : null;
+}
+
+/**
+ * Escaneo en serie (tandas, camión): busca el tubo y registra el movimiento.
+ * Cada lectura lleva su propia clave de idempotencia; leer dos veces el mismo tubo
+ * no lo mueve dos veces porque el estado ya cambió.
+ */
+export async function registrarPorCodigo(
+  texto: string,
+  tipo: TipoMovimiento,
+  extra: { tanda?: string; phNueva?: string; certificado?: string | null; filtro?: (t: TuboLeido) => string | null } = {},
+): Promise<ResultadoPorCodigo> {
+  let tubo: TuboLeido | null = null;
+  try {
+    tubo = await buscarTubo(texto);
+    if (!tubo) return { ok: false, tubo: null, codigo: "tubo_no_existe", mensaje: `No encontramos el tubo ${texto}.` };
+    const motivo = extra.filtro?.(tubo);
+    if (motivo) return { ok: false, tubo, codigo: "filtro", mensaje: motivo };
+    const { data, error } = await supabaseNavegador().rpc("registrar_movimiento", {
+      p_tubo: tubo.id,
+      p_tipo: tipo,
+      p_idempotency: crypto.randomUUID(),
+      p_tanda: extra.tanda,
+      p_ph_nueva: extra.phNueva,
+      p_certificado_path: extra.certificado ?? undefined,
+    });
+    if (error) {
+      const codigo = codigoDeError(error);
+      const detalle = detalleDeError(error);
+      return { ok: false, tubo, codigo, mensaje: codigo === "transicion_invalida" && detalle ? detalle : frase(codigo) };
+    }
+    const estado = typeof data === "object" && data !== null && "estado" in data ? String(data.estado) : "";
+    return { ok: true, tubo, estado };
+  } catch (e) {
+    const codigo = codigoDeError(e);
+    return { ok: false, tubo, codigo, mensaje: frase(codigo === "desconocido" ? "sin_conexion" : codigo) };
+  }
+}

@@ -19,6 +19,9 @@ const FRASES: Record<string, string> = {
   visita_vacia: "Todavía no hay tubos en esta visita. Escaneá al menos uno.",
   importe_invalido: "Poné un importe mayor a cero.",
   duplicado: "Eso ya estaba cargado.",
+  fecha_invalida: "Revisá la fecha.",
+  no_existe: "No encontramos lo que buscabas. Volvé atrás y probá de nuevo.",
+  telefono_invalido: "Ese número no parece un teléfono. Escribilo con el código de área.",
   // Acceso
   sesion_vencida: "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario.",
   credenciales: "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo.",

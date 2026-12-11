@@ -1,5 +1,6 @@
 // Generado con `pnpm db:tipos` (supabase gen types). No editar a mano.
 
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -711,6 +712,9 @@ isOneToOne: false
             "abrir_visita":
 { Args: { "p_cliente": string,"p_lat"?: number,"p_lng"?: number,"p_precision"?: number }; Returns: string
                            },
+"actualizar_ph":
+{ Args: { "p_fecha": string,"p_motivo"?: string,"p_tubo": string }; Returns: string
+                           },
 "actualizar_telefono_cliente":
 { Args: { "p_cliente": string,"p_telefono": string }; Returns: undefined
                            },
@@ -722,6 +726,9 @@ isOneToOne: false
                            },
 "aplicar_pago":
 { Args: { "p_pago": string }; Returns: undefined
+                           },
+"armar_tanda":
+{ Args: { "p_destino"?: string,"p_tipo": Database["public"]['Enums']["tipo_tanda"],"p_vuelta_estimada"?: string }; Returns: string
                            },
 "buscar_tubo":
 { Args: { "p_texto": string }; Returns: {
@@ -741,6 +748,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"cerrar_jornada":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "cerrar_visita":
 { Args: { "p_firma_path"?: string,"p_firmante"?: string,"p_visita": string }; Returns: string
                            },
@@ -768,6 +778,9 @@ isOneToOne: false
 "es_usuario_activo":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"estado_camion":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "fecha_ar":
 { Args: { "p_instante": string }; Returns: string
                            },
@@ -788,6 +801,11 @@ isOneToOne: false
                            },
 "registrar_pago":
 { Args: { "p_cheque_fecha_cobro"?: string,"p_cliente": string,"p_comprobante_path"?: string,"p_factura_elegida"?: string,"p_fecha"?: string,"p_idempotency"?: string,"p_importe": number,"p_medio": Database["public"]['Enums']["medio_pago"] }; Returns: string
+                           },
+"tubos_en_camion":
+{ Args: { "p_usuario": string }; Returns: {
+              "capacidad": string,"cliente": string,"codigo": string,"gas": string,"lleno": boolean,"subio_en": string,"tubo_id": string
+            }[]
                            }
           }
           Enums: {

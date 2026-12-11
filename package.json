@@ -13,10 +13,10 @@
     "test:e2e": "playwright test",
     "verificar": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:rls && pnpm test:e2e",
     "test:rls": "vitest run --config vitest.rls.config.mts",
-    "db:push": "supabase db push --remote",
-    "db:tipos": "supabase gen types --remote --schema public --lang typescript > lib/supabase/tipos.ts",
+    "db:push": "node scripts/supabase.mjs db push --remote",
+    "db:tipos": "node scripts/supabase.mjs --tipos",
     "db:usuarios": "node --env-file=.env.local scripts/usuarios-prueba.ts",
-    "db:seed": "supabase db push --remote --include-seed"
+    "db:seed": "node scripts/supabase.mjs db push --remote --include-seed"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -52,7 +52,8 @@
     "serwist": "^9.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zxing-wasm": "3.1.8"
   },
   "packageManager": "pnpm@12.5.1"
 }
