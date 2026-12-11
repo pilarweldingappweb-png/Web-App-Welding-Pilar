@@ -1,0 +1,132 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CircleAlert, Plus, ScanLine } from "lucide-react";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { SkeletonLista } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/cn";
+import { fechaCorta, hoyAr } from "@/lib/fechas";
+import { supabaseServidor } from "@/lib/supabase/servidor";
+import { TITULO_TANDA, avanceTanda, faltantesTanda, type Tanda } from "@/lib/tandas";
+import { leerTandas } from "@/lib/tandas-servidor";
+
+export const metadata: Metadata = { title: "Tandas" };
+
+const dia = (f: string) => new Date(`${f}T12:00:00-03:00`);
+
+function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
+  const { dias, estimados, atrasada } = avanceTanda(tanda, hoy);
+  const faltan = faltantesTanda(tanda);
+  const volvieron = tanda.items.filter((i) => i.volvio).length;
+  return (
+    <Card className="flex flex-col gap-3" aria-label={`${TITULO_TANDA[tanda.tipo]} del ${fechaCorta(dia(tanda.salida))}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-h2">
+          {TITULO_TANDA[tanda.tipo]}
+          {tanda.destino ? ` · ${tanda.destino}` : ""}
+        </h2>
+        <p className="text-secundario text-tinta-media">
+          {tanda.items.length === 1 ? "1 tubo" : `${tanda.items.length} tubos`}
+          {volvieron > 0 ? ` · volvieron ${volvieron}` : ""}
+        </p>
+      </div>
+      <p className="text-cuerpo">
+        Salió el {fechaCorta(dia(tanda.salida))} · hace {dias} {dias === 1 ? "día" : "días"}
+        {tanda.vueltaEstimada ? ` · vuelve aprox. el ${fechaCorta(dia(tanda.vueltaEstimada))}` : ""}
+      </p>
+      {estimados !== null && (
+        <div
+          role="meter"
+          aria-label="Días fuera contra lo estimado"
+          aria-valuemin={0}
+          aria-valuemax={estimados}
+          aria-valuenow={Math.min(dias, estimados)}
+          className="h-2.5 w-full overflow-hidden rounded-full bg-hover"
+        >
+          <div className={cn("h-full rounded-full", atrasada ? "bg-peligro" : "bg-ok")} style={{ width: `${Math.min(100, (dias / estimados) * 100)}%` }} />
+        </div>
+      )}
+      {tanda.items.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="Tubos de la tanda">
+          {tanda.items.map((i) => (
+            <li
+              key={i.tuboId}
+              className={cn(
+                "codigo flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 text-secundario font-bold",
+                i.volvio ? "border-ok bg-ok-bg text-ok" : "border-borde bg-tarjeta",
+              )}
+            >
+              <span aria-hidden className={cn("h-4 w-2 rounded-sm", i.volvio ? "bg-ok" : "bg-tinta-suave")} />
+              {i.codigo}
+              {i.volvio && <span className="sr-only">(volvió)</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {faltan.length > 0 && (
+        <AlertRow
+          tono="peligro"
+          icono={<CircleAlert />}
+          titulo={faltan.length === 1 ? `Falta volver el ${faltan[0]!.codigo}` : `Faltan volver ${faltan.length}: ${faltan.map((f) => f.codigo).join(", ")}`}
+        />
+      )}
+      {faltan.length === 0 && atrasada && <AlertRow tono="alerta" titulo="Ya tendría que haber vuelto." />}
+      <div className="flex flex-wrap gap-3">
+        {tanda.items.length > 0 && (
+          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=vuelta`} tamanio="M" icono={<ScanLine aria-hidden />}>
+            {tanda.tipo === "prueba" ? "Llegó: fotografiar certificado y escanear" : "Llegó: escanear al recibir"}
+          </ButtonLink>
+        )}
+        <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=ida`} variante="outline" tamanio="M" icono={<Plus aria-hidden />}>
+          Sumar tubos
+        </ButtonLink>
+      </div>
+    </Card>
+  );
+}
+
+async function Contenido() {
+  const supabase = await supabaseServidor();
+  const [abiertas, cerradas] = await Promise.all([leerTandas(supabase, { abiertas: true }), leerTandas(supabase, { abiertas: false })]);
+  const hoy = hoyAr();
+  return (
+    <>
+      {abiertas.length === 0 ? (
+        <EmptyState titulo="No hay tandas afuera" bajada="Cuando mandes tubos a recargar o a prueba, aparecen acá." />
+      ) : (
+        abiertas.map((t) => <TarjetaTanda key={t.id} tanda={t} hoy={hoy} />)
+      )}
+      {cerradas.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="cerradas">
+          <h2 id="cerradas" className="text-h2">Volvieron completas</h2>
+          <ListGroup>
+            {cerradas.map((t) => (
+              <ListRow
+                key={t.id}
+                titulo={`${TITULO_TANDA[t.tipo]}${t.destino ? ` · ${t.destino}` : ""}`}
+                bajada={`Salió el ${fechaCorta(dia(t.salida))} · ${t.items.length} ${t.items.length === 1 ? "tubo" : "tubos"}`}
+              />
+            ))}
+          </ListGroup>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function PaginaTandas() {
+  return (
+    <>
+      <h1 className="text-display compu:text-h1-compu">Tandas</h1>
+      <ButtonLink href="/tandas/nueva" tamanio="L" ancho icono={<Plus aria-hidden />}>
+        Armar tanda nueva
+      </ButtonLink>
+      <Suspense fallback={<SkeletonLista filas={3} />}>
+        <Contenido />
+      </Suspense>
+    </>
+  );
+}
