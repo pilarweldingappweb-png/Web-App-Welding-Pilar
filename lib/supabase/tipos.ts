@@ -811,6 +811,9 @@ isOneToOne: false
 "hoy_ar":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"nombre_duenio":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "precio_vigente":
 { Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number
                            },

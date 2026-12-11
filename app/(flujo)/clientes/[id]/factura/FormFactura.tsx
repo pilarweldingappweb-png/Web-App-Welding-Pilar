@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { Button } from "@/components/ui/Button";
+import { Campo } from "@/components/ui/Campo";
+import { FileUpload } from "@/components/ui/FileUpload";
+import { useToast } from "@/components/ui/Toast";
+import { subirArchivo } from "@/lib/archivos";
+import { formatearDinero } from "@/lib/dinero";
+import { codigoDeError, mensajeDeError } from "@/lib/errores";
+import { esquemaFactura, leerMonto, type DatosFactura } from "@/lib/esquemas-cuenta";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
+
+type Props = { clienteId: string; hoy: string; periodo: string; importe: number | null };
+
+/** Cargar factura (§9.12): número, fecha (hoy), vencimiento, importe, período y archivo. */
+export function FormFactura({ clienteId, hoy, periodo, importe }: Props) {
+  const router = useRouter();
+  const { mostrar } = useToast();
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // La ruta subida se reusa si el guardado falla y se reintenta.
+  const [rutaSubida, setRutaSubida] = useState<{ archivo: File; ruta: string } | null>(null);
+  const [listo, setListo] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setListo(true), []);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<DatosFactura>({
+    resolver: zodResolver(esquemaFactura),
+    defaultValues: { numero: "", fecha: hoy, vencimiento: "", importe: importe ? formatearDinero(importe).replace("$", "").trim() : "", periodo },
+  });
+
+  async function guardar(d: DatosFactura) {
+    setError(null);
+    try {
+      let ruta: string | null = null;
+      if (archivo) {
+        ruta = rutaSubida?.archivo === archivo ? rutaSubida.ruta : await subirArchivo("facturas", clienteId, archivo);
+        setRutaSubida({ archivo, ruta });
+      }
+      const { error: e } = await supabaseNavegador()
+        .from("facturas")
+        .insert({
+          cliente_id: clienteId,
+          numero: d.numero.trim(),
+          fecha: d.fecha,
+          vencimiento: d.vencimiento || null,
+          importe: leerMonto(d.importe)!,
+          periodo: d.periodo || null,
+          archivo_path: ruta,
+        });
+      if (e) {
+        if (codigoDeError(e) === "duplicado") {
+          setError(`Ya existe la factura N° ${d.numero.trim()} de este cliente.`);
+          return;
+        }
+        throw e;
+      }
+      mostrar(`Listo: factura ${d.numero.trim()} cargada`);
+      router.replace(`/clientes/${clienteId}?ver=cuenta`);
+      router.refresh();
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }
+
+  return (
+    <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
+      {error && (
+        <div role="alert">
+          <AlertRow tono="peligro" titulo={error} />
+        </div>
+      )}
+      <Campo etiqueta="Número de factura" autoComplete="off" error={errors.numero?.message} {...register("numero")} />
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="Fecha" type="date" error={errors.fecha?.message} {...register("fecha")} />
+        <Campo etiqueta="Vence (opcional)" type="date" error={errors.vencimiento?.message} {...register("vencimiento")} />
+      </div>
+      <Campo etiqueta="Importe" inputMode="decimal" placeholder="50.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
+      <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
+      <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} />
+      <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
+        Guardar factura
+      </Button>
+    </form>
+  );
+}

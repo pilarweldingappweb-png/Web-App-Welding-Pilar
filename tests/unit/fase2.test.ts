@@ -111,3 +111,24 @@ describe("cobro del mes: selector (§8.9)", () => {
     expect(nombreMes({ anio: 2026, mes: 12 })).toBe("Diciembre 2026");
   });
 });
+
+import { esquemaFactura, esquemaPago, leerMonto } from "@/lib/esquemas-cuenta";
+
+describe("cuenta corriente: formularios (§9.12, §9.13)", () => {
+  it("lee montos como los escribe él", () => {
+    expect(leerMonto("50.000")).toBe(50000);
+    expect(leerMonto("$ 1.250,50")).toBe(1250.5);
+    expect(leerMonto("0")).toBeNull();
+    expect(leerMonto("abc")).toBeNull();
+  });
+  it("6.3 · sin monto o sin fecha no deja guardar", () => {
+    const r = esquemaFactura.safeParse({ numero: "A-1", fecha: "", vencimiento: "", importe: "", periodo: "" });
+    expect(r.success).toBe(false);
+    const campos = r.success ? [] : r.error.issues.map((i) => i.path[0]);
+    expect(campos).toEqual(expect.arrayContaining(["fecha", "importe"]));
+  });
+  it("el cheque pide fecha de cobro", () => {
+    const r = esquemaPago.safeParse({ importe: "10.000", medio: "cheque", fecha: "2026-12-12", chequeCobro: "", facturaId: "" });
+    expect(r.success).toBe(false);
+  });
+});
