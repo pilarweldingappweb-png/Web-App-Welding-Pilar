@@ -53,7 +53,6 @@ const TABLAS_PRIVADAS = [
   "movimientos",
   "tandas",
   "pedidos",
-  "paradas",
 ] as const;
 
 describe("empleado", () => {
@@ -61,6 +60,13 @@ describe("empleado", () => {
     const { data, error } = await empleado.from(tabla).select("*").limit(5);
     // Sin políticas para él: vacío (o error de permiso), nunca filas.
     expect(error ? [] : data).toEqual([]);
+  });
+
+  it("de paradas ve solo las del recorrido de hoy (Fase 6), nunca las de otros días", async () => {
+    const { data: hoy } = await empleado.rpc("hoy_ar");
+    const { data, error } = await empleado.from("paradas").select("fecha").limit(50);
+    expect(error).toBeNull();
+    expect((data ?? []).filter((p) => p.fecha !== hoy)).toEqual([]);
   });
 
   it.each(["v_factura_estado", "v_cliente_saldo"] as const)("no ve saldos en %s", async (vista) => {
