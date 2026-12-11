@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { TopNav } from "@/components/ui/TopNav";
 import { cn } from "@/lib/cn";
@@ -22,7 +22,10 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="hidden compu:block">
-        <TopNav accion={menu} />
+        {/* En rutas con parámetros la dirección se conoce recién al pedirla: mientras, sin ítem marcado. */}
+        <Suspense fallback={<TopNav pathnameFijo="" accion={menu} />}>
+          <TopNav accion={menu} />
+        </Suspense>
       </div>
       <main
         id="contenido"
@@ -34,7 +37,11 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       >
         {children}
       </main>
-      {!flujo && <BottomNav avisos={avisos} />}
+      {!flujo && (
+        <Suspense fallback={<BottomNav avisos={avisos} pathnameFijo="" />}>
+          <BottomNav avisos={avisos} />
+        </Suspense>
+      )}
     </div>
   );
 }

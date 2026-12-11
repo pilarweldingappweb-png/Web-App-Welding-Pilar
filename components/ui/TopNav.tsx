@@ -24,8 +24,14 @@ function activo(pathname: string, href: string): boolean {
  * El lector USB escribe en el buscador y manda Enter (§9 compu). Se acomoda en varias líneas si no entra.
  */
 export function TopNav({ pathnameFijo, accion }: { pathnameFijo?: string; accion?: ReactNode }) {
-  const actual = usePathname();
-  const pathname = pathnameFijo ?? actual;
+  return pathnameFijo === undefined ? <TopNavConRuta accion={accion} /> : <TopNavVista pathname={pathnameFijo} accion={accion} />;
+}
+
+function TopNavConRuta({ accion }: { accion?: ReactNode }) {
+  return <TopNavVista pathname={usePathname()} accion={accion} />;
+}
+
+function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNode }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
 

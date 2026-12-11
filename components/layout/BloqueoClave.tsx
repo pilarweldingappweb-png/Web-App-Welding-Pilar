@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { CLAVE_ACTIVIDAD, COOKIE_DESBLOQUEO, MARCA_APERTURA, MINUTOS_BLOQUEO, venceBloqueo } from "@/lib/clave";
 
 const CADA_CUANTO_MS = 30_000;
@@ -23,8 +22,6 @@ function ultimaActividad(): number | null {
 const SCRIPT_BLOQUEO = `try{var a=Number(localStorage.getItem("${CLAVE_ACTIVIDAD}"))||0;if(!sessionStorage.getItem("${MARCA_APERTURA}")||Date.now()-a>${MINUTOS_BLOQUEO * 60_000}){document.cookie="${COOKIE_DESBLOQUEO}=; Path=/; Max-Age=0; SameSite=Lax";sessionStorage.removeItem("${MARCA_APERTURA}");var v=location.pathname+location.search;location.replace(v==="/"?"/clave":"/clave?volver="+encodeURIComponent(v))}}catch(e){}`;
 
 export function BloqueoClave() {
-  const pathname = usePathname();
-
   useEffect(() => {
     function bloquear() {
       document.cookie = `${COOKIE_DESBLOQUEO}=; Path=/; Max-Age=0; SameSite=Lax`;
@@ -67,7 +64,7 @@ export function BloqueoClave() {
       for (const e of eventos) window.removeEventListener(e, actividad);
       document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [pathname]);
+  }, []);
 
   return <script dangerouslySetInnerHTML={{ __html: SCRIPT_BLOQUEO }} />;
 }

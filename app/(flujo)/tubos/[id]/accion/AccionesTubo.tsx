@@ -1,0 +1,259 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowDownToLine, CircleAlert, RefreshCw, ShieldCheck, Truck, Undo2, Upload } from "lucide-react";
+import { useMovimiento, type TipoMovimiento } from "@/components/features/movimientos/useMovimiento";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { CardDark } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { LinkText } from "@/components/ui/LinkText";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TuboDibujo } from "@/components/ui/TuboDibujo";
+import { useToast } from "@/components/ui/Toast";
+import { cn } from "@/lib/cn";
+import { mensajeDeError } from "@/lib/errores";
+import { ESTADOS_TUBO, accionesPosibles, textoEstado, type AccionTubo, type EstadoTubo } from "@/lib/estados";
+import { fechaCorta } from "@/lib/fechas";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { obtenerPosicion } from "@/lib/ubicacion";
+
+type Props = {
+  tubo: {
+    id: string;
+    codigo: string;
+    gas: string;
+    capacidad: string | null;
+    estado: EstadoTubo;
+    clienteId: string | null;
+    clienteNombre: string | null;
+    phVence: string | null;
+    /** Calculado en el servidor con la fecha de Argentina. */
+    phVencida: boolean;
+  };
+  esDuenio: boolean;
+  /** Visita en curso: solo se elige entregar o retirar (§8.7.2). */
+  visita: { id: string; clienteId: string; clienteNombre: string } | null;
+  /** "¿Dejás otro acá?": cliente ya elegido, se abre una visita nueva ahí. */
+  cliente: { id: string; nombre: string } | null;
+};
+
+const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sep.", "oct.", "nov.", "dic."];
+
+type Opcion = { titulo: string; bajada?: string; icono: ReactNode; tono: string };
+
+function opcion(accion: AccionTubo, estado: EstadoTubo, destino: string | null): Opcion {
+  switch (accion) {
+    case "entrega":
+      return {
+        titulo: destino ? `Lo dejo en ${destino}` : "Lo dejo en un cliente",
+        bajada: estado === "galpon_lleno" || estado === "camion" ? "Lo más común para un tubo lleno" : undefined,
+        icono: <Truck />,
+        tono: "bg-info-bg text-info",
+      };
+    case "retiro":
+      return { titulo: "Lo retiro vacío", icono: <Undo2 />, tono: "bg-retiro-bg text-retiro" };
+    case "envio_recarga":
+      return { titulo: "Lo llevo a recargar", icono: <RefreshCw />, tono: "bg-info-bg text-info" };
+    case "vuelta_recarga":
+      return { titulo: "Volvió de recargar", bajada: "Queda lleno en el galpón", icono: <ArrowDownToLine />, tono: "bg-ok-bg text-ok" };
+    case "envio_prueba":
+      return { titulo: "Lo mando a prueba hidráulica", icono: <ShieldCheck />, tono: "bg-alerta-bg text-alerta-texto" };
+    case "carga_camion":
+      return { titulo: "Cargar al camión", icono: <Upload />, tono: "bg-hover text-tinta-media" };
+    case "descarga_camion":
+      return { titulo: "Lo bajo del camión", icono: <ArrowDownToLine />, tono: "bg-hover text-tinta-media" };
+  }
+}
+
+const AVISO_LISTO: Partial<Record<TipoMovimiento, string>> = {
+  envio_recarga: "salió a recargar",
+  vuelta_recarga: "volvió lleno al galpón",
+  envio_prueba: "salió a prueba hidráulica",
+  carga_camion: "quedó arriba del camión",
+  descarga_camion: "quedó en el galpón",
+};
+
+/** ¿Qué hacés con este tubo? (§9.5): opciones grandes con la más probable arriba y en naranja. */
+export function AccionesTubo({ tubo, esDuenio, visita, cliente }: Props) {
+  const router = useRouter();
+  const { mostrar } = useToast();
+  const { registrar, procesando } = useMovimiento();
+  const [error, setError] = useState<string | null>(null);
+  const [confirmacion, setConfirmacion] = useState<{ accion: AccionTubo; detalle: string; visita: string | null } | null>(null);
+  const [eligiendo, setEligiendo] = useState<AccionTubo | null>(null);
+
+  // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, sin errores viejos.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setError(null);
+    setConfirmacion(null);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [tubo.id, tubo.estado, visita?.id, cliente?.id]);
+
+  const destino = visita?.clienteNombre ?? cliente?.nombre ?? null;
+  const enVisita = Boolean(visita || cliente);
+  const vence = tubo.phVence ? new Date(`${tubo.phVence}T12:00:00Z`) : null;
+  const vencida = tubo.phVencida;
+  const posibles = accionesPosibles(tubo.estado, esDuenio).filter((a) => !enVisita || a === "entrega" || a === "retiro");
+  // Con la prueba vencida no se ofrece entregar (§8.1); la base lo bloquea igual.
+  const acciones = vencida ? posibles.filter((a) => a !== "entrega") : posibles;
+
+  async function ejecutar(accion: AccionTubo, confirmado = false, visitaYaAbierta: string | null = null) {
+    setError(null);
+    setEligiendo(accion);
+    try {
+      // Sin visita ni cliente: para entregar o retirar primero se elige el cliente (§8.7.1).
+      if ((accion === "entrega" || accion === "retiro") && !enVisita) {
+        router.push(`/visita/cliente?tubo=${tubo.id}&accion=${accion}`);
+        return;
+      }
+      let visitaId = visita?.id ?? visitaYaAbierta;
+      const posicion = accion === "entrega" || accion === "retiro" ? await obtenerPosicion({ maximoAntiguedadMs: 120_000 }) : null;
+      if (!visitaId && cliente && (accion === "entrega" || accion === "retiro")) {
+        const { data, error: e } = await supabaseNavegador().rpc("abrir_visita", {
+          p_cliente: cliente.id,
+          p_lat: posicion?.lat,
+          p_lng: posicion?.lng,
+          p_precision: posicion?.precision,
+        });
+        if (e) throw e;
+        visitaId = String(data);
+      }
+      const r = await registrar(
+        { tubo: tubo.id, tipo: accion, cliente: visita?.clienteId ?? cliente?.id ?? null, visita: visitaId, posicion },
+        confirmado,
+      );
+      if (!r.ok) {
+        if (r.codigo === "requiere_confirmacion" && "detalle" in r) {
+          setConfirmacion({ accion, detalle: r.detalle, visita: visitaId });
+          return;
+        }
+        setError("mensaje" in r ? r.mensaje : null);
+        return;
+      }
+      if (visitaId) {
+        router.replace(`/visita/${visitaId}`);
+        return;
+      }
+      mostrar(`Listo: el ${tubo.codigo} ${AVISO_LISTO[accion] ?? "quedó registrado"}`);
+      router.replace("/escanear");
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setEligiendo(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <CardDark className="flex items-center gap-4">
+        <TuboDibujo className="h-30 w-14 shrink-0" />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className="codigo truncate text-h2">{tubo.codigo}</p>
+          <p className="text-cuerpo text-sobre-oscuro-suave">
+            {tubo.gas}
+            {tubo.capacidad ? ` · ${tubo.capacidad}` : ""}
+          </p>
+          <StatusBadge estado={ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
+            {textoEstado(tubo.estado, tubo.clienteNombre)}
+          </StatusBadge>
+          {vence && (
+            <p className={cn("text-secundario", vencida ? "font-bold text-blanco" : "text-sobre-oscuro-suave")}>
+              {vencida
+                ? `Prueba hidráulica vencida desde el ${fechaCorta(vence)}`
+                : `Prueba hidráulica al día hasta ${MESES[vence.getUTCMonth()]} ${vence.getUTCFullYear()}`}
+            </p>
+          )}
+        </div>
+      </CardDark>
+
+      <h1 className="text-h2">
+        {destino ? `¿Qué hacés con este tubo en ${destino}?` : "¿Qué hacés con este tubo?"}
+      </h1>
+
+      {error && (
+        <div role="alert">
+          <AlertRow tono="peligro" titulo={error} />
+        </div>
+      )}
+      {vencida && posibles.includes("entrega") && (
+        <AlertRow tono="alerta" titulo="Con la prueba vencida no se puede entregar." bajada="Mandalo a prueba hidráulica." />
+      )}
+
+      {acciones.length === 0 ? (
+        <AlertRow
+          tono="alerta"
+          icono={<CircleAlert />}
+          titulo={
+            tubo.estado === "baja"
+              ? "Este tubo está dado de baja."
+              : esDuenio
+                ? "Por ahora no hay nada para hacer con este tubo desde acá."
+                : "Con este tubo no tenés nada para hacer. Avisale al dueño."
+          }
+        />
+      ) : (
+        <div className="flex flex-col gap-3">
+          {acciones.map((accion, i) => {
+            const o = opcion(accion, tubo.estado, destino);
+            const principal = i === 0;
+            return (
+              <button
+                key={accion}
+                type="button"
+                disabled={procesando || eligiendo !== null}
+                aria-busy={eligiendo === accion || undefined}
+                onClick={() => ejecutar(accion)}
+                className={cn(
+                  "flex min-h-19 items-center gap-4 rounded-boton-l px-4 py-3 text-left transition-transform active:translate-y-0.5 disabled:opacity-55",
+                  principal
+                    ? "bg-accion text-blanco shadow-accion hover:bg-accion-hover"
+                    : "border-[1.5px] border-borde bg-tarjeta text-tinta hover:bg-hover",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-12 shrink-0 items-center justify-center rounded-icono [&_svg]:size-6",
+                    principal ? "bg-tarjeta text-accion" : o.tono,
+                  )}
+                >
+                  {o.icono}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-boton-l font-bold">{o.titulo}</span>
+                  {o.bajada && (
+                    <span className={cn("block text-secundario", principal ? "text-blanco/90" : "text-tinta-media")}>
+                      {o.bajada}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {esDuenio && (
+        <div className="mt-2 flex flex-wrap justify-between gap-3">
+          <LinkText href={`/tubos/${tubo.id}`}>Ver hoja de vida</LinkText>
+        </div>
+      )}
+
+      <ConfirmDialog
+        abierto={confirmacion !== null}
+        titulo="¿Seguís?"
+        mensaje={confirmacion?.detalle ?? ""}
+        textoConfirmar="Sí, seguir"
+        procesando={procesando}
+        onCancelar={() => setConfirmacion(null)}
+        onConfirmar={() => {
+          const c = confirmacion;
+          setConfirmacion(null);
+          if (c) void ejecutar(c.accion, true, c.visita);
+        }}
+      />
+    </div>
+  );
+}

@@ -25,8 +25,14 @@ function activo(pathname: string, href: string): boolean {
  * Clientes y Avisos con contador.
  */
 export function BottomNav({ avisos = 0, pathnameFijo }: { avisos?: number; pathnameFijo?: string }) {
-  const actual = usePathname();
-  const pathname = pathnameFijo ?? actual;
+  return pathnameFijo === undefined ? <BottomNavConRuta avisos={avisos} /> : <BottomNavVista avisos={avisos} pathname={pathnameFijo} />;
+}
+
+function BottomNavConRuta({ avisos }: { avisos: number }) {
+  return <BottomNavVista avisos={avisos} pathname={usePathname()} />;
+}
+
+function BottomNavVista({ avisos, pathname }: { avisos: number; pathname: string }) {
 
   function renderItem({ href, texto, Icono }: Item) {
     const esActivo = activo(pathname, href);
