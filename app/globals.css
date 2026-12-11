@@ -1,26 +1,222 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Sistema de diseño Welding Pilar (docs/PROMPT.md §5).
+ * Regla: nada de colores sueltos en las clases. Todo sale de estos tokens.
+ * Todas las medidas van en rem para que "Letra grande" (§5.7) escale toda la app.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  /* §5.1 · Colores */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-blanco: #ffffff;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-papel: #f2ede3;
+  --color-tarjeta: #fffdf8;
+  --color-tinta: #1b1d1a;
+  --color-marca-oscuro: #0f3d66;
+  --color-marca: #0a6fb8;
+  --color-chispa: #f8b030;
+  --color-tinta-suave: #5b5a52;
+  --color-tinta-media: #3d3c36;
+  --color-borde: #d9d1c1;
+  --color-divisor: #e6dfd0;
+  --color-hover: #efe8da;
+  --color-accion: #c2410c;
+  --color-accion-hover: #a8380a;
+  --color-accion-sombra: #8a2e08;
+  --color-accion-oscuro: #e8590c;
+  --color-ok: #2e6b45;
+  --color-ok-bg: #e3eee6;
+  --color-ok-texto: #1e4d31;
+  --color-alerta: #b07a00;
+  --color-alerta-bg: #f6e3b4;
+  --color-alerta-texto: #4a3300;
+  --color-peligro: #b42318;
+  --color-peligro-bg: #fbe4e1;
+  --color-peligro-texto: #8f1c12;
+  --color-info: #2c5a80;
+  --color-info-bg: #dde8f1;
+  --color-info-texto: #1f3f5c;
+  --color-retiro: #4b3f7a;
+  --color-retiro-bg: #e7e2f0;
+  --color-mapa: #e4ded0;
+  /* §9 compu: fila seleccionada de la tabla de tubos */
+  --color-seleccion: #f6d5c3;
+  /* Texto secundario sobre superficies oscuras (blanco al 78 %) */
+  --color-sobre-oscuro-suave: #c9d3dd;
+  /* Velo detrás de BottomSheet y ConfirmDialog */
+  --color-velo: rgb(27 29 26 / 0.55);
+
+  /* §5.2 · Tipografía */
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+
+  --text-display: clamp(2.0625rem, 1.6rem + 2vw, 2.5rem);
+  --text-display--line-height: 1.05;
+  --text-h1-compu: clamp(2.5rem, 1.6rem + 1.4vw, 2.75rem);
+  --text-h1-compu--line-height: 1.05;
+  --text-h2: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
+  --text-h2--line-height: 1.2;
+  --text-cifra: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
+  --text-cifra--line-height: 1.05;
+  --text-cuerpo-l: 1.125rem;
+  --text-cuerpo-l--line-height: 1.35;
+  --text-cuerpo: 1.0625rem;
+  --text-cuerpo--line-height: 1.4;
+  --text-secundario: 0.9375rem;
+  --text-secundario--line-height: 1.35;
+  --text-minimo: 0.875rem;
+  --text-minimo--line-height: 1.3;
+  /* §5.3 · Texto de botones */
+  --text-boton-l: 1.1875rem;
+  --text-boton-l--line-height: 1.2;
+  --text-boton-m: 1.0625rem;
+  --text-boton-m--line-height: 1.2;
+  --text-boton-s: 1rem;
+  --text-boton-s--line-height: 1.2;
+
+  --tracking-titulo: -0.015em;
+
+  /* Radios */
+  --radius-tarjeta: 1.25rem;
+  --radius-boton-l: 1rem;
+  --radius-boton-m: 0.875rem;
+  --radius-boton-s: 0.75rem;
+  --radius-icono: 0.75rem;
+
+  /* Sombras sólidas (nada de sombras difusas) */
+  --shadow-accion: 0 0.25rem 0 var(--color-accion-sombra);
+  --shadow-accion-hundido: 0 0.125rem 0 var(--color-accion-sombra);
+  --shadow-hoja: 0 -0.125rem 0 var(--color-borde);
+
+  /* Breakpoint de compu (§5.5) */
+  --breakpoint-compu: 64rem;
+
+  /* §5.6 · Motion */
+  --animate-check: dibujar-check 0.5s ease-out 0.1s both;
+  --animate-escaneo: barrer 2.2s ease-in-out infinite alternate;
+  --animate-pulso: pulso 1.8s ease-out infinite;
+  --animate-toast: subir 0.22s ease-out both;
+  --animate-hoja: subir 0.24s ease-out both;
+  --animate-skeleton: latido 1.4s ease-in-out infinite;
+
+  @keyframes dibujar-check {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes barrer {
+    from {
+      top: 8%;
+    }
+    to {
+      top: 88%;
+    }
+  }
+  @keyframes pulso {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+  @keyframes subir {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes latido {
+    50% {
+      opacity: 0.55;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    font-size: 100%;
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* §5.7 · Letra grande: escala 1,15 en toda la app */
+  html[data-letra="grande"] {
+    font-size: 115%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-cuerpo);
+    line-height: var(--text-cuerpo--line-height);
+    min-height: 100dvh;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: var(--tracking-titulo);
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+  }
+  /* §5.3 · Foco visible en todo */
+  :focus-visible {
+    outline: 3px solid var(--color-accion);
+    outline-offset: 3px;
+  }
+  .superficie-oscura :focus-visible {
+    outline-color: var(--color-accion-oscuro);
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility cifra {
+  font-weight: 800;
+  letter-spacing: var(--tracking-titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility codigo {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero tabular-nums;
+  letter-spacing: 0;
+}
+
+@utility pb-seguro {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-seguro {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* §5.6 · Respetar prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
