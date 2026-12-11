@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./tipos";
 import { clavePublicaSupabase, urlSupabase } from "./entorno";
@@ -9,6 +10,8 @@ import { clavePublicaSupabase, urlSupabase } from "./entorno";
  * Actúa como el usuario de la sesión: la RLS decide qué ve.
  */
 export async function supabaseServidor() {
+  // Datos de cada pedido: nunca se prerenderizan (el cliente de Supabase lee la hora).
+  await connection();
   const almacen = await cookies();
   return createServerClient<Database>(urlSupabase(), clavePublicaSupabase(), {
     cookies: {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { destinoSeguro } from "@/lib/acceso";
 import { frase } from "@/lib/errores";
 import { FormLogin } from "./FormLogin";
@@ -27,7 +28,15 @@ export default function PaginaLogin({ searchParams }: PageProps<"/login">) {
         <h1 className="text-display">Entrar</h1>
         <p className="text-cuerpo text-tinta-media">Con tu mail o usuario y tu contraseña.</p>
       </div>
-      <Suspense fallback={<FormLogin volver="/" />}>
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-5" aria-busy>
+            <Skeleton className="h-22 w-full" />
+            <Skeleton className="h-22 w-full" />
+            <Skeleton className="h-15 w-full" />
+          </div>
+        }
+      >
         <Contenido searchParams={searchParams} />
       </Suspense>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +14,11 @@ import { iniciarSesion } from "../acciones";
 export function FormLogin({ aviso, volver }: { aviso?: string; volver: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  // Hasta que carga el JavaScript el botón no responde: así el formulario nunca se manda solo
+  // y la contraseña no puede terminar en la dirección.
+  const [listo, setListo] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setListo(true), []);
   const {
     register,
     handleSubmit,
@@ -39,7 +44,7 @@ export function FormLogin({ aviso, volver }: { aviso?: string; volver: string })
   }
 
   return (
-    <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-5">
       {aviso && !error && <AlertRow tono="alerta" titulo={aviso} />}
       {error && (
         <div role="alert">
@@ -63,7 +68,7 @@ export function FormLogin({ aviso, volver }: { aviso?: string; volver: string })
         error={errors.contrasena?.message}
         {...register("contrasena")}
       />
-      <Button type="submit" tamanio="L" ancho procesando={isSubmitting}>
+      <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         Entrar
       </Button>
       <p className="text-secundario text-tinta-media">

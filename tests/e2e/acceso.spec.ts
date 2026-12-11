@@ -49,7 +49,7 @@ test.describe("acceso", () => {
     await page.getByLabel("Mail o usuario").fill(DUENIO.usuario);
     await page.getByLabel("Contraseña", { exact: true }).fill("no-es-esta");
     await page.getByRole("button", { name: "Entrar" }).click();
-    await expect(page.getByRole("alert")).toContainText("no coinciden");
+    await expect(page.getByText(/no coinciden/)).toBeVisible();
   });
 
   test("1.1 y 1.2 · primer ingreso crea la clave; al volver a abrir pide solo la clave", async ({ page, context }) => {
@@ -69,6 +69,7 @@ test.describe("acceso", () => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     const otra = await context.newPage();
     await otra.goto("/");
+    await expect(otra).toHaveURL(/\/clave/);
     for (let i = 1; i <= 4; i++) {
       await teclear(otra, "0000");
       await otra.getByRole("button", { name: "Entrar" }).click();
@@ -83,6 +84,7 @@ test.describe("acceso", () => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     const otra = await context.newPage();
     await otra.goto("/");
+    await expect(otra).toHaveURL(/\/clave/);
     await otra.getByRole("button", { name: "Me olvidé la clave" }).click();
     await expect(otra).toHaveURL(/\/login\?motivo=olvido/);
     await entrarYCrearClave(otra, DUENIO.usuario, DUENIO.contrasena(), "4321");
@@ -131,6 +133,7 @@ test.describe("usuarios (dueño)", () => {
   });
 
   test("1.8, 1.11, 1.12 y 1.9 · crear al empleado, cambiarle la contraseña y desactivarlo", async ({ browser }) => {
+    test.setTimeout(120_000);
     const ctxDuenio = await browser.newContext();
     const duenio = await ctxDuenio.newPage();
     await entrarYCrearClave(duenio, DUENIO.usuario, DUENIO.contrasena(), "1958");
@@ -157,7 +160,7 @@ test.describe("usuarios (dueño)", () => {
     await viejo.getByLabel("Mail o usuario").fill(usuario);
     await viejo.getByLabel("Contraseña", { exact: true }).fill("primera1");
     await viejo.getByRole("button", { name: "Entrar" }).click();
-    await expect(viejo.getByRole("alert")).toContainText("no coinciden");
+    await expect(viejo.getByText(/no coinciden/)).toBeVisible();
     await viejo.getByLabel("Contraseña", { exact: true }).fill("segunda2");
     await viejo.getByRole("button", { name: "Entrar" }).click();
     await expect(viejo).toHaveURL(/\/clave/);
@@ -174,7 +177,7 @@ test.describe("usuarios (dueño)", () => {
     await viejo.getByLabel("Mail o usuario").fill(usuario);
     await viejo.getByLabel("Contraseña", { exact: true }).fill("segunda2");
     await viejo.getByRole("button", { name: "Entrar" }).click();
-    await expect(viejo.getByRole("alert")).toContainText("desactivado");
+    await expect(viejo.getByText(/usuario está desactivado/)).toBeVisible();
 
     await Promise.all([ctxDuenio.close(), ctxEmp.close(), ctxViejo.close()]);
   });

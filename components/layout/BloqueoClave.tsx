@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { CLAVE_ACTIVIDAD, COOKIE_DESBLOQUEO, MARCA_APERTURA, venceBloqueo } from "@/lib/clave";
+import { usePathname } from "next/navigation";
+import { CLAVE_ACTIVIDAD, COOKIE_DESBLOQUEO, MARCA_APERTURA, MINUTOS_BLOQUEO, venceBloqueo } from "@/lib/clave";
 
 const CADA_CUANTO_MS = 30_000;
 const GUARDAR_ACTIVIDAD_MS = 15_000;
@@ -16,8 +16,13 @@ function ultimaActividad(): number | null {
  * Vuelve a pedir la clave (§8.6) al abrir la app y después de 10 minutos sin usarla,
  * esté en primer plano o en segundo plano.
  */
+/**
+ * Mismo control que el efecto, pero corre apenas se dibuja la página, antes de la hidratación:
+ * al abrir la app no llega a verse nada sin la clave.
+ */
+const SCRIPT_BLOQUEO = `try{var a=Number(localStorage.getItem("${CLAVE_ACTIVIDAD}"))||0;if(!sessionStorage.getItem("${MARCA_APERTURA}")||Date.now()-a>${MINUTOS_BLOQUEO * 60_000}){document.cookie="${COOKIE_DESBLOQUEO}=; Path=/; Max-Age=0; SameSite=Lax";sessionStorage.removeItem("${MARCA_APERTURA}");var v=location.pathname+location.search;location.replace(v==="/"?"/clave":"/clave?volver="+encodeURIComponent(v))}}catch(e){}`;
+
 export function BloqueoClave() {
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -25,7 +30,8 @@ export function BloqueoClave() {
       document.cookie = `${COOKIE_DESBLOQUEO}=; Path=/; Max-Age=0; SameSite=Lax`;
       sessionStorage.removeItem(MARCA_APERTURA);
       const volver = window.location.pathname + window.location.search;
-      router.replace(volver === "/" ? "/clave" : `/clave?volver=${encodeURIComponent(volver)}`);
+      // Navegación completa: un replace del router durante la hidratación se puede perder.
+      window.location.replace(volver === "/" ? "/clave" : `/clave?volver=${encodeURIComponent(volver)}`);
     }
 
     function revisar() {
@@ -61,7 +67,7 @@ export function BloqueoClave() {
       for (const e of eventos) window.removeEventListener(e, actividad);
       document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [router, pathname]);
+  }, [pathname]);
 
-  return null;
+  return <script dangerouslySetInnerHTML={{ __html: SCRIPT_BLOQUEO }} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -56,6 +56,9 @@ function FormNuevoEmpleado() {
   const router = useRouter();
   const { mostrar } = useToast();
   const [error, setError] = useState<string | null>(null);
+  const [listo, setListo] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setListo(true), []);
   const {
     register,
     handleSubmit,
@@ -84,7 +87,7 @@ function FormNuevoEmpleado() {
 
   return (
     <Card>
-      <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-4">
+      <form method="post" onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-4">
         <h2 className="text-h2">Agregar un empleado</h2>
         {error && (
           <div role="alert">
@@ -110,7 +113,7 @@ function FormNuevoEmpleado() {
           error={errors.contrasena?.message}
           {...register("contrasena")}
         />
-        <Button type="submit" tamanio="L" ancho icono={<UserPlus aria-hidden />} procesando={isSubmitting}>
+        <Button type="submit" tamanio="L" ancho icono={<UserPlus aria-hidden />} procesando={isSubmitting} disabled={!listo}>
           Crear usuario
         </Button>
       </form>
@@ -167,7 +170,7 @@ function OpcionesEmpleado({ usuario, onCerrar }: { usuario: UsuarioFila; onCerra
 
   return (
     <>
-      <BottomSheet abierto={!confirmar} onCerrar={onCerrar} titulo={usuario.nombre}>
+      <BottomSheet abierto onCerrar={onCerrar} titulo={usuario.nombre}>
         <div className="flex flex-col gap-4">
           {error && (
             <div role="alert">

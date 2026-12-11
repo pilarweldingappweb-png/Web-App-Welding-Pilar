@@ -54,6 +54,10 @@
 - **Pagos**: `pagos.idempotency_key` (no está en §6) para los reintentos de §11. Anular un pago rehace las aplicaciones de todo el cliente en orden de fecha. Las funciones de pagos ya quedan en la Fase 1 porque los tests de RLS las usan.
 - **Seed**: no trae facturas: el plan de pruebas las carga a mano (6.1, 6.2) y si vinieran cargadas chocaría con 6.4. Las capacidades de los gases son de ejemplo hasta tener las reales (§15).
 - **Recuperar contraseña del dueño por mail** (§8.10): queda para la Fase 7, con Configuración.
+- **Permisos explícitos**: el proyecto de Supabase es nuevo y no da permisos automáticos a los roles de la API; la migración `permisos` los otorga y la RLS filtra.
+- **Formularios con contraseña**: `method="post"` y botón deshabilitado hasta que carga el JavaScript, para que nunca se manden solos con los datos en la dirección.
+- **Bloqueo al abrir**: además del efecto de React, un script corre apenas se dibuja la pantalla y manda a `/clave` antes de mostrar nada.
+- **CLI de Supabase**: `SUPABASE_ACCESS_TOKEN` y `SUPABASE_DB_PASSWORD` van en `.env.local`; los comandos `pnpm db:*` los usan.
 
 ## Pendiente
 
