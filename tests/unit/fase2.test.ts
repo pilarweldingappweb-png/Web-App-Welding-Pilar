@@ -97,3 +97,17 @@ describe("escaneo (§10)", () => {
     expect(c("P2")).toBeNull();
   });
 });
+
+import { leerMes, mesPorDefecto, nombreMes, sumarMeses } from "@/lib/cobro";
+
+describe("cobro del mes: selector (§8.9)", () => {
+  it("del 1 al 5 muestra el mes anterior; después, el actual", () => {
+    expect(mesPorDefecto("2027-01-05")).toEqual({ anio: 2026, mes: 12 });
+    expect(mesPorDefecto("2026-12-06")).toEqual({ anio: 2026, mes: 12 });
+  });
+  it("navega y lee meses", () => {
+    expect(sumarMeses({ anio: 2026, mes: 12 }, 1)).toEqual({ anio: 2027, mes: 1 });
+    expect(leerMes("2026-13")).toBeNull();
+    expect(nombreMes({ anio: 2026, mes: 12 })).toBe("Diciembre 2026");
+  });
+});
