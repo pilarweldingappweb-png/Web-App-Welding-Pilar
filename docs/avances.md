@@ -14,3 +14,9 @@
 - Tests: 37 de unidad, 39 de RLS y 36 e2e en verde (flujo completo de entrega y retiro en celu).
 - Pruebas del plan que ya pasan: 2.5–2.17 (2.9 con un tubo), 3.1–3.9, 3.12–3.15. 2.18 (baja) a nivel base; su pantalla va en la Fase 3.
 - Para probar en celulares reales: 2.1–2.4 (lectura de etiquetas, linterna) y 3.10–3.11 (WhatsApp abre el chat).
+
+## Fase 3 · Tubos y operación (2026-12-12)
+
+- Pantallas: hoja de vida (historial, mapa, prueba, cambio de fecha, baja, etiqueta Code 128), lista de tubos, tandas (armar, salida y vuelta escaneando, certificado), Tu camión (cargar, lo hecho hoy, cerrar el día con faltantes).
+- Tests: 43 de unidad, 44 de RLS y 39 e2e en verde.
+- Pruebas del plan que ya pasan: 4.1–4.4, 4.5 (cálculo), 4.6–4.11, 4.13, 4.14 y 2.18. 4.12 (entregar y retirar con el camión) pasa a nivel base.

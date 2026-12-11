@@ -16,7 +16,8 @@ export async function entrar(page: Page, usuario: string, contrasena: string) {
   await page.getByLabel("Mail o usuario").fill(usuario);
   await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/clave/);
+  // El login va contra Supabase en la nube: con varios tests a la vez puede tardar.
+  await expect(page).toHaveURL(/\/clave/, { timeout: 20_000 });
 }
 
 export async function teclear(page: Page, clave: string) {
@@ -35,3 +36,10 @@ export async function entrarYCrearClave(page: Page, usuario: string, contrasena:
   await expect(page).toHaveURL(/\/$/);
 }
 
+/** Entrada manual del número grabado en Escanear o en el escaneo en serie. */
+export async function escribirNumero(page: Page, numero: string) {
+  await page.getByRole("button", { name: /escribir el número grabado/i }).first().click();
+  const hoja = page.getByRole("dialog");
+  for (const d of numero) await hoja.getByRole("button", { name: d, exact: true }).click();
+  await hoja.getByRole("button", { name: "Buscar tubo" }).click();
+}

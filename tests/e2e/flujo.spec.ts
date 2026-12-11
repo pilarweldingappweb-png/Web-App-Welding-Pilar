@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/tipos";
-import { DUENIO, EMPLEADO, entrarYCrearClave, variable } from "./ayuda";
+import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero, variable } from "./ayuda";
 
 /**
  * Pruebas de las secciones 2 y 3 del plan: el empleado entrega 2 tubos con firma, se genera
@@ -68,13 +68,6 @@ test.afterAll(async () => {
   await db.from("clientes_alquiler_hist").delete().eq("cliente_id", clienteId);
   await db.from("clientes").delete().eq("id", clienteId);
 });
-
-async function escribirNumero(page: Page, numero: string) {
-  await page.getByRole("button", { name: /escribir el número grabado/i }).first().click();
-  const hoja = page.getByRole("dialog");
-  for (const d of numero) await hoja.getByRole("button", { name: d, exact: true }).click();
-  await hoja.getByRole("button", { name: "Buscar tubo" }).click();
-}
 
 async function firmar(page: Page, nombre: string) {
   await page.getByRole("link", { name: "Terminar y firmar" }).click();

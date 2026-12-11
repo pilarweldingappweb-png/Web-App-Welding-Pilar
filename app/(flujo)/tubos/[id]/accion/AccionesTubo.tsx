@@ -17,6 +17,7 @@ import { ESTADOS_TUBO, accionesPosibles, textoEstado, type AccionTubo, type Esta
 import { fechaCorta } from "@/lib/fechas";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { obtenerPosicion } from "@/lib/ubicacion";
+import { linkWhatsApp } from "@/lib/whatsapp";
 
 type Props = {
   tubo: {
@@ -32,6 +33,8 @@ type Props = {
     phVencida: boolean;
   };
   esDuenio: boolean;
+  /** Teléfono del negocio para "Reportar un problema" (solo empleado). */
+  telefonoNegocio?: string | null;
   /** Visita en curso: solo se elige entregar o retirar (§8.7.2). */
   visita: { id: string; clienteId: string; clienteNombre: string } | null;
   /** "¿Dejás otro acá?": cliente ya elegido, se abre una visita nueva ahí. */
@@ -75,7 +78,7 @@ const AVISO_LISTO: Partial<Record<TipoMovimiento, string>> = {
 };
 
 /** ¿Qué hacés con este tubo? (§9.5): opciones grandes con la más probable arriba y en naranja. */
-export function AccionesTubo({ tubo, esDuenio, visita, cliente }: Props) {
+export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, cliente }: Props) {
   const router = useRouter();
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
@@ -235,11 +238,22 @@ export function AccionesTubo({ tubo, esDuenio, visita, cliente }: Props) {
         </div>
       )}
 
-      {esDuenio && (
-        <div className="mt-2 flex flex-wrap justify-between gap-3">
-          <LinkText href={`/tubos/${tubo.id}`}>Ver hoja de vida</LinkText>
-        </div>
+      {esDuenio && tubo.estado === "prueba" && (
+        <AlertRow tono="alerta" titulo="La vuelta de la prueba se registra desde Tandas, con la fecha nueva." href="/tandas" />
       )}
+      <div className="mt-2 flex flex-wrap justify-between gap-3">
+        {esDuenio && <LinkText href={`/tubos/${tubo.id}`}>Ver hoja de vida</LinkText>}
+        {!esDuenio && telefonoNegocio && (
+          <a
+            href={linkWhatsApp(telefonoNegocio, `Hay un problema con el tubo ${tubo.codigo}: `)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center text-cuerpo font-bold underline"
+          >
+            Reportar un problema
+          </a>
+        )}
+      </div>
 
       <ConfirmDialog
         abierto={confirmacion !== null}

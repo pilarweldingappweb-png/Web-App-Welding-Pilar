@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleAlert } from "lucide-react";
 import { EscaneoSerie, type RespuestaSerie } from "@/components/features/escaneo/EscaneoSerie";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { registrarPorCodigo } from "@/components/features/movimientos/registrarPorCodigo";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +25,12 @@ export function CerrarDia({ esperados }: { esperados: TuboArriba[] }) {
   const [cerrando, setCerrando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<CierreJornada | null>(null);
+  useAlMostrar(() => {
+    setBajados([]);
+    setResultado(null);
+    setError(null);
+    setConfirmar(false);
+  }, [esperados]);
   const pendientes = esperados.filter((t) => !bajados.includes(t.tubo_id));
 
   const onCodigo = useCallback(

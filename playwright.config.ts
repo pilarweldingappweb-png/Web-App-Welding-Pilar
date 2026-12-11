@@ -11,6 +11,8 @@ const PUERTO = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  // Un solo proyecto de Supabase en la nube para todos: más de 3 a la vez satura el login.
+  workers: 3,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

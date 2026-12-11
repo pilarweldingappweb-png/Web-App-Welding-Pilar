@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CircleAlert, Keyboard, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { Button } from "@/components/ui/Button";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -39,12 +40,10 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
   const [manual, setManual] = useState(false);
 
   // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, arranca de cero.
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
+  useAlMostrar(() => {
     setResultado(null);
     setManual(false);
     setSegundos(0);
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, [visita, cliente, censo]);
 
   const contexto = new URLSearchParams();

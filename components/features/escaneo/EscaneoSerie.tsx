@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Check, CircleAlert, Keyboard, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { Button } from "@/components/ui/Button";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { cn } from "@/lib/cn";
@@ -38,6 +39,11 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
   const [manual, setManual] = useState(false);
   const ultimo = useRef<{ codigo: string; en: number } | null>(null);
   const temporizador = useRef<number | null>(null);
+  useAlMostrar(() => {
+    setRespuesta(null);
+    setManual(false);
+    ultimo.current = null;
+  });
 
   const procesar = useCallback(
     async (texto: string, aMano = false) => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PackageCheck, Truck, Undo2, Upload } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
-import { CardDark, Card } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";

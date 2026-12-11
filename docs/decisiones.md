@@ -74,6 +74,19 @@
 - **Cliente nuevo** (dueño): alta corta con nombre, dirección, teléfono, contacto, razón social, CUIT y si paga alquiler (por defecto no). La ubicación se toma en la primera entrega.
 - **Next 16 conserva las pantallas al navegar** (Activity): escanear y la acción vuelven a cero al mostrarse de nuevo. Los menús leen la dirección dentro de `<Suspense>` para que las rutas con parámetros se puedan armar.
 
+## 2026-12-12 · Fase 3
+
+- **Tandas**: "Armar tanda nueva" crea la tanda (tipo, proveedor opcional, vuelta estimada opcional) y lleva a escanear los tubos que salen. Mandar un tubo suelto desde "¿Qué hacés con este tubo?" lo suma a la última tanda abierta de ese tipo. La tanda se cierra sola cuando vuelve el último tubo; si ya volvió alguno y faltan otros, la tarjeta dice cuáles en rojo.
+- **Vuelta de prueba hidráulica**: primero se carga la fecha nueva (hoy por defecto) y la foto o PDF del certificado (uno por tanda, en `certificados/<tanda>/`); después se escanea cada tubo. La foto es opcional; la fecha no.
+- **Tu camión**: los tubos "arriba" son los que están en el camión y cuyo último movimiento lo hizo ese usuario; lleno o vacío según si subió cargado o retirado de un cliente. "Cerrar el día" registra cada bajada al escanearla; lo que no se bajó queda en `jornadas_camion.faltantes` (de ahí lo toman los Avisos en la Fase 6) y el tubo sigue figurando en el camión hasta que se baje.
+- **Hoja de vida**: vueltas del año = entregas del año; días promedio por cliente = estadías que empezaron en el año (las abiertas cuentan hasta hoy). "Ver en el mapa" abre Google Maps en el punto guardado. Los cambios de fecha de prueba se muestran en el historial con quién, cuándo y el motivo (desde `auditoria`). "Alquiler cobrado en [año]" se agrega en la Fase 4, cuando existan los cargos.
+- **Etiqueta nueva**: PDF de 100 × 50 mm con Code 128 (juego C si es solo números de largo par; si no, B) generado sin librerías y verificado con el mismo lector de la app. El tamaño se cambia en `lib/etiqueta-pdf.ts` si la impresora usa otro rollo.
+- **"Reportar un problema"** (empleado): abre WhatsApp al teléfono del negocio con "Hay un problema con el tubo X: ". El dueño, en cambio, tiene "Ver hoja de vida", y desde ahí "Dar de baja" con motivo y "Cambiar fecha de prueba".
+- **Lista de tubos** (dueño): filtros con contador (todos, en clientes, llenos, vacíos, recarga/prueba/camión, prueba por vencer) y búsqueda por código, número grabado, cliente o gas; la búsqueda de la barra de compu cae acá. Los dados de baja no se cuentan. La tabla ancha de compu queda para la Fase 7.
+- **Pantallas conservadas por Next** (Activity): las de escaneo vuelven a cero cada vez que se muestran (`useAlMostrar`).
+- **Tests e2e**: 3 a la vez como máximo (un solo proyecto de Supabase para todo) y el test del camión usa al dueño para no abrirle una jornada al empleado mientras corren los de entrega y retiro.
+- **Scripts `pnpm db:*`**: pasan por `scripts/supabase.mjs`, que carga `.env.local`.
+
 ## 2026-12-11 · Deploy
 
 - El deploy en Vercel (previews por fase) queda para más adelante, cuando lo pida el cliente. Las fases cierran con tests, commit y push.

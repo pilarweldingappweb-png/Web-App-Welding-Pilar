@@ -3,12 +3,14 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EscaneoSerie, type RespuestaSerie } from "@/components/features/escaneo/EscaneoSerie";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { registrarPorCodigo } from "@/components/features/movimientos/registrarPorCodigo";
 
 /** Cargar llenos al camión escaneando uno atrás de otro (prueba 4.11). */
 export function CargarCamion() {
   const router = useRouter();
   const [cargados, setCargados] = useState<string[]>([]);
+  useAlMostrar(() => setCargados([]));
 
   const onCodigo = useCallback(async (codigo: string): Promise<RespuestaSerie> => {
     const r = await registrarPorCodigo(codigo, "carga_camion");

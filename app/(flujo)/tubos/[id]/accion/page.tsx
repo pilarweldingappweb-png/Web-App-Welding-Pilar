@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/ui/LinkText";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { hoyAr } from "@/lib/fechas";
+import { normalizarTelefono } from "@/lib/telefono";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { AccionesTubo } from "./AccionesTubo";
 
@@ -34,8 +35,17 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
     if (data?.id && data.nombre) cliente = { id: data.id, nombre: data.nombre };
   }
 
+  // "Reportar un problema" (empleado): WhatsApp al teléfono del negocio.
+  let telefonoNegocio: string | null = null;
+  if (sesion.rol !== "duenio") {
+    const { data: negocio } = await supabase.rpc("datos_negocio");
+    const tel = (negocio as { telefono?: string | null } | null)?.telefono ?? null;
+    telefonoNegocio = tel ? normalizarTelefono(tel) : null;
+  }
+
   return (
     <AccionesTubo
+      telefonoNegocio={telefonoNegocio}
       tubo={{
         id: tubo.id ?? id,
         codigo: tubo.codigo ?? "",

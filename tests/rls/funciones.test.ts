@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import type { Database } from "@/lib/supabase/tipos";
 import { IDS, clienteAdmin, clienteComo, type Cliente } from "./ayuda";
+
+type TipoMovimiento = Database["public"]["Enums"]["tipo_movimiento"];
 
 /**
  * Funciones base de la base de datos: transiciones (§8.1), idempotencia (§11),
@@ -14,6 +17,8 @@ const marca = `FN ${Date.now()}`;
 const clientes: string[] = [];
 const tubos: string[] = [];
 const facturas: string[] = [];
+const tandas: string[] = [];
+const jornadas: string[] = [];
 
 async function crearCliente(nombre: string): Promise<string> {
   const { data, error } = await admin.from("clientes").insert({ nombre: `${marca} ${nombre}` }).select("id").single();
@@ -44,12 +49,14 @@ afterAll(async () => {
     await admin.from("remito_items").delete().in("remito_id", remitos);
     await admin.from("remitos").delete().in("id", remitos);
   }
+  if (jornadas.length) await admin.from("jornadas_camion").delete().in("id", jornadas);
   if (tubos.length) {
     await admin.from("estadias").delete().in("tubo_id", tubos);
     await admin.from("tanda_items").delete().in("tubo_id", tubos);
     await admin.from("movimientos").delete().in("tubo_id", tubos);
     await admin.from("tubos").delete().in("id", tubos);
   }
+  if (tandas.length) await admin.from("tandas").delete().in("id", tandas);
   if (clientes.length) {
     await admin.from("visitas").delete().in("cliente_id", clientes);
     await admin.from("pagos").delete().in("cliente_id", clientes);
@@ -238,5 +245,97 @@ describe("escaneo, alta y concurrencia (fase 2)", () => {
     expect(mal.error?.message).toBe("telefono_invalido");
     const bien = await empleado.rpc("actualizar_telefono_cliente", { p_cliente: c, p_telefono: "+5491153038409" });
     expect(bien.error).toBeNull();
+  });
+});
+
+describe("tandas, camión y prueba hidráulica (fase 3)", () => {
+  async function mover(quien: Cliente, tubo: string, tipo: TipoMovimiento, extra: Record<string, unknown> = {}) {
+    return quien.rpc("registrar_movimiento", { p_tubo: tubo, p_tipo: tipo, p_idempotency: randomUUID(), ...extra });
+  }
+
+  it("tanda a recarga: sale, vuelve incompleta y se cierra sola al volver todos (4.6–4.8)", async () => {
+    const negado = await empleado.rpc("armar_tanda", { p_tipo: "recarga" });
+    expect(negado.error?.message).toBe("sin_permiso");
+    const { data: tanda, error } = await duenio.rpc("armar_tanda", { p_tipo: "recarga", p_destino: "Proveedor prueba" });
+    expect(error).toBeNull();
+    tandas.push(String(tanda));
+    const ts = await Promise.all(["R1", "R2", "R3"].map((s) => crearTubo(s, "galpon_vacio")));
+    for (const t of ts) expect((await mover(duenio, t, "envio_recarga", { p_tanda: tanda })).error).toBeNull();
+    const { data: enRecarga } = await admin.from("tubos").select("estado").in("id", ts);
+    expect(enRecarga?.every((t) => t.estado === "recarga")).toBe(true);
+
+    await mover(duenio, ts[0]!, "vuelta_recarga", { p_tanda: tanda });
+    await mover(duenio, ts[1]!, "vuelta_recarga", { p_tanda: tanda });
+    let { data: t1 } = await admin.from("tandas").select("cerrada").eq("id", String(tanda)).single();
+    expect(t1?.cerrada).toBe(false);
+    await mover(duenio, ts[2]!, "vuelta_recarga", { p_tanda: tanda });
+    ({ data: t1 } = await admin.from("tandas").select("cerrada").eq("id", String(tanda)).single());
+    expect(t1?.cerrada).toBe(true);
+    const { data: llenos } = await admin.from("tubos").select("estado").in("id", ts);
+    expect(llenos?.every((t) => t.estado === "galpon_lleno")).toBe(true);
+  });
+
+  it("no manda a recarga un tubo que está en un cliente (4.10)", async () => {
+    const c = await crearCliente("Recarga");
+    const t = await crearTubo("RC");
+    await mover(duenio, t, "entrega", { p_cliente: c });
+    const r = await mover(duenio, t, "envio_recarga");
+    expect(r.error?.message).toBe("transicion_invalida");
+  });
+
+  it("tanda a prueba: la vuelta exige fecha y guarda el certificado (4.9)", async () => {
+    const { data: tanda } = await duenio.rpc("armar_tanda", { p_tipo: "prueba" });
+    tandas.push(String(tanda));
+    const t = await crearTubo("PH");
+    await mover(duenio, t, "envio_prueba", { p_tanda: tanda });
+    const sinFecha = await mover(duenio, t, "vuelta_prueba", { p_tanda: tanda });
+    expect(sinFecha.error?.message).toBe("falta_fecha_prueba");
+    const r = await mover(duenio, t, "vuelta_prueba", { p_tanda: tanda, p_ph_nueva: "2026-12-01", p_certificado_path: `${String(tanda)}/x.jpg` });
+    expect(r.error).toBeNull();
+    const { data } = await admin.from("tubos").select("estado, ph_vence, certificado_path").eq("id", t).single();
+    expect(data).toEqual({ estado: "galpon_vacio", ph_vence: "2031-12-01", certificado_path: `${String(tanda)}/x.jpg` });
+    const { data: td } = await admin.from("tandas").select("cerrada").eq("id", String(tanda)).single();
+    expect(td?.cerrada).toBe(true);
+  });
+
+  it("camión: carga, entrega, retiro, baja y cierre con faltante (4.11–4.14)", async () => {
+    const c = await crearCliente("Camion");
+    const [a, b, d] = await Promise.all([crearTubo("CA"), crearTubo("CB"), crearTubo("CD")]);
+    for (const t of [a, b, d]) expect((await mover(empleado, t!, "carga_camion")).error).toBeNull();
+    await mover(empleado, a!, "entrega", { p_cliente: c });
+    await mover(empleado, a!, "retiro", { p_cliente: c });
+
+    const { data: estado } = await empleado.rpc("estado_camion");
+    const arriba = (estado as { arriba: { tubo_id: string; lleno: boolean }[] }).arriba.filter((x) => [a, b, d].includes(x.tubo_id));
+    expect(arriba.find((x) => x.tubo_id === a)?.lleno).toBe(false);
+    expect(arriba.filter((x) => x.lleno)).toHaveLength(2);
+    expect((estado as { salio_con: number }).salio_con).toBeGreaterThanOrEqual(3);
+
+    await mover(empleado, a!, "descarga_camion");
+    await mover(empleado, b!, "descarga_camion");
+    const { data: ests } = await admin.from("tubos").select("id, estado").in("id", [a!, b!]);
+    expect(ests?.find((x) => x.id === a)?.estado).toBe("galpon_vacio");
+    expect(ests?.find((x) => x.id === b)?.estado).toBe("galpon_lleno");
+
+    const { data: cierre, error } = await empleado.rpc("cerrar_jornada");
+    expect(error).toBeNull();
+    const ci = cierre as { jornada_id: string; faltantes: { tubo_id: string }[] };
+    jornadas.push(ci.jornada_id);
+    expect(ci.faltantes.map((f) => f.tubo_id)).toContain(d);
+    const { data: j } = await admin.from("jornadas_camion").select("cerrada, faltantes").eq("id", ci.jornada_id).single();
+    expect(j?.cerrada).toBe(true);
+    // Se baja el faltante para no dejarlo arriba.
+    await mover(empleado, d!, "descarga_camion");
+  });
+
+  it("cambiar la fecha de prueba queda auditado con quién y por qué (4.4)", async () => {
+    const t = await crearTubo("AU");
+    expect((await empleado.rpc("actualizar_ph", { p_tubo: t, p_fecha: "2022-01-15" })).error?.message).toBe("sin_permiso");
+    expect((await duenio.rpc("actualizar_ph", { p_tubo: t, p_fecha: "2099-01-01" })).error?.message).toBe("fecha_invalida");
+    const r = await duenio.rpc("actualizar_ph", { p_tubo: t, p_fecha: "2022-01-15", p_motivo: "Corrijo la fecha" });
+    expect(r.data).toBe("2027-01-15");
+    const { data: yo } = await duenio.auth.getUser();
+    const { data: aud } = await admin.from("auditoria").select("motivo, usuario_id").eq("registro_id", t).eq("motivo", "Corrijo la fecha");
+    expect(aud?.[0]?.usuario_id).toBe(yo.user?.id);
   });
 });
