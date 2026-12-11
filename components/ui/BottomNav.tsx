@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, House, MapPin, ScanLine, Users, type LucideIcon } from "lucide-react";
+import { Bell, House, MapPin, ScanLine, Truck, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Item = { href: string; texto: string; Icono: LucideIcon };
@@ -10,6 +10,11 @@ type Item = { href: string; texto: string; Icono: LucideIcon };
 const IZQUIERDA: Item[] = [
   { href: "/", texto: "Hoy", Icono: House },
   { href: "/mapa", texto: "Mapa", Icono: MapPin },
+];
+// El empleado no usa el mapa (es del dueño): en ese lugar va su camión.
+const IZQUIERDA_EMPLEADO: Item[] = [
+  { href: "/", texto: "Hoy", Icono: House },
+  { href: "/camion", texto: "Camión", Icono: Truck },
 ];
 const DERECHA: Item[] = [
   { href: "/clientes", texto: "Clientes", Icono: Users },
@@ -24,15 +29,19 @@ function activo(pathname: string, href: string): boolean {
  * Menú inferior de 88 px fijo (§5.4): Hoy, Mapa, Escanear (botón central de 68 px que sobresale 30 px),
  * Clientes y Avisos con contador.
  */
-export function BottomNav({ avisos = 0, pathnameFijo }: { avisos?: number; pathnameFijo?: string }) {
-  return pathnameFijo === undefined ? <BottomNavConRuta avisos={avisos} /> : <BottomNavVista avisos={avisos} pathname={pathnameFijo} />;
+export function BottomNav({ avisos = 0, pathnameFijo, empleado = false }: { avisos?: number; pathnameFijo?: string; empleado?: boolean }) {
+  return pathnameFijo === undefined ? (
+    <BottomNavConRuta avisos={avisos} empleado={empleado} />
+  ) : (
+    <BottomNavVista avisos={avisos} pathname={pathnameFijo} empleado={empleado} />
+  );
 }
 
-function BottomNavConRuta({ avisos }: { avisos: number }) {
-  return <BottomNavVista avisos={avisos} pathname={usePathname()} />;
+function BottomNavConRuta({ avisos, empleado }: { avisos: number; empleado: boolean }) {
+  return <BottomNavVista avisos={avisos} pathname={usePathname()} empleado={empleado} />;
 }
 
-function BottomNavVista({ avisos, pathname }: { avisos: number; pathname: string }) {
+function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathname: string; empleado: boolean }) {
 
   function renderItem({ href, texto, Icono }: Item) {
     const esActivo = activo(pathname, href);
@@ -71,7 +80,7 @@ function BottomNavVista({ avisos, pathname }: { avisos: number; pathname: string
       className="fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] border-borde bg-tarjeta pb-seguro compu:hidden"
     >
       <div className="mx-auto flex h-22 max-w-[30rem] items-stretch px-1">
-        {IZQUIERDA.map(renderItem)}
+        {(empleado ? IZQUIERDA_EMPLEADO : IZQUIERDA).map(renderItem)}
         <div className="relative flex flex-1 justify-center">
           <Link
             href="/escanear"

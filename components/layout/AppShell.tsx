@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { TopNav } from "@/components/ui/TopNav";
+import { BottomNavAvisos } from "./BottomNavAvisos";
 import { cn } from "@/lib/cn";
 
 type AppShellProps = {
@@ -39,7 +40,7 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       </main>
       {!flujo && (
         <Suspense fallback={<BottomNav avisos={avisos} pathnameFijo="" />}>
-          <BottomNav avisos={avisos} />
+          <BottomNavAvisos />
         </Suspense>
       )}
     </div>

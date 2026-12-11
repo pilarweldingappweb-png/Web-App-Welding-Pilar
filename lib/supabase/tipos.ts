@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"jornadas_camion": {
                   Row: {
-                    "cerrada": boolean,"created_at": string,"faltantes": Json | null,"fecha": string,"id": string,"usuario_id": string | null
+                    "cerrada": boolean,"cerrada_en": string | null,"created_at": string,"faltantes": Json | null,"fecha": string,"id": string,"usuario_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cerrada"?: boolean,"created_at"?: string,"faltantes"?: Json | null,"fecha"?: string,"id"?: string,"usuario_id"?: string | null
+                    "cerrada"?: boolean,"cerrada_en"?: string | null,"created_at"?: string,"faltantes"?: Json | null,"fecha"?: string,"id"?: string,"usuario_id"?: string | null
                   }
                   Update: {
-                    "cerrada"?: boolean,"created_at"?: string,"faltantes"?: Json | null,"fecha"?: string,"id"?: string,"usuario_id"?: string | null
+                    "cerrada"?: boolean,"cerrada_en"?: string | null,"created_at"?: string,"faltantes"?: Json | null,"fecha"?: string,"id"?: string,"usuario_id"?: string | null
                   }
                   Relationships: [
                     
@@ -638,7 +638,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "v_cliente_publico": {
+            "v_avisos": {
+                  Row: {
+                    "cliente": string | null,"cliente_id": string | null,"codigo": string | null,"detalle": string | null,"dias": number | null,"fecha": string | null,"monto": number | null,"ref_id": string | null,"telefono": string | null,"tipo": string | null,"tubo_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"v_cliente_publico": {
                   Row: {
                     "direccion": string | null,"id": string,"lat": number | null,"lng": number | null,"nombre": string,"telefono_e164": string | null,"tubos": (string)[] | null
                   }
@@ -733,6 +741,11 @@ isOneToOne: false
 "armar_tanda":
 { Args: { "p_destino"?: string,"p_tipo": Database["public"]['Enums']["tipo_tanda"],"p_vuelta_estimada"?: string }; Returns: string
                            },
+"avisos":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cliente": string,"cliente_id": string,"codigo": string,"detalle": string,"dias": number,"fecha": string,"monto": number,"ref_id": string,"telefono": string,"tipo": string,"tubo_id": string
+            }[]
+                           },
 "buscar_tubo":
 { Args: { "p_texto": string }; Returns: {
               "capacidad": string | null,
@@ -814,6 +827,9 @@ isOneToOne: false
 "nombre_duenio":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"ordenar_paradas":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
 "precio_vigente":
 { Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number
                            },
@@ -828,6 +844,9 @@ isOneToOne: false
                            },
 "registrar_pago":
 { Args: { "p_cheque_fecha_cobro"?: string,"p_cliente": string,"p_comprobante_path"?: string,"p_factura_elegida"?: string,"p_fecha"?: string,"p_idempotency"?: string,"p_importe": number,"p_medio": Database["public"]['Enums']["medio_pago"] }; Returns: string
+                           },
+"sumar_parada":
+{ Args: { "p_cliente": string,"p_pedido"?: string }; Returns: string
                            },
 "tubos_en_camion":
 { Args: { "p_usuario": string }; Returns: {
