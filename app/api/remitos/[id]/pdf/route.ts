@@ -4,7 +4,7 @@ import { asegurarPdf, datosRemito } from "@/lib/remitos-servidor";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 
-const esquemaId = z.uuid();
+const esquemaId = z.guid();
 
 /** Verifica con la sesión del usuario (misma regla que la RLS de remitos) y devuelve los datos. */
 async function remitoPermitido(id: string) {

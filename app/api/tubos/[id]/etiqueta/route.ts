@@ -6,7 +6,7 @@ import { supabaseServidor } from "@/lib/supabase/servidor";
 /** "Imprimir etiqueta nueva" (§9.10): solo el dueño (la RLS de tubos lo filtra). */
 export async function GET(_request: Request, { params }: RouteContext<"/api/tubos/[id]/etiqueta">) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) return new NextResponse("No encontramos ese tubo.", { status: 404 });
+  if (!z.guid().safeParse(id).success) return new NextResponse("No encontramos ese tubo.", { status: 404 });
   const supabase = await supabaseServidor();
   const { data: esDuenio } = await supabase.rpc("es_duenio");
   if (!esDuenio) return new NextResponse("No tenés permiso para hacer esto.", { status: 403 });
