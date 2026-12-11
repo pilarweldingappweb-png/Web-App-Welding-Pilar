@@ -1,0 +1,27 @@
+// Sistema de diseño (§5.4). Importá desde "@/components/ui".
+export { Button, ButtonLink, claseBoton, type ButtonTamanio, type ButtonVariante } from "./Button";
+export { LinkText, LinkTextButton, BackLink } from "./LinkText";
+export { Card, CardDark } from "./Card";
+export { StatTile } from "./StatTile";
+export { StatusBadge, type Estado } from "./StatusBadge";
+export { AlertRow, type AlertTono } from "./AlertRow";
+export { ListRow, ListGroup, type IconoTono } from "./ListRow";
+export { BottomNav } from "./BottomNav";
+export { TopNav } from "./TopNav";
+export { TubeCode, Money, DateText } from "./Texto";
+export { DaysBar } from "./DaysBar";
+export { Timeline, type TimelineItem } from "./Timeline";
+export { PhStamp, PlazoBar } from "./PhStamp";
+export { RondaSteps, type PasoRonda } from "./RondaSteps";
+export { SegmentedTabs, type Opcion } from "./SegmentedTabs";
+export { SearchInput } from "./SearchInput";
+export { NumberKeypad, PinDots } from "./NumberKeypad";
+export { SignaturePad, type SignaturePadHandle } from "./SignaturePad";
+export { FileUpload } from "./FileUpload";
+export { BottomSheet } from "./BottomSheet";
+export { ConfirmDialog } from "./ConfirmDialog";
+export { ToastProvider, useToast } from "./Toast";
+export { EmptyState } from "./EmptyState";
+export { Skeleton, SkeletonLista } from "./Skeleton";
+export { MapView, type MapViewProps, type PuntoMapa, type FormaPunto } from "./MapView";
+export { TuboDibujo } from "./TuboDibujo";

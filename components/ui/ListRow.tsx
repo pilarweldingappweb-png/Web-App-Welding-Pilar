@@ -1,0 +1,103 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export type IconoTono = "ok" | "alerta" | "peligro" | "info" | "retiro" | "neutro" | "accion";
+
+const fondos: Record<IconoTono, string> = {
+  ok: "bg-ok-bg text-ok",
+  alerta: "bg-alerta-bg text-alerta-texto",
+  peligro: "bg-peligro-bg text-peligro",
+  info: "bg-info-bg text-info",
+  retiro: "bg-retiro-bg text-retiro",
+  neutro: "bg-hover text-tinta-media",
+  accion: "bg-tarjeta text-accion",
+};
+
+type ListRowProps = {
+  titulo: ReactNode;
+  bajada?: ReactNode;
+  icono?: ReactNode;
+  iconoTono?: IconoTono;
+  /** Contenido a la derecha (monto, cantidad) en lugar del chevron o junto a él. */
+  extra?: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  /** Oculta el chevron aunque la fila sea navegable. */
+  sinChevron?: boolean;
+  className?: string;
+};
+
+/** Ícono en cuadrado de 44 px, título, bajada y chevron (§5.4). */
+export function ListRow({
+  titulo,
+  bajada,
+  icono,
+  iconoTono = "neutro",
+  extra,
+  href,
+  onClick,
+  sinChevron = false,
+  className,
+}: ListRowProps) {
+  const navegable = Boolean(href || onClick);
+  const contenido = (
+    <>
+      {icono && (
+        <span
+          aria-hidden
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-icono [&_svg]:size-6",
+            fondos[iconoTono],
+          )}
+        >
+          {icono}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block text-cuerpo-l font-bold">{titulo}</span>
+        {bajada && <span className="block text-secundario text-tinta-suave">{bajada}</span>}
+      </span>
+      {extra && <span className="shrink-0 text-right">{extra}</span>}
+      {navegable && !sinChevron && (
+        <ChevronRight aria-hidden className="size-6 shrink-0 text-tinta-media" strokeWidth={2.2} />
+      )}
+    </>
+  );
+  const clase = cn(
+    "flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left",
+    navegable && "hover:bg-hover",
+    className,
+  );
+  if (href) {
+    return (
+      <Link href={href} className={clase}>
+        {contenido}
+      </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={clase}>
+        {contenido}
+      </button>
+    );
+  }
+  return <div className={clase}>{contenido}</div>;
+}
+
+/** Contenedor de filas: tarjeta con divisores entre ítems. */
+export function ListGroup({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta",
+        "divide-y-[1.5px] divide-divisor",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

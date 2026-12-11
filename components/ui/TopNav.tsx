@@ -1,0 +1,97 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Barcode } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+const LINKS = [
+  { href: "/", texto: "Hoy" },
+  { href: "/tubos", texto: "Tubos" },
+  { href: "/clientes", texto: "Clientes" },
+  { href: "/mapa", texto: "Mapa" },
+  { href: "/cobros", texto: "Cobros" },
+] as const;
+
+function activo(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Barra de compu (§5.4): azul marino con el logo original, links y buscador de tubos.
+ * El lector USB escribe en el buscador y manda Enter (§9 compu). Se acomoda en varias líneas si no entra.
+ */
+export function TopNav({ pathnameFijo }: { pathnameFijo?: string }) {
+  const actual = usePathname();
+  const pathname = pathnameFijo ?? actual;
+  const router = useRouter();
+  const [busqueda, setBusqueda] = useState("");
+
+  function buscar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const texto = busqueda.trim();
+    if (!texto) return;
+    router.push(`/tubos?buscar=${encodeURIComponent(texto)}`);
+  }
+
+  return (
+    <header className="superficie-oscura bg-marca-oscuro text-blanco">
+      <div className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-6 gap-y-3 px-8 py-3.5">
+        <Link href="/" className="shrink-0" aria-label="Welding Pilar, ir a Hoy">
+          <Image
+            src="/marca/logo-welding-pilar-fondo-oscuro.png"
+            alt="Welding Pilar"
+            width={600}
+            height={164}
+            priority
+            className="h-11 w-auto min-w-[10rem]"
+          />
+        </Link>
+        <nav aria-label="Menú principal" className="flex flex-wrap gap-1">
+          {LINKS.map(({ href, texto }) => {
+            const esActivo = activo(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={esActivo ? "page" : undefined}
+                className={cn(
+                  "flex min-h-12 items-center rounded-boton-s px-3.5 text-cuerpo font-bold",
+                  esActivo ? "bg-tarjeta text-tinta" : "text-blanco hover:bg-blanco/10",
+                )}
+              >
+                {texto}
+              </Link>
+            );
+          })}
+        </nav>
+        <form
+          role="search"
+          onSubmit={buscar}
+          className="ml-auto flex min-w-0 flex-1 basis-80 items-center gap-2 rounded-boton-m bg-tarjeta p-1.5 pl-3.5 text-tinta focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accion-oscuro compu:max-w-[25rem]"
+        >
+          <Barcode aria-hidden className="size-5.5 shrink-0 text-tinta-media" />
+          <label htmlFor="buscar-tubo" className="sr-only">
+            Buscar un tubo por código o número grabado
+          </label>
+          <input
+            id="buscar-tubo"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Pasá el lector o escribí el número"
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 bg-transparent text-cuerpo placeholder:text-tinta-suave focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            className="min-h-11 shrink-0 rounded-boton-s bg-tinta px-4 text-boton-s font-bold text-tarjeta hover:bg-tinta-media"
+          >
+            Buscar
+          </button>
+        </form>
+      </div>
+    </header>
+  );
+}

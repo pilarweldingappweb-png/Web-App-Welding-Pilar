@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Bell, House, MapPin, ScanLine, Users, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+type Item = { href: string; texto: string; Icono: LucideIcon };
+
+const IZQUIERDA: Item[] = [
+  { href: "/", texto: "Hoy", Icono: House },
+  { href: "/mapa", texto: "Mapa", Icono: MapPin },
+];
+const DERECHA: Item[] = [
+  { href: "/clientes", texto: "Clientes", Icono: Users },
+  { href: "/avisos", texto: "Avisos", Icono: Bell },
+];
+
+function activo(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Menú inferior de 88 px fijo (§5.4): Hoy, Mapa, Escanear (botón central de 68 px que sobresale 30 px),
+ * Clientes y Avisos con contador.
+ */
+export function BottomNav({ avisos = 0, pathnameFijo }: { avisos?: number; pathnameFijo?: string }) {
+  const actual = usePathname();
+  const pathname = pathnameFijo ?? actual;
+
+  function renderItem({ href, texto, Icono }: Item) {
+    const esActivo = activo(pathname, href);
+    const conContador = href === "/avisos" && avisos > 0;
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={esActivo ? "page" : undefined}
+        aria-label={conContador ? `${texto}, ${avisos} sin ver` : undefined}
+        className={cn(
+          "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-minimo font-bold",
+          esActivo ? "text-accion" : "text-tinta-media",
+        )}
+      >
+        <span className="relative">
+          <Icono aria-hidden className="size-7" strokeWidth={2.2} />
+          {conContador && (
+            <span
+              aria-hidden
+              className="absolute -top-2 -right-3 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-tarjeta bg-peligro px-1 text-minimo leading-none font-extrabold text-blanco"
+            >
+              {avisos > 99 ? "99+" : avisos}
+            </span>
+          )}
+        </span>
+        <span>{texto}</span>
+        {esActivo && <span aria-hidden className="absolute bottom-1 h-1 w-8 rounded-full bg-marca" />}
+      </Link>
+    );
+  }
+
+  return (
+    <nav
+      aria-label="Menú principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] border-borde bg-tarjeta pb-seguro compu:hidden"
+    >
+      <div className="mx-auto flex h-22 max-w-[30rem] items-stretch px-1">
+        {IZQUIERDA.map(renderItem)}
+        <div className="relative flex flex-1 justify-center">
+          <Link
+            href="/escanear"
+            aria-label="Escanear un tubo"
+            className="absolute -top-7.5 flex size-17 items-center justify-center rounded-full bg-accion text-blanco ring-6 ring-papel transition-transform active:translate-y-0.5 hover:bg-accion-hover"
+          >
+            <ScanLine aria-hidden className="size-8" strokeWidth={2.4} />
+          </Link>
+        </div>
+        {DERECHA.map(renderItem)}
+      </div>
+    </nav>
+  );
+}
