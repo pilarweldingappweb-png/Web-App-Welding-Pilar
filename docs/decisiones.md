@@ -59,6 +59,25 @@
 - **Bloqueo al abrir**: además del efecto de React, un script corre apenas se dibuja la pantalla y manda a `/clave` antes de mostrar nada.
 - **CLI de Supabase**: `SUPABASE_ACCESS_TOKEN` y `SUPABASE_DB_PASSWORD` van en `.env.local`; los comandos `pnpm db:*` los usan.
 
+## 2026-12-11 · Fase 2
+
+- **Lector de códigos**: `BarcodeDetector` nativo si lee Code 128; si no (iPhone), el ponyfill con el `.wasm` de zxing servido desde `/zxing/` (sin CDN, queda en la caché del shell). Formatos: Code 128, Code 39, EAN-13 y QR. Analiza solo la zona del marco ~10 veces por segundo y acepta una lectura cuando sale 2 veces seguidas igual.
+- **Entrada manual**: teclado de números para el número grabado, con opción de escribir el código completo si tiene letras. `buscar_tubo` acepta el código, el número grabado o `P<n>WP`.
+- **Tubo que no existe**: el dueño lo da de alta desde ahí; el empleado ve "Avisale al dueño". En modo censo (`/escanear?censo=1`) guardar vuelve directo a la cámara y un tubo ya cargado avisa "no se duplica".
+- **Flujo de visita**: entregar o retirar sin visita abierta pasa primero por "¿Dónde lo dejás?"; al elegir el cliente se abre la visita y se registra el movimiento en el acto. "¿Otro tubo en este cliente?" vuelve a escanear dentro de la misma visita y solo ofrece entregar o retirar. "¿Dejás otro acá?" desde Listo abre una visita nueva en el mismo cliente.
+- **Sugerencia de cliente**: dentro de 150 m, los 2 más cercanos ("Sí, es acá" / "No, es …"). En un retiro sugiere el cliente donde figura el tubo. Recientes: los últimos 5 clientes elegidos en ese celular.
+- **GPS**: 8 segundos como máximo y alta precisión; sin permiso o sin señal se guarda sin ubicación y se avisa, nunca bloquea.
+- **Firma obligatoria** para guardar el remito ("Falta la firma de quien recibe."); el nombre de quien recibe es opcional. La firma se sube a `firmas/<visita>/<hora>.png` y en un reintento no se vuelve a subir.
+- **Remito PDF**: se arma en el servidor al cerrar la visita (y de nuevo al abrirlo si había fallado). "Ver PDF" usa un link firmado de 5 minutos; el link público `/r/<token>` (32 caracteres) devuelve solo ese PDF.
+- **WhatsApp**: si el cliente no tiene teléfono, la hoja pide cargarlo (se normaliza a +549…), lo guarda y abre el chat. Cualquier usuario activo puede cargar el teléfono de un cliente (`actualizar_telefono_cliente`).
+- **Prueba hidráulica vencida**: la pantalla no ofrece "Lo dejo en un cliente" y explica por qué; la base lo bloquea igual.
+- **Cliente nuevo** (dueño): alta corta con nombre, dirección, teléfono, contacto, razón social, CUIT y si paga alquiler (por defecto no). La ubicación se toma en la primera entrega.
+- **Next 16 conserva las pantallas al navegar** (Activity): escanear y la acción vuelven a cero al mostrarse de nuevo. Los menús leen la dirección dentro de `<Suspense>` para que las rutas con parámetros se puedan armar.
+
+## 2026-12-11 · Deploy
+
+- El deploy en Vercel (previews por fase) queda para más adelante, cuando lo pida el cliente. Las fases cierran con tests, commit y push.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

@@ -187,3 +187,56 @@ describe("cuenta corriente: FIFO (§8.3)", () => {
     expect(aud?.some((a) => a.motivo === "Transferencia rebotada")).toBe(true);
   });
 });
+
+describe("escaneo, alta y concurrencia (fase 2)", () => {
+  it("buscar_tubo encuentra por número grabado y por código (2.5)", async () => {
+    const id = await crearTubo("B");
+    const { data: t } = await admin.from("tubos").select("codigo").eq("id", id).single();
+    const numero = `9${Date.now()}`.slice(0, 10);
+    await admin.from("tubos").update({ numero_grabado: numero }).eq("id", id);
+    const porNumero = await empleado.rpc("buscar_tubo", { p_texto: numero });
+    expect(porNumero.data?.map((x) => x.id)).toEqual([id]);
+    const porCodigo = await empleado.rpc("buscar_tubo", { p_texto: ` ${t!.codigo.toLowerCase()} ` });
+    expect(porCodigo.data?.[0]?.id).toBe(id);
+    const nada = await empleado.rpc("buscar_tubo", { p_texto: "NOEXISTE123" });
+    expect(nada.data).toEqual([]);
+  });
+
+  it("alta_tubo: solo el dueño, sin duplicar y con clave de idempotencia (2.8, 2.10)", async () => {
+    const codigo = `ALTA${Date.now()}`;
+    const negado = await empleado.rpc("alta_tubo", { p_codigo: codigo, p_gas: IDS.gasOxigeno });
+    expect(negado.error?.message).toBe("sin_permiso");
+    const clave = randomUUID();
+    const a = await duenio.rpc("alta_tubo", { p_codigo: codigo, p_gas: IDS.gasOxigeno, p_ph_ultima: "2023-05-10", p_idempotency: clave });
+    expect(a.error).toBeNull();
+    tubos.push(String(a.data));
+    const repetido = await duenio.rpc("alta_tubo", { p_codigo: codigo, p_gas: IDS.gasOxigeno, p_idempotency: clave });
+    expect(repetido.data).toBe(a.data);
+    const dup = await duenio.rpc("alta_tubo", { p_codigo: codigo.toLowerCase(), p_gas: IDS.gasOxigeno });
+    expect(dup.error?.message).toBe("duplicado");
+    const { data: t } = await admin.from("tubos").select("ph_vence, estado").eq("id", String(a.data)).single();
+    expect(t).toEqual({ ph_vence: "2028-05-10", estado: "galpon_lleno" });
+  });
+
+  it("dos celulares entregan el mismo tubo a la vez: queda en un solo lugar (2.17)", async () => {
+    const [c1, c2] = await Promise.all([crearCliente("Conc A"), crearCliente("Conc B")]);
+    const tubo = await crearTubo("C");
+    const [r1, r2] = await Promise.all([
+      empleado.rpc("registrar_movimiento", { p_tubo: tubo, p_tipo: "entrega", p_cliente: c1, p_idempotency: randomUUID() }),
+      duenio.rpc("registrar_movimiento", { p_tubo: tubo, p_tipo: "entrega", p_cliente: c2, p_idempotency: randomUUID() }),
+    ]);
+    const ok = [r1, r2].filter((r) => !r.error);
+    expect(ok).toHaveLength(1);
+    expect([r1, r2].find((r) => r.error)?.error?.message).toBe("requiere_confirmacion");
+    const { data: abiertas } = await admin.from("estadias").select("cliente_id").eq("tubo_id", tubo).is("hasta", null);
+    expect(abiertas).toHaveLength(1);
+  });
+
+  it("actualizar_telefono_cliente valida el formato (3.15)", async () => {
+    const c = await crearCliente("Tel");
+    const mal = await empleado.rpc("actualizar_telefono_cliente", { p_cliente: c, p_telefono: "11 5303-8409" });
+    expect(mal.error?.message).toBe("telefono_invalido");
+    const bien = await empleado.rpc("actualizar_telefono_cliente", { p_cliente: c, p_telefono: "+5491153038409" });
+    expect(bien.error).toBeNull();
+  });
+});
