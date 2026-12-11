@@ -38,7 +38,7 @@ export function Mapa({ clientes, esDuenio }: { clientes: ClienteMapa[]; esDuenio
     <div className="flex flex-col gap-4 compu:flex-row compu:items-start">
       <div className="relative min-w-0 compu:flex-1">
         <MapView
-          centro={conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
+          centro={actual?.lat != null && actual.lng != null ? { lat: actual.lat, lng: actual.lng } : conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
           zoom={13}
           puntos={puntos}
           onPunto={setElegido}

@@ -2,7 +2,8 @@
 
 import "leaflet/dist/leaflet.css";
 import { divIcon, type DivIcon } from "leaflet";
-import { Circle, MapContainer, Marker, Polyline, TileLayer } from "react-leaflet";
+import { useEffect } from "react";
+import { Circle, MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
 import type { FormaPunto, MapViewProps, PuntoMapa } from "./mapa-tipos";
 
 const HTML_FORMA: Record<Exclude<FormaPunto, "parada">, string> = {
@@ -34,6 +35,18 @@ function icono(punto: PuntoMapa): DivIcon {
   return divIcon({ className: "", html: HTML_FORMA[punto.forma], iconSize: [24, 24], iconAnchor: [12, 12] });
 }
 
+/** Leaflet toma el centro solo al crear el mapa: si cambia después (otro cliente elegido), lo lleva ahí. */
+function Recentrar({ lat, lng }: { lat: number; lng: number }) {
+  const mapa = useMap();
+  useEffect(() => {
+    const actual = mapa.getCenter();
+    if (Math.abs(actual.lat - lat) < 1e-6 && Math.abs(actual.lng - lng) < 1e-6) return;
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    mapa.setView([lat, lng], Math.max(mapa.getZoom(), 15), { animate: !sinMovimiento });
+  }, [mapa, lat, lng]);
+  return null;
+}
+
 export default function MapaLeaflet({
   centro,
   zoom = 15,
@@ -59,6 +72,7 @@ export default function MapaLeaflet({
       keyboard={!estatico}
       attributionControl
     >
+      <Recentrar lat={centro.lat} lng={centro.lng} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

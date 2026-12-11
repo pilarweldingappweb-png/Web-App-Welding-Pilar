@@ -131,6 +131,14 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     const lista = page.getByRole("list", { name: "Clientes con tubos" });
     await expect(lista.getByRole("link", { name: new RegExp(sinUbicacion) })).toContainText("Sin ubicación");
     await lista.getByRole("button", { name: new RegExp(nombre) }).click();
+    // Al elegirlo, el mapa se centra en su punto.
+    const mapa = page.locator(".leaflet-container");
+    const punto = page.locator(`.leaflet-marker-icon[title="${nombre}"]`);
+    await expect(async () => {
+      const [m, p] = await Promise.all([mapa.boundingBox(), punto.boundingBox()]);
+      expect(Math.abs(m!.x + m!.width / 2 - (p!.x + p!.width / 2))).toBeLessThan(8);
+      expect(Math.abs(m!.y + m!.height / 2 - (p!.y + p!.height / 2))).toBeLessThan(8);
+    }).toPass({ timeout: 8000 });
     const tarjeta = page.getByRole("dialog", { name: nombre });
     await expect(tarjeta).toContainText("Tiene 1 tubo");
     await expect(tarjeta.getByRole("link", { name: "Ver ficha" })).toHaveAttribute("href", `/clientes/${clientes[0]}`);
