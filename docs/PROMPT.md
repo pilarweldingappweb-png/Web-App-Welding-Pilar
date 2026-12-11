@@ -85,7 +85,7 @@ Reglas:
 
 | Capa | Elección | Nota |
 | --- | --- | --- |
-| Framework | **Next.js 15 (App Router) + TypeScript** | Server Components donde sume; las pantallas interactivas son Client Components |
+| Framework | **Next.js, última versión estable (App Router) + TypeScript** | Server Components donde sume; las pantallas interactivas son Client Components |
 | Estilos | **Tailwind CSS v4** con tokens en `@theme` | Nada de colores sueltos en las clases: solo tokens |
 | Base de datos y auth | **Supabase** (Postgres, Auth, Storage, RLS) | Plan gratis. Migraciones SQL versionadas en `supabase/migrations` |
 | Cliente de datos | `@supabase/ssr` + `@supabase/supabase-js` | Tipos generados con `supabase gen types` |
@@ -312,6 +312,9 @@ clientes (id, nombre text, razon_social text, cuit text, direccion text, telefon
   contacto text, lat double precision, lng double precision,
   paga_alquiler bool default false, alquiler_mes_propio numeric(12,2) null,
   notas text, activo bool default true)
+clientes_alquiler_hist (cliente_id, paga_alquiler bool, alquiler_mes_propio numeric(12,2) null, desde date)
+  -- una fila por cada cambio de esas dos columnas (trigger). Así un mes ya pasado se recalcula igual
+  --   aunque después se cambie la condición del cliente
 
 tubos (id, codigo text unique, numero_grabado text, gas_id, capacidad text, material text,
   anio_fabricacion int, ph_ultima date, ph_vence date generated always as (ph_ultima + interval '5 years') stored,
@@ -325,9 +328,9 @@ movimientos (id, tubo_id, tipo tipo_movimiento, cliente_id null, visita_id null,
   usuario_id, ocurrido_en timestamptz default now(), lat, lng, precision_m, notas,
   idempotency_key uuid unique)            -- solo inserción: nunca update ni delete
 
-estadias (id, tubo_id, cliente_id, desde date, hasta date null, paga_alquiler bool, periodos_sin_cargo int,
+estadias (id, tubo_id, cliente_id, desde date, hasta date null, periodos_sin_cargo int,
   mov_entrega_id, mov_retiro_id)          -- se abre en la entrega y se cierra en el retiro;
-                                          -- paga_alquiler y periodos_sin_cargo se copian al abrir
+                                          -- periodos_sin_cargo se copia de la configuración al abrir
 
 remitos (id, numero bigint unique default nextval('remito_seq'), visita_id unique, cliente_id,
   fecha timestamptz, pdf_path text, token text unique)   -- token: 32 caracteres aleatorios
@@ -374,7 +377,7 @@ auditoria (id, tabla text, registro_id uuid, accion text, antes jsonb, despues j
 - `registrar_pago(…)`: si quien llama es empleado, el estado es `a_confirmar`; si es el dueño, `confirmado` + `aplicar_pago`.
 - `aplicar_pago(p_pago)`: si hay `factura_elegida_id`, primero esa; después **FIFO** por fecha de factura sobre las facturas con saldo. El sobrante queda como saldo a favor.
 - `confirmar_pago`, `rechazar_pago(p_motivo)` y `anular_pago(p_motivo)` (solo dueño; revierte aplicaciones y reaplica).
-- `cargos_alquiler(p_anio int, p_mes int)`: por estadía con `paga_alquiler`, los meses de alquiler que **se cumplen** dentro del mes consultado (§8.2), con la fecha en que se cumplió cada uno, el precio vigente esa fecha y el importe.
+- `cargos_alquiler(p_anio int, p_mes int)`: por estadía de un cliente que pagaba alquiler en cada fecha, los meses de alquiler que **se cumplen** dentro del mes consultado (§8.2), con la fecha en que se cumplió cada uno, el precio vigente esa fecha y el importe.
 - `cargos_acarreo(p_anio int, p_mes int)`: un cargo por cada movimiento `entrega` del mes, al precio vigente el día de la entrega.
 - `cobro_mes(p_anio int, p_mes int)`: suma acarreos + alquiler, agrupado por cliente y con detalle por tubo.
 - Triggers de `auditoria` en facturas, pagos, tubos y clientes.
@@ -424,13 +427,14 @@ Reglas confirmadas por el cliente: *"Los alquileres los cobro a los 30 días ven
 - Se cobra **una sola vez por entrega** y cuenta en el mes calendario de la entrega. El retiro no suma nada. Un recambio es una entrega nueva, así que suma acarreo.
 
 **Alquiler**
-- **Solo** para estadías de clientes con `paga_alquiler = true`. La mayoría no paga: en esos clientes no se calcula ni se muestra alquiler, pero los tubos igual cuentan días para los avisos de tubo parado.
+- **Solo** para clientes que pagan alquiler. Se mira la condición del cliente **vigente el día en que se cumple cada mes** (según `clientes_alquiler_hist`): si Rubén le activa el alquiler hoy, cobran los meses que se cumplan desde hoy; si se lo saca, dejan de cobrar. La mayoría no paga: en esos clientes no se calcula ni se muestra alquiler, pero los tubos igual cuentan días para los avisos de tubo parado.
 - Se calcula **por tubo y por estadía** (entrega → retiro en un cliente).
 - **Días** = fecha de retiro (o hoy, si sigue) − fecha de entrega.
 - **Se cobra por mes vencido:** cada 30 días cumplidos (`periodo_alquiler_dias`) se cobra un mes entero al precio mensual. El mes número k se cumple en la fecha `entrega + 30·k`, y cuenta si el tubo seguía en el cliente ese día (es decir, `entrega + 30·k <= retiro`).
 - **No se cobra por menos días:** el período en curso que no llegó a 30 días no se cobra, ni siquiera cuando se retira el tubo. Por ejemplo, 45 días = 1 mes; 29 días = nada.
 - Cada mes cumplido va al **cobro del mes calendario en que se cumplió**. Puede haber dos en el mismo mes calendario (caso C).
-- Precio = `alquiler_mes_propio` del cliente si existe; si no, la tarifa `alquiler_mes` vigente el día en que se cumple el mes ($22.680).
+- Precio = `alquiler_mes_propio` del cliente vigente ese día si existe; si no, la tarifa `alquiler_mes` vigente el día en que se cumple el mes ($22.680).
+- La fecha de negocio de un movimiento es `ocurrido_en` en hora de Argentina (una entrega a las 23:50 cuenta ese día). Si el día 30 coincide con el retiro, ese mes se cobra.
 - **El primer mes se cobra al cumplir 30 días** (no hay días libres). Igual dejá `periodos_sin_cargo` (default 0) en la configuración por si algún día da meses sin cargo; se copia a la estadía al entregar.
 - Recambio: el tubo nuevo arranca de cero, porque es otra estadía.
 
@@ -646,7 +650,7 @@ Cada pantalla tiene **una pregunta o un objetivo claro**, una sola acción princ
 6. **Seed (`supabase/seed.sql`):** los datos del *Plan de pruebas*.
    - Usuarios dueño y empleado.
    - Gases: argón, Mix20, CO₂, nitrógeno, oxígeno y acetileno. Alquiler $22.680 por mes y acarreo $6.440, vigentes desde 01/01/2026. Meses sin cargo: 0.
-   - Clientes: GLO Industrial y Herrería López (no pagan alquiler), Taller Ruta 3 (paga alquiler) y Cervecería Sur (paga alquiler, 45 días).
+   - Clientes: GLO Industrial y Herrería López (no pagan alquiler), Taller Ruta 3 (paga alquiler) y Cervecería Sur (paga alquiler).
    - 12 tubos (`P1130291WP`, `P1110087WP`, …), uno con prueba que vence en 20 días, uno vencido, uno parado hace 70 días y uno sin movimientos hace 130.
    - Facturas F1 y F2.
 
