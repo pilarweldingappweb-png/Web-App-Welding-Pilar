@@ -82,7 +82,7 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
               <span className="min-w-0 flex-1">
                 <span className={cn("flex flex-wrap items-center gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
                   <span aria-hidden>{p.phPorVencer ? "◆" : p.pagaAlquiler ? "■" : "●"}</span>
-                  {p.nombre}
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{p.nombre}</span>
                 </span>
                 <span className="block text-secundario text-tinta-media">
                   {p.hecha ? "Hecha" : p.pedido ? `${p.pedido.tipo === "retiro" ? "Retirar" : "Entregar"} ${p.pedido.cantidad}${p.pedido.nota ? ` · ${p.pedido.nota}` : ""}` : (p.direccion ?? "")}

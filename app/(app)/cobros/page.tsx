@@ -24,7 +24,7 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   return (
     <details className="group rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
       <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 p-4 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 basis-48">
           <span className="block text-cuerpo-l font-bold">{c.nombre}</span>
           <span className="block text-secundario text-tinta-media">
             {acarreos > 0 ? `${acarreos} ${acarreos === 1 ? "entregado" : "entregados"} × acarreo` : "Sin entregas"}
