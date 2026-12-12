@@ -191,6 +191,11 @@ export async function borrarDatosQA(): Promise<void> {
   }
   if (visitas.length) await admin.from("remitos").delete().in("visita_id", visitas);
   if (tubos.length) {
+    // Subir un tubo de la revisión al camión abre el día del usuario de prueba: si queda abierto,
+    // los retiros de los tests van al camión en vez de al galpón.
+    const cargas = (await admin.from("movimientos").select("usuario_id").in("tubo_id", tubos).eq("tipo", "carga_camion")).data ?? [];
+    const usuarios = [...new Set(cargas.map((m) => m.usuario_id).filter((u): u is string => u !== null))];
+    if (usuarios.length) await admin.from("jornadas_camion").delete().in("usuario_id", usuarios).eq("cerrada", false);
     await admin.from("estadias").delete().in("tubo_id", tubos);
     await admin.from("tanda_items").delete().in("tubo_id", tubos);
     await admin.from("movimientos").delete().in("tubo_id", tubos);

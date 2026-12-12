@@ -139,6 +139,13 @@
 
 - El deploy en Vercel (previews por fase) queda para más adelante, cuando lo pida el cliente. Las fases cierran con tests, commit y push.
 
+## 2026-12-11 · Revisión de entrega
+
+- **Sin conexión**: el cliente de Supabase del navegador falla al toque si el celu no tiene red y corta a los 25 s con red mala (las subidas de archivos no se cortan). Al volver la señal la app no recarga la página (`reloadOnOnline` apagado): recargar borraba lo cargado, firma incluida. El botón de guardar dice "Reintentar" cuando el error fue la señal.
+- **Una sola acción naranja por pantalla**: las acciones secundarias (los "Guardar" de cada sección de Configuración, "Llegó" en Tandas, "Confirmar" en Pagos a confirmar, "Ver hoja de vida" en la compu) van en negro. El botón central de escanear del menú sigue naranja, como en la maqueta.
+- **Filas de lista angostas**: el cartel de la derecha ocupa como mucho el 45 % del ancho; si la fila mide menos de 320 px pasa abajo del texto.
+- **404 propia** en castellano con "Volver al inicio".
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

@@ -1,6 +1,6 @@
 {
   "inicio": {
-    "links": 10,
+    "links": 11,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -16,7 +16,7 @@
     "noTocados": []
   },
   "tubos": {
-    "links": 10,
+    "links": 11,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -24,7 +24,7 @@
     "noTocados": []
   },
   "tubo-ficha": {
-    "links": 10,
+    "links": 11,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -33,8 +33,8 @@
   },
   "tubo-accion": {
     "links": 1,
-    "botones": 2,
-    "tocados": 2,
+    "botones": 0,
+    "tocados": 0,
     "linksMal": [],
     "muertos": [],
     "noTocados": []
@@ -48,7 +48,7 @@
     "noTocados": []
   },
   "clientes": {
-    "links": 13,
+    "links": 12,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -69,8 +69,7 @@
     "tocados": 4,
     "linksMal": [],
     "muertos": [
-      "Efectivo",
-      "Transferencia"
+      "Efectivo"
     ],
     "noTocados": [
       "Guardar pago"
@@ -111,9 +110,9 @@
     "/recorrido": "/",
     "/tubos/nuevo": "/",
     "/clientes/nuevo": "/",
-    "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b?ver=cuenta": "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b?ver=cuenta",
-    "/clientes/7ef6bed3-7ad0-46bd-8ae4-83e42fa0a85b/factura": "/",
-    "/remitos/281fc6bf-9ede-41f5-8c2c-0009e67d14b2": "/remitos/281fc6bf-9ede-41f5-8c2c-0009e67d14b2"
+    "/clientes/535d808c-cb94-4769-9dfb-2d09be434351?ver=cuenta": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351?ver=cuenta",
+    "/clientes/535d808c-cb94-4769-9dfb-2d09be434351/factura": "/",
+    "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994": "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994"
   },
   "consola": []
 }

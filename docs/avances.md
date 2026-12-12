@@ -55,3 +55,10 @@
 - Desbordes de 1440 a 320 px, letra grande, axe e Inicio sin scroll verificados; archivos privados probados contra la base.
 - Tests: 56 de unidad, 66 de RLS y 59 e2e en verde.
 - Pruebas del plan que ya pasan: 9.5, 9.11–9.15 (axe), 10.3–10.7. Quedan para la entrega: 10.8–10.15 (deploy, restauración real, datos y usuarios reales, capacitación).
+
+## Revisión de entrega (2026-12-11)
+
+- Recorrido automático de 33 pantallas × 5 tamaños × 2 roles con capturas, estados (cargando, vacío, error, sin conexión, red lenta) y todos los botones y links: `pnpm qa:recorrido` y `pnpm qa:hojas`. Informe en docs/QA-ENTREGA.md.
+- 9 errores corregidos (sin conexión, nombres aplastados a 320 px, 404 en inglés, etiqueta del seed, botones naranjas, links chicos, nombre accesible de Avisos). Lighthouse en el celu: accesibilidad 100.
+- Tests: 56 de unidad, 66 de RLS y 61 e2e en verde.
+- Pruebas del plan que ya pasan: 10.1. Quedan con celular real: 1.7, 2.1–2.4, 3.11, 9.13, 10.2; para la entrega: 10.8–10.15.

@@ -52,5 +52,6 @@ supabase/.temp
 # certificados de next dev --experimental-https
 /certificates
 
-# revisión de entrega: capturas sueltas (pesan mucho); se suben solo las hojas de contacto
+# revisión de entrega: capturas y grillas (pesan mucho); se regeneran con pnpm qa:recorrido y pnpm qa:hojas
 /docs/qa/*.png
+/docs/qa/hojas/

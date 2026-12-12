@@ -44,7 +44,7 @@
   "remito público": {
     "estado": 200,
     "tipo": "application/pdf",
-    "disposicion": "inline; filename=\"remito-000056.pdf\"",
+    "disposicion": "inline; filename=\"remito-000057.pdf\"",
     "esPdf": true,
     "linkRoto": {
       "estado": 404,
@@ -61,8 +61,8 @@
     "/clientes": "/login",
     "/cobros": "/login",
     "/configuracion": "/login",
-    "/clientes/04265d74-da3e-4f0c-8386-bb7b6dfd6eae": "/login",
-    "/remitos/41437c1e-3ebe-4ea3-b7c8-cc6a6909c256": "/login"
+    "/clientes/535d808c-cb94-4769-9dfb-2d09be434351": "/login",
+    "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994": "/login"
   },
   "consola": []
 }

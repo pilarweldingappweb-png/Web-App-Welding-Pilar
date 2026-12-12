@@ -12,7 +12,7 @@
     "pantallaEnBlanco": false
   },
   "cargando cobros-mes": {
-    "loaderVisible": false,
+    "loaderVisible": true,
     "pantallaEnBlanco": false
   },
   "cargando avisos": {
@@ -20,7 +20,7 @@
     "pantallaEnBlanco": false
   },
   "cargando cuenta": {
-    "loaderVisible": false,
+    "loaderVisible": true,
     "pantallaEnBlanco": false
   },
   "vacío tubos-busqueda": {
@@ -69,7 +69,7 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000001QAMXJEP3V5",
+      "P8000001QAMXJN95DG",
       "P1130291WP"
     ],
     "tocablesChicos": [],
@@ -113,7 +113,7 @@
   "sin conexión pago": {
     "avisa": true,
     "conservaImporte": "1234",
-    "guardaAlReintentar": false
+    "guardaAlReintentar": true
   },
   "sin conexión navegar": {
     "texto": "Tubos\nAgregar tubos\nEscanear\nTodos · 74\nEn clientes · 65\nLlenos · 5\nVacíos · 2\nRecarga, prueba y camión · 2\nPrueba por vencer · 2\n1150333\nCO₂ · 25 kg · hace 3 días\nVacío, en tu galpón\n1150334\nMix20 · "

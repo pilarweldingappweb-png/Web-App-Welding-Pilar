@@ -16,12 +16,12 @@
     "noTocados": []
   },
   "tubos": {
-    "links": 141,
+    "links": 81,
     "botones": 6,
     "tocados": 6,
     "linksMal": [],
     "muertos": [
-      "Todos · 134"
+      "Todos · 74"
     ],
     "noTocados": []
   },
@@ -29,35 +29,27 @@
     "links": 9,
     "botones": 2,
     "tocados": 1,
-    "linksMal": [
-      "link roto «Imprimir etiqueta nueva» /api/tubos/00000000-0000-4000-c000-000000000001/etiqueta → 404"
-    ],
+    "linksMal": [],
     "muertos": [],
     "noTocados": [
       "Dar de baja"
     ]
   },
   "tubo-accion": {
-    "links": 2,
-    "botones": 3,
-    "tocados": 3,
+    "links": 3,
+    "botones": 0,
+    "tocados": 0,
     "linksMal": [],
     "muertos": [],
     "noTocados": []
   },
   "tubo-nuevo": {
     "links": 1,
-    "botones": 9,
-    "tocados": 8,
+    "botones": 3,
+    "tocados": 2,
     "linksMal": [],
     "muertos": [
-      "Argón",
-      "CO₂",
-      "Mix20",
-      "Nitrógeno",
-      "Oxígeno",
-      "Lleno, en el galpón",
-      "Vacío, en el galpón"
+      "Lleno, en el galpón"
     ],
     "noTocados": [
       "Guardar tubo"
@@ -72,7 +64,7 @@
     "noTocados": []
   },
   "clientes": {
-    "links": 14,
+    "links": 13,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -113,8 +105,7 @@
     "tocados": 2,
     "linksMal": [],
     "muertos": [
-      "No, solo acarreo",
-      "Sí, paga alquiler"
+      "No, solo acarreo"
     ],
     "noTocados": [
       "Guardar cliente"
@@ -137,19 +128,16 @@
     "linksMal": [],
     "muertos": [
       "Efectivo",
-      "Transferencia",
-      "Automático: a la más vieja",
-      "N° A-0001-QAMXJE6D5N del 27/10/2026 · debe $733.33",
-      "N° A-0002-QAMXJE6D5N del 06/12/2026 · debe $30.000"
+      "Automático: a la más vieja"
     ],
     "noTocados": [
       "Guardar pago"
     ]
   },
   "cobros-mes": {
-    "links": 19,
-    "botones": 4,
-    "tocados": 4,
+    "links": 17,
+    "botones": 3,
+    "tocados": 3,
     "linksMal": [],
     "muertos": [],
     "noTocados": []
@@ -174,16 +162,16 @@
     ]
   },
   "avisos": {
-    "links": 60,
-    "botones": 47,
-    "tocados": 24,
+    "links": 37,
+    "botones": 24,
+    "tocados": 12,
     "linksMal": [],
     "muertos": [],
     "noTocados": []
   },
   "recorrido": {
     "links": 6,
-    "botones": 9,
+    "botones": 7,
     "tocados": 1,
     "linksMal": [],
     "muertos": [
@@ -193,27 +181,26 @@
       "Bajar Herrería López",
       "Subir Cervecería Sur",
       "Bajar Cervecería Sur",
-      "Subir Metalúrgica y Tornería Hermanos Fernández S.",
-      "Bajar Metalúrgica y Tornería Hermanos Fernández S.",
-      "Subir GLO Industrial"
+      "Subir GLO Industrial",
+      "Bajar GLO Industrial",
+      "Subir Metalúrgica y Tornería Hermanos Fernández S."
     ]
   },
   "mapa": {
     "links": 5,
-    "botones": 6,
-    "tocados": 6,
+    "botones": 5,
+    "tocados": 5,
     "linksMal": [],
     "muertos": [
       "●GLO Industrial1 tubo · Sin alquiler",
       "●Herrería López1 tubo · Sin alquiler",
-      "■Metalúrgica y Tornería Hermanos Fernández S.R.L.6",
       "■Metalúrgica y Tornería Hermanos Fernández S.R.L.6",
       "■Taller Ruta 31 tubo · Paga alquiler"
     ],
     "noTocados": []
   },
   "tandas": {
-    "links": 10,
+    "links": 11,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -226,8 +213,7 @@
     "tocados": 3,
     "linksMal": [],
     "muertos": [
-      "A recargar",
-      "A prueba hidráulica"
+      "A recargar"
     ],
     "noTocados": []
   },
@@ -261,8 +247,7 @@
     "tocados": 10,
     "linksMal": [],
     "muertos": [
-      "Mes de alquiler",
-      "Acarreo"
+      "Mes de alquiler"
     ],
     "noTocados": [
       "Guardar",

@@ -64,17 +64,17 @@
   "sin conexión pago": {
     "avisa": true,
     "conservaImporte": "1234",
-    "guardaAlReintentar": false
+    "guardaAlReintentar": true
   },
   "sin conexión navegar": {
-    "texto": "Welding Pilar\nAA\nMenú\n\nViernes 11 de diciembre\n\nBuenas tardes, César.\nEscanear un tubo\nApuntá la cámara a la etiqueta\nTus entregas de hoy\n1\nHerrería López\nBelgrano 1450, Pilar\n2\nCervecería Sur\nLas Mag"
+    "texto": "Welding Pilar\nAA\nMenú\n\nViernes 11 de diciembre\n\nBuenas noches, César.\nEscanear un tubo\nApuntá la cámara a la etiqueta\nTus entregas de hoy\n1\nHerrería López\nBelgrano 1450, Pilar\n2\nCervecería Sur\nLas Mag"
   },
   "red lenta pago": {
     "botonOcupado": {
       "texto": "Guardar pago",
       "deshabilitado": true
     },
-    "confirmacion": " | Listo: lo confirma Rubén"
+    "confirmacion": "Listo: lo confirma Rubén"
   },
   "consola": [
     "error: Failed to load resource: net::ERR_FAILED",

@@ -55,21 +55,30 @@ export function ListRow({
           {icono}
         </span>
       )}
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-0">
         <span className="block text-cuerpo-l font-bold">{titulo}</span>
         {bajada && <span className="block text-secundario text-tinta-suave">{bajada}</span>}
-        {/* En filas angostas (celu de 320 px) el cartel va abajo del texto para no aplastarlo. */}
-        {extra && <span className="mt-1.5 flex @min-[20rem]:hidden">{extra}</span>}
       </span>
-      {/* Como mucho 45 % del ancho: un cartel largo ("En Metalúrgica y Tornería…") baja de renglón y nunca aplasta el título. */}
-      {extra && <span className="hidden max-w-[45%] min-w-0 justify-end text-right @min-[20rem]:flex">{extra}</span>}
+      {/* Como mucho 45 % del ancho: un cartel largo ("En Metalúrgica y Tornería…") baja de renglón y nunca aplasta el título.
+          En filas angostas (celu de 320 px) pasa abajo del texto, alineado con él. */}
+      {extra && (
+        <span
+          className={cn(
+            "order-last flex w-full min-w-0",
+            "@min-[20rem]:order-none @min-[20rem]:w-auto @min-[20rem]:max-w-[45%] @min-[20rem]:justify-end @min-[20rem]:text-right",
+            Boolean(icono) && "pl-[3.625rem] @min-[20rem]:pl-0",
+          )}
+        >
+          {extra}
+        </span>
+      )}
       {navegable && !sinChevron && (
         <ChevronRight aria-hidden className="size-6 shrink-0 text-tinta-media" strokeWidth={2.2} />
       )}
     </>
   );
   const clase = cn(
-    "@container flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left",
+    "@container flex min-h-16 w-full flex-wrap items-center gap-x-3.5 gap-y-1.5 px-4 py-3 text-left",
     navegable && "hover:bg-hover",
     className,
   );
