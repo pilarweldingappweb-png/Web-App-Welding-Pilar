@@ -8,7 +8,8 @@ export type ParadaRecorrido = {
   lat: number | null;
   lng: number | null;
   pagaAlquiler: boolean;
-  phPorVencer: boolean;
+  /** Prueba hidráulica de algún tubo del cliente: por vencer o vencida. */
+  prueba: "por_vencer" | "vencida" | null;
   pedido: { tipo: "entrega" | "retiro"; cantidad: number; nota: string | null } | null;
 };
 

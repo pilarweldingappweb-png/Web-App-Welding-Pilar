@@ -139,7 +139,8 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
       expect(Math.abs(m!.x + m!.width / 2 - (p!.x + p!.width / 2))).toBeLessThan(8);
       expect(Math.abs(m!.y + m!.height / 2 - (p!.y + p!.height / 2))).toBeLessThan(8);
     }).toPass({ timeout: 8000 });
-    const tarjeta = page.getByRole("dialog", { name: nombre });
+    // La tarjeta va fuera del mapa (debajo en el celu), no como diálogo encima.
+    const tarjeta = page.getByRole("region", { name: `Cliente elegido: ${nombre}` });
     await expect(tarjeta).toContainText("Tiene 1 tubo");
     await expect(tarjeta.getByRole("link", { name: "Ver ficha" })).toHaveAttribute("href", `/clientes/${clientes[0]}`);
   });

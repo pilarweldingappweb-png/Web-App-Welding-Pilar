@@ -22,10 +22,14 @@ async function Contenido() {
       .eq("fecha", hoy)
       .order("orden"),
     supabase.from("clientes").select("id, nombre, direccion").eq("activo", true).order("nombre"),
-    supabase.from("v_avisos").select("cliente_id").in("tipo", ["ph_por_vencer", "ph_vencida"]),
+    supabase.from("v_avisos").select("cliente_id, tipo").in("tipo", ["ph_por_vencer", "ph_vencida"]),
   ]);
   if (error) throw error;
-  const conPh = new Set((avisos ?? []).flatMap((a) => (a.cliente_id ? [a.cliente_id] : [])));
+  const prueba = new Map<string, "por_vencer" | "vencida">();
+  for (const a of avisos ?? []) {
+    if (!a.cliente_id) continue;
+    if (a.tipo === "ph_vencida" || !prueba.has(a.cliente_id)) prueba.set(a.cliente_id, a.tipo === "ph_vencida" ? "vencida" : "por_vencer");
+  }
   const lista: ParadaRecorrido[] = (paradas ?? []).map((p) => ({
     id: p.id,
     orden: p.orden,
@@ -36,7 +40,7 @@ async function Contenido() {
     lat: p.clientes?.lat ?? null,
     lng: p.clientes?.lng ?? null,
     pagaAlquiler: p.clientes?.paga_alquiler ?? false,
-    phPorVencer: p.cliente_id ? conPh.has(p.cliente_id) : false,
+    prueba: p.cliente_id ? (prueba.get(p.cliente_id) ?? null) : null,
     pedido: p.pedidos ? { tipo: p.pedidos.tipo === "retiro" ? "retiro" : "entrega", cantidad: p.pedidos.cantidad, nota: p.pedidos.nota } : null,
   }));
   return <Recorrido paradas={lista} clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: c.nombre, direccion: c.direccion }))} />;

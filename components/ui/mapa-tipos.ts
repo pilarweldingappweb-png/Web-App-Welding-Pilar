@@ -1,21 +1,37 @@
-export type FormaPunto = "circulo" | "cuadrado" | "rombo" | "parada" | "yo";
+/**
+ * Forma (y color) del pin: dice el alquiler (Tarea 2).
+ * - `circulo`: sin alquiler, verde. `cuadrado`: paga alquiler, azul de marca.
+ * - `neutro`: cuando no se sabe o no corresponde mostrarlo (empleado, sugeridos).
+ * - `yo`: la ubicación del celu.
+ */
+export type FormaPunto = "circulo" | "cuadrado" | "neutro" | "yo";
+
+/** Prueba hidráulica: se marca aparte con anillo y "!", sin cambiar forma ni color. */
+export type PruebaPunto = "por_vencer" | "vencida" | null;
 
 export type PuntoMapa = {
   id: string;
   lat: number;
   lng: number;
   forma: FormaPunto;
+  prueba?: PruebaPunto;
   /** Texto accesible del punto (nombre del cliente). */
   etiqueta: string;
-  /** Número de parada, solo para `forma: "parada"`. */
+  /** Número de parada del recorrido: va adentro del pin. */
   numero?: number;
+  /** Parada ya hecha: pin gris. */
+  hecha?: boolean;
 };
 
 export type MapViewProps = {
   centro: { lat: number; lng: number };
   zoom?: number;
   puntos?: PuntoMapa[];
-  /** Une las paradas con línea punteada, en el orden dado (recorrido). */
+  /** Pin elegido: más grande, con borde de 3 px, y el mapa se centra en él. */
+  seleccionado?: string | null;
+  /** Arranca mostrando todos los puntos y suma el botón "Ver todos". */
+  verTodos?: boolean;
+  /** Une las paradas numeradas con línea punteada, en el orden dado (recorrido). */
   lineaRecorrido?: boolean;
   /** Precisión del GPS en metros para dibujar el círculo alrededor de `forma: "yo"`. */
   precisionM?: number;

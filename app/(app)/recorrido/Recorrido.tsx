@@ -7,6 +7,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, claseBoton } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LeyendaMapa, MarcaMapa, TEXTO_ALQUILER, TEXTO_PRUEBA } from "@/components/ui/MarcaMapa";
 import { MapView, type PuntoMapa } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useToast } from "@/components/ui/Toast";
@@ -38,7 +39,7 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
   const google = linkGoogleMaps(lista);
   const conUbicacion = lista.filter((p) => p.lat != null && p.lng != null);
   const puntos: PuntoMapa[] = lista.flatMap((p, i) =>
-    p.lat != null && p.lng != null ? [{ id: p.id, lat: p.lat, lng: p.lng, forma: "parada" as const, numero: i + 1, etiqueta: `${i + 1}. ${p.nombre}` }] : [],
+    p.lat != null && p.lng != null ? [{ id: p.id, lat: p.lat, lng: p.lng, forma: p.pagaAlquiler ? ("cuadrado" as const) : ("circulo" as const), prueba: p.prueba, numero: i + 1, hecha: p.hecha, etiqueta: `${i + 1}. ${p.nombre}` }] : [],
   );
 
   async function mover(id: string, dir: -1 | 1) {
@@ -63,14 +64,11 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
         centro={conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
         zoom={13}
         puntos={puntos}
+        verTodos
         lineaRecorrido
-        className="h-64 w-full overflow-hidden rounded-tarjeta bg-mapa compu:h-96"
+        className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-mapa compu:h-96"
       />
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-secundario text-tinta-media">
-        <span>● Sin alquiler</span>
-        <span>■ Paga alquiler</span>
-        <span>◆ Prueba vence</span>
-      </p>
+      <LeyendaMapa />
 
       {lista.length === 0 ? (
         <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." />
@@ -80,9 +78,13 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
             <li key={p.id} className={cn("flex items-center gap-3 px-3 py-3", p.hecha && "opacity-70")}>
               <span className="cifra flex size-9 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo font-extrabold text-blanco">{i + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className={cn("flex flex-wrap items-center gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
-                  <span aria-hidden>{p.phPorVencer ? "◆" : p.pagaAlquiler ? "■" : "●"}</span>
+                <span className={cn("flex items-start gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
+                  <MarcaMapa forma={p.pagaAlquiler ? "cuadrado" : "circulo"} prueba={p.prueba} className="mt-0.5" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{p.nombre}</span>
+                </span>
+                <span className="block text-secundario text-tinta-media">
+                  {TEXTO_ALQUILER[p.pagaAlquiler ? "cuadrado" : "circulo"]}
+                  {p.prueba && <span className={cn("font-bold", p.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}> · {TEXTO_PRUEBA[p.prueba]}</span>}
                 </span>
                 <span className="block text-secundario text-tinta-media">
                   {p.hecha ? "Hecha" : p.pedido ? `${p.pedido.tipo === "retiro" ? "Retirar" : "Entregar"} ${p.pedido.cantidad}${p.pedido.nota ? ` · ${p.pedido.nota}` : ""}` : (p.direccion ?? "")}

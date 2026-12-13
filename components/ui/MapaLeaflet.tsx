@@ -1,106 +1,222 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { divIcon, type DivIcon } from "leaflet";
-import { useEffect } from "react";
-import { Circle, MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
-import type { FormaPunto, MapViewProps, PuntoMapa } from "./mapa-tipos";
+import { circle, divIcon, latLngBounds, layerGroup, map as crearMapa, marker, polyline, tileLayer, type LayerGroup, type Map as MapaL } from "leaflet";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { Expand } from "lucide-react";
+import { htmlPin } from "./MarcaMapa";
+import type { MapViewProps, PuntoMapa } from "./mapa-tipos";
 
-const HTML_FORMA: Record<Exclude<FormaPunto, "parada">, string> = {
-  circulo: '<span class="block size-6 rounded-full border-[2.5px] border-blanco bg-ok"></span>',
-  cuadrado: '<span class="block size-6 rounded-[0.25rem] border-[2.5px] border-blanco bg-peligro"></span>',
-  rombo: '<span class="block size-5 rotate-45 rounded-[0.2rem] border-[2.5px] border-blanco bg-alerta"></span>',
-  yo:
-    '<span class="relative block size-5">' +
-    '<span class="absolute inset-0 animate-pulso rounded-full bg-accion"></span>' +
-    '<span class="absolute inset-0 rounded-full border-[3px] border-blanco bg-accion"></span></span>',
-};
+const HTML_YO =
+  '<span class="relative block size-5">' +
+  '<span class="absolute inset-0 animate-pulso rounded-full bg-accion"></span>' +
+  '<span class="absolute inset-0 rounded-full border-[3px] border-blanco bg-accion"></span></span>';
 
 /** Lee un color del sistema de diseño (§5.1) para las líneas SVG de Leaflet, que no aceptan clases. */
 function colorToken(nombre: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--color-${nombre}`).trim();
 }
 
-function icono(punto: PuntoMapa): DivIcon {
-  if (punto.forma === "parada") {
+const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function icono(p: PuntoMapa, elegido: boolean) {
+  if (p.forma === "yo")
     return divIcon({
       className: "",
-      html:
-        '<span class="flex size-9 items-center justify-center rounded-full border-[2.5px] border-blanco ' +
-        `bg-accion text-secundario font-extrabold text-blanco">${punto.numero ?? ""}</span>`,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18],
+      html: HTML_YO,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
     });
+  const conNumero = p.numero !== undefined;
+  const lado = conNumero ? (elegido ? 42 : 34) : elegido ? 38 : 26;
+  return divIcon({
+    className: "",
+    html: htmlPin({
+      forma: p.forma,
+      prueba: p.prueba ?? null,
+      elegido,
+      numero: p.numero,
+      hecha: p.hecha,
+    }),
+    iconSize: [lado, lado],
+    iconAnchor: [lado / 2, lado / 2],
+  });
+}
+
+/** Todos los puntos a la vista (con `verTodos`) o el centro pedido. */
+function encuadrar(
+  mapa: MapaL,
+  animar: boolean,
+  d: {
+    puntos: PuntoMapa[];
+    verTodos: boolean;
+    centro: { lat: number; lng: number };
+    zoom: number;
+  },
+) {
+  const animate = animar && !sinMovimiento();
+  const clientes = d.puntos.filter((p) => p.forma !== "yo");
+  if (d.verTodos && clientes.length > 1) {
+    mapa.fitBounds(latLngBounds(clientes.map((p) => [p.lat, p.lng])), {
+      padding: [36, 36],
+      maxZoom: 15,
+      animate,
+    });
+  } else if (d.verTodos && clientes[0]) {
+    mapa.setView([clientes[0].lat, clientes[0].lng], 15, { animate });
+  } else {
+    mapa.setView([d.centro.lat, d.centro.lng], d.zoom, { animate });
   }
-  return divIcon({ className: "", html: HTML_FORMA[punto.forma], iconSize: [24, 24], iconAnchor: [12, 12] });
 }
 
-/** Leaflet toma el centro solo al crear el mapa: si cambia después (otro cliente elegido), lo lleva ahí. */
-function Recentrar({ lat, lng }: { lat: number; lng: number }) {
-  const mapa = useMap();
-  useEffect(() => {
-    const actual = mapa.getCenter();
-    if (Math.abs(actual.lat - lat) < 1e-6 && Math.abs(actual.lng - lng) < 1e-6) return;
-    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    mapa.setView([lat, lng], Math.max(mapa.getZoom(), 15), { animate: !sinMovimiento });
-  }, [mapa, lat, lng]);
-  return null;
-}
-
+/**
+ * Mapa con Leaflet sin react-leaflet (Tarea 1). Con `cacheComponents`, Next oculta la pantalla en un
+ * `<Activity>` al salir y la vuelve a mostrar al volver: los efectos se desmontan y se montan otra vez.
+ * react-leaflet reusaba el mapa ya borrado (`_leaflet_pos` de undefined, "Map container is being reused").
+ * Acá cada montaje crea su propio `<div>` y su propia instancia, y el desmontaje la frena y la borra entera.
+ */
 export default function MapaLeaflet({
   centro,
   zoom = 15,
   puntos = [],
+  seleccionado = null,
+  verTodos = false,
   lineaRecorrido = false,
   precisionM,
   onPunto,
   estatico = false,
 }: MapViewProps) {
-  const paradas = puntos.filter((p) => p.forma === "parada");
-  const yo = puntos.find((p) => p.forma === "yo");
+  const caja = useRef<HTMLDivElement>(null);
+  const mapaRef = useRef<MapaL | null>(null);
+  const capaRef = useRef<LayerGroup | null>(null);
+
+  const tocar = useEffectEvent((id: string) => onPunto?.(id));
+
+  /** Encuadre inicial: todos los puntos (con `verTodos`) o el centro pedido. */
+  const encuadrarAlCrear = useEffectEvent((mapa: MapaL) => encuadrar(mapa, false, { puntos, verTodos, centro, zoom }));
+
+  // Crear y borrar la instancia.
+  useEffect(() => {
+    const host = caja.current;
+    if (!host) return;
+    const el = document.createElement("div");
+    el.className = "size-full bg-mapa";
+    host.appendChild(el);
+    const mapa = crearMapa(el, {
+      dragging: !estatico,
+      scrollWheelZoom: false,
+      doubleClickZoom: !estatico,
+      touchZoom: !estatico,
+      boxZoom: !estatico,
+      zoomControl: !estatico,
+      keyboard: !estatico,
+      attributionControl: true,
+    });
+    mapa.attributionControl.setPrefix(false);
+    tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }).addTo(mapa);
+    capaRef.current = layerGroup().addTo(mapa);
+    mapaRef.current = mapa;
+    encuadrarAlCrear(mapa);
+    // Cambio de tamaño de la caja (girar el celu, compu ↔ celu): Leaflet no se entera solo.
+    const observador = new ResizeObserver(() => {
+      if (mapaRef.current === mapa) mapa.invalidateSize({ animate: false });
+    });
+    observador.observe(host);
+    return () => {
+      observador.disconnect();
+      mapaRef.current = null;
+      capaRef.current = null;
+      mapa.stop();
+      mapa.off();
+      mapa.remove();
+      el.remove();
+    };
+  }, [estatico]);
+
+  // Los efectos de abajo corren después del de arriba en el mismo montaje (React respeta el orden),
+  // así que siempre encuentran la instancia nueva.
+  // Pines, línea del recorrido y círculo de precisión.
+  const clave = JSON.stringify(puntos);
+  useEffect(() => {
+    const capa = capaRef.current;
+    if (!capa) return;
+    capa.clearLayers();
+    const lista: PuntoMapa[] = JSON.parse(clave);
+    const paradas = lista.filter((p) => p.numero !== undefined);
+    if (lineaRecorrido && paradas.length > 1) {
+      polyline(
+        paradas.map((p) => [p.lat, p.lng] as [number, number]),
+        {
+          color: colorToken("tinta"),
+          weight: 3,
+          dashArray: "6 8",
+          interactive: false,
+        },
+      ).addTo(capa);
+    }
+    const yo = lista.find((p) => p.forma === "yo");
+    if (yo && precisionM !== undefined) {
+      circle([yo.lat, yo.lng], {
+        radius: precisionM,
+        color: colorToken("accion"),
+        weight: 1,
+        fillOpacity: 0.12,
+        interactive: false,
+      }).addTo(capa);
+    }
+    for (const p of lista) {
+      const elegido = p.id === seleccionado;
+      const m = marker([p.lat, p.lng], {
+        icon: icono(p, elegido),
+        title: p.etiqueta,
+        alt: p.etiqueta,
+        keyboard: Boolean(onPunto) && p.forma !== "yo",
+        interactive: Boolean(onPunto) && p.forma !== "yo",
+        zIndexOffset: elegido ? 1000 : 0,
+      });
+      if (onPunto && p.forma !== "yo") m.on("click", () => tocar(p.id));
+      m.addTo(capa);
+    }
+  }, [clave, seleccionado, lineaRecorrido, precisionM, onPunto]);
+
+  // Pin elegido: el mapa se centra en él con una animación corta.
+  const elegido = puntos.find((p) => p.id === seleccionado);
+  const [latE, lngE] = elegido ? [elegido.lat, elegido.lng] : [null, null];
+  useEffect(() => {
+    const mapa = mapaRef.current;
+    if (!mapa || latE === null || lngE === null) return;
+    const z = Math.max(mapa.getZoom(), 15);
+    if (sinMovimiento()) mapa.setView([latE, lngE], z, { animate: false });
+    else mapa.flyTo([latE, lngE], z, { duration: 0.45 });
+  }, [latE, lngE]);
+
+  // Sin `verTodos` ni pin elegido, el mapa sigue al centro (mini mapa de "¿Dónde lo dejás?" con el GPS).
+  useEffect(() => {
+    const mapa = mapaRef.current;
+    if (!mapa || verTodos || seleccionado) return;
+    const actual = mapa.getCenter();
+    if (Math.abs(actual.lat - centro.lat) < 1e-6 && Math.abs(actual.lng - centro.lng) < 1e-6) return;
+    mapa.setView([centro.lat, centro.lng], Math.max(mapa.getZoom(), zoom), {
+      animate: !sinMovimiento(),
+    });
+  }, [centro.lat, centro.lng, zoom, verTodos, seleccionado]);
 
   return (
-    <MapContainer
-      center={[centro.lat, centro.lng]}
-      zoom={zoom}
-      className="size-full bg-mapa"
-      dragging={!estatico}
-      scrollWheelZoom={false}
-      doubleClickZoom={!estatico}
-      touchZoom={!estatico}
-      zoomControl={!estatico}
-      keyboard={!estatico}
-      attributionControl
-    >
-      <Recentrar lat={centro.lat} lng={centro.lng} />
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      {lineaRecorrido && paradas.length > 1 && (
-        <Polyline
-          positions={paradas.map((p) => [p.lat, p.lng] as [number, number])}
-          pathOptions={{ color: colorToken("tinta"), weight: 3, dashArray: "6 8" }}
-        />
+    <div className="relative size-full">
+      <div ref={caja} className="absolute inset-0" />
+      {verTodos && !estatico && (
+        <button
+          type="button"
+          onClick={() => mapaRef.current && encuadrar(mapaRef.current, true, { puntos, verTodos, centro, zoom })}
+          className="absolute top-2.5 right-2.5 z-[1000] flex min-h-11 items-center gap-1.5 rounded-boton-s border-2 border-tinta bg-tarjeta px-3 text-boton-s font-bold text-tinta hover:bg-hover"
+        >
+          <Expand aria-hidden className="size-5" />
+          Ver todos
+        </button>
       )}
-      {yo && precisionM !== undefined && (
-        <Circle
-          center={[yo.lat, yo.lng]}
-          radius={precisionM}
-          pathOptions={{ color: colorToken("accion"), weight: 1, fillOpacity: 0.12 }}
-        />
-      )}
-      {puntos.map((p) => (
-        <Marker
-          key={p.id}
-          position={[p.lat, p.lng]}
-          icon={icono(p)}
-          title={p.etiqueta}
-          alt={p.etiqueta}
-          keyboard={Boolean(onPunto)}
-          eventHandlers={onPunto ? { click: () => onPunto(p.id) } : undefined}
-        />
-      ))}
-    </MapContainer>
+    </div>
   );
 }

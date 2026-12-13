@@ -15,7 +15,7 @@ La especificación completa está en docs/PROMPT.md. Releé la sección que corr
 
 ## Stack (§3)
 
-Next.js 15 (App Router) + TypeScript · Tailwind CSS v4 (solo tokens en `@theme`) · Supabase (Postgres, Auth, Storage, RLS; migraciones en `supabase/migrations`) · `@supabase/ssr` + `@supabase/supabase-js` (tipos con `supabase gen types`) · react-hook-form + zod · barcode-detector (ponyfill zxing-wasm) · signature_pad · pdf-lib (Route Handler) · browser-image-compression · leaflet + react-leaflet + OSM · exceljs · date-fns + date-fns-tz (`America/Argentina/Buenos_Aires`, locale `es`) · libphonenumber-js · @serwist/next (solo shell) · Vitest + Playwright (390×844 y 1440×900) + tests RLS · Vercel.
+Next.js 15 (App Router) + TypeScript · Tailwind CSS v4 (solo tokens en `@theme`) · Supabase (Postgres, Auth, Storage, RLS; migraciones en `supabase/migrations`) · `@supabase/ssr` + `@supabase/supabase-js` (tipos con `supabase gen types`) · react-hook-form + zod · barcode-detector (ponyfill zxing-wasm) · signature_pad · pdf-lib (Route Handler) · browser-image-compression · leaflet directo (sin react-leaflet, ver decisiones 2026-12-12) + OSM · exceljs · date-fns + date-fns-tz (`America/Argentina/Buenos_Aires`, locale `es`) · libphonenumber-js · @serwist/next (solo shell) · Vitest + Playwright (390×844 y 1440×900) + tests RLS · Vercel.
 
 ## Orden de fases (§14)
 

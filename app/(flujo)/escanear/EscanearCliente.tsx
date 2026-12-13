@@ -105,7 +105,7 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
           <button
             type="button"
             onClick={cerrar}
-            className="flex min-h-12 items-center gap-2 rounded-full bg-tinta/70 px-4 text-boton-s font-bold"
+            className="flex min-h-12 items-center gap-2 rounded-full bg-tinta px-4 text-boton-s font-bold"
           >
             <X aria-hidden className="size-6" />
             Cerrar
@@ -115,7 +115,7 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
           {censo ? "Modo censo: escaneá un tubo para darlo de alta" : "Apuntá a la etiqueta con código de barras"}
         </h1>
         {!sinCamara && !resultado && segundos >= 4 && (
-          <p role="status" className="rounded-full bg-tinta/80 px-4 py-2 text-cuerpo font-bold">
+          <p role="status" className="rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold">
             Acercate a un palmo de la etiqueta
           </p>
         )}

@@ -227,7 +227,7 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
                 <span className="min-w-0">
                   <span className="block text-boton-l font-bold">{o.titulo}</span>
                   {o.bajada && (
-                    <span className={cn("block text-secundario", principal ? "text-blanco/90" : "text-tinta-media")}>
+                    <span className={cn("block text-secundario", principal ? "text-blanco" : "text-tinta-media")}>
                       {o.bajada}
                     </span>
                   )}

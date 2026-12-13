@@ -102,6 +102,7 @@
   --animate-toast: subir 0.22s ease-out both;
   --animate-hoja: subir 0.24s ease-out both;
   --animate-skeleton: latido 1.4s ease-in-out infinite;
+  --animate-progreso: progreso 1.2s ease-in-out infinite;
 
   @keyframes dibujar-check {
     from {
@@ -137,6 +138,14 @@
     to {
       transform: translateY(0);
       opacity: 1;
+    }
+  }
+  @keyframes progreso {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
     }
   }
   @keyframes latido {
@@ -219,4 +228,109 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Pines del mapa y sus marcas en leyenda, lista y tarjeta (Tarea 2): color + forma = alquiler;
+ * anillo y "!" = prueba hidráulica, aparte. En px dentro del mapa para que el ancla del pin quede exacta.
+ */
+@layer components {
+  .pin {
+    --pin: 1.625rem;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--pin);
+    height: var(--pin);
+    border: 2px solid var(--color-blanco);
+    border-radius: 9999px;
+    background: var(--color-marca-oscuro);
+    color: var(--color-blanco);
+    font-weight: 800;
+    font-size: 0.9375rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pin-mapa {
+    --pin: 26px;
+  }
+  .pin-mapa.pin-numero {
+    --pin: 34px;
+  }
+  .pin-mapa.pin-elegido {
+    --pin: 38px;
+    border-width: 3px;
+    box-shadow: 0 4px 0 var(--color-tinta);
+  }
+  .pin-mapa.pin-numero.pin-elegido {
+    --pin: 42px;
+  }
+  .pin-circulo {
+    background: var(--color-ok);
+  }
+  .pin-cuadrado {
+    border-radius: 0.3rem;
+    background: var(--color-marca);
+  }
+  .pin-hecha {
+    background: var(--color-tinta-suave);
+  }
+  .pin-prueba {
+    box-shadow: 0 0 0 3px var(--color-alerta);
+  }
+  .pin-vencida {
+    box-shadow: 0 0 0 3px var(--color-peligro);
+  }
+  .pin-mapa.pin-elegido.pin-prueba {
+    box-shadow: 0 0 0 3px var(--color-alerta), 0 6px 0 1px var(--color-tinta);
+  }
+  .pin-mapa.pin-elegido.pin-vencida {
+    box-shadow: 0 0 0 3px var(--color-peligro), 0 6px 0 1px var(--color-tinta);
+  }
+  .pin-badge {
+    position: absolute;
+    top: -0.7rem;
+    right: -0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--color-blanco);
+    border-radius: 9999px;
+    background: var(--color-alerta);
+    color: var(--color-blanco);
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .pin-vencida > .pin-badge {
+    background: var(--color-peligro);
+  }
+  /* Marca chica (leyenda, filas, tarjeta): un poco más chica que el pin, con lugar para el "!". */
+  .pin-chico {
+    --pin: 1.25rem;
+    margin: 0.35rem 0.35rem 0 0;
+  }
+  /* El "!" solo, sin pin (leyenda y textos de la prueba). */
+  .pin-badge-suelto {
+    position: static;
+    flex-shrink: 0;
+  }
+  .pin-badge-vencida {
+    background: var(--color-peligro);
+  }
+  .pin-chico > .pin-badge {
+    top: -0.6rem;
+    right: -0.6rem;
+  }
+}
+
+/* Chrome deja una línea fina entre baldosas del mapa con zoom de pantalla fraccionario (Leaflet #3575). */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: plus-lighter;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { linkGoogleMaps, moverParada, type ParadaRecorrido } from "@/lib/recorrido";
 
 const p = (id: string, extra: Partial<ParadaRecorrido> = {}): ParadaRecorrido => ({
-  id, orden: 0, hecha: false, clienteId: id, nombre: `Cliente ${id}`, direccion: null, lat: -34.4, lng: -58.9, pagaAlquiler: false, phPorVencer: false, pedido: null, ...extra,
+  id, orden: 0, hecha: false, clienteId: id, nombre: `Cliente ${id}`, direccion: null, lat: -34.4, lng: -58.9, pagaAlquiler: false, prueba: null, pedido: null, ...extra,
 });
 
 describe("recorrido (§9.16)", () => {
