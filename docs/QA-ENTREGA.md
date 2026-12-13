@@ -180,6 +180,7 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 - [ ] **Campos de fecha:** confirmar que salen como dd/mm/aaaa.
 - [ ] **Mapa:** entrar y salir del mapa varias veces, tocar pines y usar Volver; nunca tiene que aparecer una pantalla en inglés.
 - [ ] **Cliente rápido (5.18):** entregar a un cliente nuevo con solo el nombre y revisar en la ficha que quedaron la ubicación y la dirección.
+- [ ] **Compartir hacia la app (6.16):** en un Android con la app instalada, compartir el PDF desde el Facturador Móvil → abre Cargar factura con el PDF adjunto. Probar también sin sesión y con dos PDF. En iPhone la app no tiene que aparecer en Compartir.
 - [ ] **Elegir de mis contactos** en un Android con Chrome. En iPhone el botón no tiene que aparecer.
 - [ ] **iPhone:** el encabezado se ve sólido, sin borroso, y la zona de la cámara no deja ver el contenido.
 

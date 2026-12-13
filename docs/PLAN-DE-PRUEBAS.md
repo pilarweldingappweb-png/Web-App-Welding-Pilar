@@ -195,6 +195,7 @@ Los pagos se aplican solos a la factura más vieja con saldo, salvo que se elija
 - [ ] **6.13** Una factura vence y no se paga → al día siguiente aparece en Avisos como deuda vencida.
 - [ ] **6.14** Botón "Recordarle por WhatsApp" en un deudor → abre su chat con el texto de la factura, el monto y el vencimiento.
 - [ ] **6.15** El total "Te deben" del inicio es igual a la suma de los saldos de todos los clientes.
+- [ ] **6.16** Compartir el PDF desde el Facturador Móvil → se abre Cargar factura con el PDF adjunto. (Solo Android con la app instalada. Si no había sesión, después de entrar sigue en la factura; si se comparten varios, se cargan de a uno. En iPhone la app no aparece en Compartir y queda «Elegir PDF».)
 
 ## 7. Empleado y permisos
 

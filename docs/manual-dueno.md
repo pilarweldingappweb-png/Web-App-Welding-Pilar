@@ -55,6 +55,8 @@ Es igual que entregar: escaneás el tubo, elegís **Lo retiro vacío**, confirm�
 4. Tocá **Elegir PDF** (el del Facturador) o **Sacar foto**.
 5. Tocá **Guardar factura**.
 
+**Más rápido, en Android:** en el Facturador Móvil tocá **Compartir** en el PDF de la factura y elegí **Welding Pilar**. Se abre Cargar factura con el PDF ya adjunto: elegí el cliente, poné el número, la fecha y el importe, y guardá. Si compartís varias, te las va pidiendo de a una. En iPhone esto no está: usá **Elegir PDF**.
+
 ## Cargar un pago
 
 <img src="manual/08-cargar-pago.png" width="260" alt="Cargar pago">

@@ -35,12 +35,15 @@ describe("rutas (§7)", () => {
     expect(esRutaPublica("/login")).toBe(true);
     expect(esRutaPublica("/r/abc123")).toBe(true);
     expect(esRutaPublica("/api/salud")).toBe(true);
+    // El POST de "Compartir" solo redirige: la pantalla que carga la factura sí pide sesión.
+    expect(esRutaPublica("/compartir/factura")).toBe(true);
+    expect(esRutaPublica("/facturas/compartida")).toBe(false);
     expect(esRutaPublica("/")).toBe(false);
     expect(esRutaPublica("/clave")).toBe(false);
     expect(esRutaPublica("/remitos/1")).toBe(false);
   });
   it("solo dueño: cobros, configuración, hoja de vida, facturas", () => {
-    for (const r of ["/cobros", "/configuracion/usuarios", "/tubos", "/tubos/abc", "/tandas/1", "/clientes/x/factura/nueva", "/mapa"]) {
+    for (const r of ["/cobros", "/configuracion/usuarios", "/tubos", "/tubos/abc", "/tandas/1", "/clientes/x/factura/nueva", "/mapa", "/facturas/compartida"]) {
       expect(esRutaSoloDuenio(r), r).toBe(true);
     }
   });

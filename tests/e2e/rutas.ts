@@ -11,6 +11,8 @@ export const TODAS = [
   `/clientes/${GLO}`,
   `/clientes/${GLO}?ver=cuenta`,
   `/clientes/${GLO}/factura`,
+  "/facturas/compartida",
+  "/facturas/compartida?sin_archivo=1",
   `/clientes/${GLO}/pago`,
   "/clientes/nuevo",
   `/tubos/${TUBO}`,

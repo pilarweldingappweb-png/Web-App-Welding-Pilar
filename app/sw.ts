@@ -2,6 +2,7 @@
 /// <reference lib="webworker" />
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from "serwist";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
+import { CAMPO_ARCHIVOS, guardarCompartidos, PANTALLA_COMPARTIDA, RUTA_COMPARTIR } from "../lib/compartidos";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -52,6 +53,28 @@ const serwist = new Serwist({
       },
     ],
   },
+});
+
+/**
+ * "Compartir" de Android hacia la app (share_target del manifest): Android manda los archivos por POST.
+ * Se guardan en el celu y se abre "Cargar factura"; si no hay sesión o falta la clave, el login
+ * vuelve a esa pantalla y los archivos siguen ahí. Va antes que Serwist para atender el POST.
+ */
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "POST" || url.origin !== self.location.origin || url.pathname !== RUTA_COMPARTIR) return;
+  event.respondWith(
+    (async () => {
+      try {
+        const datos = await event.request.formData();
+        const archivos = datos.getAll(CAMPO_ARCHIVOS).filter((a): a is File => a instanceof File);
+        const guardados = await guardarCompartidos(archivos);
+        return Response.redirect(new URL(guardados ? PANTALLA_COMPARTIDA : `${PANTALLA_COMPARTIDA}?sin_archivo=1`, url.origin).href, 303);
+      } catch {
+        return Response.redirect(new URL(`${PANTALLA_COMPARTIDA}?sin_archivo=1`, url.origin).href, 303);
+      }
+    })(),
+  );
 });
 
 serwist.addEventListeners();

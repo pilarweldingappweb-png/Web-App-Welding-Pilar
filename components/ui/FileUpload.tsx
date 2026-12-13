@@ -14,6 +14,8 @@ type FileUploadProps = {
   progreso?: number | null;
   error?: string;
   className?: string;
+  /** Archivo que ya viene elegido (por ejemplo, compartido desde otra app). */
+  inicial?: File | null;
 };
 
 const TAMANIO_MAXIMO = 10 * 1024 * 1024; // §7: archivos de hasta 10 MB
@@ -29,12 +31,13 @@ export function FileUpload({
   progreso = null,
   error,
   className,
+  inicial = null,
 }: FileUploadProps) {
   const id = useId();
   const fotoRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
-  const [archivo, setArchivo] = useState<File | null>(null);
-  const [vista, setVista] = useState<string | null>(null);
+  const [archivo, setArchivo] = useState<File | null>(inicial);
+  const [vista, setVista] = useState<string | null>(() => (inicial?.type.startsWith("image/") ? URL.createObjectURL(inicial) : null));
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
 
   useEffect(() => {

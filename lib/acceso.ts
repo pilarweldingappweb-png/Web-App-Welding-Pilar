@@ -44,7 +44,7 @@ export const esquemaCambioContrasena = z.object({
 // ─── Rutas (§7) ──────────────────────────────────────────────────────────────
 
 /** Rutas que no piden sesión. */
-const PUBLICAS = ["/login", "/recuperar", "/auth/", "/r/", "/api/salud", "/sin-conexion", "/serwist/", "/dev/"];
+const PUBLICAS = ["/login", "/recuperar", "/auth/", "/r/", "/api/salud", "/sin-conexion", "/serwist/", "/dev/", "/compartir/"];
 
 /**
  * Rutas solo del dueño. El empleado registra entregas, retiros y remitos, y carga pagos:
@@ -59,6 +59,7 @@ const SOLO_DUENIO = [
   "/tubos/nuevo",
   "/clientes/nuevo",
   "/clientes/importar",
+  "/facturas",
 ];
 
 function empiezaCon(pathname: string, prefijo: string): boolean {

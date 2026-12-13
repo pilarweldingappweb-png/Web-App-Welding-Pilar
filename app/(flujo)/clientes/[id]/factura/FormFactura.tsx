@@ -15,13 +15,22 @@ import { codigoDeError, mensajeDeError, frase } from "@/lib/errores";
 import { esquemaFactura, leerMonto, type DatosFactura } from "@/lib/esquemas-cuenta";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
-type Props = { clienteId: string; hoy: string; periodo: string; importe: number | null };
+type Props = {
+  clienteId: string;
+  hoy: string;
+  periodo: string;
+  importe: number | null;
+  /** Archivo que ya viene adjunto (compartido desde otra app). */
+  archivoInicial?: File | null;
+  /** Si está, se llama al guardar en lugar de ir a la cuenta del cliente. */
+  onGuardada?: (numero: string) => void;
+};
 
 /** Cargar factura (§9.12): número, fecha (hoy), vencimiento, importe, período y archivo. */
-export function FormFactura({ clienteId, hoy, periodo, importe }: Props) {
+export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial = null, onGuardada }: Props) {
   const router = useRouter();
   const { mostrar } = useToast();
-  const [archivo, setArchivo] = useState<File | null>(null);
+  const [archivo, setArchivo] = useState<File | null>(archivoInicial);
   const [error, setError] = useState<string | null>(null);
   // La ruta subida se reusa si el guardado falla y se reintenta.
   const [rutaSubida, setRutaSubida] = useState<{ archivo: File; ruta: string } | null>(null);
@@ -64,6 +73,10 @@ export function FormFactura({ clienteId, hoy, periodo, importe }: Props) {
         throw e;
       }
       mostrar(`Listo: factura ${d.numero.trim()} cargada`);
+      if (onGuardada) {
+        onGuardada(d.numero.trim());
+        return;
+      }
       router.replace(`/clientes/${clienteId}?ver=cuenta`);
       router.refresh();
     } catch (e) {
@@ -85,7 +98,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe }: Props) {
       </div>
       <Campo etiqueta="Importe" inputMode="decimal" placeholder="50.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
       <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
-      <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} />
+      <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} inicial={archivoInicial} />
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}
       </Button>
