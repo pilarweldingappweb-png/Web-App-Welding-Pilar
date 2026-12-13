@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
 import { Users } from "lucide-react";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { hoyAr } from "@/lib/fechas";
+import { telefonoParaMostrar } from "@/lib/telefono";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { ErroresApp } from "./ErroresApp";
 import { SeccionAlquiler, SeccionAvisos, SeccionGases, SeccionNegocio, SeccionPrecios } from "./Secciones";
@@ -23,7 +25,7 @@ async function Contenido() {
   const precios = (tarifas ?? []).map((t) => ({ id: t.id, concepto: t.concepto as "alquiler_mes" | "acarreo", precio: Number(t.precio), desde: t.vigente_desde }));
   return (
     <>
-      <SeccionNegocio nombre={cfg.nombre} telefono={cfg.telefono ?? ""} logoUrl={logoUrl} />
+      <SeccionNegocio nombre={cfg.nombre} telefono={cfg.telefono ? telefonoParaMostrar(cfg.telefono) : ""} logoUrl={logoUrl} />
       <SeccionPrecios precios={precios} hoy={hoyAr()} />
       <SeccionAlquiler periodo={cfg.periodo_alquiler_dias} sinCargo={cfg.periodos_sin_cargo} />
       <SeccionGases gases={gases ?? []} />
@@ -37,6 +39,8 @@ async function Contenido() {
 export default function PaginaConfiguracion() {
   return (
     <>
+      {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
+      <BackLink href="/" texto="Hoy" className="compu:hidden" />
       <h1 className="text-display compu:text-h1-compu">Configuración</h1>
       <ListGroup>
         <ListRow

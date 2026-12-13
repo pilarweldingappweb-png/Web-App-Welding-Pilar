@@ -5,6 +5,7 @@ import { ExternalLink, FileImage, Printer, ScanLine } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card, CardDark } from "@/components/ui/Card";
 import { BackLink, LinkText } from "@/components/ui/LinkText";
+import { destinoSeguro } from "@/lib/acceso";
 import { PhStamp, PlazoBar } from "@/components/ui/PhStamp";
 import { RondaSteps } from "@/components/ui/RondaSteps";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
@@ -177,7 +178,8 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       </div>
 
       <div className="superficie-oscura flex items-center justify-between gap-3 rounded-tarjeta bg-marca-oscuro px-4.5 py-3.5 text-blanco">
-        <span className="text-cuerpo">Alquiler cobrado en {hoy.slice(0, 4)}</span>
+        {/* "Generado", no "cobrado": es lo que sumó a los cobros del mes; se cobra cuando se carga la factura y el pago. */}
+        <span className="text-cuerpo">Alquiler generado en {hoy.slice(0, 4)}</span>
         <Money monto={Number(alquilerAnio ?? 0)} className="text-h2" />
       </div>
 
@@ -206,10 +208,23 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
   );
 }
 
-export default function PaginaHojaDeVida({ params }: PageProps<"/tubos/[id]">) {
+/**
+ * "Volver" a donde se estaba: la ficha del cliente, Avisos o la lista de Tubos.
+ * Los links a la ficha del tubo pasan `?desde=` (solo rutas internas).
+ */
+async function Volver({ searchParams }: { searchParams: PageProps<"/tubos/[id]">["searchParams"] }) {
+  const desde = (await searchParams).desde;
+  const destino = typeof desde === "string" ? destinoSeguro(desde) : "/tubos";
+  const texto = destino.startsWith("/clientes/") ? "Cliente" : destino.startsWith("/avisos") ? "Avisos" : destino === "/tubos" || destino.startsWith("/tubos?") ? "Tubos" : "Volver";
+  return <BackLink href={destino === "/" ? "/tubos" : destino} texto={texto} />;
+}
+
+export default function PaginaHojaDeVida({ params, searchParams }: PageProps<"/tubos/[id]">) {
   return (
     <>
-      <BackLink href="/tubos" texto="Tubos" />
+      <Suspense fallback={<BackLink href="/tubos" texto="Tubos" />}>
+        <Volver searchParams={searchParams} />
+      </Suspense>
       <Suspense
         fallback={
           <div className="flex flex-col gap-4" aria-busy>

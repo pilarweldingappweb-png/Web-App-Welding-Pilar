@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
 import { CircleAlert, Plus, ScanLine } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
@@ -120,6 +121,8 @@ async function Contenido() {
 export default function PaginaTandas() {
   return (
     <>
+      {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
+      <BackLink href="/" texto="Hoy" className="compu:hidden" />
       <h1 className="text-display compu:text-h1-compu">Tandas</h1>
       <ButtonLink href="/tandas/nueva" tamanio="L" ancho icono={<Plus aria-hidden />}>
         Armar tanda nueva

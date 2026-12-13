@@ -116,8 +116,9 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
     <Seccion id="cfg-negocio" titulo="Tu negocio" bajada="Salen en el remito y en los mensajes de WhatsApp.">
       <form method="post" onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-4">
         {aviso}
-        <Campo etiqueta="Nombre del negocio" error={errors.nombre?.message} {...register("nombre")} />
-        <Campo etiqueta="Teléfono (WhatsApp)" inputMode="tel" error={errors.telefono?.message} {...register("telefono")} />
+        {/* defaultValue también en el HTML del servidor: el nombre no aparece vacío mientras carga la página. */}
+        <Campo etiqueta="Nombre del negocio" defaultValue={nombre} error={errors.nombre?.message} {...register("nombre")} />
+        <Campo etiqueta="Teléfono (WhatsApp)" inputMode="tel" placeholder="11 5303-8409" defaultValue={telefono} error={errors.telefono?.message} {...register("telefono")} />
         {logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- logo público de Storage
           <img src={logoUrl} alt="Logo actual" className="h-16 w-auto self-start rounded-boton-s border border-borde bg-tarjeta object-contain p-1" />

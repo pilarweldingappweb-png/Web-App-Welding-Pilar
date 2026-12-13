@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
@@ -179,6 +180,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
 export default function PaginaCobros({ searchParams }: PageProps<"/cobros">) {
   return (
     <>
+      {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
+      <BackLink href="/" texto="Hoy" className="compu:hidden" />
       <h1 className="text-display compu:text-h1-compu">Cobros</h1>
       <Suspense
         fallback={

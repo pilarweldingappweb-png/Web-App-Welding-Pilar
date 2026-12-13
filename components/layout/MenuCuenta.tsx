@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Menu, Settings } from "lucide-react";
+import { Banknote, Cylinder, FlaskConical, LogOut, Menu, Route, Settings } from "lucide-react";
 import { cerrarSesion } from "@/app/(auth)/acciones";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -12,8 +12,17 @@ import { cn } from "@/lib/cn";
 
 type Props = { nombre: string; esDuenio: boolean; claro?: boolean; className?: string };
 
+const PANTALLAS_DUENIO = [
+  { href: "/tubos", texto: "Tubos", Icono: Cylinder },
+  { href: "/cobros", texto: "Cobros", Icono: Banknote },
+  { href: "/recorrido", texto: "Recorrido", Icono: Route },
+  { href: "/tandas", texto: "Tandas", Icono: FlaskConical },
+  { href: "/configuracion", texto: "Configuración", Icono: Settings },
+] as const;
+
 /**
- * Menú de la cuenta: Configuración (dueño) y Cerrar sesión (prueba 1.6).
+ * Menú de la cuenta: las pantallas del dueño que no están en el menú de abajo (Tubos, Cobros,
+ * Recorrido, Tandas y Configuración) y Cerrar sesión (prueba 1.6).
  * En el celu se abre desde el encabezado; en la compu, desde la barra de arriba.
  */
 export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props) {
@@ -51,16 +60,13 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
       <BottomSheet abierto={abierto} onCerrar={() => setAbierto(false)} titulo={`Hola, ${nombre}`}>
         <div className="flex flex-col gap-3">
           {esDuenio && (
-            <ButtonLink
-              href="/configuracion"
-              variante="outline"
-              tamanio="L"
-              ancho
-              icono={<Settings aria-hidden />}
-              onClick={() => setAbierto(false)}
-            >
-              Configuración
-            </ButtonLink>
+            <nav aria-label="Más pantallas" className="grid grid-cols-2 gap-3">
+              {PANTALLAS_DUENIO.map(({ href, texto, Icono }) => (
+                <ButtonLink key={href} href={href} variante="outline" tamanio="L" ancho icono={<Icono aria-hidden />} onClick={() => setAbierto(false)} className={href === "/configuracion" ? "col-span-2" : undefined}>
+                  {texto}
+                </ButtonLink>
+              ))}
+            </nav>
           )}
           <Button
             variante="outline"
