@@ -326,7 +326,7 @@ export function Catalogo() {
           </CardDark>
         </Grilla>
         <CardDark className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-secundario text-sobre-oscuro-suave">Alquiler cobrado en 2026</span>
+          <span className="text-secundario text-sobre-oscuro-suave">Alquiler generado en 2026</span>
           <Money monto={61600} className="text-cifra" />
         </CardDark>
       </Seccion>
@@ -339,7 +339,7 @@ export function Catalogo() {
           <StatusBadge estado="alerta">Prueba por vencer</StatusBadge>
           <StatusBadge estado="alerta">Parcial</StatusBadge>
           <StatusBadge estado="peligro">Vencida</StatusBadge>
-          <StatusBadge estado="peligro">Cobrando</StatusBadge>
+          <StatusBadge estado="peligro">Paga alquiler</StatusBadge>
           <StatusBadge estado="info">En recarga</StatusBadge>
           <StatusBadge estado="info">Facturada</StatusBadge>
           <StatusBadge estado="neutro">A confirmar</StatusBadge>

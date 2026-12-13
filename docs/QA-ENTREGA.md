@@ -2,6 +2,28 @@
 
 Guía: `docs/prompt-qa-entrega.md`. Fecha: 11/12/2026.
 
+## Tercera vuelta · 13/12/2026 (recorrido como dueña)
+
+Lo que se corrigió y por qué está en `docs/decisiones.md` (2026-12-13).
+
+- **Datos que no cierran:**
+  - Los recuadros de "Tus tubos" y el camión suman el total. Un lleno con la prueba vencida no cuenta como lleno.
+  - "Alquiler generado" en la ficha del tubo.
+  - "$X a facturar" en vez de "Nadie te debe".
+  - Los clientes de prueba que se vieron eran de un test que estaba corriendo: el test los borra al terminar.
+- **Recorrido:** la parada se puede marcar hecha, cambiar de cantidad o quitar. Un retiro no pide más tubos de los que hay (también en la base). Los errores van al lado del campo y la cantidad solo acepta números.
+- **Navegación:**
+  - Tubos, Cobros, Recorrido y Tandas en el Menú, y "‹ Hoy" en las pantallas sin barra.
+  - La ficha del tubo vuelve a donde estabas.
+  - Los recuadros y los avisos de "Para hoy" llevan filtrado.
+- **Cliente:** Editar, Desactivar y ubicación con dirección, GPS o tocando el mapa. WhatsApp con saludo y tubos.
+- **Escanear:** botón fijo, teclado físico y lector USB, y aviso para tocar «Permitir».
+- **Movimiento:** "Pasarlo a otro cliente" y "Lo retiro lleno".
+- **No se cambió:**
+  - El alquiler no genera deuda solo, porque las facturas se cargan a mano (§8.3).
+  - El contador de Avisos es el total para atender (§8.4).
+  - Los dos formatos de código son reales (§2).
+
 ## Segunda vuelta · 12/12/2026
 
 Pedido: cero errores en toda la app, mapa que deje ver la ubicación, encabezado sin blur, Inicio completo con la barra del navegador y cargar muchos clientes de una vez.
@@ -182,6 +204,9 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 - [ ] **Cliente rápido (5.18):** entregar a un cliente nuevo con solo el nombre y revisar en la ficha que quedaron la ubicación y la dirección.
 - [ ] **Compartir hacia la app (6.16):** en un Android con la app instalada, compartir el PDF desde el Facturador Móvil → abre Cargar factura con el PDF adjunto. Probar también sin sesión y con dos PDF. En iPhone la app no tiene que aparecer en Compartir.
 - [ ] **Elegir de mis contactos** en un Android con Chrome. En iPhone el botón no tiene que aparecer.
+- [ ] **Lector USB o Bluetooth:** en Escanear (compu o celu con lector), leer una etiqueta abre el tubo sin tocar nada.
+- [ ] **Ubicación del cliente:** en Editar cliente, "Buscar la dirección" con una dirección real de Pilar y "Estoy en el cliente" parado en la puerta.
+- [ ] **Lo retiro lleno:** retirar un tubo sin usar y ver que queda en "Llenos".
 - [ ] **iPhone:** el encabezado se ve sólido, sin borroso, y la zona de la cámara no deja ver el contenido.
 
 ## 7. NECESITO DE VOS
