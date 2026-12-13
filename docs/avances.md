@@ -62,3 +62,11 @@
 - 9 errores corregidos (sin conexión, nombres aplastados a 320 px, 404 en inglés, etiqueta del seed, botones naranjas, links chicos, nombre accesible de Avisos). Lighthouse en el celu: accesibilidad 100.
 - Tests: 56 de unidad, 66 de RLS y 61 e2e en verde.
 - Pruebas del plan que ya pasan: 10.1. Quedan con celular real: 1.7, 2.1–2.4, 3.11, 9.13, 10.2; para la entrega: 10.8–10.15.
+
+## Revisión de entrega, segunda vuelta (2026-12-13)
+
+- Mapa sin "This page couldn't load" (Leaflet directo), pantallas de error en castellano y registro de errores en Configuración.
+- Encabezado sólido, Inicio sin scroll a 390 × 664 y 375 × 667 a cualquier hora, pines por alquiler y prueba, tarjeta del cliente fuera del mapa.
+- Cargar varios clientes desde una planilla (.xlsx o .csv) y cliente rápido desde la entrega.
+- Tests: 69 de unidad, 71 de RLS y 72 e2e en verde.
+- Pruebas del plan que ya pasan: 5.14–5.17; 5.18 en pantalla (GPS y contactos con celular real).
