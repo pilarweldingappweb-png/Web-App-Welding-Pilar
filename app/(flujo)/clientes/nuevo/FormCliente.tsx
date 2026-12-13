@@ -6,7 +6,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Contact } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { BackLink } from "@/components/ui/LinkText";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { useToast } from "@/components/ui/Toast";
@@ -15,6 +14,7 @@ import { mensajeDeError, frase } from "@/lib/errores";
 import { esquemaCliente, formatearCuit, type DatosCliente } from "@/lib/esquemas-cliente";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { normalizarTelefono } from "@/lib/telefono";
+import { UbicacionCliente, type Ubicacion } from "./UbicacionCliente";
 
 /** Contact Picker API (Chrome en Android). En iPhone y en la compu no existe y el botón no aparece. */
 type Contacto = { name?: string[]; tel?: string[] };
@@ -30,10 +30,24 @@ function selectorContactos(): SelectorContactos | null {
  * Cliente nuevo. `rapido`: desde la entrega ("¿Dónde lo dejás?" → "Cliente nuevo") pide solo nombre y teléfono;
  * la ubicación y la dirección salen del GPS de esa primera entrega y el resto se completa después en la ficha (Tarea 5).
  */
-export function FormCliente({ volver, rapido = false }: { volver: string | null; rapido?: boolean }) {
+/** Datos de un cliente que ya existe ("Editar" desde su ficha). */
+export type ClienteEditar = {
+  id: string;
+  nombre: string;
+  direccion: string | null;
+  telefono: string | null;
+  contacto: string | null;
+  razonSocial: string | null;
+  cuit: string | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export function FormCliente({ volver, rapido = false, cliente = null }: { volver: string | null; rapido?: boolean; cliente?: ClienteEditar | null }) {
   const router = useRouter();
   const { mostrar } = useToast();
   const [error, setError] = useState<string | null>(null);
+  const [ubicacion, setUbicacion] = useState<Ubicacion>(cliente?.lat != null && cliente.lng != null ? { lat: cliente.lat, lng: cliente.lng } : null);
   const [listo, setListo] = useState(false);
   const [contactos, setContactos] = useState<SelectorContactos | null>(null);
   useEffect(() => {
@@ -50,16 +64,17 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
   } = useForm<DatosCliente>({
     resolver: zodResolver(esquemaCliente),
     defaultValues: {
-      nombre: "",
-      direccion: "",
-      telefono: "",
-      contacto: "",
-      razonSocial: "",
-      cuit: "",
+      nombre: cliente?.nombre ?? "",
+      direccion: cliente?.direccion ?? "",
+      telefono: cliente?.telefono ?? "",
+      contacto: cliente?.contacto ?? "",
+      razonSocial: cliente?.razonSocial ?? "",
+      cuit: cliente?.cuit ?? "",
       pagaAlquiler: false,
     },
   });
   const paga = useWatch({ control, name: "pagaAlquiler" });
+  const direccion = useWatch({ control, name: "direccion" });
 
   async function elegirContacto() {
     if (!contactos) return;
@@ -77,6 +92,30 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
 
   async function guardar(d: DatosCliente) {
     setError(null);
+    const comunes = {
+      nombre: d.nombre,
+      direccion: d.direccion || null,
+      telefono_e164: d.telefono ? normalizarTelefono(d.telefono) : null,
+      contacto: d.contacto || null,
+      razon_social: d.razonSocial || null,
+      cuit: d.cuit ? formatearCuit(d.cuit) : null,
+    };
+    if (cliente) {
+      // Editar: el alquiler se cambia desde la ficha ("Cambiar"), que guarda desde cuándo.
+      try {
+        const { error: e } = await supabaseNavegador()
+          .from("clientes")
+          .update({ ...comunes, lat: ubicacion?.lat ?? null, lng: ubicacion?.lng ?? null })
+          .eq("id", cliente.id);
+        if (e) throw e;
+        mostrar(`Listo: ${d.nombre} actualizado`);
+        router.replace(`/clientes/${cliente.id}`);
+        router.refresh();
+      } catch (e) {
+        setError(mensajeDeError(e));
+      }
+      return;
+    }
     try {
       const { data, error: e } = await supabaseNavegador()
         .from("clientes")
@@ -88,6 +127,8 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
           razon_social: d.razonSocial || null,
           cuit: d.cuit ? formatearCuit(d.cuit) : null,
           paga_alquiler: d.pagaAlquiler,
+          lat: ubicacion?.lat ?? null,
+          lng: ubicacion?.lng ?? null,
         })
         .select("id")
         .single();
@@ -102,19 +143,19 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
 
   return (
     <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
-      {volver && <BackLink href={volver} texto="Volver" className="-order-1" />}
       {error && (
         <div role="alert">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
-      {contactos && (
+      {contactos && !cliente && (
         <Button type="button" variante="outline" tamanio="M" ancho icono={<Contact aria-hidden />} onClick={() => void elegirContacto()}>
           Elegir de mis contactos
         </Button>
       )}
       <Campo etiqueta="Nombre" autoComplete="off" autoCapitalize="words" error={errors.nombre?.message} {...register("nombre")} />
       {!rapido && <Campo etiqueta="Dirección" autoComplete="off" error={errors.direccion?.message} {...register("direccion")} />}
+      {!rapido && <UbicacionCliente direccion={direccion} valor={ubicacion} onCambio={setUbicacion} />}
       <Campo
         etiqueta={rapido ? "Teléfono (WhatsApp, si lo tenés)" : "Teléfono (WhatsApp)"}
         type="tel"
@@ -130,6 +171,7 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
           <Campo etiqueta="Persona de contacto" autoComplete="off" error={errors.contacto?.message} {...register("contacto")} />
           <Campo etiqueta="Razón social" autoComplete="off" error={errors.razonSocial?.message} {...register("razonSocial")} />
           <Campo etiqueta="CUIT" inputMode="numeric" placeholder="30-71234567-8" error={errors.cuit?.message} {...register("cuit")} />
+          {!cliente && (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-cuerpo font-bold">¿Paga alquiler?</legend>
             <div className="grid grid-cols-2 gap-2.5">
@@ -149,6 +191,7 @@ export function FormCliente({ volver, rapido = false }: { volver: string | null;
               ))}
             </div>
           </fieldset>
+          )}
         </>
       )}
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>

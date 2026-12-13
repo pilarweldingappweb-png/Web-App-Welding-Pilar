@@ -83,6 +83,10 @@ export function LeyendaMapa({ className }: { className?: string }) {
         <MarcaPrueba prueba="por_vencer" />
         {TEXTO_PRUEBA.por_vencer}
       </li>
+      <li className="flex items-center gap-2">
+        <MarcaPrueba prueba="vencida" />
+        {TEXTO_PRUEBA.vencida}
+      </li>
     </ul>
   );
 }

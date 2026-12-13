@@ -99,7 +99,19 @@ function Tarjeta({ c, esDuenio, onCerrar }: { c: ClienteMapa; esDuenio: boolean;
 }
 
 /** Mapa (§9, compu §Mapa): un punto por cliente con tubos (pruebas 8.14–8.16). */
-export function Mapa({ clientes, esDuenio }: { clientes: ClienteMapa[]; esDuenio: boolean }) {
+/**
+ * Por qué no están todos: el mapa muestra solo los clientes con tubos tuyos, y los que no tienen
+ * ubicación van en la lista con "Sin ubicación" (no desaparecen sin aviso).
+ */
+function ResumenMapa({ clientes, sinTubos }: { clientes: ClienteMapa[]; sinTubos: number }) {
+  const sinUbicacion = clientes.filter((c) => c.lat == null || c.lng == null).length;
+  const partes = [`${clientes.length === 1 ? "1 cliente tiene" : `${clientes.length} clientes tienen`} tubos tuyos.`];
+  if (sinUbicacion > 0) partes.push(`${sinUbicacion === 1 ? "1 no tiene ubicación y no sale" : `${sinUbicacion} no tienen ubicación y no salen`} en el mapa: abrilo y cargá la dirección.`);
+  if (sinTubos > 0) partes.push(`${sinTubos === 1 ? "1 cliente sin tubos no aparece" : `${sinTubos} clientes sin tubos no aparecen`}.`);
+  return <p className="text-secundario text-tinta-media">{partes.join(" ")}</p>;
+}
+
+export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMapa[]; esDuenio: boolean; sinTubos?: number }) {
   const [elegido, setElegido] = useState<string | null>(null);
   const lista = useRef<HTMLUListElement>(null);
   const caja = useRef<HTMLDivElement>(null);
@@ -167,6 +179,7 @@ export function Mapa({ clientes, esDuenio }: { clientes: ClienteMapa[]; esDuenio
       <div className="flex min-w-0 flex-col gap-3 compu:w-96">
         {actual && <Tarjeta c={actual} esDuenio={esDuenio} onCerrar={() => setElegido(null)} />}
         {esDuenio && <LeyendaMapa />}
+        <ResumenMapa clientes={clientes} sinTubos={sinTubos} />
         <ul
           ref={lista}
           className="relative flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta compu:max-h-[36rem] compu:overflow-y-auto"

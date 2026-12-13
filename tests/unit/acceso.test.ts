@@ -43,7 +43,7 @@ describe("rutas (§7)", () => {
     expect(esRutaPublica("/remitos/1")).toBe(false);
   });
   it("solo dueño: cobros, configuración, hoja de vida, facturas", () => {
-    for (const r of ["/cobros", "/configuracion/usuarios", "/tubos", "/tubos/abc", "/tandas/1", "/clientes/x/factura/nueva", "/mapa", "/facturas/compartida"]) {
+    for (const r of ["/cobros", "/configuracion/usuarios", "/tubos", "/tubos/abc", "/tandas/1", "/clientes/x/factura/nueva", "/mapa", "/facturas/compartida", "/clientes/x/editar"]) {
       expect(esRutaSoloDuenio(r), r).toBe(true);
     }
   });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { Banknote, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Banknote, MapPin, MessageCircle, Pencil, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { StatTile } from "@/components/ui/StatTile";
 import { Card } from "@/components/ui/Card";
@@ -15,8 +15,9 @@ import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { telefonoParaMostrar } from "@/lib/telefono";
-import { linkWhatsApp } from "@/lib/whatsapp";
+import { linkWhatsApp, textoSaludoCliente } from "@/lib/whatsapp";
 import Link from "next/link";
+import { CargandoLink } from "@/components/ui/CargandoLink";
 import { SumarAlRecorrido } from "../../avisos/SumarAlRecorrido";
 import { CondicionesAlquiler } from "./CondicionesAlquiler";
 import { CuentaCorriente } from "./CuentaCorriente";
@@ -38,11 +39,14 @@ function Acciones({
   lat,
   lng,
   direccion,
+  texto,
 }: {
   telefono: string | null;
   lat: number | null;
   lng: number | null;
   direccion: string | null;
+  /** Mensaje con el que se abre el chat (saludo y tubos). */
+  texto: string;
 }) {
   const destino =
     lat != null && lng != null
@@ -56,7 +60,7 @@ function Acciones({
     <div className="flex gap-2.5">
       {telefono && (
         <a
-          href={linkWhatsApp(telefono, "")}
+          href={linkWhatsApp(telefono, texto)}
           target="_blank"
           rel="noopener noreferrer"
           className={clase}
@@ -117,6 +121,7 @@ async function Contenido({
           lat={c.lat}
           lng={c.lng}
           direccion={c.direccion}
+          texto={textoSaludoCliente({ cliente: c.nombre, negocio: null, tubos: [] })}
         />
         <ButtonLink
           href={`/clientes/${id}/pago`}
@@ -157,7 +162,7 @@ async function Contenido({
         .order("codigo"),
       supabase
         .from("negocio_config")
-        .select("periodo_alquiler_dias, umbral_parado_dias")
+        .select("nombre, periodo_alquiler_dias, umbral_parado_dias")
         .maybeSingle(),
       supabase
         .from("tarifas")
@@ -206,6 +211,7 @@ async function Contenido({
     <>
       <Encabezado
         nombre={c.nombre}
+        editar={`/clientes/${id}/editar`}
         detalle={
           [c.razon_social, c.direccion].filter(Boolean).join(" · ") || null
         }
@@ -215,6 +221,7 @@ async function Contenido({
         lat={c.lat}
         lng={c.lng}
         direccion={c.direccion}
+        texto={textoSaludoCliente({ cliente: c.nombre, negocio: cfg?.nombre ?? null, tubos: filas.map((f) => f.codigo) })}
       />
       {c.telefono_e164 && (
         <p className="text-secundario text-tinta-media">
@@ -269,11 +276,12 @@ async function Contenido({
             replace
             aria-current={activo ? "page" : undefined}
             className={cn(
-              "flex min-h-12 items-center justify-center rounded-boton-s px-3 text-boton-s font-bold",
+              "flex min-h-12 items-center justify-center gap-2 rounded-boton-s px-3 text-boton-s font-bold",
               activo ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
             )}
           >
             {texto}
+            <CargandoLink />
           </Link>
         ))}
       </nav>
@@ -316,13 +324,14 @@ async function Contenido({
               }))}
               periodo={periodo}
               hoy={hoy}
+              clienteId={c.id}
             />
           ) : (
             <ListGroup>
               {filas.map((f) => (
                 <ListRow
                   key={f.id}
-                  href={`/tubos/${f.id}`}
+                  href={`/tubos/${f.id}?desde=${encodeURIComponent(`/clientes/${c.id}`)}`}
                   titulo={<span className="codigo">{f.codigo}</span>}
                   bajada={`${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`}
                   extra={
@@ -352,9 +361,12 @@ async function Contenido({
 function Encabezado({
   nombre,
   detalle,
+  editar,
 }: {
   nombre: string;
   detalle: string | null;
+  /** Link a "Editar cliente" (solo dueño). */
+  editar?: string;
 }) {
   return (
     <div className="flex items-center gap-4">
@@ -368,6 +380,12 @@ function Encabezado({
         <h1 className="text-h1-compu break-words">{nombre}</h1>
         {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
       </div>
+      {editar && (
+        <Link href={editar} className="ml-auto inline-flex min-h-12 shrink-0 items-center gap-1.5 self-start rounded-boton-s border-[1.5px] border-borde bg-tarjeta px-3 text-boton-s font-bold hover:bg-hover">
+          <Pencil aria-hidden className="size-5" />
+          Editar
+        </Link>
+      )}
     </div>
   );
 }

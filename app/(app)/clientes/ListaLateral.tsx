@@ -45,7 +45,7 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
                 <span className="text-cuerpo font-bold">{c.nombre}</span>
                 <span className="flex flex-wrap items-center gap-2 text-secundario text-tinta-media">
                   {c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}
-                  {c.pagaAlquiler && <StatusBadge estado="info">Cobrando</StatusBadge>}
+                  {c.pagaAlquiler && <StatusBadge estado="info">Paga alquiler</StatusBadge>}
                 </span>
               </Link>
             </li>

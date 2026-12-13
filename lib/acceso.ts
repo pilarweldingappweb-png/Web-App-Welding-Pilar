@@ -78,6 +78,8 @@ export function esRutaSoloDuenio(pathname: string): boolean {
   if (/^\/tubos\/[^/]+\/?$/.test(pathname)) return true;
   // Factura nueva y cuenta corriente del cliente: solo dueño. Cargar pago: los dos.
   if (/^\/clientes\/[^/]+\/factura(\/|$)/.test(pathname)) return true;
+  // Editar o desactivar un cliente: solo dueño.
+  if (/^\/clientes\/[^/]+\/editar(\/|$)/.test(pathname)) return true;
   return false;
 }
 

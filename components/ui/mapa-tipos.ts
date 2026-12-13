@@ -36,6 +36,8 @@ export type MapViewProps = {
   /** Precisión del GPS en metros para dibujar el círculo alrededor de `forma: "yo"`. */
   precisionM?: number;
   onPunto?: (id: string) => void;
+  /** Tocar el mapa (no un pin): por ejemplo, para poner la ubicación de un cliente a mano. */
+  onMapa?: (pos: { lat: number; lng: number }) => void;
   /** Mapa fijo, sin arrastrar ni zoom (mini mapa de "¿Dónde lo dejás?"). */
   estatico?: boolean;
   className?: string;

@@ -23,6 +23,14 @@ export function textoRecordatorio(p: {
   return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendiente la factura ${p.factura} del ${p.fecha} por ${p.importe}, vencida el ${p.vencimiento}. Cualquier cosa avisame. ¡Gracias!`;
 }
 
+/** Botón WhatsApp de la ficha del cliente: un saludo y los tubos que tiene, para no abrir el chat vacío. */
+export function textoSaludoCliente(p: { cliente: string; negocio: string | null; tubos: string[] }): string {
+  const saludo = `Hola ${p.cliente}, ¿cómo va?${p.negocio ? ` Te escribo de ${p.negocio}.` : ""}`;
+  if (p.tubos.length === 0) return saludo;
+  const lista = p.tubos.length <= 6 ? `: ${p.tubos.join(", ")}` : "";
+  return `${saludo} Tenés ${p.tubos.length === 1 ? "1 tubo nuestro" : `${p.tubos.length} tubos nuestros`}${lista}.`;
+}
+
 export function textoTuboParado(p: { cliente: string; codigo: string; dias: number; pagaAlquiler: boolean }): string {
   const alquiler = p.pagaAlquiler ? " Cada 30 días se cobra un mes de alquiler." : "";
   return `Hola ${p.cliente}, el tubo ${p.codigo} lleva ${p.dias} días con ustedes.${alquiler} ¿Lo pasamos a buscar o lo cambiamos por uno lleno?`;

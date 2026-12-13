@@ -12,6 +12,7 @@ async function Contenido() {
   if (!sesion) redirect("/login");
   const supabase = await supabaseServidor();
   let clientes: ClienteMapa[];
+  let sinTubos = 0;
   if (sesion.rol === "duenio") {
     const [{ data: cs, error }, { data: tubos }, { data: avisos }] = await Promise.all([
       supabase.from("clientes").select("id, nombre, direccion, lat, lng, paga_alquiler").eq("activo", true).order("nombre"),
@@ -27,6 +28,7 @@ async function Contenido() {
       if (!a.cliente_id) continue;
       if (a.tipo === "ph_vencida" || !prueba.has(a.cliente_id)) prueba.set(a.cliente_id, a.tipo === "ph_vencida" ? "vencida" : "por_vencer");
     }
+    sinTubos = (cs ?? []).filter((c) => !cuenta.has(c.id)).length;
     clientes = (cs ?? [])
       .filter((c) => cuenta.has(c.id))
       .map((c) => ({
@@ -48,7 +50,7 @@ async function Contenido() {
         : [],
     );
   }
-  return <Mapa clientes={clientes} esDuenio={sesion.rol === "duenio"} />;
+  return <Mapa clientes={clientes} esDuenio={sesion.rol === "duenio"} sinTubos={sinTubos} />;
 }
 
 export default function PaginaMapa() {

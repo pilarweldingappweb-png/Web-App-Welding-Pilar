@@ -84,6 +84,7 @@ export default function MapaLeaflet({
   lineaRecorrido = false,
   precisionM,
   onPunto,
+  onMapa,
   estatico = false,
 }: MapViewProps) {
   const caja = useRef<HTMLDivElement>(null);
@@ -91,6 +92,7 @@ export default function MapaLeaflet({
   const capaRef = useRef<LayerGroup | null>(null);
 
   const tocar = useEffectEvent((id: string) => onPunto?.(id));
+  const tocarMapa = useEffectEvent((lat: number, lng: number) => onMapa?.({ lat, lng }));
 
   /** Encuadre inicial: todos los puntos (con `verTodos`) o el centro pedido. */
   const encuadrarAlCrear = useEffectEvent((mapa: MapaL) => encuadrar(mapa, false, { puntos, verTodos, centro, zoom }));
@@ -120,6 +122,7 @@ export default function MapaLeaflet({
     capaRef.current = layerGroup().addTo(mapa);
     mapaRef.current = mapa;
     encuadrarAlCrear(mapa);
+    mapa.on("click", (e) => tocarMapa(e.latlng.lat, e.latlng.lng));
     // Cambio de tamaño de la caja (girar el celu, compu ↔ celu): Leaflet no se entera solo.
     const observador = new ResizeObserver(() => {
       if (mapaRef.current === mapa) mapa.invalidateSize({ animate: false });

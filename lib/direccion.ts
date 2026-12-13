@@ -38,3 +38,27 @@ export async function direccionDesdeGps(lat: number, lng: number): Promise<strin
     return null;
   }
 }
+
+const resultadoBusqueda = z.array(z.object({ lat: z.coerce.number(), lon: z.coerce.number(), display_name: z.string().optional() }));
+
+/**
+ * Ubicación desde una dirección escrita ("Belgrano 1450, Pilar"), con Nominatim de OpenStreetMap.
+ * Prefiere resultados cerca de Pilar. Devuelve null si no la encuentra o no hay señal.
+ */
+export async function ubicacionDesdeDireccion(direccion: string): Promise<{ lat: number; lng: number } | null> {
+  const texto = direccion.trim();
+  if (texto.length < 4) return null;
+  const consulta = /pilar|buenos aires|provincia|caba|capital/i.test(texto) ? texto : `${texto}, Pilar, Buenos Aires`;
+  try {
+    const url =
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&accept-language=es" +
+      `&viewbox=-59.15,-34.30,-58.65,-34.65&q=${encodeURIComponent(consulta)}`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const d = resultadoBusqueda.safeParse(await r.json());
+    const primero = d.success ? d.data[0] : undefined;
+    return primero ? { lat: primero.lat, lng: primero.lon } : null;
+  } catch {
+    return null;
+  }
+}
