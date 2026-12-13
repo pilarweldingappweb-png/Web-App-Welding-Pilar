@@ -21,7 +21,7 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   const acciones = [];
   if (a.tuboId && a.tipo !== "parado") {
     acciones.push(
-      <Link key="tubo" href={`/tubos/${a.tuboId}`} className={claseAccion}>
+      <Link key="tubo" href={`/tubos/${a.tuboId}?desde=/avisos`} className={claseAccion}>
         Ver tubo
       </Link>,
     );
@@ -92,7 +92,13 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   return acciones.length ? <div className="flex flex-wrap gap-x-5 px-1">{acciones}</div> : null;
 }
 
-async function Contenido() {
+/** Secciones que se pueden abrir solas desde el Inicio ("2 pruebas por hacer" → solo las pruebas). */
+const SECCIONES: Record<string, { tipos: string[]; titulo: string }> = {
+  prueba: { tipos: ["ph_vencida", "ph_por_vencer"], titulo: "Pruebas por hacer" },
+  parado: { tipos: ["parado"], titulo: "Tubos parados" },
+};
+
+async function Contenido({ ver }: { ver: string | null }) {
   const sesion = await sesionActual();
   if (!sesion) redirect("/login");
   const supabase = await supabaseServidor();
@@ -101,17 +107,29 @@ async function Contenido() {
     supabase.from("negocio_config").select("umbral_parado_dias, umbral_sin_movimiento_dias").maybeSingle(),
   ]);
   if (error) throw error;
-  const avisos = leerAvisos(data ?? []);
+  const todos = leerAvisos(data ?? []);
+  const seccion = ver ? SECCIONES[ver] : undefined;
+  const avisos = seccion ? todos.filter((a) => seccion.tipos.includes(a.tipo)) : todos;
   const grupos = agruparAvisos(avisos);
   const umbrales = { parado: cfg?.umbral_parado_dias ?? 60, sinMovimiento: cfg?.umbral_sin_movimiento_dias ?? 120 };
 
+  const verTodos = seccion && todos.length > avisos.length && (
+    <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+      Ver todos los avisos ({todos.length})
+    </Link>
+  );
   if (grupos.length === 0) {
-    return <EmptyState icono={<CircleCheck />} titulo="Todo en orden" bajada="No hay nada que atender." />;
+    return (
+      <>
+        <EmptyState icono={<CircleCheck />} titulo="Todo en orden" bajada="No hay nada que atender." />
+        {verTodos}
+      </>
+    );
   }
   return (
     <>
       <p className="text-cuerpo text-tinta-media">
-        {avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`}
+        {seccion ? `${seccion.titulo}: ${avisos.length}` : avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`}
       </p>
       {grupos.map((g) => (
         <section key={g.tipo} className="flex flex-col gap-2.5" aria-labelledby={`av-${g.tipo}`}>
@@ -131,17 +149,23 @@ async function Contenido() {
           </ul>
         </section>
       ))}
+      {verTodos}
     </>
   );
 }
 
-export default function PaginaAvisos() {
+export default function PaginaAvisos({ searchParams }: PageProps<"/avisos">) {
   return (
     <>
       <h1 className="text-display compu:text-h1-compu">Avisos</h1>
       <Suspense fallback={<SkeletonLista filas={5} />}>
-        <Contenido />
+        <ContenidoConFiltro searchParams={searchParams} />
       </Suspense>
     </>
   );
+}
+
+async function ContenidoConFiltro({ searchParams }: { searchParams: PageProps<"/avisos">["searchParams"] }) {
+  const sp = await searchParams;
+  return <Contenido ver={typeof sp.ver === "string" ? sp.ver : null} />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { FILTROS, type Filtro } from "./filtros";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Printer, ScanLine } from "lucide-react";
@@ -26,31 +27,21 @@ export type FilaTubo = {
   cliente: string | null;
 };
 
-type Filtro =
-  "todos" | "cliente" | "galpon_lleno" | "galpon_vacio" | "fuera" | "ph";
-
-const FILTROS: { valor: Filtro; texto: string }[] = [
-  { valor: "todos", texto: "Todos" },
-  { valor: "cliente", texto: "En clientes" },
-  { valor: "galpon_lleno", texto: "Llenos" },
-  { valor: "galpon_vacio", texto: "Vacíos" },
-  { valor: "fuera", texto: "Recarga, prueba y camión" },
-  { valor: "ph", texto: "Prueba por vencer" },
-];
-
 /** Lista de tubos del dueño (§9 compu "Tubos"): filtros con contador y búsqueda (también por lector USB). */
 export function ListaTubos({
   tubos,
   hoy,
   avisoPhDias,
   buscarInicial,
+  filtroInicial = "todos",
 }: {
   tubos: FilaTubo[];
   hoy: string;
   avisoPhDias: number;
   buscarInicial: string;
+  filtroInicial?: Filtro;
 }) {
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [filtro, setFiltro] = useState<Filtro>(filtroInicial);
   const [buscar, setBuscar] = useState(buscarInicial);
   const [elegido, setElegido] = useState<string | null>(null);
   const router = useRouter();
@@ -62,13 +53,16 @@ export function ListaTubos({
   const cumple = useMemo(() => {
     const porVencer = (t: FilaTubo) =>
       t.phVence !== null && diasEntreFechas(hoy, t.phVence) <= avisoPhDias;
+    const llenoVencido = (t: FilaTubo) => t.estado === "galpon_lleno" && t.phVence !== null && t.phVence < hoy;
     return (t: FilaTubo, f: Filtro) =>
       f === "todos" ||
       (f === "fuera"
-        ? ["recarga", "prueba", "camion"].includes(t.estado)
-        : f === "ph"
-          ? porVencer(t)
-          : t.estado === f);
+        ? t.estado === "recarga" || t.estado === "prueba" || llenoVencido(t)
+        : f === "galpon_lleno"
+          ? t.estado === "galpon_lleno" && !llenoVencido(t)
+          : f === "ph"
+            ? porVencer(t)
+            : t.estado === f);
   }, [hoy, avisoPhDias]);
 
   const texto = normalizarCodigo(buscar);

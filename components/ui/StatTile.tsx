@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 type StatTileProps = {
@@ -11,6 +12,8 @@ type StatTileProps = {
   /** `arriba`: etiqueta sobre la cifra (compu, camión). `abajo`: cifra y después etiqueta (Inicio celu). */
   orden?: "arriba" | "abajo";
   className?: string;
+  /** Si está, el recuadro entero se puede tocar (por ejemplo, "Llenos" abre Tubos filtrado). */
+  href?: string;
 };
 
 /** Cifra + etiqueta (§5.4). */
@@ -21,27 +24,29 @@ export function StatTile({
   oscuro = false,
   orden = "abajo",
   className,
+  href,
 }: StatTileProps) {
   const textoEtiqueta = (
     <span
       className={cn(
-        "block text-minimo font-normal",
+        // Interlineado justo: una etiqueta de dos renglones ("Recarga y prueba") no agranda tanto el recuadro.
+        "block text-minimo leading-tight font-normal",
         oscuro ? "text-sobre-oscuro-suave" : "text-tinta-suave",
       )}
     >
       {etiqueta}
     </span>
   );
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-boton-m p-3",
-        oscuro
-          ? "superficie-oscura bg-marca-oscuro text-blanco"
-          : "border-[1.5px] border-borde bg-tarjeta text-tinta",
-        className,
-      )}
-    >
+  const clases = cn(
+    "flex min-w-0 flex-col gap-1 rounded-boton-m p-3",
+    oscuro
+      ? "superficie-oscura bg-marca-oscuro text-blanco"
+      : "border-[1.5px] border-borde bg-tarjeta text-tinta",
+    href && (oscuro ? "hover:brightness-110" : "hover:bg-hover"),
+    className,
+  );
+  const contenido = (
+    <>
       {orden === "arriba" && textoEtiqueta}
       <span className="cifra block text-cifra">{cifra}</span>
       {orden === "abajo" && textoEtiqueta}
@@ -55,6 +60,14 @@ export function StatTile({
           {detalle}
         </span>
       )}
-    </div>
+    </>
   );
+  if (href) {
+    return (
+      <Link href={href} className={clases}>
+        {contenido}
+      </Link>
+    );
+  }
+  return <div className={clases}>{contenido}</div>;
 }

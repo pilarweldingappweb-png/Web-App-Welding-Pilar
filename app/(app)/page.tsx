@@ -15,8 +15,9 @@ import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
 import { leerAvisos, textoAviso, TONO_AVISO } from "@/lib/avisos";
 import { cn } from "@/lib/cn";
+import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
-import { fechaLarga, hora, ZONA_AR } from "@/lib/fechas";
+import { fechaLarga, hora, hoyAr, ZONA_AR } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor, type Sesion } from "@/lib/supabase/servidor";
 
@@ -71,15 +72,27 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 
 async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const supabase = await supabaseServidor();
-  const [{ data: tubos }, { data: paradas }, { data: pedidos }, { data: avisos }, { data: saldos }, { data: movs }] = await Promise.all([
-    supabase.from("tubos").select("estado").neq("estado", "baja"),
+  const hoy = hoyAr();
+  const mesCobro = mesPorDefecto(hoy);
+  const [{ data: tubos }, { data: paradas }, { data: pedidos }, { data: avisos }, { data: saldos }, { data: movs }, { data: cobroCrudo }] = await Promise.all([
+    supabase.from("tubos").select("estado, ph_vence").neq("estado", "baja"),
     supabase.from("paradas").select("id, hecha, orden, cliente_id, destino, clientes(nombre)").eq("fecha", formatInTimeZone(new Date(), ZONA_AR, "yyyy-MM-dd")).order("orden"),
     supabase.from("pedidos").select("id, cliente_id, cantidad, clientes(nombre)").eq("tipo", "retiro").eq("hecho", false),
     supabase.from("v_avisos").select("*"),
     supabase.from("v_cliente_saldo").select("saldo").gt("saldo", 0),
     supabase.from("movimientos").select("id, tipo, ocurrido_en, tubos(codigo), clientes(nombre)").order("ocurrido_en", { ascending: false }).limit(8),
+    supabase.rpc("cobro_mes", { p_anio: mesCobro.anio, p_mes: mesCobro.mes }),
   ]);
   const cuenta = (e: string) => (tubos ?? []).filter((t) => t.estado === e).length;
+  // Un lleno con la prueba vencida no se puede entregar: no cuenta como lleno sino como "Recarga y prueba",
+  // así los cuatro recuadros más el camión suman el total.
+  const llenoVencido = (t: { estado: string; ph_vence: string | null }) => t.estado === "galpon_lleno" && t.ph_vence !== null && t.ph_vence < hoy;
+  const llenos = (tubos ?? []).filter((t) => t.estado === "galpon_lleno" && !llenoVencido(t)).length;
+  const recargaYPrueba = cuenta("recarga") + cuenta("prueba") + (tubos ?? []).filter(llenoVencido).length;
+  const enCamion = cuenta("camion");
+  // Lo que falta facturar del mes (Cobros › Alquiler del mes): clientes con importe y sin factura cargada.
+  const cobro = esquemaCobro.safeParse(cobroCrudo);
+  const aFacturar = cobro.success ? cobro.data.clientes.filter((c) => !c.facturado).reduce((a, c) => a + c.total, 0) : 0;
   const pendientes = (paradas ?? []).filter((p) => !p.hecha);
   const lista = leerAvisos(avisos ?? []);
   const phPorVencer = lista.filter((a) => a.tipo === "ph_por_vencer" || a.tipo === "ph_vencida").length;
@@ -92,15 +105,19 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     ...(pedidos ?? []).map((p) => (
       <FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />
     )),
-    ...(phPorVencer > 0 ? [<FilaHoy key="ph" href="/avisos" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por hacer`} />] : []),
-    ...(parados > 0 ? [<FilaHoy key="parados" href="/avisos" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />] : []),
+    ...(phPorVencer > 0 ? [<FilaHoy key="ph" href="/avisos?ver=prueba" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por hacer`} />] : []),
+    ...(parados > 0 ? [<FilaHoy key="parados" href="/avisos?ver=parado" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />] : []),
   ];
 
   const paraHoy = (
     <section aria-labelledby="para-hoy" className="flex flex-col gap-1.5">
-      <h2 id="para-hoy" className="text-h2">
-        Para hoy
-      </h2>
+      {/* En el celu la fecha va en este renglón (Tarea 4): un renglón menos y el Inicio entra sin scroll. */}
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="para-hoy" className="text-h2">
+          Para hoy
+        </h2>
+        <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
+      </div>
       <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
         <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
         {/* Como mucho 4 filas, para que el Inicio entre sin scroll con la barra del navegador (Tarea 4): el recorrido,
@@ -113,7 +130,14 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         ) : (
           medio
         )}
-        <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono={teDeben > 0 ? "peligro" : "neutro"} titulo={teDeben > 0 ? `Te deben ${formatearDinero(teDeben)}` : "Nadie te debe"} />
+        {teDeben > 0 ? (
+          <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono="peligro" titulo={`Te deben ${formatearDinero(teDeben)}`} />
+        ) : aFacturar > 0 ? (
+          // Sin deudas cargadas pero con alquiler o acarreo sin facturar: "Nadie te debe" engañaba.
+          <FilaHoy href="/cobros" icono={<Banknote />} titulo={`${formatearDinero(aFacturar)} a facturar de ${nombreMes(mesCobro).split(" ")[0]!.toLowerCase()}`} />
+        ) : (
+          <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} titulo="Nadie te debe" />
+        )}
       </ul>
     </section>
   );
@@ -123,11 +147,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const bajo = "gap-0 px-2.5 py-1";
   const tiles = (compu: boolean) => (
     <div className={cn("grid gap-2.5", compu ? "grid-cols-5" : "grid-cols-4")}>
-      <StatTile oscuro cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile cifra={cuenta("galpon_lleno")} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile cifra={cuenta("recarga") + cuenta("prueba")} etiqueta={compu ? "En recarga" : "Recarga"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      {compu && <StatTile cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
+      <StatTile href="/tubos?filtro=cliente" oscuro cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=galpon_lleno" cifra={llenos} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=galpon_vacio" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Recarga y prueba"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
 
@@ -146,7 +170,6 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           }
         />
         <div>
-          <p className="text-secundario leading-tight text-tinta-media">{fechaLarga(ahora)}</p>
           {/* Letras un poco más juntas: "Buenas noches, Rubén." entra en un renglón a 390 px y el Inicio no hace scroll. */}
           <h1 className="text-display tracking-[-0.035em]">
             {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
@@ -161,7 +184,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
             </h2>
             <Link href="/camion" className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4">
               <Truck aria-hidden className="size-5" />
-              Mi camión
+              {enCamion > 0 ? `Mi camión: ${enCamion}` : "Mi camión"}
             </Link>
           </div>
           {tiles(false)}
