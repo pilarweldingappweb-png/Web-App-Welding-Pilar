@@ -70,3 +70,9 @@
 - Cargar varios clientes desde una planilla (.xlsx o .csv) y cliente rápido desde la entrega.
 - Tests: 69 de unidad, 71 de RLS y 72 e2e en verde.
 - Pruebas del plan que ya pasan: 5.14–5.17; 5.18 en pantalla (GPS y contactos con celular real).
+
+## Compartir facturas y revisión de QA como dueña (2026-12-13)
+
+- Compartir hacia la app (Android): el PDF del Facturador abre Cargar factura (prueba 6.16).
+- Revisión de QA: Inicio que suma, paradas editables, navegación con Menú y volver, editar y desactivar cliente con ubicación en el mapa, lector USB, "Lo retiro lleno".
+- Tests: 73 de unidad, 74 de RLS y e2e en verde (dos fallas arregladas y repetidas aparte).
