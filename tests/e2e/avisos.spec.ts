@@ -75,7 +75,7 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
 
     // 8.7: el número del menú coincide con la pantalla.
     const total = Number((await page.getByText(/^\d+ avisos?$/).textContent())?.split(" ")[0]);
-    await expect(page.getByRole("link", { name: new RegExp(`^${total > 99 ? "99\\+" : total} Avisos sin ver$`) })).toBeVisible();
+    await expect(page.getByRole("link", { name: new RegExp(`^Avisos: ${total > 99 ? "99\\+" : total} para atender$`) })).toBeVisible();
 
     await fila.getByRole("button", { name: "Sumar al recorrido" }).click();
     await expect(fila.getByText("En el recorrido de hoy")).toBeVisible();
@@ -96,10 +96,17 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await page.getByLabel("¿Qué cliente?").fill(`sin mapa ${sufijo}`);
     await page.getByRole("button", { name: new RegExp(sinUbicacion) }).click();
     await page.getByRole("button", { name: "Retirar vacíos" }).click();
-    await page.getByLabel("¿Cuántos tubos?").fill("2");
+    // QA: la cantidad solo acepta números y no deja retirar más tubos de los que tiene (tiene 1).
+    const cantidad = page.getByLabel("¿Cuántos tubos?");
+    await cantidad.fill("abc2");
+    await expect(cantidad).toHaveValue("2");
+    await page.getByRole("button", { name: "Sumar al recorrido" }).click();
+    await expect(page.getByText("Tiene 1 tubo: no podés retirar 2.")).toBeVisible();
+    await expect(cantidad).toHaveAttribute("aria-invalid", "true");
+    await cantidad.fill("1");
     await page.getByRole("button", { name: "Sumar al recorrido" }).click();
     const paradas = page.getByRole("list", { name: "Paradas" });
-    await expect(paradas.getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Retirar 2");
+    await expect(paradas.getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Retirar 1");
 
     // 8.11: subir la última y que quede guardado.
     const ultima = paradas.getByRole("listitem").last();
@@ -117,11 +124,21 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
 
     // 8.9: aparece en "Para hoy" del inicio (retiros pedidos).
     await page.goto("/");
-    await expect(page.getByRole("main").getByText(`Retirar 2 tubos en ${sinUbicacion}`).first()).toBeVisible();
+    await expect(page.getByRole("main").getByText(`Retirar 1 tubo en ${sinUbicacion}`).first()).toBeVisible();
     // Y en la ficha del cliente, tarjeta del pedido.
     await page.goto(`/clientes/${clientes[1]}`);
-    await expect(page.getByText(/Pidió retirar 2 tubos hoy/)).toBeVisible();
+    await expect(page.getByText(/Pidió retirar 1 tubo hoy/)).toBeVisible();
     await expect(page.getByText("Ya está en el recorrido de hoy.")).toBeVisible();
+
+    // QA: una parada se puede marcar hecha, volver a pendiente y quitar (con su pedido).
+    await page.goto("/recorrido");
+    await page.getByRole("button", { name: `Opciones de ${sinUbicacion}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Marcar como hecha" }).click();
+    await expect(page.getByRole("list", { name: "Paradas" }).getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Hecha");
+    await page.getByRole("button", { name: `Opciones de ${sinUbicacion}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Quitar del recorrido" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click();
+    await expect(page.getByRole("list", { name: "Paradas" }).getByText(sinUbicacion)).toHaveCount(0);
   });
 
   test("8.14–8.16 · mapa con puntos, tarjeta del cliente y sin ubicación", async ({ page, isMobile }) => {

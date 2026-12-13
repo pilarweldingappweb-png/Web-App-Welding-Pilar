@@ -23,6 +23,8 @@ const FRASES: Record<string, string> = {
   no_existe: "No encontramos lo que buscabas. Volvé atrás y probá de nuevo.",
   telefono_invalido: "Ese número no parece un teléfono. Escribilo con el código de área.",
   formato_invalido: "El logo tiene que ser una imagen PNG o JPG.",
+  retiro_sin_tubos: "Este cliente no tiene tubos tuyos para retirar.",
+  retiro_mas_que_tubos: "El cliente no tiene tantos tubos para retirar.",
   // Acceso
   sesion_vencida: "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario.",
   credenciales: "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo.",

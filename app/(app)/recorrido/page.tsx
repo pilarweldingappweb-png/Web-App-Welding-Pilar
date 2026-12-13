@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -18,10 +19,11 @@ async function Contenido() {
   const [{ data: paradas, error }, { data: clientes }, { data: avisos }] = await Promise.all([
     supabase
       .from("paradas")
-      .select("id, orden, hecha, cliente_id, destino, pedidos(tipo, cantidad, nota), clientes(nombre, direccion, lat, lng, paga_alquiler)")
+      .select("id, orden, hecha, cliente_id, destino, pedidos(id, tipo, cantidad, nota), clientes(nombre, direccion, lat, lng, paga_alquiler)")
       .eq("fecha", hoy)
       .order("orden"),
-    supabase.from("clientes").select("id, nombre, direccion").eq("activo", true).order("nombre"),
+    // Cuántos tubos tiene cada cliente ahora: un retiro no puede pedir más (la base también lo controla).
+    supabase.from("clientes").select("id, nombre, direccion, tubos(count)").eq("activo", true).eq("tubos.estado", "cliente").order("nombre"),
     supabase.from("v_avisos").select("cliente_id, tipo").in("tipo", ["ph_por_vencer", "ph_vencida"]),
   ]);
   if (error) throw error;
@@ -41,14 +43,21 @@ async function Contenido() {
     lng: p.clientes?.lng ?? null,
     pagaAlquiler: p.clientes?.paga_alquiler ?? false,
     prueba: p.cliente_id ? (prueba.get(p.cliente_id) ?? null) : null,
-    pedido: p.pedidos ? { tipo: p.pedidos.tipo === "retiro" ? "retiro" : "entrega", cantidad: p.pedidos.cantidad, nota: p.pedidos.nota } : null,
+    pedido: p.pedidos ? { id: p.pedidos.id, tipo: p.pedidos.tipo === "retiro" ? "retiro" : "entrega", cantidad: p.pedidos.cantidad, nota: p.pedidos.nota } : null,
   }));
-  return <Recorrido paradas={lista} clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: c.nombre, direccion: c.direccion }))} />;
+  return (
+    <Recorrido
+      paradas={lista}
+      clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: c.nombre, direccion: c.direccion, tubos: c.tubos[0]?.count ?? 0 }))}
+    />
+  );
 }
 
 export default function PaginaRecorrido() {
   return (
     <>
+      {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
+      <BackLink href="/" texto="Hoy" className="compu:hidden" />
       <h1 className="text-display compu:text-h1-compu">Recorrido de hoy</h1>
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <Contenido />

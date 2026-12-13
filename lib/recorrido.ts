@@ -10,7 +10,7 @@ export type ParadaRecorrido = {
   pagaAlquiler: boolean;
   /** Prueba hidráulica de algún tubo del cliente: por vencer o vencida. */
   prueba: "por_vencer" | "vencida" | null;
-  pedido: { tipo: "entrega" | "retiro"; cantidad: number; nota: string | null } | null;
+  pedido: { id: string; tipo: "entrega" | "retiro"; cantidad: number; nota: string | null } | null;
 };
 
 function lugar(p: ParadaRecorrido): string {

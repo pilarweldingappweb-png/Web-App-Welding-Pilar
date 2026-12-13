@@ -841,6 +841,9 @@ isOneToOne: false
 "importar_clientes":
 { Args: { "p_filas": Json }; Returns: Json
                            },
+"marcar_parada":
+{ Args: { "p_hecha": boolean,"p_id": string }; Returns: undefined
+                           },
 "nombre_duenio":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -853,6 +856,9 @@ isOneToOne: false
 "precio_vigente":
 { Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number
                            },
+"quitar_parada":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "reaplicar_cliente":
 { Args: { "p_cliente": string }; Returns: undefined
                            },
@@ -864,6 +870,9 @@ isOneToOne: false
                            },
 "registrar_pago":
 { Args: { "p_cheque_fecha_cobro"?: string,"p_cliente": string,"p_comprobante_path"?: string,"p_factura_elegida"?: string,"p_fecha"?: string,"p_idempotency"?: string,"p_importe": number,"p_medio": Database["public"]['Enums']["medio_pago"] }; Returns: string
+                           },
+"retirar_lleno":
+{ Args: { "p_cliente"?: string,"p_confirmado"?: boolean,"p_idempotency"?: string,"p_lat"?: number,"p_lng"?: number,"p_precision"?: number,"p_tubo": string,"p_visita"?: string }; Returns: Json
                            },
 "sumar_parada":
 { Args: { "p_cliente": string,"p_pedido"?: string }; Returns: string
