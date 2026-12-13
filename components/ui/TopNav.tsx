@@ -65,7 +65,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
                 aria-current={esActivo ? "page" : undefined}
                 className={cn(
                   "flex min-h-12 items-center rounded-boton-s px-3.5 text-cuerpo font-bold",
-                  esActivo ? "bg-tarjeta text-tinta" : "text-blanco hover:bg-blanco/10",
+                  esActivo ? "bg-tarjeta text-tinta" : "text-blanco hover:bg-marca",
                 )}
               >
                 {texto}

@@ -77,7 +77,7 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
   return (
     <nav
       aria-label="Menú principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] border-borde bg-tarjeta pb-seguro compu:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-borde bg-tarjeta pb-seguro compu:hidden"
     >
       <div className="mx-auto flex h-22 max-w-[30rem] items-stretch px-1">
         {(empleado ? IZQUIERDA_EMPLEADO : IZQUIERDA).map(renderItem)}

@@ -2,30 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
+import { PANTALLAS, TODAS } from "./rutas";
 
 /** Pulido (Fase 8): desbordes de 1440 a 320 px (9.5), accesibilidad con axe, letra grande (9.15) e Inicio sin scroll. */
-
-const GLO = "00000000-0000-4000-b000-000000000001";
-const TUBO = "00000000-0000-4000-c000-000000000002";
-const PANTALLAS = ["/", "/tubos", "/clientes", "/cobros", "/cobros?ver=deben", "/avisos", "/recorrido", "/mapa", "/tandas", "/camion", "/configuracion"];
-/** Todas las rutas reales del dueño para desbordes (§12.4 y QA de entrega §3.4). */
-const TODAS = [
-  ...PANTALLAS,
-  "/escanear",
-  "/cobros?ver=confirmar",
-  `/clientes/${GLO}`,
-  `/clientes/${GLO}?ver=cuenta`,
-  `/clientes/${GLO}/factura`,
-  `/clientes/${GLO}/pago`,
-  "/clientes/nuevo",
-  `/tubos/${TUBO}`,
-  `/tubos/${TUBO}/accion`,
-  `/visita/cliente?tubo=${TUBO}`,
-  "/tubos/nuevo",
-  "/tandas/nueva",
-  "/camion/cargar",
-  "/configuracion/usuarios",
-];
 
 /** Elementos que se salen del ancho de la ventana (lo que puede deslizarse de costado, como las tablas, no cuenta). */
 async function desbordes(page: Page): Promise<string[]> {
@@ -81,12 +60,28 @@ test.describe("pulido", () => {
     }
   });
 
-  test("Inicio del dueño entra en 844 px de alto sin scroll", async ({ page, isMobile }) => {
+  test("Inicio del dueño entra completo sobre el menú, con la barra del navegador visible (390 × 664 y 375 × 667)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await expect(page.getByRole("heading", { name: "Tus tubos", exact: false })).toBeVisible();
-    const alto = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(alto).toBeLessThanOrEqual(844);
+    for (const v of [{ width: 390, height: 664 }, { width: 375, height: 667 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(v);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const m = await page.evaluate(() => {
+        // El saludo cambia con la hora: se mide siempre con el más largo, para que el test no dependa de cuándo corre.
+        const saludo = document.querySelector("[data-inicio-celu] h1")!;
+        saludo.textContent = saludo.textContent!.replace(/^(Buen día|Buenas tardes|Buenas noches)/, "Buenas noches");
+        const ultimo = document.querySelector("[data-inicio-ultimo]")!.getBoundingClientRect();
+        // El menú de abajo (el de la compu está oculto en el celu).
+        const nav = Array.from(document.querySelectorAll('nav[aria-label="Menú principal"]')).find((n) => n.getBoundingClientRect().height > 0)!;
+        const menu = nav.getBoundingClientRect();
+        const escanear = nav.querySelector('a[href="/escanear"]')!.getBoundingClientRect();
+        return { ultimo: ultimo.bottom, menu: menu.top, escanear: escanear.top };
+      });
+      // El último elemento (las tarjetas de "Tus tubos") queda arriba del menú y del botón central que sobresale.
+      expect(m.ultimo, `${v.width}×${v.height}: tapado por el menú`).toBeLessThanOrEqual(m.menu);
+      expect(m.ultimo, `${v.width}×${v.height}: tapado por el botón Escanear`).toBeLessThanOrEqual(m.escanear);
+    }
   });
 
   test("accesibilidad: sin problemas graves de axe en las pantallas principales", async ({ page }) => {

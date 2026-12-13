@@ -78,14 +78,14 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
         <button
           type="button"
           onClick={onCerrar}
-          className="flex min-h-12 items-center gap-2 self-start rounded-full bg-tinta/70 px-4 text-boton-s font-bold"
+          className="flex min-h-12 items-center gap-2 self-start rounded-full bg-tinta px-4 text-boton-s font-bold"
         >
           <X aria-hidden className="size-6" />
           Cerrar
         </button>
         <h1 className="text-center text-h2 text-balance">{titulo}</h1>
         {avance && (
-          <p role="status" className="self-center rounded-full bg-tinta/80 px-4 py-1.5 text-cuerpo font-bold">
+          <p role="status" className="self-center rounded-full bg-tinta px-4 py-1.5 text-cuerpo font-bold">
             {avance}
           </p>
         )}

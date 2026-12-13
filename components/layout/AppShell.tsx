@@ -22,6 +22,9 @@ type AppShellProps = {
 export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* Zona del notch o la cámara (iPhone con viewport-fit=cover): del mismo color sólido que la pantalla,
+          para que el contenido no se vea pasar por detrás (Tarea 3). */}
+      <div aria-hidden className="fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-papel compu:hidden" />
       <div className="hidden compu:block">
         {/* En rutas con parámetros la dirección se conoce recién al pedirla: mientras, sin ítem marcado. */}
         <Suspense fallback={<TopNav pathnameFijo="" accion={menu} />}>

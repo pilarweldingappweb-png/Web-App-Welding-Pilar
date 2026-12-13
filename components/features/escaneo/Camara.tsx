@@ -183,7 +183,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
             aria-label={linterna ? "Apagar la linterna" : "Prender la linterna"}
             className={cn(
               "flex size-14 items-center justify-center rounded-full",
-              linterna ? "bg-tarjeta text-tinta" : "bg-tinta/70 text-blanco",
+              linterna ? "bg-tarjeta text-tinta" : "bg-tinta text-blanco",
             )}
           >
             {linterna ? <FlashlightOff aria-hidden className="size-7" /> : <Flashlight aria-hidden className="size-7" />}
@@ -196,7 +196,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
             aria-pressed={zoom.activo}
             className={cn(
               "flex min-h-14 items-center gap-1.5 rounded-full px-4 text-boton-s font-bold",
-              zoom.activo ? "bg-tarjeta text-tinta" : "bg-tinta/70 text-blanco",
+              zoom.activo ? "bg-tarjeta text-tinta" : "bg-tinta text-blanco",
             )}
           >
             <ZoomIn aria-hidden className="size-6" />

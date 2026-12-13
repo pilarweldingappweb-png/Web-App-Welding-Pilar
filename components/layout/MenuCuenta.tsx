@@ -41,7 +41,7 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
         onClick={() => setAbierto(true)}
         className={cn(
           "flex min-h-12 items-center gap-2 rounded-boton-s px-3 text-boton-s font-bold",
-          claro ? "text-blanco hover:bg-blanco/10" : "border-[1.5px] border-borde bg-tarjeta text-tinta hover:bg-hover",
+          claro ? "text-blanco hover:bg-marca" : "border-[1.5px] border-borde bg-tarjeta text-tinta hover:bg-hover",
           className,
         )}
       >

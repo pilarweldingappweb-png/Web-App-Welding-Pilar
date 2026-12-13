@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
-import { Banknote, ChevronRight, Clock, PackageOpen, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
+import { Banknote, ChevronRight, ChevronsRight, Clock, PackageOpen, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
@@ -32,10 +32,10 @@ function BotonEscanear() {
   return (
     <Link
       href="/escanear"
-      className="flex items-center gap-4 rounded-tarjeta bg-accion p-4.5 text-blanco transition-transform hover:bg-accion-hover active:translate-y-0.5"
+      className="flex items-center gap-4 rounded-tarjeta bg-accion px-4 py-1.5 text-blanco transition-transform hover:bg-accion-hover active:translate-y-0.5"
     >
-      <span className="flex size-14.5 shrink-0 items-center justify-center rounded-boton-m bg-blanco/20">
-        <ScanLine aria-hidden className="size-8" strokeWidth={2.4} />
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-boton-m bg-accion-sombra">
+        <ScanLine aria-hidden className="size-7.5" strokeWidth={2.4} />
       </span>
       <span className="min-w-0">
         <span className="block text-h2 font-extrabold">Escanear un tubo</span>
@@ -59,7 +59,8 @@ function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono
         <span aria-hidden className="shrink-0 [&_svg]:size-6">
           {icono}
         </span>
-        <span className="min-w-0 flex-1 text-cuerpo font-bold">{titulo}</span>
+        {/* Un solo renglón: un nombre largo termina en "…" y el Inicio sigue entrando sin scroll (Tarea 4). */}
+        <span className="min-w-0 flex-1 truncate text-cuerpo font-bold">{titulo}</span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-tinta-suave" />
       </Link>
     </li>
@@ -86,30 +87,46 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const teDeben = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
   const ahora = new Date();
 
+  // Primero los retiros pedidos (prueba 8.9), después pruebas y tubos parados.
+  const medio: ReactNode[] = [
+    ...(pedidos ?? []).map((p) => (
+      <FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />
+    )),
+    ...(phPorVencer > 0 ? [<FilaHoy key="ph" href="/avisos" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por hacer`} />] : []),
+    ...(parados > 0 ? [<FilaHoy key="parados" href="/avisos" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />] : []),
+  ];
+
   const paraHoy = (
-    <section aria-labelledby="para-hoy" className="flex flex-col gap-2">
+    <section aria-labelledby="para-hoy" className="flex flex-col gap-1.5">
       <h2 id="para-hoy" className="text-h2">
         Para hoy
       </h2>
       <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
         <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
-        {(pedidos ?? []).slice(0, 2).map((p) => (
-          <FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />
-        ))}
-        {phPorVencer > 0 && <FilaHoy href="/avisos" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por vencer o vencidas`} />}
-        {parados > 0 && <FilaHoy href="/avisos" icono={<Clock />} tono="alerta" titulo={`${plural(parados, "tubo parado", "tubos parados")}`} />}
+        {/* Como mucho 4 filas, para que el Inicio entre sin scroll con la barra del navegador (Tarea 4): el recorrido,
+            lo que te deben y en el medio dos; si hay más, la segunda pasa a "N cosas más para revisar" (lleva a Avisos). */}
+        {medio.length > 2 ? (
+          <>
+            {medio[0]}
+            <FilaHoy href="/avisos" icono={<ChevronsRight />} titulo={`${medio.length - 1} cosas más para revisar`} />
+          </>
+        ) : (
+          medio
+        )}
         <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono={teDeben > 0 ? "peligro" : "neutro"} titulo={teDeben > 0 ? `Te deben ${formatearDinero(teDeben)}` : "Nadie te debe"} />
       </ul>
     </section>
   );
 
   const total = (tubos ?? []).length;
+  // Tiles más bajos en el celu (Tarea 4): misma letra, menos aire.
+  const bajo = "gap-0 px-2.5 py-1";
   const tiles = (compu: boolean) => (
     <div className={cn("grid gap-2.5", compu ? "grid-cols-5" : "grid-cols-4")}>
-      <StatTile oscuro cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} />
-      <StatTile cifra={cuenta("galpon_lleno")} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} />
-      <StatTile cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} />
-      <StatTile cifra={cuenta("recarga") + cuenta("prueba")} etiqueta="En recarga" orden={compu ? "arriba" : "abajo"} />
+      <StatTile oscuro cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile cifra={cuenta("galpon_lleno")} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile cifra={cuenta("recarga") + cuenta("prueba")} etiqueta={compu ? "En recarga" : "Recarga"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
@@ -117,7 +134,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   return (
     <>
       {/* Celu */}
-      <div className="flex flex-col gap-3 compu:hidden">
+      <div data-inicio-celu className="flex flex-col gap-1.5 compu:hidden">
         <EncabezadoCelu
           accion={
             <div className="flex shrink-0 items-center gap-2">
@@ -129,19 +146,20 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           }
         />
         <div>
-          <p className="text-secundario text-tinta-media">{fechaLarga(ahora)}</p>
-          <h1 className="text-h1-compu font-extrabold">
+          <p className="text-secundario leading-tight text-tinta-media">{fechaLarga(ahora)}</p>
+          {/* Letras un poco más juntas: "Buenas noches, Rubén." entra en un renglón a 390 px y el Inicio no hace scroll. */}
+          <h1 className="text-display tracking-[-0.035em]">
             {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
           </h1>
         </div>
         <BotonEscanear />
         {paraHoy}
-        <section aria-labelledby="tus-tubos" className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2">
+        <section data-inicio-ultimo aria-labelledby="tus-tubos" className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
             <h2 id="tus-tubos" className="text-h2">
               Tus tubos: {total}
             </h2>
-            <Link href="/camion" className="inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4">
+            <Link href="/camion" className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4">
               <Truck aria-hidden className="size-5" />
               Mi camión
             </Link>
