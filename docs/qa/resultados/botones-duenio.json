@@ -1,6 +1,6 @@
 {
   "inicio": {
-    "links": 12,
+    "links": 11,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -162,7 +162,7 @@
     ]
   },
   "avisos": {
-    "links": 37,
+    "links": 36,
     "botones": 24,
     "tocados": 12,
     "linksMal": [],
@@ -171,54 +171,54 @@
   },
   "recorrido": {
     "links": 6,
-    "botones": 7,
-    "tocados": 1,
+    "botones": 4,
+    "tocados": 2,
     "linksMal": [],
     "muertos": [
+      "Ver todos",
       "Agregar parada"
     ],
     "noTocados": [
-      "Bajar Herrería López",
-      "Subir Cervecería Sur",
-      "Bajar Cervecería Sur",
-      "Subir GLO Industrial",
-      "Bajar GLO Industrial",
+      "Bajar Taller Ruta 3",
       "Subir Metalúrgica y Tornería Hermanos Fernández S."
     ]
   },
   "mapa": {
     "links": 5,
-    "botones": 5,
-    "tocados": 5,
+    "botones": 6,
+    "tocados": 6,
     "linksMal": [],
     "muertos": [
-      "●GLO Industrial1 tubo · Sin alquiler",
-      "●Herrería López1 tubo · Sin alquiler",
-      "■Metalúrgica y Tornería Hermanos Fernández S.R.L.6",
-      "■Taller Ruta 31 tubo · Paga alquiler"
+      "Cervecería Sur1 tubo ·Paga alquiler",
+      "GLO Industrial1 tubo ·Sin alquiler",
+      "Herrería López1 tubo ·Sin alquiler",
+      "Metalúrgica y Tornería Hermanos Fernández S.R.L.61",
+      "Taller Ruta 31 tubo ·Paga alquiler"
     ],
     "noTocados": []
   },
   "tandas": {
-    "links": 11,
-    "botones": 0,
-    "tocados": 0,
+    "links": 0,
+    "botones": 1,
+    "tocados": 1,
     "linksMal": [],
-    "muertos": [],
+    "muertos": [
+      "Reintentar"
+    ],
     "noTocados": []
   },
   "tanda-nueva": {
-    "links": 6,
-    "botones": 3,
-    "tocados": 3,
+    "links": 0,
+    "botones": 1,
+    "tocados": 1,
     "linksMal": [],
     "muertos": [
-      "A recargar"
+      "Reintentar"
     ],
     "noTocados": []
   },
   "camion": {
-    "links": 6,
+    "links": 7,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -243,8 +243,8 @@
   },
   "configuracion": {
     "links": 6,
-    "botones": 14,
-    "tocados": 10,
+    "botones": 16,
+    "tocados": 12,
     "linksMal": [],
     "muertos": [
       "Mes de alquiler"
@@ -262,5 +262,33 @@
     "muertos": [],
     "noTocados": []
   },
-  "consola": []
+  "consola": [
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+  ]
 }

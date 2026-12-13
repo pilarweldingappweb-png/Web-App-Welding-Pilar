@@ -2,6 +2,35 @@
 
 Guía: `docs/prompt-qa-entrega.md`. Fecha: 11/12/2026.
 
+## Segunda vuelta · 12/12/2026
+
+Pedido: cero errores en toda la app, mapa que deje ver la ubicación, encabezado sin blur, Inicio completo con la barra del navegador y cargar muchos clientes de una vez.
+
+1. **Causa de "This page couldn't load":**
+   - Con `cacheComponents`, Next 16 no desmonta la pantalla del mapa al salir: la esconde y, al volver, vuelve a correr sus efectos.
+   - react-leaflet borraba el mapa al esconderlo y, al volver, usaba el mapa borrado. Daba `Cannot read properties of undefined (reading '_leaflet_pos')` y "Map container is being reused by another instance".
+   - Se reprodujo con Playwright: falló en la primera vuelta de entrar y salir del mapa.
+   - **Arreglo:** Leaflet directo, con una instancia nueva por montaje y limpieza completa al salir. El test hace 20 entradas y salidas, toca los pines, abre y cierra la tarjeta, usa Volver y Adelante, cambia de tamaño y prueba un cliente sin ubicación. Pasa.
+2. **Red de seguridad en castellano:**
+   - `app/error.tsx`, `app/(app)/error.tsx` y `app/global-error.tsx`: "Algo no anduvo", "No se perdió nada de lo que cargaste.", con Reintentar e Ir al inicio.
+   - El mapa tiene su propio límite: si falla, dice "No se pudo cargar el mapa" y la lista de clientes sigue andando.
+   - Los errores se guardan en `errores_app`, sin datos personales, y el dueño los ve al final de Configuración.
+3. **Mapa:**
+   - La tarjeta del cliente va fuera del mapa: debajo en el celu, a la derecha en la compu. El pin elegido se agranda y el mapa se centra en él. Hay un botón "Ver todos".
+   - Color y forma dicen el alquiler: círculo verde sin alquiler, cuadrado azul paga. La prueba hidráulica va aparte, con un "!" ámbar (por vencer) o rojo (vencida).
+   - Las mismas marcas en la leyenda, la lista, la tarjeta y el recorrido.
+4. **Encabezado del celu:** sólido, con una línea de 1 px recién al hacer scroll. La zona del notch es sólida y ya no queda nada semitransparente en barras.
+5. **Inicio:** entra completo arriba del menú y del botón Escanear a 390 × 664 y a 375 × 667. Lo cubre un test.
+6. **Cargar varios clientes:**
+   - Planilla modelo, subir .xlsx o .csv y vista previa con "Nuevo", "Ya existe" y "Revisar", con corrección y filas para desmarcar.
+   - La carga es una sola transacción en la base: 200 filas en menos de 10 s.
+   - Cliente rápido desde la entrega y "Elegir de mis contactos" en Android.
+7. **Barrido:**
+   - El recorrido de QA (dueño y empleado, 5 tamaños, red normal, lenta y cortada) terminó con **0 filas nuevas en `errores_app`**.
+   - Encontró un aviso nuevo en la consola: el CSS de la fuente de `global-error` se precargaba en todas las pantallas sin usarse. Se corrigió con una sola instancia de las fuentes.
+   - Quedan solo los 404 esperados de la página que no existe y un `ERR_FAILED` pasajero en Escanear a 1024 px, que no se repitió en 3 intentos.
+   - Test nuevo: ninguna ruta del dueño ni del empleado muestra la pantalla de error de Next ni deja errores o avisos en la consola.
+
 ## 1. Resumen
 
 1. **Lista para entregar en lo que se puede probar sin un celular real.** Falta lo de la sección 5: escaneo con etiquetas reales, GPS en la calle, firma con el dedo, WhatsApp, instalar el ícono y leer al sol.
@@ -106,11 +135,11 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 
 | Estado | Pruebas |
 | --- | --- |
-| Pasa en tests automáticos | 1.1–1.6, 1.8, 1.9, 1.11, 1.12 · 2.5–2.18 · 3.1–3.10, 3.12–3.15 · 4.1–4.14 · 5.2–5.4, 5.6–5.8, 5.10–5.13 · 6.1–6.8, 6.10–6.13, 6.15 · 7.1 · 8.1–8.16 · 9.1–9.5, 9.10, 9.12, 9.15 · 10.1, 10.5, 10.6 |
+| Pasa en tests automáticos | 1.1–1.6, 1.8, 1.9, 1.11, 1.12 · 2.5–2.18 · 3.1–3.10, 3.12–3.15 · 4.1–4.14 · 5.2–5.4, 5.6–5.8, 5.10–5.17 · 6.1–6.8, 6.10–6.13, 6.15 · 7.1 · 8.1–8.16 · 9.1–9.5, 9.10, 9.12, 9.15 · 10.1, 10.5, 10.6 |
 | Pasa en tests sin el número en el título | 1.10 (letra grande) · 5.1 (alta de cliente) · 6.9 (cheque con fecha de cobro) · 7.2–7.11 (empleado: tests de base y e2e de acceso y cobros) · 10.3, 10.4, 10.7 (tests de storage, errores y auditoría) |
 | Revisado en esta revisión | 5.5 (el link de Llamar tiene formato `tel:` correcto) · 6.14 (link de WhatsApp correcto) · 9.6–9.9, 9.11, 9.14 (capturas, script y Lighthouse) |
 | Regla de base, sin pantalla propia | 5.9 (recambio, por la regla de estadías) |
-| Con celular real | 1.7 · 2.1–2.4 · 3.11 (WhatsApp desde la compu) · 9.13 (al sol) · 10.2 (cortar la red a mitad de subir una factura) |
+| Con celular real | 1.7 · 2.1–2.4 · 3.11 (WhatsApp desde la compu) · 5.18 (cliente rápido con GPS y contactos del Android; la parte de pantalla ya pasa en e2e) · 9.13 (al sol) · 10.2 (cortar la red a mitad de subir una factura) |
 | Entrega | 10.8 (revisar mañana el registro del cron en Vercel) · 10.9 (restaurar una copia en un proyecto de prueba) · 10.10–10.15 |
 
 ## 5. Errores encontrados y corregidos
@@ -128,6 +157,15 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 | 9 | Al arreglar el 4, el cartel quedó dibujado dos veces (una oculta): los tests lo encontraban dos veces | `ListRow.tsx` | Se dibuja una sola vez y se acomoda con `flex-wrap` | e2e 1.8 |
 | 10 | La limpieza de esta revisión dejaba abierto el día de camión del empleado de prueba, y el siguiente test de base mandaba el retiro al camión | `tests/e2e/recorrido-qa/datos-qa.ts` | Borra los días abiertos por cargas de tubos de la revisión | RLS 2.11 |
 | 11 | El test de permisos suponía que el empleado no ve ninguna parada, pero ve las de hoy (Fase 6) | `tests/rls/permisos.test.ts` | Se corrigió el test, no la base | RLS |
+| 12 | "This page couldn't load" al volver al mapa o al recorrido | `components/ui/MapaLeaflet.tsx` | Leaflet directo, con una instancia por montaje y limpieza al salir (sin react-leaflet) | e2e `mapa-estabilidad` |
+| 13 | Pantalla de error de Next en inglés si algo se escapaba | `app/error.tsx`, `app/(app)/error.tsx`, `app/global-error.tsx`, `MapView.tsx` | Pantallas propias en castellano y límite propio del mapa | e2e `revision` |
+| 14 | La tarjeta del mapa tapaba el punto | `app/(app)/mapa/Mapa.tsx` | Tarjeta fija fuera del mapa y pin elegido centrado | e2e 8.14–8.16 y `mapa-estabilidad` |
+| 15 | Las tres marcas del mapa casi negras: solo cambiaba la forma | `MarcaMapa.tsx`, `globals.css` | Color y forma para el alquiler; anillo y "!" para la prueba | capturas |
+| 16 | Tarjetas de "Tus tubos" tapadas por el menú con la barra del navegador | `app/(app)/page.tsx` | Inicio más compacto, con "Para hoy" de 4 filas como máximo | e2e (pulido) a 390 × 664 y 375 × 667 |
+| 17 | Aviso en la consola de CSS precargado sin usar | `app/global-error.tsx` | Una sola instancia de las fuentes (`lib/fuentes.ts`) | e2e `revision` |
+| 18 | De tarde, "Buenas tardes, Rubén." partía en dos renglones y el Inicio hacía scroll a 390 × 664 | `app/(app)/page.tsx` | Saludo con letras más juntas y tres recortes de 4 px; el test mide con el saludo más largo | e2e (pulido) |
+| 19 | Un pedido de retiro de una prueba manual quedó sin cerrar en el cliente del seed y tapaba el pedido del test 8.9 | base de prueba | Se borró el pedido suelto | e2e 8.9 |
+| 20 | El test 8.14–8.16 buscaba la tarjeta del mapa como diálogo, y ahora va fuera del mapa | `tests/e2e/avisos.spec.ts` | Se corrigió el test | e2e 8.14–8.16 |
 
 ## 6. Para probar con celular real (Ivana)
 
@@ -140,6 +178,10 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 - [ ] **Al sol:** leer la app con el brillo al máximo.
 - [ ] **Modo avión en medio de una entrega con firma:** avisa, no se pierde la firma y "Reintentar" guarda.
 - [ ] **Campos de fecha:** confirmar que salen como dd/mm/aaaa.
+- [ ] **Mapa:** entrar y salir del mapa varias veces, tocar pines y usar Volver; nunca tiene que aparecer una pantalla en inglés.
+- [ ] **Cliente rápido (5.18):** entregar a un cliente nuevo con solo el nombre y revisar en la ficha que quedaron la ubicación y la dirección.
+- [ ] **Elegir de mis contactos** en un Android con Chrome. En iPhone el botón no tiene que aparecer.
+- [ ] **iPhone:** el encabezado se ve sólido, sin borroso, y la zona de la cámara no deja ver el contenido.
 
 ## 7. NECESITO DE VOS
 

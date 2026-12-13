@@ -22,7 +22,7 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 865,
+    "scrollAlto": 844,
     "axe": []
   },
   "vacío cliente-vacio": {
@@ -43,9 +43,7 @@
     "desbordes": [],
     "textoChico": [],
     "fuentes": [],
-    "mono": [
-      "P1130291WP"
-    ],
+    "mono": [],
     "tocablesChicos": [],
     "naranjas": [
       "Cargar tubos al camión",
@@ -67,16 +65,25 @@
     "guardaAlReintentar": true
   },
   "sin conexión navegar": {
-    "texto": "Welding Pilar\nAA\nMenú\n\nViernes 11 de diciembre\n\nBuenas noches, César.\nEscanear un tubo\nApuntá la cámara a la etiqueta\nTus entregas de hoy\n1\nHerrería López\nBelgrano 1450, Pilar\n2\nCervecería Sur\nLas Mag"
+    "texto": "Welding Pilar\nAA\nMenú\n\nSábado 12 de diciembre\n\nBuen día, César.\nEscanear un tubo\nApuntá la cámara a la etiqueta\nTus entregas de hoy\n1\nTaller Ruta 3\nRuta 25 y Ruta 3, Pilar\n2\nMetalúrgica y Tornería Her"
   },
   "red lenta pago": {
     "botonOcupado": {
       "texto": "Guardar pago",
       "deshabilitado": true
     },
-    "confirmacion": "Listo: lo confirma Rubén"
+    "confirmacion": " | Listo: lo confirma Rubén"
   },
   "consola": [
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
@@ -84,7 +91,6 @@
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
-    "error: Failed to load resource: net::ERR_FAILED",
-    "error: Failed to load resource: net::ERR_FAILED"
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
   ]
 }

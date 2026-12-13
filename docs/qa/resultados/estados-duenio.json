@@ -8,11 +8,11 @@
     "pantallaEnBlanco": false
   },
   "cargando cliente-largo": {
-    "loaderVisible": true,
+    "loaderVisible": false,
     "pantallaEnBlanco": false
   },
   "cargando cobros-mes": {
-    "loaderVisible": true,
+    "loaderVisible": false,
     "pantallaEnBlanco": false
   },
   "cargando avisos": {
@@ -20,7 +20,7 @@
     "pantallaEnBlanco": false
   },
   "cargando cuenta": {
-    "loaderVisible": true,
+    "loaderVisible": false,
     "pantallaEnBlanco": false
   },
   "vacío tubos-busqueda": {
@@ -69,8 +69,8 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000001QAMXJN95DG",
-      "P1130291WP"
+      "P1077001WP",
+      "P8000001QAMXKGLKBG"
     ],
     "tocablesChicos": [],
     "naranjas": [
@@ -78,11 +78,11 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 844,
+    "scrollAlto": 945,
     "axe": []
   },
   "vacío clientes-busqueda": {
-    "texto": "Clientes\nCliente nuevo\n\nNo encontramos ningún cliente con «zzzz sin resultado»"
+    "texto": "Clientes\nCliente nuevo\nCargar varios\n\nNo encontramos ningún cliente con «zzzz sin resultado»"
   },
   "error factura": {
     "boton": true,
@@ -116,7 +116,7 @@
     "guardaAlReintentar": true
   },
   "sin conexión navegar": {
-    "texto": "Tubos\nAgregar tubos\nEscanear\nTodos · 74\nEn clientes · 65\nLlenos · 5\nVacíos · 2\nRecarga, prueba y camión · 2\nPrueba por vencer · 2\n1150333\nCO₂ · 25 kg · hace 3 días\nVacío, en tu galpón\n1150334\nMix20 · "
+    "texto": "Tubos\nAgregar tubos\nEscanear\nTodos · 74\nEn clientes · 65\nLlenos · 4\nVacíos · 2\nRecarga, prueba y camión · 3\nPrueba por vencer · 2\n1150333\nCO₂ · 25 kg · hace 4 días\nVacío, en tu galpón\n1150334\nMix20 · "
   },
   "red lenta pago": {
     "botonOcupado": {
@@ -126,6 +126,25 @@
     "confirmacion": " | Listo: pago de $1 cargado"
   },
   "consola": [
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
@@ -137,6 +156,8 @@
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
     "error: Failed to load resource: net::ERR_FAILED",
-    "error: Failed to load resource: net::ERR_FAILED"
+    "error: Failed to load resource: net::ERR_FAILED",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
   ]
 }

@@ -160,6 +160,14 @@ Reglas que se prueban (confirmadas por el cliente). Acarreo: $6.440 por cada tub
 - [ ] **5.12** Acarreo: cada tubo entregado suma $6.440 una sola vez al cobro del mes de la entrega, también en clientes que no pagan alquiler; un retiro no suma nada.
 - [ ] **5.13** Poner en Configuración 1 mes sin cargo → el alquiler de diciembre baja de $113.400 a $45.360 (solo el segundo mes de C y de E). Volverlo a 0 al terminar.
 
+**Cargar muchos clientes de una vez**
+
+- [ ] **5.14** Clientes › «Cargar varios» › «Bajar planilla modelo» → baja un .xlsx con las columnas Nombre, Teléfono, Dirección, CUIT, Contacto, ¿Paga alquiler? y Notas, un renglón que explica cada una y un ejemplo. Abre en Excel y en Google Sheets.
+- [ ] **5.15** Subir la planilla completada (en .xlsx, o en .csv con ; o con ,, con tildes y columnas en otro orden) → aparece la vista previa con cada fila marcada «Nuevo», «Ya existe (se saltea)» o «Revisar», y el motivo al lado. Un .xls viejo pide guardarlo como .xlsx.
+- [ ] **5.16** En la planilla, poner un cliente que ya está cargado (aunque esté escrito con mayúsculas, sin tildes o con «S.R.L.»), el mismo CUIT dos veces, una fila sin nombre, un CUIT mal escrito y un teléfono raro → los repetidos se saltean, los mal escritos quedan en «Revisar» y se pueden corregir ahí mismo, y el teléfono raro se guarda vacío con aviso. Desmarcar una fila → no se carga.
+- [ ] **5.17** «Cargar N clientes» → muestra la barra mientras carga y al final «Se cargaron 42 clientes. 3 ya existían.». Subir la misma planilla otra vez → no duplica nada. El empleado no ve «Cargar varios».
+- [ ] **5.18** Entregar un tubo › «¿Dónde lo dejás?» › «Cliente nuevo» → pide solo nombre y teléfono; al terminar la entrega el cliente queda con la ubicación y la dirección de ese lugar. En un Android con Chrome aparece «Elegir de mis contactos» y completa nombre y teléfono; en iPhone el botón no aparece.
+
 ## 6. Facturas, pagos y cuenta corriente
 
 Los pagos se aplican solos a la factura más vieja con saldo, salvo que se elija una factura a mano.

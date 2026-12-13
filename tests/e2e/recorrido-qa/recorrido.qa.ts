@@ -43,6 +43,7 @@ const PANTALLAS: Pantalla[] = [
   { nombre: "cliente-largo-cuenta", ruta: (d) => `/clientes/${d.largo}?ver=cuenta`, roles: ["duenio"] },
   { nombre: "cliente-glo", ruta: () => `/clientes/${SEED.glo}`, roles: ["duenio"] },
   { nombre: "cliente-nuevo", ruta: () => "/clientes/nuevo", roles: ["duenio"] },
+  { nombre: "clientes-importar", ruta: () => "/clientes/importar", roles: ["duenio"] },
   { nombre: "factura", ruta: (d) => `/clientes/${d.largo}/factura`, roles: ["duenio"] },
   { nombre: "pago", ruta: (d) => `/clientes/${d.largo}/pago`, roles: ["duenio", "empleado"] },
   { nombre: "cobros-mes", ruta: () => "/cobros", roles: ["duenio"] },

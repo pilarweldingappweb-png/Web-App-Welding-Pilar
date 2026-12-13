@@ -10,11 +10,13 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 914,
+    "scrollAlto": 844,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/",
-    "titulo": "Buenas noches, Rubén."
+    "titulo": "Buen día, Rubén."
   },
   "escanear": {
     "desbordes": [],
@@ -49,68 +51,68 @@
       "P1131002WP",
       "P1131003WP",
       "P1140210WP",
-      "P8000001QAMXJN95DG",
-      "P8000002QAMXJN95DG",
-      "P9000000QAMXJN95DG",
-      "P9000001QAMXJN95DG",
-      "P9000002QAMXJN95DG",
-      "P9000003QAMXJN95DG",
-      "P9000004QAMXJN95DG",
-      "P9000005QAMXJN95DG",
-      "P9000006QAMXJN95DG",
-      "P9000007QAMXJN95DG",
-      "P9000008QAMXJN95DG",
-      "P9000009QAMXJN95DG",
-      "P9000010QAMXJN95DG",
-      "P9000011QAMXJN95DG",
-      "P9000012QAMXJN95DG",
-      "P9000013QAMXJN95DG",
-      "P9000014QAMXJN95DG",
-      "P9000015QAMXJN95DG",
-      "P9000016QAMXJN95DG",
-      "P9000017QAMXJN95DG",
-      "P9000018QAMXJN95DG",
-      "P9000019QAMXJN95DG",
-      "P9000020QAMXJN95DG",
-      "P9000021QAMXJN95DG",
-      "P9000022QAMXJN95DG",
-      "P9000023QAMXJN95DG",
-      "P9000024QAMXJN95DG",
-      "P9000025QAMXJN95DG",
-      "P9000026QAMXJN95DG",
-      "P9000027QAMXJN95DG",
-      "P9000028QAMXJN95DG",
-      "P9000029QAMXJN95DG",
-      "P9000030QAMXJN95DG",
-      "P9000031QAMXJN95DG",
-      "P9000032QAMXJN95DG",
-      "P9000033QAMXJN95DG",
-      "P9000034QAMXJN95DG",
-      "P9000035QAMXJN95DG",
-      "P9000036QAMXJN95DG",
-      "P9000037QAMXJN95DG",
-      "P9000038QAMXJN95DG",
-      "P9000039QAMXJN95DG",
-      "P9000040QAMXJN95DG",
-      "P9000041QAMXJN95DG",
-      "P9000042QAMXJN95DG",
-      "P9000043QAMXJN95DG",
-      "P9000044QAMXJN95DG",
-      "P9000045QAMXJN95DG",
-      "P9000046QAMXJN95DG",
-      "P9000047QAMXJN95DG",
-      "P9000048QAMXJN95DG",
-      "P9000049QAMXJN95DG",
-      "P9000050QAMXJN95DG",
-      "P9000051QAMXJN95DG",
-      "P9000052QAMXJN95DG",
-      "P9000053QAMXJN95DG",
-      "P9000054QAMXJN95DG",
-      "P9000055QAMXJN95DG",
-      "P9000056QAMXJN95DG",
-      "P9000057QAMXJN95DG",
-      "P9000058QAMXJN95DG",
-      "P9000059QAMXJN95DG"
+      "P8000001QAMXKGLKBG",
+      "P8000002QAMXKGLKBG",
+      "P9000000QAMXKGLKBG",
+      "P9000001QAMXKGLKBG",
+      "P9000002QAMXKGLKBG",
+      "P9000003QAMXKGLKBG",
+      "P9000004QAMXKGLKBG",
+      "P9000005QAMXKGLKBG",
+      "P9000006QAMXKGLKBG",
+      "P9000007QAMXKGLKBG",
+      "P9000008QAMXKGLKBG",
+      "P9000009QAMXKGLKBG",
+      "P9000010QAMXKGLKBG",
+      "P9000011QAMXKGLKBG",
+      "P9000012QAMXKGLKBG",
+      "P9000013QAMXKGLKBG",
+      "P9000014QAMXKGLKBG",
+      "P9000015QAMXKGLKBG",
+      "P9000016QAMXKGLKBG",
+      "P9000017QAMXKGLKBG",
+      "P9000018QAMXKGLKBG",
+      "P9000019QAMXKGLKBG",
+      "P9000020QAMXKGLKBG",
+      "P9000021QAMXKGLKBG",
+      "P9000022QAMXKGLKBG",
+      "P9000023QAMXKGLKBG",
+      "P9000024QAMXKGLKBG",
+      "P9000025QAMXKGLKBG",
+      "P9000026QAMXKGLKBG",
+      "P9000027QAMXKGLKBG",
+      "P9000028QAMXKGLKBG",
+      "P9000029QAMXKGLKBG",
+      "P9000030QAMXKGLKBG",
+      "P9000031QAMXKGLKBG",
+      "P9000032QAMXKGLKBG",
+      "P9000033QAMXKGLKBG",
+      "P9000034QAMXKGLKBG",
+      "P9000035QAMXKGLKBG",
+      "P9000036QAMXKGLKBG",
+      "P9000037QAMXKGLKBG",
+      "P9000038QAMXKGLKBG",
+      "P9000039QAMXKGLKBG",
+      "P9000040QAMXKGLKBG",
+      "P9000041QAMXKGLKBG",
+      "P9000042QAMXKGLKBG",
+      "P9000043QAMXKGLKBG",
+      "P9000044QAMXKGLKBG",
+      "P9000045QAMXKGLKBG",
+      "P9000046QAMXKGLKBG",
+      "P9000047QAMXKGLKBG",
+      "P9000048QAMXKGLKBG",
+      "P9000049QAMXKGLKBG",
+      "P9000050QAMXKGLKBG",
+      "P9000051QAMXKGLKBG",
+      "P9000052QAMXKGLKBG",
+      "P9000053QAMXKGLKBG",
+      "P9000054QAMXKGLKBG",
+      "P9000055QAMXKGLKBG",
+      "P9000056QAMXKGLKBG",
+      "P9000057QAMXKGLKBG",
+      "P9000058QAMXKGLKBG",
+      "P9000059QAMXKGLKBG"
     ],
     "tocablesChicos": [],
     "naranjas": [
@@ -120,7 +122,9 @@
     "prohibidos": [],
     "scrollAlto": 9194,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/tubos",
     "titulo": "Tubos"
   },
@@ -141,7 +145,9 @@
     "prohibidos": [],
     "scrollAlto": 1403,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/tubos/00000000-0000-4000-c000-000000000001",
     "titulo": "P1130291WP"
   },
@@ -162,7 +168,9 @@
     "prohibidos": [],
     "scrollAlto": 1349,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/tubos/00000000-0000-4000-c000-000000000008",
     "titulo": "P1140210WP"
   },
@@ -171,7 +179,7 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P9000000QAMXJN95DG",
+      "P9000000QAMXKGLKBG",
       "P.H.",
       "12·29"
     ],
@@ -183,9 +191,11 @@
     "prohibidos": [],
     "scrollAlto": 1419,
     "axe": [],
-    "consola": [],
-    "url": "/tubos/758b15a7-e0b2-4cb9-9861-677ac7f0266c",
-    "titulo": "P9000000QAMXJN95DG"
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
+    "url": "/tubos/8b6eab3e-26e1-4a85-bba4-a62c30184660",
+    "titulo": "P9000000QAMXKGLKBG"
   },
   "tubo-accion": {
     "desbordes": [],
@@ -215,7 +225,9 @@
     "prohibidos": [],
     "scrollAlto": 956,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/tubos/nuevo",
     "titulo": "Tubo nuevo"
   },
@@ -229,7 +241,9 @@
     "prohibidos": [],
     "scrollAlto": 844,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/visita/cliente?tubo=00000000-0000-4000-c000-000000000001",
     "titulo": "¿Dónde lo dejás?"
   },
@@ -244,9 +258,11 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 1041,
+    "scrollAlto": 1034,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/clientes",
     "titulo": "Clientes"
   },
@@ -255,67 +271,67 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000001QAMXJN95DG",
-      "P9000000QAMXJN95DG",
-      "P9000001QAMXJN95DG",
-      "P9000002QAMXJN95DG",
-      "P9000003QAMXJN95DG",
-      "P9000004QAMXJN95DG",
-      "P9000005QAMXJN95DG",
-      "P9000006QAMXJN95DG",
-      "P9000007QAMXJN95DG",
-      "P9000008QAMXJN95DG",
-      "P9000009QAMXJN95DG",
-      "P9000010QAMXJN95DG",
-      "P9000011QAMXJN95DG",
-      "P9000012QAMXJN95DG",
-      "P9000013QAMXJN95DG",
-      "P9000014QAMXJN95DG",
-      "P9000015QAMXJN95DG",
-      "P9000016QAMXJN95DG",
-      "P9000017QAMXJN95DG",
-      "P9000018QAMXJN95DG",
-      "P9000019QAMXJN95DG",
-      "P9000020QAMXJN95DG",
-      "P9000021QAMXJN95DG",
-      "P9000022QAMXJN95DG",
-      "P9000023QAMXJN95DG",
-      "P9000024QAMXJN95DG",
-      "P9000025QAMXJN95DG",
-      "P9000026QAMXJN95DG",
-      "P9000027QAMXJN95DG",
-      "P9000028QAMXJN95DG",
-      "P9000029QAMXJN95DG",
-      "P9000030QAMXJN95DG",
-      "P9000031QAMXJN95DG",
-      "P9000032QAMXJN95DG",
-      "P9000033QAMXJN95DG",
-      "P9000034QAMXJN95DG",
-      "P9000035QAMXJN95DG",
-      "P9000036QAMXJN95DG",
-      "P9000037QAMXJN95DG",
-      "P9000038QAMXJN95DG",
-      "P9000039QAMXJN95DG",
-      "P9000040QAMXJN95DG",
-      "P9000041QAMXJN95DG",
-      "P9000042QAMXJN95DG",
-      "P9000043QAMXJN95DG",
-      "P9000044QAMXJN95DG",
-      "P9000045QAMXJN95DG",
-      "P9000046QAMXJN95DG",
-      "P9000047QAMXJN95DG",
-      "P9000048QAMXJN95DG",
-      "P9000049QAMXJN95DG",
-      "P9000050QAMXJN95DG",
-      "P9000051QAMXJN95DG",
-      "P9000052QAMXJN95DG",
-      "P9000053QAMXJN95DG",
-      "P9000054QAMXJN95DG",
-      "P9000055QAMXJN95DG",
-      "P9000056QAMXJN95DG",
-      "P9000057QAMXJN95DG",
-      "P9000058QAMXJN95DG",
-      "P9000059QAMXJN95DG"
+      "P8000001QAMXKGLKBG",
+      "P9000000QAMXKGLKBG",
+      "P9000001QAMXKGLKBG",
+      "P9000002QAMXKGLKBG",
+      "P9000003QAMXKGLKBG",
+      "P9000004QAMXKGLKBG",
+      "P9000005QAMXKGLKBG",
+      "P9000006QAMXKGLKBG",
+      "P9000007QAMXKGLKBG",
+      "P9000008QAMXKGLKBG",
+      "P9000009QAMXKGLKBG",
+      "P9000010QAMXKGLKBG",
+      "P9000011QAMXKGLKBG",
+      "P9000012QAMXKGLKBG",
+      "P9000013QAMXKGLKBG",
+      "P9000014QAMXKGLKBG",
+      "P9000015QAMXKGLKBG",
+      "P9000016QAMXKGLKBG",
+      "P9000017QAMXKGLKBG",
+      "P9000018QAMXKGLKBG",
+      "P9000019QAMXKGLKBG",
+      "P9000020QAMXKGLKBG",
+      "P9000021QAMXKGLKBG",
+      "P9000022QAMXKGLKBG",
+      "P9000023QAMXKGLKBG",
+      "P9000024QAMXKGLKBG",
+      "P9000025QAMXKGLKBG",
+      "P9000026QAMXKGLKBG",
+      "P9000027QAMXKGLKBG",
+      "P9000028QAMXKGLKBG",
+      "P9000029QAMXKGLKBG",
+      "P9000030QAMXKGLKBG",
+      "P9000031QAMXKGLKBG",
+      "P9000032QAMXKGLKBG",
+      "P9000033QAMXKGLKBG",
+      "P9000034QAMXKGLKBG",
+      "P9000035QAMXKGLKBG",
+      "P9000036QAMXKGLKBG",
+      "P9000037QAMXKGLKBG",
+      "P9000038QAMXKGLKBG",
+      "P9000039QAMXKGLKBG",
+      "P9000040QAMXKGLKBG",
+      "P9000041QAMXKGLKBG",
+      "P9000042QAMXKGLKBG",
+      "P9000043QAMXKGLKBG",
+      "P9000044QAMXKGLKBG",
+      "P9000045QAMXKGLKBG",
+      "P9000046QAMXKGLKBG",
+      "P9000047QAMXKGLKBG",
+      "P9000048QAMXKGLKBG",
+      "P9000049QAMXKGLKBG",
+      "P9000050QAMXKGLKBG",
+      "P9000051QAMXKGLKBG",
+      "P9000052QAMXKGLKBG",
+      "P9000053QAMXKGLKBG",
+      "P9000054QAMXKGLKBG",
+      "P9000055QAMXKGLKBG",
+      "P9000056QAMXKGLKBG",
+      "P9000057QAMXKGLKBG",
+      "P9000058QAMXKGLKBG",
+      "P9000059QAMXKGLKBG"
     ],
     "tocablesChicos": [],
     "naranjas": [
@@ -324,8 +340,10 @@
     "prohibidos": [],
     "scrollAlto": 9336,
     "axe": [],
-    "consola": [],
-    "url": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351",
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
+    "url": "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9",
     "titulo": "Metalúrgica y Tornería Hermanos Fernández S.R.L."
   },
   "cliente-largo-cuenta": {
@@ -341,8 +359,10 @@
     "prohibidos": [],
     "scrollAlto": 2220,
     "axe": [],
-    "consola": [],
-    "url": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351?ver=cuenta",
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
+    "url": "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9?ver=cuenta",
     "titulo": "Metalúrgica y Tornería Hermanos Fernández S.R.L."
   },
   "cliente-glo": {
@@ -359,7 +379,9 @@
     "prohibidos": [],
     "scrollAlto": 844,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/clientes/00000000-0000-4000-b000-000000000001",
     "titulo": "GLO Industrial"
   },
@@ -379,6 +401,20 @@
     "url": "/clientes/nuevo",
     "titulo": "Cliente nuevo"
   },
+  "clientes-importar": {
+    "desbordes": [],
+    "textoChico": [],
+    "fuentes": [],
+    "mono": [],
+    "tocablesChicos": [],
+    "naranjas": [],
+    "prohibidos": [],
+    "scrollAlto": 844,
+    "axe": [],
+    "consola": [],
+    "url": "/clientes/importar",
+    "titulo": "Cargar varios clientes"
+  },
   "factura": {
     "desbordes": [],
     "textoChico": [],
@@ -391,8 +427,11 @@
     "prohibidos": [],
     "scrollAlto": 844,
     "axe": [],
-    "consola": [],
-    "url": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351/factura",
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
+    "url": "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9/factura",
     "titulo": "Cargar factura"
   },
   "pago": {
@@ -408,7 +447,7 @@
     "scrollAlto": 1021,
     "axe": [],
     "consola": [],
-    "url": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351/pago",
+    "url": "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9/pago",
     "titulo": "Cargar pago"
   },
   "cobros-mes": {
@@ -416,28 +455,31 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P9000032QAMXJN95DG",
-      "P9000001QAMXJN95DG",
-      "P9000031QAMXJN95DG",
-      "P9000000QAMXJN95DG",
-      "P8000001QAMXJN95DG",
-      "P9000009QAMXJN95DG",
-      "P9000010QAMXJN95DG",
-      "P9000011QAMXJN95DG",
-      "P9000019QAMXJN95DG",
-      "P9000020QAMXJN95DG",
-      "P9000021QAMXJN95DG",
-      "P9000029QAMXJN95DG",
-      "P9000030QAMXJN95DG",
-      "P9000039QAMXJN95DG",
-      "P9000040QAMXJN95DG",
-      "P9000041QAMXJN95DG",
-      "P9000042QAMXJN95DG",
-      "P9000049QAMXJN95DG",
-      "P9000050QAMXJN95DG",
-      "P9000051QAMXJN95DG",
-      "P9000052QAMXJN95DG",
-      "P9000059QAMXJN95DG",
+      "P9000002QAMXKGLKBG",
+      "P9000032QAMXKGLKBG",
+      "P9000001QAMXKGLKBG",
+      "P9000031QAMXKGLKBG",
+      "P9000000QAMXKGLKBG",
+      "P8000001QAMXKGLKBG",
+      "P9000009QAMXKGLKBG",
+      "P9000010QAMXKGLKBG",
+      "P9000011QAMXKGLKBG",
+      "P9000012QAMXKGLKBG",
+      "P9000019QAMXKGLKBG",
+      "P9000020QAMXKGLKBG",
+      "P9000021QAMXKGLKBG",
+      "P9000022QAMXKGLKBG",
+      "P9000029QAMXKGLKBG",
+      "P9000030QAMXKGLKBG",
+      "P9000039QAMXKGLKBG",
+      "P9000040QAMXKGLKBG",
+      "P9000041QAMXKGLKBG",
+      "P9000042QAMXKGLKBG",
+      "P9000049QAMXKGLKBG",
+      "P9000050QAMXKGLKBG",
+      "P9000051QAMXKGLKBG",
+      "P9000052QAMXKGLKBG",
+      "P9000059QAMXKGLKBG",
       "P1131003WP",
       "P1105512WP"
     ],
@@ -448,7 +490,10 @@
     "prohibidos": [],
     "scrollAlto": 1112,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/cobros",
     "titulo": "Cobros"
   },
@@ -480,7 +525,10 @@
     "prohibidos": [],
     "scrollAlto": 906,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/cobros?ver=confirmar",
     "titulo": "Cobros"
   },
@@ -494,9 +542,11 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 6047,
+    "scrollAlto": 5848,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/avisos",
     "titulo": "Avisos"
   },
@@ -511,9 +561,11 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 1035,
+    "scrollAlto": 1049,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/recorrido",
     "titulo": "Recorrido de hoy"
   },
@@ -527,7 +579,7 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 958,
+    "scrollAlto": 963,
     "axe": [],
     "consola": [],
     "url": "/mapa",
@@ -538,7 +590,7 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000002QAMXJN95DG",
+      "P8000002QAMXKGLKBG",
       "P1130291WP"
     ],
     "tocablesChicos": [],
@@ -547,9 +599,12 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 995,
+    "scrollAlto": 1348,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/tandas",
     "titulo": "Tandas"
   },
@@ -582,8 +637,10 @@
     "prohibidos": [],
     "scrollAlto": 844,
     "axe": [],
-    "consola": [],
-    "url": "/tandas/10e06c0a-dae5-4213-8b6a-dff79171e22f/escanear?modo=vuelta",
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
+    "url": "/tandas/805314e9-b0e1-46a1-a6ea-8abcaa18207a/escanear?modo=vuelta",
     "titulo": "Escaneá cada tubo que volvió"
   },
   "camion": {
@@ -591,8 +648,8 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000001QAMXJN95DG",
-      "P1130291WP"
+      "P1077001WP",
+      "P8000001QAMXKGLKBG"
     ],
     "tocablesChicos": [],
     "naranjas": [
@@ -600,9 +657,11 @@
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 844,
+    "scrollAlto": 945,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/camion",
     "titulo": "Tu camión"
   },
@@ -626,7 +685,9 @@
     "desbordes": [],
     "textoChico": [],
     "fuentes": [],
-    "mono": [],
+    "mono": [
+      "P1077001WP"
+    ],
     "tocablesChicos": [],
     "naranjas": [
       "Terminar y cerrar el día"
@@ -643,8 +704,8 @@
     "textoChico": [],
     "fuentes": [],
     "mono": [
-      "P8000001QAMXJN95DG",
-      "REMITO 000057"
+      "P8000001QAMXKGLKBG",
+      "REMITO 000073"
     ],
     "tocablesChicos": [],
     "naranjas": [],
@@ -652,22 +713,26 @@
     "scrollAlto": 880,
     "axe": [],
     "consola": [],
-    "url": "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994",
+    "url": "/remitos/cbe0fd20-ff97-4738-963a-d03d96e91ba2",
     "titulo": "Listo."
   },
   "configuracion": {
     "desbordes": [],
     "textoChico": [],
     "fuentes": [],
-    "mono": [],
+    "mono": [
+      "ReferenceError: ResizeObserver is not de"
+    ],
     "tocablesChicos": [],
     "naranjas": [
       "Escanear un tubo"
     ],
     "prohibidos": [],
-    "scrollAlto": 2834,
+    "scrollAlto": 3204,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/configuracion",
     "titulo": "Configuración"
   },
@@ -684,7 +749,9 @@
     "prohibidos": [],
     "scrollAlto": 1000,
     "axe": [],
-    "consola": [],
+    "consola": [
+      "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+    ],
     "url": "/configuracion/usuarios",
     "titulo": "Usuarios"
   },

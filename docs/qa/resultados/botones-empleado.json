@@ -1,6 +1,6 @@
 {
   "inicio": {
-    "links": 11,
+    "links": 9,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -16,7 +16,7 @@
     "noTocados": []
   },
   "tubos": {
-    "links": 11,
+    "links": 9,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -24,7 +24,7 @@
     "noTocados": []
   },
   "tubo-ficha": {
-    "links": 11,
+    "links": 9,
     "botones": 2,
     "tocados": 2,
     "linksMal": [],
@@ -48,7 +48,7 @@
     "noTocados": []
   },
   "clientes": {
-    "links": 12,
+    "links": 11,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -84,7 +84,7 @@
     "noTocados": []
   },
   "camion": {
-    "links": 7,
+    "links": 6,
     "botones": 0,
     "tocados": 0,
     "linksMal": [],
@@ -110,9 +110,26 @@
     "/recorrido": "/",
     "/tubos/nuevo": "/",
     "/clientes/nuevo": "/",
-    "/clientes/535d808c-cb94-4769-9dfb-2d09be434351?ver=cuenta": "/clientes/535d808c-cb94-4769-9dfb-2d09be434351?ver=cuenta",
-    "/clientes/535d808c-cb94-4769-9dfb-2d09be434351/factura": "/",
-    "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994": "/remitos/ae8ce73b-4cba-423a-b151-61dc112cf994"
+    "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9?ver=cuenta": "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9?ver=cuenta",
+    "/clientes/13395dab-183a-4bb7-b1b3-d0a8eb7c7bd9/factura": "/",
+    "/remitos/cbe0fd20-ff97-4738-963a-d03d96e91ba2": "/remitos/cbe0fd20-ff97-4738-963a-d03d96e91ba2"
   },
-  "consola": []
+  "consola": [
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app",
+    "warning: The resource http://localhost:3100/_next/static/chunks/2jn7auk5gf8bv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an app"
+  ]
 }
