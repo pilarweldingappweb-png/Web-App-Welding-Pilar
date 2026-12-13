@@ -12,6 +12,7 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { MapView } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { direccionDesdeGps } from "@/lib/direccion";
 import { mensajeDeError } from "@/lib/errores";
 import { PILAR, sugerirClientes } from "@/lib/geo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -119,6 +120,16 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido }: 
         return;
       }
       guardarReciente(clienteId);
+      // Cliente sin dirección (el "cliente rápido"): se completa con la de esta entrega, sin esperar.
+      // La ubicación ya la guarda la base en la primera entrega (registrar_movimiento).
+      const elegido = porId.get(clienteId);
+      if (esDuenio && accion === "entrega" && posicion && elegido && !elegido.direccion) {
+        void direccionDesdeGps(posicion.lat, posicion.lng).then((direccion) =>
+          direccion
+            ? supabase.from("clientes").update({ direccion }).eq("id", clienteId).is("direccion", null).then(() => undefined, () => undefined)
+            : undefined,
+        );
+      }
       router.replace(`/visita/${visita}`);
     } catch (e) {
       setError(mensajeDeError(e));
@@ -154,7 +165,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido }: 
               puntos={[
                 ...(posicion ? [{ id: "yo", lat: posicion.lat, lng: posicion.lng, forma: "yo" as const, etiqueta: "Vos estás acá" }] : []),
                 ...sugeridos.flatMap((c) =>
-                  c.lat != null && c.lng != null ? [{ id: c.id, lat: c.lat, lng: c.lng, forma: "circulo" as const, etiqueta: c.nombre }] : [],
+                  c.lat != null && c.lng != null ? [{ id: c.id, lat: c.lat, lng: c.lng, forma: "neutro" as const, etiqueta: c.nombre }] : [],
                 ),
               ]}
               className="size-full"

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus } from "lucide-react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -20,11 +20,16 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
   const filtrados = t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes;
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-h1-compu">Clientes</h2>
-        <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="S" variante="outline" icono={<Plus aria-hidden />}>
-          Nuevo
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="S" variante="outline" icono={<Plus aria-hidden />}>
+            Nuevo
+          </ButtonLink>
+          <ButtonLink href="/clientes/importar" tamanio="S" variante="outline" icono={<FileSpreadsheet aria-hidden />}>
+            Cargar varios
+          </ButtonLink>
+        </div>
       </div>
       <SearchInput etiqueta="Buscar cliente" placeholder="Nombre o dirección" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       <ul className="flex max-h-[calc(100dvh-16rem)] flex-col divide-y divide-divisor overflow-y-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">

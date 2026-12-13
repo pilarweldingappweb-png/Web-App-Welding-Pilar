@@ -13,7 +13,7 @@ truncate table
   public.tanda_items, public.tandas, public.jornadas_camion,
   public.paradas, public.pedidos,
   public.tubos, public.clientes_alquiler_hist, public.clientes,
-  public.auditoria
+  public.auditoria, public.errores_app
 restart identity cascade;
 
 alter sequence public.remito_seq restart with 1;

@@ -71,6 +71,20 @@ isOneToOne: false
       referencedColumns: ["cliente_id"]
     }
                   ]
+                },"errores_app": {
+                  Row: {
+                    "created_at": string,"id": string,"mensaje": string,"ruta": string,"stack": string | null,"user_agent": string | null,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"mensaje": string,"ruta": string,"stack"?: string | null,"user_agent"?: string | null,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"mensaje"?: string,"ruta"?: string,"stack"?: string | null,"user_agent"?: string | null,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"estadias": {
                   Row: {
                     "cliente_id": string,"created_at": string,"desde": string,"hasta": string | null,"id": string,"mov_entrega_id": string | null,"mov_retiro_id": string | null,"periodos_sin_cargo": number,"tubo_id": string
@@ -824,8 +838,14 @@ isOneToOne: false
 "hoy_ar":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"importar_clientes":
+{ Args: { "p_filas": Json }; Returns: Json
+                           },
 "nombre_duenio":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"normalizar_nombre_cliente":
+{ Args: { "p": string }; Returns: string
                            },
 "ordenar_paradas":
 { Args: { "p_ids": (string)[] }; Returns: undefined

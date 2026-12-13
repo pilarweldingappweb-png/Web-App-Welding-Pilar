@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: "Cliente nuevo" };
 async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes/nuevo">["searchParams"] }) {
   const sp = await searchParams;
   const volver = typeof sp.volver === "string" ? destinoSeguro(sp.volver) : null;
-  return <FormCliente volver={volver && volver !== "/" ? volver : null} />;
+  // Desde la entrega ("¿Dónde lo dejás?"): cliente rápido, solo nombre y teléfono (Tarea 5).
+  const rapido = Boolean(volver?.startsWith("/visita/cliente"));
+  return <FormCliente volver={volver && volver !== "/" ? volver : null} rapido={rapido} />;
 }
 
 export default function PaginaClienteNuevo({ searchParams }: PageProps<"/clientes/nuevo">) {

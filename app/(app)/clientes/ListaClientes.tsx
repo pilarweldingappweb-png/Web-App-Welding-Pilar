@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Store } from "lucide-react";
+import { FileSpreadsheet, Plus, Store } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -24,9 +24,14 @@ export function ListaClientes({ clientes, esDuenio, paraPago = false }: { client
     <div className="flex flex-col gap-4">
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
-        <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" icono={<Plus aria-hidden />} className="self-start">
-          Cliente nuevo
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2.5">
+          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" icono={<Plus aria-hidden />}>
+            Cliente nuevo
+          </ButtonLink>
+          <ButtonLink href="/clientes/importar" tamanio="M" variante="outline" icono={<FileSpreadsheet aria-hidden />}>
+            Cargar varios
+          </ButtonLink>
+        </div>
       )}
       <SearchInput etiqueta="Buscar cliente por nombre o dirección" placeholder="Nombre o dirección" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       {filtrados.length === 0 ? (

@@ -58,6 +58,7 @@ const SOLO_DUENIO = [
   "/recorrido",
   "/tubos/nuevo",
   "/clientes/nuevo",
+  "/clientes/importar",
 ];
 
 function empiezaCon(pathname: string, prefijo: string): boolean {
