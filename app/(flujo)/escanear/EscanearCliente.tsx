@@ -6,6 +6,7 @@ import { ArrowRight, Check, CircleAlert, Keyboard, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
 import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
+import { useLectorTeclado } from "@/components/features/escaneo/useLectorTeclado";
 import { Button } from "@/components/ui/Button";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -95,6 +96,8 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
 
   const sinCamara = estadoCamara === "sin-permiso" || estadoCamara === "sin-camara";
   const pausada = resultado !== null || manual || buscando;
+  // Lector de códigos USB o Bluetooth: escribe el código y manda Enter.
+  useLectorTeclado(buscar, !manual && !resultado && !buscando);
 
   return (
     <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco">
@@ -114,6 +117,11 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
         <h1 className="max-w-80 text-center text-h2 text-balance">
           {censo ? "Modo censo: escaneá un tubo para darlo de alta" : "Apuntá a la etiqueta con código de barras"}
         </h1>
+        {estadoCamara === "iniciando" && !resultado && (
+          <p role="status" className="max-w-80 rounded-tarjeta bg-tinta px-4 py-2 text-center text-cuerpo font-bold text-balance">
+            Si el celu te pregunta, tocá «Permitir» para usar la cámara.
+          </p>
+        )}
         {!sinCamara && !resultado && segundos >= 4 && (
           <p role="status" className="rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold">
             Acercate a un palmo de la etiqueta

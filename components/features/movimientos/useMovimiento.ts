@@ -14,6 +14,8 @@ export type DatosMovimiento = {
   visita?: string | null;
   posicion?: { lat: number; lng: number; precision: number } | null;
   notas?: string | null;
+  /** Retiro de un tubo que el cliente no usó: vuelve lleno (función `retirar_lleno`). */
+  lleno?: boolean;
 };
 
 export type ResultadoMovimiento =
@@ -33,9 +35,8 @@ export function useMovimiento() {
     clave.current ??= crypto.randomUUID();
     setProcesando(true);
     try {
-      const { data, error } = await supabaseNavegador().rpc("registrar_movimiento", {
+      const comunes = {
         p_tubo: d.tubo,
-        p_tipo: d.tipo,
         p_cliente: d.cliente ?? undefined,
         p_visita: d.visita ?? undefined,
         p_lat: d.posicion?.lat,
@@ -43,8 +44,10 @@ export function useMovimiento() {
         p_precision: d.posicion?.precision,
         p_idempotency: clave.current,
         p_confirmado: confirmado,
-        p_notas: d.notas ?? undefined,
-      });
+      };
+      const { data, error } = d.lleno && d.tipo === "retiro"
+        ? await supabaseNavegador().rpc("retirar_lleno", comunes)
+        : await supabaseNavegador().rpc("registrar_movimiento", { ...comunes, p_tipo: d.tipo, p_notas: d.notas ?? undefined });
       if (error) {
         const codigo = codigoDeError(error);
         if (codigo === "requiere_confirmacion") {

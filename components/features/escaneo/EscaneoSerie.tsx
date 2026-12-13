@@ -5,6 +5,7 @@ import { Check, CircleAlert, Keyboard, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
 import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
+import { useLectorTeclado } from "@/components/features/escaneo/useLectorTeclado";
 import { Button } from "@/components/ui/Button";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { cn } from "@/lib/cn";
@@ -69,6 +70,8 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
 
   const sinCamara = estadoCamara === "sin-permiso" || estadoCamara === "sin-camara";
   const pausada = procesando || manual || (respuesta !== null && respuesta.tono !== "ok");
+  // Lector de códigos USB o Bluetooth.
+  useLectorTeclado((c) => void procesar(c, true), !manual && !procesando);
 
   return (
     <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -22,6 +22,36 @@ export function EntradaManual({
   const [numero, setNumero] = useState("");
   const [conLetras, setConLetras] = useState(false);
 
+  function buscarAhora(texto: string) {
+    if (!texto.trim() || buscando) return;
+    onBuscar(texto);
+    setNumero("");
+  }
+
+  // Teclado físico (compu o lector USB/Bluetooth): números, borrar y Enter. Si llega una letra, pasa al código completo.
+  useEffect(() => {
+    if (!abierta || conLetras) return;
+    function tecla(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        setNumero((n) => (n.length < 14 ? n + e.key : n));
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        setNumero((n) => n.slice(0, -1));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        (document.getElementById("buscar-tubo-manual") as HTMLButtonElement | null)?.click();
+      } else if (/^[a-z]$/i.test(e.key)) {
+        e.preventDefault();
+        setConLetras(true);
+        setNumero((n) => n + e.key.toUpperCase());
+      }
+    }
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [abierta, conLetras]);
+
   return (
     <BottomSheet abierto={abierta} onCerrar={onCerrar} titulo="Escribí el número grabado">
       <div className="flex flex-col gap-4 text-tinta">
@@ -31,6 +61,12 @@ export function EntradaManual({
             etiqueta="Código del tubo"
             value={numero}
             onChange={(e) => setNumero(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                buscarAhora(numero);
+              }
+            }}
             autoCapitalize="characters"
             autoComplete="off"
             autoFocus
@@ -45,26 +81,21 @@ export function EntradaManual({
               {numero || <span className="text-tinta-suave">· · · · · · ·</span>}
             </output>
             <NumberKeypad
+              compacto
               onDigito={(d) => setNumero((n) => (n.length < 14 ? n + d : n))}
               onBorrar={() => setNumero((n) => n.slice(0, -1))}
             />
           </>
         )}
-        <Button
-          tamanio="L"
-          ancho
-          disabled={!numero.trim()}
-          procesando={buscando}
-          onClick={() => {
-            onBuscar(numero);
-            setNumero("");
-          }}
-        >
-          Buscar tubo
-        </Button>
         <LinkTextButton className="self-center" onClick={() => setConLetras((v) => !v)}>
           {conLetras ? "Volver al teclado de números" : "¿Tiene letras? Escribí el código completo"}
         </LinkTextButton>
+        {/* Fijo abajo de la hoja: siempre a la vista, aunque el teclado no entre entero en pantallas bajas. */}
+        <div className="sticky bottom-0 -mx-5 -mb-5 bg-tarjeta px-5 pt-2 pb-5 pb-seguro">
+          <Button id="buscar-tubo-manual" tamanio="L" ancho disabled={!numero.trim()} procesando={buscando} onClick={() => buscarAhora(numero)}>
+            Buscar tubo
+          </Button>
+        </div>
       </div>
     </BottomSheet>
   );

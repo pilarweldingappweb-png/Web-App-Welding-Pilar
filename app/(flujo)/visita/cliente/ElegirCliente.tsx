@@ -34,6 +34,8 @@ type Props = {
   esDuenio: boolean;
   /** Cliente recién creado o elegido antes. */
   preelegido: string | null;
+  /** "Lo retiro lleno": el cliente lo devuelve sin usar. */
+  lleno?: boolean;
 };
 
 const CLAVE_RECIENTES = "wp-clientes-recientes";
@@ -57,7 +59,7 @@ function guardarReciente(id: string) {
  * ¿Dónde lo dejás? (§9.6): ubicación, sugerencia del cliente más cercano (150 m) y buscador.
  * Al elegir se abre la visita y se registra el movimiento en el acto (§8.7.1).
  */
-export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido }: Props) {
+export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, lleno = false }: Props) {
   const router = useRouter();
   const { registrar, procesando } = useMovimiento();
   const [posicion, setPosicion] = useState<Posicion | null | undefined>(undefined);
@@ -110,7 +112,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido }: 
         visita = String(data);
         visitaAbierta.current = { cliente: clienteId, visita };
       }
-      const r = await registrar({ tubo: tubo.id, tipo: accion, cliente: clienteId, visita, posicion }, confirmado);
+      const r = await registrar({ tubo: tubo.id, tipo: accion, cliente: clienteId, visita, posicion, lleno }, confirmado);
       if (!r.ok) {
         if (r.codigo === "requiere_confirmacion" && "detalle" in r) {
           setConfirmacion({ cliente: clienteId, detalle: r.detalle });
@@ -139,7 +141,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido }: 
   }
 
   const ocupado = procesando || eligiendo !== null;
-  const volverAca = `/visita/cliente?tubo=${tubo.id}&accion=${accion}`;
+  const volverAca = `/visita/cliente?tubo=${tubo.id}&accion=${accion}${lleno ? "&lleno=1" : ""}`;
   const principal = sugeridos[0];
 
   return (

@@ -9,6 +9,8 @@ type NumberKeypadProps = {
   /** Tecla opcional abajo a la izquierda (por ejemplo, "," para importes). */
   teclaExtra?: { texto: string; etiqueta: string; onPulsar: () => void };
   deshabilitado?: boolean;
+  /** Teclas de 56 px en vez de 72 (dentro de una hoja, para que entre el botón de abajo). */
+  compacto?: boolean;
   className?: string;
 };
 
@@ -25,8 +27,10 @@ export function NumberKeypad({
   onBorrar,
   teclaExtra,
   deshabilitado = false,
+  compacto = false,
   className,
 }: NumberKeypadProps) {
+  const clase = compacto ? claseTecla.replace("h-18", "h-14") : claseTecla;
   return (
     <div className={cn("grid grid-cols-3 gap-2.5", className)}>
       {DIGITOS.map((d) => (
@@ -35,7 +39,7 @@ export function NumberKeypad({
           type="button"
           disabled={deshabilitado}
           onClick={() => onDigito(d)}
-          className={claseTecla}
+          className={clase}
         >
           <span className="codigo">{d}</span>
         </button>
@@ -46,14 +50,14 @@ export function NumberKeypad({
           disabled={deshabilitado}
           aria-label={teclaExtra.etiqueta}
           onClick={teclaExtra.onPulsar}
-          className={claseTecla}
+          className={clase}
         >
           {teclaExtra.texto}
         </button>
       ) : (
         <span aria-hidden />
       )}
-      <button type="button" disabled={deshabilitado} onClick={() => onDigito("0")} className={claseTecla}>
+      <button type="button" disabled={deshabilitado} onClick={() => onDigito("0")} className={clase}>
         <span className="codigo">0</span>
       </button>
       <button
@@ -61,7 +65,7 @@ export function NumberKeypad({
         disabled={deshabilitado}
         aria-label="Borrar"
         onClick={onBorrar}
-        className={claseTecla}
+        className={clase}
       >
         <Delete aria-hidden className="size-8" strokeWidth={2.2} />
       </button>

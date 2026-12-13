@@ -35,6 +35,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/visita/cl
       clientes={lista}
       esDuenio={sesion.rol === "duenio"}
       preelegido={preelegido}
+      lleno={accion === "retiro" && sp.lleno === "1"}
     />
   );
 }

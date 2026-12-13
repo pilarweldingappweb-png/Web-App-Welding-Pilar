@@ -45,11 +45,17 @@ const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "
 
 type Opcion = { titulo: string; bajada?: string; icono: ReactNode; tono: string };
 
-function opcion(accion: AccionTubo, estado: EstadoTubo, destino: string | null): Opcion {
+/** Las acciones de la base más "Lo retiro lleno" (un retiro en el que el tubo vuelve lleno). */
+type Eleccion = AccionTubo | "retiro_lleno";
+
+function opcion(accion: Eleccion, estado: EstadoTubo, destino: string | null): Opcion {
   switch (accion) {
+    case "retiro_lleno":
+      return { titulo: "Lo retiro lleno", bajada: "El cliente lo devuelve sin usar", icono: <Undo2 />, tono: "bg-ok-bg text-ok" };
     case "entrega":
       return {
-        titulo: destino ? `Lo dejo en ${destino}` : "Lo dejo en un cliente",
+        // Si ya está en un cliente, entregarlo es pasarlo a otro.
+        titulo: destino ? `Lo dejo en ${destino}` : estado === "cliente" ? "Pasarlo a otro cliente" : "Lo dejo en un cliente",
         bajada: estado === "galpon_lleno" || estado === "camion" ? "Lo más común para un tubo lleno" : undefined,
         icono: <Truck />,
         tono: "bg-info-bg text-info",
@@ -83,8 +89,8 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
   const [error, setError] = useState<string | null>(null);
-  const [confirmacion, setConfirmacion] = useState<{ accion: AccionTubo; detalle: string; visita: string | null } | null>(null);
-  const [eligiendo, setEligiendo] = useState<AccionTubo | null>(null);
+  const [confirmacion, setConfirmacion] = useState<{ accion: Eleccion; detalle: string; visita: string | null } | null>(null);
+  const [eligiendo, setEligiendo] = useState<Eleccion | null>(null);
 
   // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, sin errores viejos.
   useEffect(() => {
@@ -100,15 +106,19 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
   const vencida = tubo.phVencida;
   const posibles = accionesPosibles(tubo.estado, esDuenio).filter((a) => !enVisita || a === "entrega" || a === "retiro");
   // Con la prueba vencida no se ofrece entregar (§8.1); la base lo bloquea igual.
-  const acciones = vencida ? posibles.filter((a) => a !== "entrega") : posibles;
+  const sinVencidas: AccionTubo[] = vencida ? posibles.filter((a) => a !== "entrega") : posibles;
+  // "Lo retiro lleno" va justo después de "Lo retiro vacío".
+  const acciones: Eleccion[] = sinVencidas.flatMap((a): Eleccion[] => (a === "retiro" ? ["retiro", "retiro_lleno"] : [a]));
 
-  async function ejecutar(accion: AccionTubo, confirmado = false, visitaYaAbierta: string | null = null) {
+  async function ejecutar(eleccion: Eleccion, confirmado = false, visitaYaAbierta: string | null = null) {
+    const accion: AccionTubo = eleccion === "retiro_lleno" ? "retiro" : eleccion;
+    const lleno = eleccion === "retiro_lleno";
     setError(null);
-    setEligiendo(accion);
+    setEligiendo(eleccion);
     try {
       // Sin visita ni cliente: para entregar o retirar primero se elige el cliente (§8.7.1).
       if ((accion === "entrega" || accion === "retiro") && !enVisita) {
-        router.push(`/visita/cliente?tubo=${tubo.id}&accion=${accion}`);
+        router.push(`/visita/cliente?tubo=${tubo.id}&accion=${accion}${lleno ? "&lleno=1" : ""}`);
         return;
       }
       let visitaId = visita?.id ?? visitaYaAbierta;
@@ -124,12 +134,12 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
         visitaId = String(data);
       }
       const r = await registrar(
-        { tubo: tubo.id, tipo: accion, cliente: visita?.clienteId ?? cliente?.id ?? null, visita: visitaId, posicion },
+        { tubo: tubo.id, tipo: accion, cliente: visita?.clienteId ?? cliente?.id ?? null, visita: visitaId, posicion, lleno },
         confirmado,
       );
       if (!r.ok) {
         if (r.codigo === "requiere_confirmacion" && "detalle" in r) {
-          setConfirmacion({ accion, detalle: r.detalle, visita: visitaId });
+          setConfirmacion({ accion: eleccion, detalle: r.detalle, visita: visitaId });
           return;
         }
         setError("mensaje" in r ? r.mensaje : null);
