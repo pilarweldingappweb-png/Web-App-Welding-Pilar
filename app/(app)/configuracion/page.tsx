@@ -5,16 +5,18 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { ErroresApp } from "./ErroresApp";
 import { SeccionAlquiler, SeccionAvisos, SeccionGases, SeccionNegocio, SeccionPrecios } from "./Secciones";
 
 export const metadata: Metadata = { title: "Configuración" };
 
 async function Contenido() {
   const supabase = await supabaseServidor();
-  const [{ data: cfg, error }, { data: tarifas }, { data: gases }] = await Promise.all([
+  const [{ data: cfg, error }, { data: tarifas }, { data: gases }, { data: errores }] = await Promise.all([
     supabase.from("negocio_config").select("*").eq("id", 1).single(),
     supabase.from("tarifas").select("id, concepto, precio, vigente_desde").is("gas_id", null).is("capacidad", null).order("vigente_desde", { ascending: false }),
     supabase.from("tipos_gas").select("id, nombre, activo").order("nombre"),
+    supabase.from("errores_app").select("id, created_at, ruta, mensaje, stack").order("created_at", { ascending: false }).limit(20),
   ]);
   if (error) throw error;
   const logoUrl = cfg.logo_path ? supabase.storage.from("logos").getPublicUrl(cfg.logo_path).data.publicUrl : null;
@@ -26,6 +28,7 @@ async function Contenido() {
       <SeccionAlquiler periodo={cfg.periodo_alquiler_dias} sinCargo={cfg.periodos_sin_cargo} />
       <SeccionGases gases={gases ?? []} />
       <SeccionAvisos avisoPh={cfg.aviso_ph_dias} parado={cfg.umbral_parado_dias} sinMovimiento={cfg.umbral_sin_movimiento_dias} bloquearPh={cfg.bloquear_entrega_ph_vencida} />
+      <ErroresApp errores={errores ?? []} />
     </>
   );
 }

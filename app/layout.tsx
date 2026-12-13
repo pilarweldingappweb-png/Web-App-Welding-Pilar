@@ -1,27 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SCRIPT_LETRA } from "@/components/layout/LetraGrande";
+import { VigiaErrores } from "@/components/layout/VigiaErrores";
+import { atkinson, atkinsonMono } from "@/lib/fuentes";
 import "./globals.css";
-
-// §5.2: Atkinson Hyperlegible Next para toda la interfaz; Mono solo para códigos y remitos.
-const atkinson = Atkinson_Hyperlegible_Next({
-  variable: "--font-atkinson",
-  subsets: ["latin", "latin-ext"],
-  weight: "variable",
-  display: "swap",
-  // Next no tiene medidas de fallback para esta fuente: se usa la del sistema tal cual.
-  adjustFontFallback: false,
-});
-
-const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  variable: "--font-atkinson-mono",
-  subsets: ["latin"],
-  weight: "variable",
-  display: "swap",
-  adjustFontFallback: false,
-});
 
 export const metadata: Metadata = {
   applicationName: "Welding Pilar",
@@ -62,7 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           // Sin recargar al volver la señal: borraría lo cargado (firma incluida). Se reintenta con el botón (§11).
           reloadOnOnline={false}
         >
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <VigiaErrores />
+            {children}
+          </ToastProvider>
         </SerwistProvider>
       </body>
     </html>

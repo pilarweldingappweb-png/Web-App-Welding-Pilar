@@ -619,7 +619,7 @@ export function Catalogo() {
 
       <Seccion id="mapa" titulo="Mapa">
         <p className="text-secundario text-tinta-suave">
-          Forma además de color: círculo = sin alquiler · cuadrado = paga alquiler · rombo = prueba por vencer.
+          Color y forma = alquiler (círculo verde sin alquiler, cuadrado azul paga alquiler); anillo y “!” = prueba por vencer (ámbar) o vencida (rojo).
         </p>
         <MapView
           className="h-80 w-full overflow-hidden rounded-tarjeta bg-mapa"
@@ -627,12 +627,12 @@ export function Catalogo() {
           zoom={14}
           lineaRecorrido
           puntos={[
-            { id: "p1", lat: -34.4535, lng: -58.9205, forma: "parada", numero: 1, etiqueta: "GLO Industrial" },
-            { id: "p2", lat: -34.4572, lng: -58.9128, forma: "parada", numero: 2, etiqueta: "Herrería López" },
-            { id: "p3", lat: -34.4614, lng: -58.9061, forma: "parada", numero: 3, etiqueta: "Taller Ruta 3" },
+            { id: "p1", lat: -34.4535, lng: -58.9205, forma: "cuadrado", numero: 1, etiqueta: "GLO Industrial" },
+            { id: "p2", lat: -34.4572, lng: -58.9128, forma: "circulo", numero: 2, prueba: "por_vencer", etiqueta: "Herrería López" },
+            { id: "p3", lat: -34.4614, lng: -58.9061, forma: "circulo", numero: 3, hecha: true, etiqueta: "Taller Ruta 3" },
             { id: "c1", lat: -34.4628, lng: -58.9199, forma: "circulo", etiqueta: "Cliente sin alquiler" },
             { id: "c2", lat: -34.4551, lng: -58.9035, forma: "cuadrado", etiqueta: "Cervecería Sur" },
-            { id: "c3", lat: -34.4649, lng: -58.9112, forma: "rombo", etiqueta: "Prueba por vencer" },
+            { id: "c3", lat: -34.4649, lng: -58.9112, forma: "cuadrado", prueba: "vencida", etiqueta: "Prueba vencida" },
           ]}
           onPunto={(id) => mostrar(`Tocaste el punto ${id}`)}
         />
@@ -651,6 +651,24 @@ export function Catalogo() {
           </Button>
         </div>
       </Seccion>
+
+      <Seccion id="error" titulo="Pantalla de error">
+        <p className="text-secundario text-tinta-suave">Rompe esta pantalla a propósito para ver la red de seguridad (app/error.tsx).</p>
+        <RomperPantalla />
+      </Seccion>
+    </div>
+  );
+}
+
+/** Tira un error al renderizar: lo agarra app/error.tsx y muestra "Algo no anduvo" (Tarea 1). */
+function RomperPantalla() {
+  const [romper, setRomper] = useState(false);
+  if (romper) throw new Error("Error de prueba del catálogo");
+  return (
+    <div className="flex">
+      <Button variante="outline" onClick={() => setRomper(true)}>
+        Probar la pantalla de error
+      </Button>
     </div>
   );
 }
