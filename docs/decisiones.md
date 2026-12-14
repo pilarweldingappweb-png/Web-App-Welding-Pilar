@@ -234,6 +234,27 @@
 - **Tablet: opción (a).** Hasta 1023 px, el diseño del celu, con "Para hoy", "Mi camión" y los movimientos como lista. Entre 768 y 1023 px la columna se estira hasta 640 px, centrada. Se quitó `--breakpoint-tablet`. El de la compu queda desde 1024 px.
 - **Logo:** el nombre nunca se parte (`white-space: nowrap`). Con menos de 360 px, o con letra grande y menos de 400 px, queda solo el ícono; el nombre sigue para el lector de pantalla.
 
+## 2026-12-14 · Tubos trabados "en prueba" sin tanda (error de los tests)
+
+- **Qué pasó.** El test nuevo de tandas (13/12) mandó un tubo a prueba sin elegir tanda. La base lo sumó a la única tanda que se estaba armando, la del 12/12 de la QA. Al limpiar, el test borró por `tanda_id` los movimientos, los ítems y la tanda. Así se llevó la salida a prueba de P1088765WP y la de P1140210WP, que la QA había mandado mientras corrían los tests. Los dos quedaron "en prueba" sin tanda y sin movimiento. No fue `supabase/limpiar-datos-prueba.sql`, que no se corrió.
+- **Corrección de datos.** Según la auditoría, los dos estaban llenos en el galpón. Volvieron a `galpon_lleno` con un movimiento `ajuste` que lo explica. No se borró ni se inventó ningún movimiento: la salida a prueba no se reconstruyó.
+- **Limpieza de los tests** (`tests/limpieza.ts`):
+  - borran solo lo de sus propios tubos;
+  - borran solo las tandas que armaron y quedaron vacías, comparando contra una foto de las que había antes.
+  - La foto reemplaza a la hora porque el reloj de la compu estaba 3 minutos adelantado respecto de la base.
+  - Borrar una tanda borra sus ítems en cascada: por eso nunca se borra una ajena.
+- **Chequeo de integridad.** Lo hacen `supabase/chequeo-integridad.sql` (solo lee; se corre en el editor SQL y tiene que dar 0 filas) y `tests/integridad.ts`, con la misma regla. Revisa que no haya:
+  - tubos en prueba o recarga sin tanda abierta;
+  - tubos cuyo estado no coincide con su último movimiento;
+  - tubos sin movimientos.
+  - Lo corren el test RLS `integridad` y el final del recorrido completo.
+- **P1120455WP no salía en Avisos:** tenía un "Ya lo sé" del usuario dueño del 13/12 a las 22:23, en medio de la corrida de tests. Ningún test pospone tubos de la semilla, así que pudo ser un click en la app; igual se borró. Tests y QA usan el mismo usuario dueño, así que no se puede saber quién fue.
+- **"Desde hoy" en la lista y "desde el 13/12" en la ficha:** la lista cortaba la fecha en UTC. Ahora usa `fechaAr()`.
+- **Recorrido completo con clicks** (`tests/e2e/recorrido-completo.spec.ts`):
+  - **Dueño:** avisos, entrega y retiro con firma, prueba por vencer, tanda a prueba y a recarga, camión.
+  - **Empleado:** entrega y pago a confirmar.
+  - **Al final:** la confirmación del dueño, la limpieza y el chequeo de que no quedó nada.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

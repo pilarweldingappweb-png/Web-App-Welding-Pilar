@@ -89,3 +89,9 @@
 - Tandas con estado (armando, afuera, volvió) y botón "Salió la tanda" con fecha; "Mandar a prueba" nunca suma a una que salió. Datos de prueba de las tandas del 11/12 y 12/12 corregidos.
 - Prueba por vencer: aviso amarillo, "Lo mando a prueba" primero y confirmación al entregar o cargar; plazo nuevo en Configuración.
 - Tablet con el diseño del celu hasta 640 px; logo nunca partido.
+
+## Tubos trabados y recorrido completo (2026-12-14)
+
+- P1088765WP y P1140210WP corregidos con un ajuste; la limpieza de los tests ya no toca tandas ni movimientos ajenos.
+- Chequeo de integridad (SQL y test) y recorrido completo con clicks como dueño y empleado, que limpia y verifica al final.
+- "Desde hoy" de la lista de tubos con la fecha de Argentina; P1120455WP vuelve a Avisos.

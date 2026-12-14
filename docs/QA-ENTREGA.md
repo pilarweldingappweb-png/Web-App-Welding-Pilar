@@ -202,6 +202,9 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 | 23 | Avisos vistos solo en el navegador: en otro celu volvían como nuevos | `avisos_vistos`, `BottomNavAvisos.tsx` | Vistos en la base, por usuario; limpieza en el cron | RLS y e2e de avisos y cron |
 | 24 | "Welding Pilar" se partía en dos renglones a 320 px y con letra grande | `EncabezadoCelu.tsx` | Nombre en un renglón; si no entra, solo el ícono | e2e (pulido) 320 a 1280 px |
 | 25 | Los tests 2.15 y 8.5 dependían de un tubo de la semilla y de tandas sin estado | `tests/rls` | Cada test arma sus datos | RLS |
+| 26 | P1088765WP y P1140210WP "en prueba" sin tanda ni movimiento: la limpieza de un test borró la tanda de la QA | `tests/limpieza.ts`, datos | Vuelven al galpón con un ajuste; los tests borran solo lo suyo; chequeo de integridad | RLS `integridad` y e2e `recorrido-completo` |
+| 27 | La lista de tubos decía "desde hoy" y la ficha "desde el 13/12" | `ListaTubos.tsx`, `lib/fechas.ts` | Día de Argentina, no de UTC | unidad `fechaAr` |
+| 28 | P1120455WP (73 días en GLO) no salía en Avisos | datos | Se borró el "Ya lo sé" | e2e `recorrido-completo` |
 
 ## 6. Para probar con celular real (Ivana)
 
