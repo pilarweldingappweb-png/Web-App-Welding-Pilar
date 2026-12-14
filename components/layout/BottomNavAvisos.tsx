@@ -3,15 +3,19 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/ui/BottomNav";
+import { claveAviso, cuentaParaAtender } from "@/lib/avisos";
+import { EVENTO_AVISOS_VISTOS, contarNuevos, leerVistos } from "@/lib/avisos-vistos";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 /**
- * Menú inferior con el contador de avisos (§8.4): el total visible para el rol.
- * Se vuelve a contar en cada cambio de pantalla, así coincide con lo que muestra Avisos (prueba 8.7).
+ * Menú inferior con el contador de avisos: los nuevos desde la última vez que entraste a Avisos
+ * (pedido de la dueña, QA 13/12; antes era el total, §8.4). Los parados de clientes que ya están en el
+ * recorrido de hoy no suman. Se vuelve a contar en cada cambio de pantalla y al entrar a Avisos.
  */
 export function BottomNavAvisos() {
   const pathname = usePathname();
-  const [avisos, setAvisos] = useState(0);
+  const [claves, setClaves] = useState<string[]>([]);
+  const [vistos, setVistos] = useState<Set<string>>(() => new Set());
   const [empleado, setEmpleado] = useState(false);
   useEffect(() => {
     let vigente = true;
@@ -20,21 +24,29 @@ export function BottomNavAvisos() {
       .then(({ data }) => {
         if (vigente) setEmpleado(data === false);
       });
+    const alVer = () => setVistos(leerVistos());
+    alVer();
+    window.addEventListener(EVENTO_AVISOS_VISTOS, alVer);
+    window.addEventListener("storage", alVer);
     return () => {
       vigente = false;
+      window.removeEventListener(EVENTO_AVISOS_VISTOS, alVer);
+      window.removeEventListener("storage", alVer);
     };
   }, []);
   useEffect(() => {
     let vigente = true;
     void supabaseNavegador()
       .from("v_avisos")
-      .select("tipo", { count: "exact", head: true })
-      .then(({ count }) => {
-        if (vigente) setAvisos(count ?? 0);
+      .select("tipo, tubo_id, ref_id, cliente_id, fecha, en_recorrido")
+      .then(({ data }) => {
+        if (vigente) setClaves(cuentaParaAtender(data ?? []).map(claveAviso));
       });
     return () => {
       vigente = false;
     };
   }, [pathname]);
-  return <BottomNav avisos={avisos} pathnameFijo={pathname} empleado={empleado} />;
+  // Estando en Avisos no hay nada "nuevo": lo estás viendo.
+  const nuevos = pathname.startsWith("/avisos") ? 0 : contarNuevos(claves, vistos);
+  return <BottomNav avisos={nuevos} pathnameFijo={pathname} empleado={empleado} />;
 }

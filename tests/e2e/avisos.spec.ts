@@ -66,6 +66,10 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
   test("8.3, 8.7, 6.13, 8.10 · avisos con contador; sumar al recorrido desde un aviso", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    // QA 13/12: el globito cuenta solo lo nuevo desde la última vez que entraste a Avisos.
+    await page.evaluate(() => localStorage.removeItem("avisos-vistos"));
+    await page.reload();
+    await expect(page.getByRole("link", { name: /^Avisos: (\d+|99\+) nuevos?$/ })).toBeVisible();
     await page.goto("/avisos");
     const parados = page.getByRole("region", { name: /Parados hace más de 60 días/ });
     const fila = parados.getByRole("listitem").filter({ hasText: codigo });
@@ -73,12 +77,22 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await expect(fila).toContainText("Hace 70 días");
     await expect(page.getByRole("region", { name: /Deudas vencidas/ })).toContainText(`AV-${sufijo}`);
 
-    // 8.7: el número del menú coincide con la pantalla.
-    const total = Number((await page.getByText(/^\d+ avisos?$/).textContent())?.split(" ")[0]);
-    await expect(page.getByRole("link", { name: new RegExp(`^Avisos: ${total > 99 ? "99\\+" : total} para atender$`) })).toBeVisible();
+    // Entrando a Avisos, lo que ves queda visto: al volver, el menú ya no tiene número.
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Avisos", exact: true })).toBeVisible();
+    await page.goto("/avisos");
 
     await fila.getByRole("button", { name: "Sumar al recorrido" }).click();
     await expect(fila.getByText("En el recorrido de hoy")).toBeVisible();
+    // QA: después de recargar sigue diciendo "En el recorrido de hoy" y no suma al número.
+    await page.reload();
+    await expect(fila.getByText("En el recorrido de hoy")).toBeVisible();
+    await expect(fila.getByRole("button", { name: "Sumar al recorrido" })).toHaveCount(0);
+    await expect(page.getByText(/tubos? parados? ya est(á|án) en el recorrido de hoy/)).toBeVisible();
+
+    // QA: "Posponer 7 días" saca el aviso del tubo parado.
+    await fila.getByRole("button", { name: "Posponer 7 días" }).click();
+    await expect(parados.getByRole("listitem").filter({ hasText: codigo })).toHaveCount(0);
   });
 
   test("8.9, 8.11, 8.12, 6.15 · inicio del dueño, pedido por teléfono, ordenar y Google Maps", async ({ page, isMobile }) => {

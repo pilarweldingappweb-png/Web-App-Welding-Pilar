@@ -25,6 +25,9 @@ const FRASES: Record<string, string> = {
   formato_invalido: "El logo tiene que ser una imagen PNG o JPG.",
   retiro_sin_tubos: "Este cliente no tiene tubos tuyos para retirar.",
   retiro_mas_que_tubos: "El cliente no tiene tantos tubos para retirar.",
+  entrega_sin_llenos: "No tenés tubos llenos para llevar: en el galpón no hay ninguno con la prueba al día.",
+  entrega_mas_que_llenos: "No tenés tantos tubos llenos para llevar.",
+  tanda_con_tubos: "Esta tanda ya tiene tubos: no se puede borrar.",
   // Acceso
   sesion_vencida: "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario.",
   credenciales: "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo.",

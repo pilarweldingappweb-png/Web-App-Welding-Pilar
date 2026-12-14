@@ -6,11 +6,15 @@ import { CircleCheck, MessageCircle, Phone } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonLista } from "@/components/ui/Skeleton";
-import { agruparAvisos, leerAvisos, textoAviso, tituloSeccion, TONO_AVISO, type Aviso } from "@/lib/avisos";
+import { agruparAvisos, claveAviso, leerAvisos, textoAviso, tituloSeccion, TONO_AVISO, type Aviso } from "@/lib/avisos";
 import { formatearDinero } from "@/lib/dinero";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio, textoTuboParado } from "@/lib/whatsapp";
+import { MandarAPrueba, MarcarVistos, PosponerAviso } from "./AccionesAviso";
 import { SumarAlRecorrido } from "./SumarAlRecorrido";
+
+/** Dónde tiene que estar el tubo para mandarlo a prueba desde el aviso (en un cliente, primero se retira). */
+const PUEDE_IR_A_PRUEBA = ["galpon_lleno", "galpon_vacio", "camion"];
 
 export const metadata: Metadata = { title: "Avisos" };
 
@@ -19,6 +23,9 @@ const claseAccion = "inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-
 
 function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   const acciones = [];
+  if (esDuenio && a.tuboId && a.codigo && (a.tipo === "ph_vencida" || a.tipo === "ph_por_vencer") && PUEDE_IR_A_PRUEBA.includes(a.detalle ?? "")) {
+    acciones.push(<MandarAPrueba key="prueba" tuboId={a.tuboId} codigo={a.codigo} />);
+  }
   if (a.tuboId && a.tipo !== "parado") {
     acciones.push(
       <Link key="tubo" href={`/tubos/${a.tuboId}?desde=/avisos`} className={claseAccion}>
@@ -27,7 +34,7 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
     );
   }
   if (a.tipo === "parado" && a.clienteId) {
-    acciones.push(<SumarAlRecorrido key="sumar" clienteId={a.clienteId} />);
+    acciones.push(<SumarAlRecorrido key="sumar" clienteId={a.clienteId} yaEsta={a.enRecorrido} />);
     if (a.telefono) {
       acciones.push(
         <a
@@ -42,6 +49,7 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
         </a>,
       );
     }
+    if (a.tuboId && a.codigo) acciones.push(<PosponerAviso key="posponer" tuboId={a.tuboId} codigo={a.codigo} />);
   }
   if (a.tipo === "deuda_vencida" && a.telefono) {
     acciones.push(
@@ -108,6 +116,7 @@ async function Contenido({ ver }: { ver: string | null }) {
   ]);
   if (error) throw error;
   const todos = leerAvisos(data ?? []);
+  const claveDe = (a: Aviso) => claveAviso({ tipo: a.tipo, tubo_id: a.tuboId, ref_id: a.refId, cliente_id: a.clienteId, fecha: a.fecha });
   const seccion = ver ? SECCIONES[ver] : undefined;
   const avisos = seccion ? todos.filter((a) => seccion.tipos.includes(a.tipo)) : todos;
   const grupos = agruparAvisos(avisos);
@@ -118,9 +127,14 @@ async function Contenido({ ver }: { ver: string | null }) {
       Ver todos los avisos ({todos.length})
     </Link>
   );
+  const vistos = <MarcarVistos visibles={avisos.map(claveDe)} todas={todos.map(claveDe)} />;
+  // Los parados de clientes que ya están en el recorrido de hoy se muestran, pero no suman.
+  const enRecorrido = avisos.filter((a) => a.tipo === "parado" && a.enRecorrido).length;
+  const paraAtender = avisos.length - enRecorrido;
   if (grupos.length === 0) {
     return (
       <>
+        {vistos}
         <EmptyState icono={<CircleCheck />} titulo="Todo en orden" bajada="No hay nada que atender." />
         {verTodos}
       </>
@@ -128,8 +142,10 @@ async function Contenido({ ver }: { ver: string | null }) {
   }
   return (
     <>
+      {vistos}
       <p className="text-cuerpo text-tinta-media">
-        {seccion ? `${seccion.titulo}: ${avisos.length}` : avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`}
+        {seccion ? `${seccion.titulo}: ${paraAtender}` : paraAtender === 1 ? "1 aviso" : `${paraAtender} avisos`}
+        {enRecorrido > 0 ? ` · ${enRecorrido === 1 ? "1 tubo parado ya está" : `${enRecorrido} tubos parados ya están`} en el recorrido de hoy` : ""}
       </p>
       {grupos.map((g) => (
         <section key={g.tipo} className="flex flex-col gap-2.5" aria-labelledby={`av-${g.tipo}`}>

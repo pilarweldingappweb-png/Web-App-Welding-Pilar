@@ -25,6 +25,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"avisos_pospuestos": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"desde": string,"hasta": string | null,"tipo": string,"tubo_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"desde": string,"hasta"?: string | null,"tipo": string,"tubo_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"desde"?: string,"hasta"?: string | null,"tipo"?: string,"tubo_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "avisos_pospuestos_tubo_id_fkey"
+      columns: ["tubo_id"]
+isOneToOne: false
+      referencedRelation: "tubos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "avisos_pospuestos_tubo_id_fkey"
+      columns: ["tubo_id"]
+isOneToOne: false
+      referencedRelation: "v_tubo_publico"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clientes": {
                   Row: {
                     "activo": boolean,"alquiler_mes_propio": number | null,"contacto": string | null,"created_at": string,"created_by": string | null,"cuit": string | null,"direccion": string | null,"id": string,"lat": number | null,"lng": number | null,"nombre": string,"notas": string | null,"paga_alquiler": boolean,"razon_social": string | null,"telefono_e164": string | null
@@ -654,7 +680,7 @@ isOneToOne: false
           Views: {
             "v_avisos": {
                   Row: {
-                    "cliente": string | null,"cliente_id": string | null,"codigo": string | null,"detalle": string | null,"dias": number | null,"fecha": string | null,"monto": number | null,"ref_id": string | null,"telefono": string | null,"tipo": string | null,"tubo_id": string | null
+                    "cliente": string | null,"cliente_id": string | null,"codigo": string | null,"detalle": string | null,"dias": number | null,"en_recorrido": boolean | null,"fecha": string | null,"monto": number | null,"ref_id": string | null,"telefono": string | null,"tipo": string | null,"tubo_id": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -757,8 +783,11 @@ isOneToOne: false
                            },
 "avisos":
 { Args: Record<PropertyKey, never>; Returns: {
-              "cliente": string,"cliente_id": string,"codigo": string,"detalle": string,"dias": number,"fecha": string,"monto": number,"ref_id": string,"telefono": string,"tipo": string,"tubo_id": string
+              "cliente": string,"cliente_id": string,"codigo": string,"detalle": string,"dias": number,"en_recorrido": boolean,"fecha": string,"monto": number,"ref_id": string,"telefono": string,"tipo": string,"tubo_id": string
             }[]
+                           },
+"borrar_tanda_vacia":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "buscar_tubo":
 { Args: { "p_texto": string }; Returns: {
@@ -841,6 +870,9 @@ isOneToOne: false
 "importar_clientes":
 { Args: { "p_filas": Json }; Returns: Json
                            },
+"llenos_para_entregar":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "marcar_parada":
 { Args: { "p_hecha": boolean,"p_id": string }; Returns: undefined
                            },
@@ -852,6 +884,9 @@ isOneToOne: false
                            },
 "ordenar_paradas":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"posponer_aviso":
+{ Args: { "p_dias"?: number,"p_tubo": string }; Returns: undefined
                            },
 "precio_vigente":
 { Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number

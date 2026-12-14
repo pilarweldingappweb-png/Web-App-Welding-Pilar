@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { IDS, clienteAdmin, clienteComo, type Cliente } from "./ayuda";
+import { hoyAr } from "@/lib/fechas";
+import { sumarDias } from "@/lib/hoja-de-vida";
 
 /**
  * Revisión de QA (13/12): retiros pedidos con más tubos de los que tiene el cliente, quitar y marcar
@@ -37,6 +39,14 @@ beforeAll(async () => {
   cliente = data.find((c) => c.nombre.endsWith("Con uno"))!.id;
   sinTubos = data.find((c) => c.nombre.endsWith("Sin tubos"))!.id;
   await crearTuboEnCliente("A", cliente);
+  // Un lleno con la prueba al día en el galpón, para que haya algo para llevar.
+  const { data: lleno, error: e2 } = await admin
+    .from("tubos")
+    .insert({ codigo: `${marca}L`, gas_id: IDS.gasOxigeno, estado: "galpon_lleno", ph_ultima: "2025-01-01" })
+    .select("id")
+    .single();
+  if (e2) throw e2;
+  tubos.push(lleno.id);
 });
 
 afterAll(async () => {
@@ -57,9 +67,14 @@ describe("recorrido (QA)", () => {
     expect(mas.error?.message).toBe("retiro_mas_que_tubos");
     const ninguno = await duenio.from("pedidos").insert({ cliente_id: sinTubos, tipo: "retiro", cantidad: 1 });
     expect(ninguno.error?.message).toBe("retiro_sin_tubos");
-    // Una entrega no se limita: se llevan tubos nuevos.
-    const entrega = await duenio.from("pedidos").insert({ cliente_id: sinTubos, tipo: "entrega", cantidad: 3 }).select("id").single();
+    // Una entrega no puede pedir más llenos de los que hay para llevar (QA 13/12).
+    const { data: llenos } = await duenio.rpc("llenos_para_entregar");
+    expect(llenos).toBeGreaterThanOrEqual(1);
+    const demas = await duenio.from("pedidos").insert({ cliente_id: sinTubos, tipo: "entrega", cantidad: llenos! + 1 });
+    expect(demas.error?.message).toBe("entrega_mas_que_llenos");
+    const entrega = await duenio.from("pedidos").insert({ cliente_id: sinTubos, tipo: "entrega", cantidad: 1 }).select("id").single();
     expect(entrega.error).toBeNull();
+    await admin.from("pedidos").delete().eq("id", entrega.data!.id);
     const ok = await duenio.from("pedidos").insert({ cliente_id: cliente, tipo: "retiro", cantidad: 1 }).select("id").single();
     expect(ok.error).toBeNull();
     // Cambiar la cantidad también se controla.
@@ -108,5 +123,58 @@ describe("recorrido (QA)", () => {
     expect(est?.hasta).not.toBeNull();
     const { data: mov } = await admin.from("movimientos").select("notas").eq("tubo_id", tubo).eq("tipo", "retiro").single();
     expect(mov?.notas).toContain("lleno");
+  });
+});
+
+describe("avisos y tandas (QA 13/12)", () => {
+  it("posponer un tubo parado lo saca de los avisos; «Ya lo sé» vale mientras siga en esa estadía; el empleado no puede", async () => {
+    const tubo = await crearTuboEnCliente("P", cliente);
+    // 70 días en el cliente.
+    const desde = sumarDias(hoyAr(), -70);
+    await admin.from("estadias").update({ desde }).eq("tubo_id", tubo);
+    const parado = async () => ((await duenio.from("v_avisos").select("tipo, tubo_id, en_recorrido").eq("tipo", "parado").eq("tubo_id", tubo)).data ?? []);
+    expect(await parado()).toHaveLength(1);
+
+    expect((await empleado.rpc("posponer_aviso", { p_tubo: tubo, p_dias: 7 })).error?.message).toBe("sin_permiso");
+    expect((await duenio.rpc("posponer_aviso", { p_tubo: tubo, p_dias: 7 })).error).toBeNull();
+    expect(await parado()).toHaveLength(0);
+    // Vencido el plazo, vuelve.
+    await admin.from("avisos_pospuestos").update({ hasta: hoyAr() }).eq("tubo_id", tubo);
+    expect(await parado()).toHaveLength(1);
+    // "Ya lo sé": no vuelve mientras siga en esa estadía; con otra estadía, sí.
+    expect((await duenio.rpc("posponer_aviso", { p_tubo: tubo })).error).toBeNull();
+    expect(await parado()).toHaveLength(0);
+    await admin.from("avisos_pospuestos").update({ desde: "2000-01-01" }).eq("tubo_id", tubo);
+    expect(await parado()).toHaveLength(1);
+
+    // Con el cliente en el recorrido de hoy, el aviso sigue pero marcado.
+    const { data: parada } = await duenio.rpc("sumar_parada", { p_cliente: cliente });
+    expect((await parado())[0]?.en_recorrido).toBe(true);
+    await duenio.rpc("quitar_parada", { p_id: parada! });
+  });
+
+  it("un tubo que ya está en prueba hidráulica no avisa la prueba vencida", async () => {
+    const { data: t } = await admin
+      .from("tubos")
+      .insert({ codigo: `${marca}V`, gas_id: IDS.gasOxigeno, estado: "galpon_vacio", ph_ultima: "2015-01-01" })
+      .select("id")
+      .single();
+    tubos.push(t!.id);
+    const vencida = async () => ((await duenio.from("v_avisos").select("tipo").eq("tipo", "ph_vencida").eq("tubo_id", t!.id)).data ?? []);
+    expect(await vencida()).toHaveLength(1);
+    await admin.from("tubos").update({ estado: "prueba" }).eq("id", t!.id);
+    expect(await vencida()).toHaveLength(0);
+  });
+
+  it("una tanda vacía se puede borrar; con tubos, no", async () => {
+    const { data: id } = await duenio.rpc("armar_tanda", { p_tipo: "prueba" });
+    expect((await empleado.rpc("borrar_tanda_vacia", { p_id: id! })).error?.message).toBe("sin_permiso");
+    const { data: id2 } = await duenio.rpc("armar_tanda", { p_tipo: "prueba" });
+    await admin.from("tanda_items").insert({ tanda_id: id2!, tubo_id: tubos[0]! });
+    expect((await duenio.rpc("borrar_tanda_vacia", { p_id: id2! })).error?.message).toBe("tanda_con_tubos");
+    await admin.from("tanda_items").delete().eq("tanda_id", id2!);
+    await admin.from("tandas").delete().eq("id", id2!);
+    expect((await duenio.rpc("borrar_tanda_vacia", { p_id: id! })).error).toBeNull();
+    expect((await admin.from("tandas").select("id").eq("id", id!)).data).toEqual([]);
   });
 });

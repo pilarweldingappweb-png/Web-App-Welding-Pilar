@@ -23,6 +23,8 @@ export type Aviso = {
   monto: number | null;
   refId: string | null;
   detalle: string | null;
+  /** Tubo parado de un cliente que ya está en el recorrido de hoy: se muestra, pero no suma. */
+  enRecorrido: boolean;
 };
 
 /** Orden de las secciones: lo más urgente arriba (prueba 8.2). */
@@ -124,6 +126,7 @@ type FilaAviso = {
   monto: number | null;
   ref_id: string | null;
   detalle: string | null;
+  en_recorrido?: boolean | null;
 };
 
 export function leerAvisos(filas: FilaAviso[]): Aviso[] {
@@ -141,7 +144,21 @@ export function leerAvisos(filas: FilaAviso[]): Aviso[] {
           monto: f.monto === null ? null : Number(f.monto),
           refId: f.ref_id,
           detalle: f.detalle,
+          enRecorrido: f.en_recorrido === true,
         }]
       : [],
   );
+}
+
+/**
+ * Clave estable de un aviso, para saber si ya lo viste (el globito del menú cuenta solo los nuevos).
+ * Lleva la fecha: si el mismo tubo vuelve a quedar parado en otra estadía, es un aviso nuevo.
+ */
+export function claveAviso(a: { tipo: string | null; tubo_id?: string | null; ref_id?: string | null; cliente_id?: string | null; fecha?: string | null }): string {
+  return [a.tipo, a.tubo_id ?? "", a.ref_id ?? "", a.cliente_id ?? "", a.fecha ?? ""].join("|");
+}
+
+/** Avisos que suman al contador: todos menos los parados de clientes que ya están en el recorrido. */
+export function cuentaParaAtender<T extends { tipo: string | null; en_recorrido?: boolean | null }>(filas: T[]): T[] {
+  return filas.filter((f) => !(f.tipo === "parado" && f.en_recorrido === true));
 }

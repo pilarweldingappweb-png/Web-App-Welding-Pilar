@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { agruparAvisos, textoAviso, tituloSeccion, type Aviso } from "@/lib/avisos";
 import { formatearDinero } from "@/lib/dinero";
 
-const base: Aviso = { tipo: "parado", tuboId: "t", codigo: "P001", clienteId: "c", cliente: "Taller Gómez", telefono: null, fecha: "2026-10-01", dias: 70, monto: null, refId: null, detalle: "paga" };
+const base: Aviso = { tipo: "parado", tuboId: "t", codigo: "P001", clienteId: "c", cliente: "Taller Gómez", telefono: null, fecha: "2026-10-01", dias: 70, monto: null, refId: null, detalle: "paga", enRecorrido: false };
 
 describe("avisos (§8.4)", () => {
   it("8.2 · la prueba vencida va arriba de todo y las secciones vacías no aparecen", () => {
@@ -23,5 +23,23 @@ describe("avisos (§8.4)", () => {
     const t = textoAviso({ ...base, tipo: "deuda_vencida", codigo: "0001-23", monto: 20000, fecha: "2026-11-10", dias: 31 }, formatearDinero);
     expect(t.titulo).toBe("Taller Gómez · $20.000");
     expect(t.bajada).toBe("Factura N° 0001-23 vencida el 10/11/2026 (31 días de atraso).");
+  });
+});
+
+import { claveAviso, cuentaParaAtender } from "@/lib/avisos";
+import { contarNuevos } from "@/lib/avisos-vistos";
+
+describe("globito de avisos nuevos (QA 13/12)", () => {
+  const fila = (tipo: string, tubo: string, fecha: string, en_recorrido = false) => ({ tipo, tubo_id: tubo, ref_id: null, cliente_id: "c", fecha, en_recorrido });
+
+  it("cuenta solo los que no viste; un tubo que vuelve a quedar parado en otra estadía es nuevo", () => {
+    const vistos = new Set([claveAviso(fila("parado", "t1", "2026-10-01"))]);
+    const ahora = [fila("parado", "t1", "2026-10-01"), fila("ph_vencida", "t2", "2026-11-01"), fila("parado", "t1", "2026-12-01")].map(claveAviso);
+    expect(contarNuevos(ahora, vistos)).toBe(2);
+  });
+
+  it("los parados de clientes que ya están en el recorrido no suman", () => {
+    const filas = [fila("parado", "t1", "2026-10-01", true), fila("parado", "t2", "2026-10-01"), fila("ph_vencida", "t3", "2026-11-01")];
+    expect(cuentaParaAtender(filas).map((f) => f.tubo_id)).toEqual(["t2", "t3"]);
   });
 });

@@ -52,7 +52,7 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
         href={href}
         aria-current={esActivo ? "page" : undefined}
         // Es el total de cosas para atender (§8.4), no "sin ver": baja cuando se resuelven, no al entrar.
-        aria-label={conContador ? `${texto}: ${avisos > 99 ? "99+" : avisos} para atender` : undefined}
+        aria-label={conContador ? `${texto}: ${avisos > 99 ? "99+" : avisos} ${avisos === 1 ? "nuevo" : "nuevos"}` : undefined}
         className={cn(
           "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-minimo font-bold",
           esActivo ? "text-accion" : "text-tinta-media",

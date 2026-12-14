@@ -8,10 +8,22 @@ import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 /** "Sumar al recorrido" (prueba 8.10): agrega el cliente como parada de hoy. */
-export function SumarAlRecorrido({ clienteId, pedidoId, texto = "Sumar al recorrido" }: { clienteId: string; pedidoId?: string; texto?: string }) {
+export function SumarAlRecorrido({
+  clienteId,
+  pedidoId,
+  texto = "Sumar al recorrido",
+  yaEsta = false,
+}: {
+  clienteId: string;
+  pedidoId?: string;
+  texto?: string;
+  /** El cliente ya tiene parada hoy: se muestra "En el recorrido de hoy" también después de recargar. */
+  yaEsta?: boolean;
+}) {
   const router = useRouter();
   const { mostrar } = useToast();
-  const [listo, setListo] = useState(false);
+  const [sumado, setListo] = useState(false);
+  const listo = sumado || yaEsta;
   const [procesando, setProcesando] = useState(false);
 
   async function sumar() {
