@@ -61,6 +61,7 @@ Si el cliente lo devuelve **sin usar**, elegí **Lo retiro lleno**: se cierra el
 
 <img src="manual/15-editar-cliente.png" width="260" alt="Editar cliente">
 
+- **Cliente nuevo en la calle:** al entregar, en "¿Dónde lo dejás?" tocá **Cliente nuevo**. Pide solo el nombre y el teléfono; la ubicación se guarda con la entrega. Lo puede hacer también el empleado. El resto de los datos los completás vos después, desde Editar.
 - En la ficha del cliente, **WhatsApp** abre el chat con un saludo y los tubos que tiene. Tocá un tubo para ver su hoja de vida.
 - **Editar** cambia el nombre, el teléfono, la dirección y la **ubicación en el mapa**. Para la ubicación podés usar:
   - **Buscar la dirección**;

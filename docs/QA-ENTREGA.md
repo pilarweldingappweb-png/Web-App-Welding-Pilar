@@ -205,6 +205,10 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 | 26 | P1088765WP y P1140210WP "en prueba" sin tanda ni movimiento: la limpieza de un test borró la tanda de la QA | `tests/limpieza.ts`, datos | Vuelven al galpón con un ajuste; los tests borran solo lo suyo; chequeo de integridad | RLS `integridad` y e2e `recorrido-completo` |
 | 27 | La lista de tubos decía "desde hoy" y la ficha "desde el 13/12" | `ListaTubos.tsx`, `lib/fechas.ts` | Día de Argentina, no de UTC | unidad `fechaAr` |
 | 28 | P1120455WP (73 días en GLO) no salía en Avisos | datos | Se borró el "Ya lo sé" | e2e `recorrido-completo` |
+| 29 | "Ver tubo" en Avisos llevaba al empleado a la hoja de vida, que tiene bloqueada | `avisos/page.tsx` | Va a "¿Qué hacés con este tubo?" | e2e `recorrido-completo` |
+| 30 | El empleado no podía cargar un cliente nuevo desde la entrega | `crear_cliente_rapido`, `/visita/cliente/nuevo` | Cliente rápido para los dos | RLS `cliente-rapido` y e2e `recorrido-completo` |
+| 31 | /clientes/cargar daba 404 al empleado en vez de mandarlo al Inicio | `lib/acceso.ts` | Lista de lo que puede abrir; el resto, al Inicio | unidad `acceso` y e2e |
+| 32 | Dueño y empleado podían ver estados distintos de un tubo (pantalla vieja) | tests | Test que compara todos los tubos por rol | RLS `integridad` |
 
 ## 6. Para probar con celular real (Ivana)
 

@@ -255,6 +255,44 @@
   - **Empleado:** entrega y pago a confirmar.
   - **Al final:** la confirmación del dueño, la limpieza y el chequeo de que no quedó nada.
 
+## 2026-12-14 · Revisión como empleado
+
+- **Mismo estado para el dueño y el empleado.** P1088765WP figuraba "En prueba hidráulica" para el dueño y lleno para el empleado. La base tenía un solo estado: el dueño lee `tubos` y el empleado `v_tubo_publico`, y los dos daban `galpon_lleno` desde la corrección de la mañana. Lo del dueño era una pantalla de antes. Se verificó en los 12 tubos (tabla, vista del dueño, vista del empleado y búsqueda del escaneo) y quedó como test RLS (`integridad`).
+- **"Ver tubo" en Avisos:** el empleado va a "¿Qué hacés con este tubo?" (`/tubos/[id]/accion`), porque la hoja de vida es del dueño.
+- **Cliente rápido para el empleado:**
+  - En "¿Dónde lo dejás?", "Cliente nuevo" aparece para los dos y lleva a `/visita/cliente/nuevo` (solo nombre y teléfono).
+  - Guarda con `crear_cliente_rapido()`: el empleado sigue sin poder escribir la tabla `clientes` ni abrir `/clientes/nuevo`.
+  - La ubicación la guarda la base con la primera entrega. La dirección por GPS sigue siendo solo del dueño, porque el empleado no puede editar clientes.
+- **Rutas del empleado, todas iguales.** Dentro de `/tubos` y `/clientes` puede abrir solo:
+  - "¿Qué hacés con este tubo?";
+  - la lista de clientes;
+  - la ficha simple del cliente;
+  - "Cargar un pago".
+  - Todo lo demás lo manda al Inicio, exista o no: antes `/clientes/cargar` daba 404.
+
+## 2026-12-14 · Escáner en iPhone (no leía nada)
+
+- **Reproducido:** Chrome sin `BarcodeDetector` nativo (usa zxing, como Safari) y con una cámara falsa que filma la etiqueta P1110087WP: el escáner anterior no la leía en 15 s.
+- **Revisión, en el orden pedido:**
+  - **a) .wasm:**
+    - Ya se servía desde `/public/zxing/` (no desde un CDN) y es idéntico al de zxing-wasm 3.1.8. El service worker lo guarda (CacheFirst).
+    - La app no tiene CSP, así que nada bloquea `wasm-unsafe-eval`.
+    - Lo que faltaba es saber si cargó: si fallaba, el error se tragaba en silencio. Ahora queda en el diagnóstico.
+  - **b) Recorte:** la conversión con `object-fit: cover` está bien, pero no se puede asegurar en todos los iPhone. Ahora alterna: un análisis la zona del marco (con más margen) y otro el cuadro completo reducido a 1280 px.
+  - **c) Formatos:** solo Code 128 y QR, con zxing-wasm directo (sin el ponyfill) y `tryHarder`, `tryRotate` (etiqueta de costado), `tryInvert` y `tryDownscale`.
+  - **d) Una sola lectura:** si tiene el formato de las etiquetas (P…WP), alcanza en todos los celus. Lo demás sigue pidiendo dos iguales seguidas.
+  - **e) Ritmo:** el video ya tenía `playsinline` y `muted`. El bucle anterior lanzaba un análisis cada 100 ms sin esperar al anterior, y en el iPhone se pisaban (además el lienzo se redibujaba mientras zxing lo leía). Ahora hay un análisis por vez, unos 5 por segundo, sobre una copia de los píxeles.
+- **Modo diagnóstico** `/escanear?debug=1` (solo dueño). Muestra:
+  - detector y versión;
+  - si el .wasm cargó y en cuánto, o el error;
+  - la resolución real del video;
+  - los análisis por segundo y cuánto tarda cada uno;
+  - la zona analizada, con un recuadro en pantalla;
+  - el último resultado y el último error;
+  - el navegador.
+  - "Copiar el diagnóstico" lo deja listo para mandar por WhatsApp.
+- **Tests:** `escaner-zxing` (derecha) y `escaner-zxing-girada` (90°). Generan el video Y4M con `tests/e2e/video-etiqueta.ts` y tienen que leer en menos de 3 s.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.
