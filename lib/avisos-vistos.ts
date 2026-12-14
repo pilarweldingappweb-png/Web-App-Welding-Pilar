@@ -1,6 +1,8 @@
 /**
- * Avisos que ya viste (QA 13/12): el globito del menú cuenta solo los nuevos desde la última vez que
- * entraste a Avisos. Se guarda en este celu o compu (localStorage); adentro de Avisos se ven todos igual.
+ * Avisos que ya viste. Se guardan en la base, por usuario (tabla `avisos_vistos`): así un celu nuevo o un
+ * iPhone que borra los datos de la app no vuelve a mostrar todo como nuevo, y lo que ve el empleado no
+ * cuenta como visto por el dueño. En este celu queda una copia (localStorage) solo para que el globito
+ * se actualice al instante; cuando llega la base, manda la base.
  */
 const CLAVE = "avisos-vistos";
 export const EVENTO_AVISOS_VISTOS = "avisos-vistos";
@@ -15,12 +17,12 @@ export function leerVistos(): Set<string> {
   }
 }
 
-/** Guarda los avisos de ahora como vistos (los resueltos se van solos) y avisa al menú. */
-export function marcarVistos(claves: string[]): void {
+/** Guarda la copia de este celu y avisa al menú. */
+export function guardarCopia(claves: Iterable<string>): void {
   try {
-    window.localStorage.setItem(CLAVE, JSON.stringify(claves.slice(0, 2000)));
+    window.localStorage.setItem(CLAVE, JSON.stringify([...claves].slice(0, 2000)));
   } catch {
-    // Sin lugar o en modo privado: el globito sigue contando todo, no es grave.
+    // Sin lugar o en modo privado: el globito espera a la base, no es grave.
   }
   window.dispatchEvent(new Event(EVENTO_AVISOS_VISTOS));
 }

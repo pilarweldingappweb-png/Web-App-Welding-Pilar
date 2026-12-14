@@ -80,6 +80,12 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     // Entrando a Avisos, lo que ves queda visto: al volver, el menú ya no tiene número.
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Avisos", exact: true })).toBeVisible();
+    // Queda en la base, no en el navegador: en otro navegador (sin nada guardado) tampoco hay número.
+    const otro = await page.context().browser()!.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const otraPagina = await otro.newPage();
+    await entrarYCrearClave(otraPagina, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    await expect(otraPagina.getByRole("link", { name: "Avisos", exact: true })).toBeVisible();
+    await otro.close();
     await page.goto("/avisos");
 
     await fila.getByRole("button", { name: "Sumar al recorrido" }).click();

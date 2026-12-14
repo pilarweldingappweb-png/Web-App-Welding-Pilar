@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { cn } from "@/lib/cn";
 
@@ -15,6 +15,8 @@ type ConfirmDialogProps = {
   procesando?: boolean;
   onConfirmar: (motivo: string) => void;
   onCancelar: () => void;
+  /** Algo para elegir antes de confirmar (por ejemplo, a qué tanda). */
+  children?: ReactNode;
 };
 
 /** Confirmación de una acción destructiva, con motivo obligatorio si hace falta (§11). */
@@ -27,6 +29,7 @@ export function ConfirmDialog({
   procesando = false,
   onConfirmar,
   onCancelar,
+  children,
 }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -69,6 +72,7 @@ export function ConfirmDialog({
         <p id={`${id}-mensaje`} className="text-cuerpo text-tinta-media">
           {mensaje}
         </p>
+        {children}
         {pedirMotivo && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-motivo`} className="text-cuerpo font-bold">

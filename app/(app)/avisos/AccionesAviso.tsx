@@ -7,59 +7,109 @@ import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
-import { leerVistos, marcarVistos } from "@/lib/avisos-vistos";
+import { EVENTO_AVISOS_VISTOS, guardarCopia, leerVistos } from "@/lib/avisos-vistos";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 const clase = "inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4 disabled:opacity-60";
 
 /**
- * Al entrar a Avisos, lo que se ve queda como visto: el globito del menú vuelve a 0 y cuenta solo lo nuevo.
- * Con un filtro (solo pruebas, solo parados) se suman los de ese filtro a los que ya habías visto.
+ * Al entrar a Avisos, lo que se ve queda como visto en la base (por usuario): el globito del menú vuelve a 0
+ * y cuenta solo lo nuevo, en este celu y en cualquier otro. Con un filtro (solo pruebas, solo parados) se
+ * marcan solo los de ese filtro.
  */
 export function MarcarVistos({ visibles, todas }: { visibles: string[]; todas: string[] }) {
   const clave = `${visibles.join(",")}#${todas.length}`;
   useEffect(() => {
+    // Copia de este celu primero (el globito cambia al instante), después la base.
     const vigentes = new Set(todas);
-    const antes = [...leerVistos()].filter((c) => vigentes.has(c));
-    marcarVistos([...new Set([...visibles, ...antes])]);
+    guardarCopia(new Set([...visibles, ...[...leerVistos()].filter((c) => vigentes.has(c))]));
+    if (visibles.length) {
+      void supabaseNavegador()
+        .rpc("marcar_avisos_vistos", { p_claves: visibles })
+        .then(() => window.dispatchEvent(new Event(EVENTO_AVISOS_VISTOS)));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- se recalcula cuando cambia la lista (clave)
   }, [clave]);
   return null;
 }
 
-/** "Mandar a prueba": el tubo sale a la tanda de prueba hidráulica abierta (o una nueva) y el aviso se va. */
+type TandaArmando = { id: string; destino: string | null; tubos: number; creada: string };
+
+/**
+ * "Mandar a prueba": el tubo se suma a una tanda de prueba que se está armando (nunca a una que ya salió).
+ * Si no hay, se arma una nueva; si hay varias, se elige a cuál. El aviso se va.
+ */
 export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: string }) {
   const router = useRouter();
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
   const [confirmar, setConfirmar] = useState(false);
+  const [tandas, setTandas] = useState<TandaArmando[] | null>(null);
+  const [elegida, setElegida] = useState<string | null>(null);
+
+  async function abrir() {
+    setConfirmar(true);
+    setTandas(null);
+    const { data } = await supabaseNavegador()
+      .from("tandas")
+      .select("id, destino, created_at, tanda_items(count)")
+      .eq("tipo", "prueba")
+      .eq("estado", "armando")
+      .order("created_at", { ascending: false });
+    const lista = (data ?? []).map((t) => ({ id: t.id, destino: t.destino, tubos: t.tanda_items[0]?.count ?? 0, creada: t.created_at }));
+    setTandas(lista);
+    setElegida(lista[0]?.id ?? null);
+  }
 
   async function mandar() {
-    const r = await registrar({ tubo: tuboId, tipo: "envio_prueba" }, true);
+    const r = await registrar({ tubo: tuboId, tipo: "envio_prueba", tanda: elegida ?? undefined }, true);
     setConfirmar(false);
     if (!r.ok) {
       mostrar("mensaje" in r ? r.mensaje : r.detalle);
       return;
     }
-    mostrar(`Listo: el ${codigo} salió a prueba hidráulica`);
+    mostrar(`Listo: el ${codigo} quedó en la tanda a prueba hidráulica`);
     router.refresh();
   }
 
+  const nombreTanda = (t: TandaArmando) =>
+    `${t.destino ? `A ${t.destino}` : "Tanda"} armada el ${t.creada.slice(8, 10)}/${t.creada.slice(5, 7)} · ${t.tubos === 1 ? "1 tubo" : `${t.tubos} tubos`}`;
+  const mensaje =
+    tandas === null
+      ? "Buscando la tanda que estás armando…"
+      : tandas.length === 0
+        ? "Se arma una tanda nueva a prueba hidráulica. Cuando la lleves, tocá «Salió la tanda» en Tandas."
+        : tandas.length === 1
+          ? `Se suma a la tanda que estás armando (${tandas[0]!.tubos === 1 ? "1 tubo" : `${tandas[0]!.tubos} tubos`}). Cuando la lleves, tocá «Salió la tanda» en Tandas.`
+          : "Estás armando más de una tanda a prueba. ¿A cuál lo sumás?";
+
   return (
     <>
-      <button type="button" className={clase} onClick={() => setConfirmar(true)}>
+      <button type="button" className={clase} onClick={() => void abrir()}>
         <ShieldCheck aria-hidden className="size-5" />
         Mandar a prueba
       </button>
       <ConfirmDialog
         abierto={confirmar}
         titulo={`¿Mandás el ${codigo} a prueba hidráulica?`}
-        mensaje="Se suma a la tanda de prueba que está afuera, o se arma una nueva. La vuelta se registra desde Tandas."
+        mensaje={mensaje}
         textoConfirmar="Mandar a prueba"
-        procesando={procesando}
+        procesando={procesando || tandas === null}
         onCancelar={() => setConfirmar(false)}
         onConfirmar={() => void mandar()}
-      />
+      >
+        {tandas && tandas.length > 1 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="sr-only">Tanda</legend>
+            {tandas.map((t) => (
+              <label key={t.id} className="flex min-h-12 items-center gap-3 rounded-boton-s border-[1.5px] border-borde px-3 has-[:checked]:border-tinta">
+                <input type="radio" name="tanda" className="size-5" checked={elegida === t.id} onChange={() => setElegida(t.id)} />
+                <span className="text-cuerpo">{nombreTanda(t)}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+      </ConfirmDialog>
     </>
   );
 }
