@@ -28,7 +28,8 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   }
   if (a.tuboId && a.tipo !== "parado") {
     acciones.push(
-      <Link key="tubo" href={`/tubos/${a.tuboId}?desde=/avisos`} className={claseAccion}>
+      // El empleado no tiene la hoja de vida: va a "¿Qué hacés con este tubo?" (QA 14/12).
+      <Link key="tubo" href={esDuenio ? `/tubos/${a.tuboId}?desde=/avisos` : `/tubos/${a.tuboId}/accion`} className={claseAccion}>
         Ver tubo
       </Link>,
     );

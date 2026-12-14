@@ -71,15 +71,24 @@ export function esRutaPublica(pathname: string): boolean {
   return PUBLICAS.some((p) => empiezaCon(pathname, p));
 }
 
+const UUID_RUTA = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+/**
+ * Lo que el empleado puede abrir dentro de /tubos y /clientes. Todo lo demás ahí adentro es del dueño,
+ * aunque no exista (QA 14/12: /clientes/cargar daba 404 al empleado y no lo mandaba al Inicio como las otras).
+ *  - "¿Qué hacés con este tubo?" (no la lista ni la hoja de vida).
+ *  - La lista de clientes (para cargar un pago), la ficha simple y Cargar un pago.
+ */
+const DEL_EMPLEADO = [
+  new RegExp(`^/tubos/${UUID_RUTA}/accion/?$`, "i"),
+  /^\/clientes\/?$/,
+  new RegExp(`^/clientes/${UUID_RUTA}/?$`, "i"),
+  new RegExp(`^/clientes/${UUID_RUTA}/pago/?$`, "i"),
+];
+
 export function esRutaSoloDuenio(pathname: string): boolean {
   if (SOLO_DUENIO.some((p) => empiezaCon(pathname, p))) return true;
-  // Lista de tubos y hoja de vida: solo dueño. "¿Qué hacés con este tubo?" es de los dos.
-  if (pathname === "/tubos") return true;
-  if (/^\/tubos\/[^/]+\/?$/.test(pathname)) return true;
-  // Factura nueva y cuenta corriente del cliente: solo dueño. Cargar pago: los dos.
-  if (/^\/clientes\/[^/]+\/factura(\/|$)/.test(pathname)) return true;
-  // Editar o desactivar un cliente: solo dueño.
-  if (/^\/clientes\/[^/]+\/editar(\/|$)/.test(pathname)) return true;
+  if (empiezaCon(pathname, "/tubos") || empiezaCon(pathname, "/clientes")) return !DEL_EMPLEADO.some((r) => r.test(pathname));
   return false;
 }
 

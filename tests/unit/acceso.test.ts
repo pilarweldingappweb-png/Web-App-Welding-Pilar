@@ -48,8 +48,13 @@ describe("rutas (§7)", () => {
     }
   });
   it("el empleado puede escanear, accionar, visitar y cargar pagos", () => {
-    for (const r of ["/", "/escanear", "/tubos/abc/accion", "/visita/cliente", "/visita/1", "/remitos/1", "/clientes", "/clientes/x", "/clientes/x/pago/nuevo", "/camion", "/avisos", "/clave"]) {
+    for (const r of ["/", "/escanear", "/tubos/00000000-0000-4000-b000-000000000001/accion", "/visita/cliente", "/visita/cliente/nuevo", "/visita/1", "/remitos/1", "/clientes", "/clientes/00000000-0000-4000-b000-000000000001", "/clientes/00000000-0000-4000-b000-000000000001/pago", "/camion", "/avisos", "/clave"]) {
       expect(esRutaSoloDuenio(r), r).toBe(false);
+    }
+  });
+  it("QA 14/12: todo lo demás dentro de /clientes y /tubos manda al empleado al Inicio, exista o no", () => {
+    for (const r of ["/clientes/cargar", "/clientes/nuevo", "/clientes/importar", "/clientes/00000000-0000-4000-b000-000000000001/factura", "/clientes/00000000-0000-4000-b000-000000000001/editar", "/clientes/00000000-0000-4000-b000-000000000001/otra", "/tubos/00000000-0000-4000-b000-000000000001", "/tubos/nuevo", "/tubos/abc/accion"]) {
+      expect(esRutaSoloDuenio(r), r).toBe(true);
     }
   });
   it("destinoSeguro solo acepta rutas internas", () => {
