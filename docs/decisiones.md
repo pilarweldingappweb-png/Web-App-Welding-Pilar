@@ -293,6 +293,20 @@
   - "Copiar el diagnóstico" lo deja listo para mandar por WhatsApp.
 - **Tests:** `escaner-zxing` (derecha) y `escaner-zxing-girada` (90°). Generan el video Y4M con `tests/e2e/video-etiqueta.ts` y tienen que leer en menos de 3 s.
 
+## 2026-12-14 · Escáner: avisos mientras arranca y etiqueta curvada
+
+- **"Parece que no anda":** el escáner leía, pero el lector tarda unos segundos en prepararse (en el iPhone, la primera vez) y la pantalla no lo decía.
+  - Debajo del marco ahora dice "Abriendo la cámara…", después "Preparando el lector, un momento…" y, cuando de verdad lee, "Buscando el código…" con la línea que corre. Antes la línea corría desde el principio.
+  - Si el lector no carga: "No se pudo preparar el lector: escribí el número".
+  - **Precarga:** `PrecargarLector` (en `AppShell`) prepara el lector a los 2,5 s de abrir cualquier pantalla. Al llegar a Escanear ya está listo. En los celus con lector nativo no descarga nada.
+- **Etiqueta en el hombro del tubo** (foto de la QA `public/gas2.jpeg`, P1130291WP): inclinada, curvada y con barras muy bajas para su largo. zxing lee esa etiqueta solo derecha: con 8° ya no.
+  - En la zona del marco se prueba girada de a 6°, hasta ±30°, todos los ángulos que entren en ~120 ms por análisis. El celu lento prueba menos por vez y el rápido más.
+  - El margen alrededor del marco pasó de 0,5 a 0,75.
+  - En la simulación, con barras de 3 px o más (el celu a un palmo de la etiqueta) se lee hasta ~30° de inclinación con curva. Con barras de 2 px no se lee.
+  - **La foto que mandó la QA no se lee con nada:** a 720 px de ancho las barras finas miden ~1,4 px y están borrosas. Con la cámara de verdad y el celu cerca hay muchos más píxeles.
+  - Test `escaner-zxing-curvada`: video vertical de 720 × 1280 con la etiqueta inclinada 20° y curvada. Sin los giros falla.
+- **Para más adelante (no implementado, a decidir):** si en la calle cuesta, la etiqueta se puede imprimir con barras más altas o con un QR al lado, que se lee en cualquier ángulo y con menos resolución.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.
