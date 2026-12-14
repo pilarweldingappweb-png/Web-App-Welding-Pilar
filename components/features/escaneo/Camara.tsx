@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Flashlight, FlashlightOff, ZoomIn } from "lucide-react";
+import { Flashlight, FlashlightOff, LoaderCircle, ZoomIn } from "lucide-react";
 import { crearConfirmador, crearLector, estadoLector, type Lector } from "@/lib/escaneo";
 import { cn } from "@/lib/cn";
 
@@ -24,6 +24,10 @@ type Zona = { x: number; y: number; w: number; h: number };
 
 /** ~5 análisis por segundo, uno por vez: en el iPhone cada uno tarda y no deben pisarse (QA 14/12). */
 const PERIODO_MS = 200;
+/** Giros que se prueban en la zona del marco (etiqueta inclinada en el hombro del tubo). */
+const ANGULOS = [0, -6, 6, -12, 12, -18, 18, -24, 24, -30, 30];
+/** Tiempo para probar ángulos en cada análisis: el iPhone prueba menos por vez, pero los recorre igual. */
+const PRESUPUESTO_MS = 120;
 /** El cuadro completo se analiza reducido a este ancho. */
 const ANCHO_MAXIMO = 1280;
 
@@ -51,7 +55,8 @@ function zonaDelMarco(v: HTMLVideoElement, marco: HTMLElement): Zona | null {
   const escala = Math.max(rv.width / v.videoWidth, rv.height / v.videoHeight);
   const dx = (rv.width - v.videoWidth * escala) / 2;
   const dy = (rv.height - v.videoHeight * escala) / 2;
-  const margen = 0.5;
+  // Generoso: la etiqueta casi nunca queda justa en el marco, y si queda inclinada ocupa más.
+  const margen = 0.75;
   const x = (rm.left - rv.left - dx) / escala - (rm.width / escala) * margen;
   const y = (rm.top - rv.top - dy) / escala - (rm.height / escala) * margen;
   const w = (rm.width / escala) * (1 + 2 * margen);
@@ -74,6 +79,8 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
   const [linterna, setLinterna] = useState<boolean | null>(null);
   const [zoom, setZoom] = useState<{ max: number; activo: boolean } | null>(null);
   const [diag, setDiag] = useState<Diagnostico | null>(null);
+  // Qué está pasando, para que no parezca que no anda (QA 14/12): en el iPhone el lector tarda en prepararse.
+  const [fase, setFase] = useState<"camara" | "lector" | "listo" | "sin-lector">("camara");
   const [recuadro, setRecuadro] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
@@ -88,6 +95,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
     let reloj = 0;
     let inicio = Date.now();
     let vuelta = 0;
+    let proximoAngulo = 0;
     const confirmar = crearConfirmador();
     const lienzo = document.createElement("canvas");
     const ctx = lienzo.getContext("2d", { willReadFrequently: true });
@@ -134,31 +142,57 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
         vuelta++;
         const z: Zona = usarMarco ? zonaMarco : { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
         const reduccion = Math.min(1, ANCHO_MAXIMO / z.w);
-        lienzo.width = Math.max(1, Math.round(z.w * reduccion));
-        lienzo.height = Math.max(1, Math.round(z.h * reduccion));
-        ctx.drawImage(v, z.x, z.y, z.w, z.h, 0, 0, lienzo.width, lienzo.height);
-        // Copia de los píxeles: el lienzo se puede volver a dibujar mientras se analiza.
-        const imagen = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+        const rw = Math.max(1, Math.round(z.w * reduccion));
+        const rh = Math.max(1, Math.round(z.h * reduccion));
+        // En la zona del marco, con zxing, se prueba también girada unos grados: la etiqueta pegada en el
+        // hombro del tubo queda inclinada y curvada, y con barras tan bajas zxing solo la lee derecha
+        // (QA 14/12). Tantos ángulos como entren en ~120 ms; el próximo análisis sigue desde donde quedó.
+        const girar = usarMarco && lector.tipo === "zxing";
         const t0 = performance.now();
-        try {
-          const leidos = await lector.detectar(imagen);
-          const leido = leidos[0]?.trim() || null;
-          if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"})`;
-          d.error = null;
-          const aceptado = confirmar(leido);
-          if (aceptado && !pausadaRef.current && !cancelado) {
-            navigator.vibrate?.(60);
-            onLeidoRef.current(aceptado);
+        let probados = 0;
+        let leido: string | null = null;
+        let angulo = 0;
+        do {
+          angulo = girar ? (ANGULOS[proximoAngulo % ANGULOS.length] ?? 0) : 0;
+          if (girar) proximoAngulo++;
+          const rad = (angulo * Math.PI) / 180;
+          const ancho = Math.round(Math.abs(rw * Math.cos(rad)) + Math.abs(rh * Math.sin(rad)));
+          const alto = Math.round(Math.abs(rw * Math.sin(rad)) + Math.abs(rh * Math.cos(rad)));
+          lienzo.width = ancho;
+          lienzo.height = alto;
+          if (angulo !== 0) {
+            ctx.fillStyle = "#808080";
+            ctx.fillRect(0, 0, ancho, alto);
+            ctx.translate(ancho / 2, alto / 2);
+            ctx.rotate(rad);
+            ctx.drawImage(v, z.x, z.y, z.w, z.h, -rw / 2, -rh / 2, rw, rh);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+          } else {
+            ctx.drawImage(v, z.x, z.y, z.w, z.h, 0, 0, rw, rh);
           }
-        } catch (e) {
-          // Un cuadro que no se pudo analizar no corta el escaneo.
-          d.error = e instanceof Error ? e.message : String(e);
+          // Copia de los píxeles: el lienzo se puede volver a dibujar mientras se analiza.
+          const imagen = ctx.getImageData(0, 0, ancho, alto);
+          try {
+            const leidos = await lector.detectar(imagen);
+            leido = leidos[0]?.trim() || null;
+            d.error = null;
+          } catch (e) {
+            // Un cuadro que no se pudo analizar no corta el escaneo.
+            d.error = e instanceof Error ? e.message : String(e);
+          }
+          probados++;
+        } while (girar && !leido && !cancelado && probados < ANGULOS.length && performance.now() - t0 < PRESUPUESTO_MS);
+        if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"}${angulo ? `, girada ${angulo}°` : ""})`;
+        const aceptado = confirmar(leido);
+        if (aceptado && !pausadaRef.current && !cancelado) {
+          navigator.vibrate?.(60);
+          onLeidoRef.current(aceptado);
         }
         duracion = performance.now() - t0;
         d.ultimoMs = Math.round(duracion);
         d.tiempos = [...d.tiempos.slice(-19), duracion];
         d.momentos.push(performance.now());
-        d.zona = `${usarMarco ? "marco" : "cuadro completo"}: ${Math.round(z.w)} × ${Math.round(z.h)} desde (${Math.round(z.x)}, ${Math.round(z.y)}) → ${lienzo.width} × ${lienzo.height}`;
+        d.zona = `${usarMarco ? "marco" : "cuadro completo"}: ${Math.round(z.w)} × ${Math.round(z.h)} desde (${Math.round(z.x)}, ${Math.round(z.y)}) → ${rw} × ${rh}${girar ? ` · ${probados} ángulo${probados === 1 ? "" : "s"}` : ""}`;
         if (diagnostico) mostrarRecuadro(v, z);
       }
       if (!cancelado) temporizador = window.setTimeout(() => void analizar(lector), Math.max(10, PERIODO_MS - duracion));
@@ -196,15 +230,18 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
 
       video.current.srcObject = flujo;
       await video.current.play().catch(() => undefined);
+      setFase("lector");
       let lector: Lector;
       try {
         lector = await lectorListo;
       } catch (e) {
         // Sin lector (el .wasm no cargó): la cámara se ve, pero queda escribir el número.
         d.error = `No cargó el lector: ${e instanceof Error ? e.message : String(e)}`;
+        setFase("sin-lector");
         onEstado?.("leyendo");
         return;
       }
+      setFase("listo");
       onEstado?.("leyendo");
       inicio = Date.now();
       void analizar(lector);
@@ -252,13 +289,33 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
       <video ref={video} playsInline muted autoPlay className="size-full object-cover" aria-hidden />
       {/* Marco apaisado ≈ 170 × 108 con línea de escaneo (§9.4) */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div ref={marco} className="relative h-[6.75rem] w-[10.625rem]">
+        <div ref={marco} className={cn("relative h-[6.75rem] w-[10.625rem] transition-opacity", fase !== "listo" && "opacity-50")}>
           {(["top-0 left-0 border-t-4 border-l-4 rounded-tl-xl", "top-0 right-0 border-t-4 border-r-4 rounded-tr-xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-xl"] as const).map((c) => (
             <span key={c} className={cn("absolute size-7 border-blanco", c)} />
           ))}
-          {!pausada && <span className="absolute inset-x-3 top-1/2 h-0.5 animate-escaneo rounded-full bg-accion" />}
+          {/* La línea que corre aparece recién cuando de verdad está leyendo. */}
+          {!pausada && fase === "listo" && <span className="absolute inset-x-3 top-1/2 h-0.5 animate-escaneo rounded-full bg-accion" />}
         </div>
       </div>
+      {!pausada && (
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(50%+4.5rem)] flex justify-center px-5">
+          <p role="status" aria-live="polite" className="flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold text-blanco">
+            {fase === "listo" ? (
+              <>
+                <span aria-hidden className="size-3 animate-pulse rounded-full bg-accion" />
+                Buscando el código…
+              </>
+            ) : fase === "sin-lector" ? (
+              "No se pudo preparar el lector: escribí el número"
+            ) : (
+              <>
+                <LoaderCircle aria-hidden className="size-5 animate-spin" />
+                {fase === "camara" ? "Abriendo la cámara…" : "Preparando el lector, un momento…"}
+              </>
+            )}
+          </p>
+        </div>
+      )}
       {diagnostico && recuadro && (
         <div
           aria-hidden

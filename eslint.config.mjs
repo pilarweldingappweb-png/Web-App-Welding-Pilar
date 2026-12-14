@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Scripts sueltos de administración y pruebas (fuera de git).
+    ".tmp/**",
     "public/sw.js",
   ]),
 ]);
