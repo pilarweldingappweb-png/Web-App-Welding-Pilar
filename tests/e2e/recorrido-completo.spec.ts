@@ -30,12 +30,20 @@ const tubos: Record<number, string> = {};
 let limpio = false;
 let tandasPrevias = new Set<string>();
 let jornadasPrevias = new Set<string>();
+/** Tubos que ya estaban (los reales y la semilla): los de otros tests que corren en paralelo no cuentan. */
+let codigosPrevios = new Set<string>();
+const problemas = async () =>
+  (await problemasDeIntegridad(admin)).filter((p) => {
+    const cod = p.split(":")[0]!;
+    return codigosPrevios.has(cod) || cod.startsWith(`P96${s}`);
+  });
 
 test.describe.configure({ mode: "serial" });
 test.skip(({ isMobile }) => !isMobile, "El recorrido de calle se hace en el celu");
 
 test.beforeAll(async () => {
   tandasPrevias = await idsDeTandas(admin);
+  codigosPrevios = new Set(((await admin.from("tubos").select("codigo")).data ?? []).map((t) => t.codigo));
   jornadasPrevias = new Set(((await admin.from("jornadas_camion").select("id")).data ?? []).map((j) => j.id));
   const { data: c, error } = await admin
     .from("clientes")
@@ -67,7 +75,10 @@ test.beforeAll(async () => {
 
 async function limpiar(): Promise<void> {
   const ids = Object.values(tubos);
-  const { data: visitas } = await admin.from("visitas").select("id, firma_path").eq("cliente_id", clienteId);
+  // El cliente del recorrido y el rápido que carga el empleado.
+  const clientes = ((await admin.from("clientes").select("id").like("nombre", `${MARCA}%`)).data ?? []).map((c) => c.id);
+  if (!clientes.includes(clienteId)) clientes.push(clienteId);
+  const { data: visitas } = await admin.from("visitas").select("id, firma_path").in("cliente_id", clientes);
   const vids = (visitas ?? []).map((v) => v.id);
   const { data: remitos } = vids.length ? await admin.from("remitos").select("id, pdf_path").in("visita_id", vids) : { data: [] };
   const firmas = (visitas ?? []).flatMap((v) => (v.firma_path ? [v.firma_path] : []));
@@ -90,10 +101,10 @@ async function limpiar(): Promise<void> {
   const nuevas = (jornadas ?? []).map((j) => j.id).filter((id) => !jornadasPrevias.has(id));
   if (nuevas.length) await admin.from("jornadas_camion").delete().in("id", nuevas);
   if (vids.length) await admin.from("visitas").delete().in("id", vids);
-  await admin.from("pagos").delete().eq("cliente_id", clienteId);
+  await admin.from("pagos").delete().in("cliente_id", clientes);
   await admin.from("tubos").delete().in("id", ids);
-  await admin.from("clientes_alquiler_hist").delete().eq("cliente_id", clienteId);
-  await admin.from("clientes").delete().eq("id", clienteId);
+  await admin.from("clientes_alquiler_hist").delete().in("cliente_id", clientes);
+  await admin.from("clientes").delete().in("id", clientes);
   limpio = true;
 }
 
@@ -114,6 +125,12 @@ async function firmar(page: Page, nombre: string) {
   await page.getByLabel("Nombre de quien recibe").fill(nombre);
   await page.getByRole("button", { name: "Guardar remito" }).click();
   await expect(page.getByRole("heading", { name: "Listo." })).toBeVisible({ timeout: 20_000 });
+}
+
+/** "Sí, es acá" recién cuando la pantalla tiene la ubicación: antes, el toque se perdía a veces. */
+async function siEsAca(page: Page) {
+  await expect(page.getByText(/Ubicación guardada/)).toBeVisible();
+  await page.getByRole("button", { name: "Sí, es acá" }).click();
 }
 
 async function estado(k: number) {
@@ -144,7 +161,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
     await expect(page.getByRole("heading", { name: "¿Dónde lo dejás?" })).toBeVisible();
     await expect(page.getByText(clienteNombre).first()).toBeVisible();
-    await page.getByRole("button", { name: "Sí, es acá" }).click();
+    await siEsAca(page);
     await expect(page.getByText("1 entregado")).toBeVisible();
     await firmar(page, "QA Entrega");
     expect(await estado(1)).toBe("cliente");
@@ -155,7 +172,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
     await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
-    await page.getByRole("button", { name: "Sí, es acá" }).click();
+    await siEsAca(page);
     await expect(page.getByText("1 retirado")).toBeVisible();
     await firmar(page, "QA Retiro");
     expect(["galpon_vacio", "camion"]).toContain(await estado(1));
@@ -170,7 +187,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
 
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
     await expect(page.getByRole("heading", { name: "¿Dónde lo dejás?" })).toBeVisible();
-    await page.getByRole("button", { name: "Sí, es acá" }).click();
+    await siEsAca(page);
     const dialogo = page.getByRole("alertdialog");
     await expect(dialogo).toContainText("La prueba vence en 18 días y se le va a vencer en el cliente. ¿Lo entregás igual?");
     await dialogo.getByRole("button", { name: "Cancelar" }).click();
@@ -242,17 +259,42 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     expect(await estado(5)).toBe("galpon_lleno");
   });
 
-  test("empleado · entrega con firma y pago que queda a confirmar", async ({ page }) => {
+  test("empleado · rutas del dueño lo mandan al Inicio y «Ver tubo» de Avisos abre la acción", async ({ page }) => {
+    await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
+    for (const ruta of ["/clientes/cargar", "/clientes/nuevo", `/tubos/${tubos[1]}`, "/tubos", "/cobros"]) {
+      await page.goto(ruta);
+      await expect(page, ruta).toHaveURL(/localhost:\d+\/$/);
+    }
+    await page.goto("/avisos");
+    const ver = page.getByRole("link", { name: "Ver tubo" }).first();
+    await expect(ver).toHaveAttribute("href", /^\/tubos\/[0-9a-f-]+\/accion$/);
+    await ver.click();
+    await expect(page.getByRole("heading", { name: "¿Qué hacés con este tubo?" })).toBeVisible();
+  });
+
+  test("empleado · entrega a un cliente nuevo cargado en el momento, con firma, y pago que queda a confirmar", async ({ page }) => {
     await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
     await page.goto("/escanear");
     await escribirNumero(page, numero(2));
     await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
-    await expect(page.getByText(clienteNombre).first()).toBeVisible();
-    await page.getByRole("button", { name: "Sí, es acá" }).click();
+    await page.getByRole("link", { name: "Cliente nuevo" }).click();
+    await expect(page).toHaveURL(/\/visita\/cliente\/nuevo/);
+    await expect(page.getByRole("heading", { name: "Cliente nuevo" })).toBeVisible();
+    await expect(page.getByLabel("Dirección").filter({ visible: true })).toHaveCount(0);
+    // Por rol: Next deja montadas (ocultas) las pantallas anteriores, como la firma con su "Nombre de quien recibe".
+    await page.getByRole("textbox", { name: "Nombre", exact: true }).fill(`${MARCA} Rápido`);
+    await page.getByRole("textbox", { name: "Teléfono (WhatsApp, si lo tenés)" }).fill("11 5303-8409");
+    await page.getByRole("button", { name: "Guardar cliente" }).click();
+    await expect(page).toHaveURL(/\/visita\/cliente\?.*cliente=/);
+    await siEsAca(page);
     await expect(page.getByText("1 entregado")).toBeVisible();
     await firmar(page, "QA Empleado");
     expect(await estado(2)).toBe("cliente");
+    const { data: rapido } = await admin.from("clientes").select("telefono_e164, lat").eq("nombre", `${MARCA} Rápido`).single();
+    expect(rapido?.telefono_e164).toBe("+5491153038409");
+    // La ubicación del GPS se guardó con la entrega.
+    expect(rapido?.lat).toBeCloseTo(LUGAR.latitude, 3);
 
     await page.goto(`/clientes/${clienteId}`);
     await page.getByRole("link", { name: "Cargar un pago" }).click();
@@ -277,7 +319,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
   });
 
   test("al terminar: todo consistente, se borra lo de prueba y no queda nada", async () => {
-    expect(await problemasDeIntegridad(admin)).toEqual([]);
+    expect(await problemas()).toEqual([]);
     expect((await admin.from("jornadas_camion").select("id").eq("cerrada", false)).data).toEqual([]);
     await limpiar();
     const quedan = await Promise.all([
@@ -290,6 +332,6 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     for (const q of quedan) expect(q.data).toEqual([]);
     const { data: todas } = await admin.from("tandas").select("id");
     expect((todas ?? []).filter((t) => !tandasPrevias.has(t.id))).toEqual([]);
-    expect(await problemasDeIntegridad(admin)).toEqual([]);
+    expect(await problemas()).toEqual([]);
   });
 });

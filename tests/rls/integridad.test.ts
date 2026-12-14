@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { problemasDeIntegridad } from "../integridad";
-import { IDS, clienteAdmin } from "./ayuda";
+import { IDS, clienteAdmin, clienteComo } from "./ayuda";
 
 const admin = clienteAdmin();
 const marca = `INT${Date.now()}`;
@@ -29,6 +29,17 @@ describe("integridad de tubos (QA 14/12)", () => {
     ]);
     await admin.from("movimientos").insert({ tubo_id: tubo, tipo: "entrega" });
     expect((await problemasDeIntegridad(admin)).filter((p) => p.startsWith(marca))).toHaveLength(2);
+  });
+
+  it("el dueño y el empleado ven el mismo estado en todos los tubos (QA 14/12)", async () => {
+    const [duenio, empleado] = [await clienteComo("duenio"), await clienteComo("empleado")];
+    const base = (await admin.from("tubos").select("id, codigo, estado")).data ?? [];
+    const delDuenio = new Map(((await duenio.from("tubos").select("id, estado")).data ?? []).map((t) => [t.id, t.estado]));
+    const vistaDuenio = new Map(((await duenio.from("v_tubo_publico").select("id, estado")).data ?? []).map((t) => [t.id, t.estado]));
+    const vistaEmpleado = new Map(((await empleado.from("v_tubo_publico").select("id, estado")).data ?? []).map((t) => [t.id, t.estado]));
+    const distintos = base.filter((t) => delDuenio.get(t.id) !== t.estado || vistaDuenio.get(t.id) !== t.estado || vistaEmpleado.get(t.id) !== t.estado);
+    expect(distintos.map((t) => t.codigo)).toEqual([]);
+    expect(vistaEmpleado.size).toBe(base.length);
   });
 
   it("en la base no hay ningún tubo inconsistente", async () => {
