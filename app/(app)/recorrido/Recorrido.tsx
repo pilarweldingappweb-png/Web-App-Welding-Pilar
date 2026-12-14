@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, EllipsisVertical, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, claseBoton } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -23,9 +23,23 @@ type ClienteOpcion = { id: string; nombre: string; direccion: string | null; tub
 const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** Recorrido de hoy (§9.16): mapa con paradas numeradas, orden, Google Maps y "Agregar parada". */
-export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; clientes: ClienteOpcion[] }) {
+export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorrido[]; clientes: ClienteOpcion[]; llenos: number }) {
   const router = useRouter();
   const { mostrar } = useToast();
+  // El "Listo" sale cuando la parada ya se ve en la lista, no antes (QA: salía 3 segundos antes).
+  const [refrescando, empezarRefresco] = useTransition();
+  const [agregando, setAgregando] = useState<string | null>(null);
+  const avisoPendiente = useRef<string | null>(null);
+  useEffect(() => {
+    if (!refrescando && avisoPendiente.current) {
+      mostrar(avisoPendiente.current);
+      avisoPendiente.current = null;
+    }
+  }, [refrescando, mostrar]);
+  function refrescar(texto: string) {
+    avisoPendiente.current = texto;
+    empezarRefresco(() => router.refresh());
+  }
   const [orden, setOrden] = useState(() => paradas.map((p) => p.id));
   const [guardando, setGuardando] = useState(false);
   const [agregar, setAgregar] = useState(false);
@@ -91,10 +105,15 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
                   {TEXTO_ALQUILER[p.pagaAlquiler ? "cuadrado" : "circulo"]}
                   {p.prueba && <span className={cn("font-bold", p.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}> · {TEXTO_PRUEBA[p.prueba]}</span>}
                 </span>
-                <span className="block text-secundario text-tinta-media">
-                  {p.hecha ? "Hecha" : p.pedido ? `${p.pedido.tipo === "retiro" ? "Retirar" : "Entregar"} ${p.pedido.cantidad}${p.pedido.nota ? ` · ${p.pedido.nota}` : ""}` : (p.direccion ?? "")}
-                  {p.lat == null && !p.hecha ? " · sin ubicación" : ""}
+                {/* Qué hay que hacer en la parada, con las mismas palabras que "Agregar parada". */}
+                <span className={cn("block text-cuerpo", p.hecha ? "text-tinta-media" : p.pedido ? "font-bold" : "text-tinta-media")}>
+                  {p.hecha ? "Hecha" : p.pedido ? textoPedido(p.pedido) : "Sin pedido: tocá para anotar qué llevar o retirar"}
                 </span>
+                {(p.direccion || p.lat == null) && !p.hecha && (
+                  <span className="block text-secundario text-tinta-media">
+                    {[p.direccion, p.lat == null ? "sin ubicación" : null].filter(Boolean).join(" · ")}
+                  </span>
+                )}
               </span>
               <EllipsisVertical aria-hidden className="size-5 shrink-0 text-tinta-suave" />
               </button>
@@ -108,6 +127,12 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
               </span>
             </li>
           ))}
+          {refrescando && agregando && (
+            <li className="flex items-center gap-3 px-3 py-3 text-cuerpo text-tinta-media" aria-live="polite">
+              <LoaderCircle aria-hidden className="size-6 shrink-0 animate-spin motion-reduce:animate-none" />
+              Agregando {agregando}…
+            </li>
+          )}
         </ol>
       )}
 
@@ -123,33 +148,46 @@ export function Recorrido({ paradas, clientes }: { paradas: ParadaRecorrido[]; c
       <OpcionesParada
         parada={opciones}
         tubos={opciones?.clienteId ? (tubosDe.get(opciones.clienteId) ?? 0) : 0}
+        llenos={llenos}
         onCerrar={() => setOpciones(null)}
         onListo={(texto) => {
           setOpciones(null);
-          mostrar(texto);
-          router.refresh();
+          setAgregando(null);
+          refrescar(texto);
         }}
       />
       <AgregarParada
         abierto={agregar}
-        clientes={clientes}
+        // Un cliente que ya tiene parada pendiente hoy no se ofrece de nuevo.
+        clientes={clientes.filter((c) => !lista.some((p) => p.clienteId === c.id && !p.hecha))}
+        llenos={llenos}
         onCerrar={() => setAgregar(false)}
-        onListo={() => {
+        onListo={(nombre) => {
           setAgregar(false);
-          mostrar("Listo: parada agregada");
-          router.refresh();
+          setAgregando(nombre);
+          refrescar("Listo: parada agregada");
         }}
       />
     </div>
   );
 }
 
-/** Error de cantidad de un retiro: no más tubos de los que tiene el cliente. */
-function errorCantidad(texto: string, tipo: "entrega" | "retiro", tubos: number): string | null {
+const tubos = (n: number) => (n === 1 ? "1 tubo" : `${n} tubos`);
+
+/** "Retirar 2 vacíos" / "Llevar 3 llenos": las mismas palabras que los botones de "Agregar parada". */
+function textoPedido(p: NonNullable<ParadaRecorrido["pedido"]>): string {
+  const que = p.tipo === "retiro" ? `Retirar ${p.cantidad} ${p.cantidad === 1 ? "vacío" : "vacíos"}` : `Llevar ${p.cantidad} ${p.cantidad === 1 ? "lleno" : "llenos"}`;
+  return p.nota ? `${que} · ${p.nota}` : que;
+}
+
+/** Error de cantidad: no retirar más tubos de los que tiene el cliente, ni llevar más llenos de los que hay. */
+function errorCantidad(texto: string, tipo: "entrega" | "retiro", tiene: number, llenos: number): string | null {
   const n = Number(texto);
   if (!texto || !Number.isInteger(n) || n < 1 || n > 99) return "Poné cuántos tubos, de 1 a 99.";
-  if (tipo === "retiro" && tubos === 0) return "Este cliente no tiene tubos tuyos para retirar.";
-  if (tipo === "retiro" && n > tubos) return `Tiene ${tubos === 1 ? "1 tubo" : `${tubos} tubos`}: no podés retirar ${n}.`;
+  if (tipo === "retiro" && tiene === 0) return "Este cliente no tiene tubos tuyos para retirar.";
+  if (tipo === "retiro" && n > tiene) return `Tiene ${tubos(tiene)}: no podés retirar ${n}.`;
+  if (tipo === "entrega" && llenos === 0) return "No tenés tubos llenos para llevar: en el galpón no hay ninguno con la prueba al día.";
+  if (tipo === "entrega" && n > llenos) return `Tenés ${llenos === 1 ? "1 lleno" : `${llenos} llenos`} para llevar: no podés llevar ${n}.`;
   return null;
 }
 
@@ -157,8 +195,22 @@ function errorCantidad(texto: string, tipo: "entrega" | "retiro", tubos: number)
 const soloNumeros = (t: string) => t.replace(/\D/g, "").slice(0, 2);
 
 /** Opciones de una parada: marcarla hecha, cambiar la cantidad del pedido o quitarla del recorrido. */
-function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRecorrido | null; tubos: number; onCerrar: () => void; onListo: (texto: string) => void }) {
+function OpcionesParada({
+  parada,
+  tubos: tiene,
+  llenos,
+  onCerrar,
+  onListo,
+}: {
+  parada: ParadaRecorrido | null;
+  tubos: number;
+  llenos: number;
+  onCerrar: () => void;
+  onListo: (texto: string) => void;
+}) {
   const [cantidad, setCantidad] = useState("");
+  // Parada sin pedido (sumada desde Avisos): se puede anotar qué hacer.
+  const [tipoNuevo, setTipoNuevo] = useState<"entrega" | "retiro">("retiro");
   const [base, setBase] = useState<ParadaRecorrido | null>(null);
   const [errorCant, setErrorCant] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -166,7 +218,8 @@ function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRe
   const [confirmarQuitar, setConfirmarQuitar] = useState(false);
   if (parada !== base) {
     setBase(parada);
-    setCantidad(parada?.pedido ? String(parada.pedido.cantidad) : "");
+    setCantidad(parada?.pedido ? String(parada.pedido.cantidad) : "1");
+    setTipoNuevo("retiro");
     setErrorCant(null);
     setError(null);
   }
@@ -210,7 +263,7 @@ function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRe
               onSubmit={(ev) => {
                 ev.preventDefault();
                 const pedido = p.pedido!;
-                const e = errorCantidad(cantidad, pedido.tipo, tubos);
+                const e = errorCantidad(cantidad, pedido.tipo, tiene, llenos);
                 setErrorCant(e);
                 if (e) return;
                 void correr("cantidad", () => sb.from("pedidos").update({ cantidad: Number(cantidad) }).eq("id", pedido.id), "Listo: cantidad cambiada");
@@ -222,7 +275,7 @@ function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRe
                 pattern="[0-9]*"
                 value={cantidad}
                 error={errorCant ?? undefined}
-                ayuda={p.pedido.tipo === "retiro" ? `Tiene ${tubos === 1 ? "1 tubo" : `${tubos} tubos`}.` : undefined}
+                ayuda={p.pedido.tipo === "retiro" ? `Tiene ${tubos(tiene)}.` : `Tenés ${llenos === 1 ? "1 lleno" : `${llenos} llenos`} para llevar.`}
                 onChange={(e) => {
                   setCantidad(soloNumeros(e.target.value));
                   setErrorCant(null);
@@ -230,6 +283,47 @@ function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRe
               />
               <Button type="submit" variante="outline" tamanio="M" ancho procesando={procesando === "cantidad"}>
                 Guardar cantidad
+              </Button>
+            </form>
+          )}
+          {!p.pedido && !p.hecha && p.clienteId && (
+            <form
+              noValidate
+              aria-label="Qué hay que hacer"
+              className="flex flex-col gap-2.5"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                const e = errorCantidad(cantidad, tipoNuevo, tiene, llenos);
+                setErrorCant(e);
+                if (e) return;
+                const clienteId = p.clienteId!;
+                void correr(
+                  "cantidad",
+                  async () => {
+                    const { data, error: e1 } = await sb.from("pedidos").insert({ cliente_id: clienteId, tipo: tipoNuevo, cantidad: Number(cantidad) }).select("id").single();
+                    if (e1) return { error: e1 };
+                    return sb.rpc("sumar_parada", { p_cliente: clienteId, p_pedido: data.id });
+                  },
+                  "Listo: pedido anotado",
+                );
+              }}
+            >
+              <p className="text-cuerpo font-bold">¿Qué hay que hacer?</p>
+              <TipoPedido valor={tipoNuevo} onCambiar={(v) => { setTipoNuevo(v); setErrorCant(null); }} />
+              <Campo
+                etiqueta="¿Cuántos tubos?"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={cantidad}
+                error={errorCant ?? undefined}
+                ayuda={tipoNuevo === "retiro" ? `Tiene ${tubos(tiene)}.` : `Tenés ${llenos === 1 ? "1 lleno" : `${llenos} llenos`} para llevar.`}
+                onChange={(e) => {
+                  setCantidad(soloNumeros(e.target.value));
+                  setErrorCant(null);
+                }}
+              />
+              <Button type="submit" variante="outline" tamanio="M" ancho procesando={procesando === "cantidad"}>
+                Anotar
               </Button>
             </form>
           )}
@@ -257,7 +351,19 @@ function OpcionesParada({ parada, tubos, onCerrar, onListo }: { parada: ParadaRe
 }
 
 /** "Agregar parada" (prueba 8.9): un pedido que llegó por teléfono. */
-function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: boolean; clientes: ClienteOpcion[]; onCerrar: () => void; onListo: () => void }) {
+function AgregarParada({
+  abierto,
+  clientes,
+  llenos,
+  onCerrar,
+  onListo,
+}: {
+  abierto: boolean;
+  clientes: ClienteOpcion[];
+  llenos: number;
+  onCerrar: () => void;
+  onListo: (nombre: string) => void;
+}) {
   const [buscar, setBuscar] = useState("");
   const [cliente, setCliente] = useState<ClienteOpcion | null>(null);
   const [tipo, setTipo] = useState<"entrega" | "retiro">("retiro");
@@ -281,7 +387,7 @@ function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: bool
 
   async function guardar() {
     const eCliente = cliente ? null : "Elegí el cliente.";
-    const eCant = cliente ? errorCantidad(cantidad, tipo, cliente.tubos) : null;
+    const eCant = cliente ? errorCantidad(cantidad, tipo, cliente.tubos, llenos) : null;
     setErrorCliente(eCliente);
     setErrorCant(eCant);
     setError(null);
@@ -295,11 +401,12 @@ function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: bool
       if (e1) throw e1;
       const { error: e2 } = await sb.rpc("sumar_parada", { p_cliente: cliente!.id, p_pedido: pedido.id });
       if (e2) throw e2;
+      const nombre = cliente!.nombre;
       setCliente(null);
       setBuscar("");
       setNota("");
       setCantidad("1");
-      onListo();
+      onListo(nombre);
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {
@@ -350,22 +457,13 @@ function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: bool
             </p>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {(["retiro", "entrega"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={tipo === v}
-              onClick={() => {
-                setTipo(v);
-                setErrorCant(null);
-              }}
-              className={cn("min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold", tipo === v ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover")}
-            >
-              {v === "retiro" ? "Retirar vacíos" : "Llevar llenos"}
-            </button>
-          ))}
-        </div>
+        <TipoPedido
+          valor={tipo}
+          onCambiar={(v) => {
+            setTipo(v);
+            setErrorCant(null);
+          }}
+        />
         <div ref={refCantidad}>
           <Campo
             etiqueta="¿Cuántos tubos?"
@@ -373,6 +471,7 @@ function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: bool
             pattern="[0-9]*"
             value={cantidad}
             error={errorCant ?? undefined}
+            ayuda={tipo === "entrega" ? `Tenés ${llenos === 1 ? "1 lleno" : `${llenos} llenos`} para llevar.` : undefined}
             onChange={(e) => {
               setCantidad(soloNumeros(e.target.value));
               setErrorCant(null);
@@ -390,5 +489,24 @@ function AgregarParada({ abierto, clientes, onCerrar, onListo }: { abierto: bool
         </Button>
       </div>
     </BottomSheet>
+  );
+}
+
+/** "Retirar vacíos" o "Llevar llenos". */
+function TipoPedido({ valor, onCambiar }: { valor: "entrega" | "retiro"; onCambiar: (v: "entrega" | "retiro") => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      {(["retiro", "entrega"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={valor === v}
+          onClick={() => onCambiar(v)}
+          className={cn("min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold", valor === v ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover")}
+        >
+          {v === "retiro" ? "Retirar vacíos" : "Llevar llenos"}
+        </button>
+      ))}
+    </div>
   );
 }

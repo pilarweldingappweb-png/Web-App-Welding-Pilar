@@ -16,7 +16,7 @@ async function Contenido() {
   if (sesion.rol !== "duenio") redirect("/");
   const supabase = await supabaseServidor();
   const hoy = hoyAr();
-  const [{ data: paradas, error }, { data: clientes }, { data: avisos }] = await Promise.all([
+  const [{ data: paradas, error }, { data: clientes }, { data: avisos }, { data: llenos }] = await Promise.all([
     supabase
       .from("paradas")
       .select("id, orden, hecha, cliente_id, destino, pedidos(id, tipo, cantidad, nota), clientes(nombre, direccion, lat, lng, paga_alquiler)")
@@ -25,6 +25,8 @@ async function Contenido() {
     // Cuántos tubos tiene cada cliente ahora: un retiro no puede pedir más (la base también lo controla).
     supabase.from("clientes").select("id, nombre, direccion, tubos(count)").eq("activo", true).eq("tubos.estado", "cliente").order("nombre"),
     supabase.from("v_avisos").select("cliente_id, tipo").in("tipo", ["ph_por_vencer", "ph_vencida"]),
+    // Llenos que se pueden llevar: "Llevar llenos" no puede pedir más (la base también lo controla).
+    supabase.rpc("llenos_para_entregar"),
   ]);
   if (error) throw error;
   const prueba = new Map<string, "por_vencer" | "vencida">();
@@ -48,6 +50,7 @@ async function Contenido() {
   return (
     <Recorrido
       paradas={lista}
+      llenos={llenos ?? 0}
       clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: c.nombre, direccion: c.direccion, tubos: c.tubos[0]?.count ?? 0 }))}
     />
   );
