@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Scripts sueltos de administración y pruebas (fuera de git).
     ".tmp/**",
+    // Copiado tal cual de pdfjs-dist (lo sirve /public).
+    "public/pdfjs/**",
     "public/sw.js",
   ]),
 ]);

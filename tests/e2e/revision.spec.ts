@@ -140,7 +140,7 @@ test.describe("cargar varios clientes (Tarea 5, pruebas 5.14–5.17)", () => {
     await expect(vista.getByRole("listitem")).toHaveCount(6);
     const fila = (texto: string) => vista.getByRole("listitem").filter({ hasText: texto });
     await expect(fila(`Gomería Ñandú ${marca}`)).toContainText("Nuevo");
-    await expect(fila(`GOMERIA NANDU ${marca}`)).toContainText("Está repetido en la planilla.");
+    await expect(fila(`GOMERIA NANDU ${marca}`)).toContainText("Está repetido en el archivo.");
     await expect(fila("Glo Industrial")).toContainText("Ya está cargado.");
     await expect(fila(`Kiosco ${marca}`)).toContainText("El teléfono no se entiende: se guarda vacío.");
     await expect(fila(`Taller ${marca}`)).toContainText("El CUIT está mal escrito.");

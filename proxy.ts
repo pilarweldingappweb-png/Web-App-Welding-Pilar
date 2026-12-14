@@ -89,7 +89,7 @@ function redirigir(request: NextRequest, base: NextResponse, destino: string | U
 
 export const config = {
   matcher: [
-    // Todo menos estáticos, imágenes, marca, manifest y service worker.
-    "/((?!_next/static|_next/image|marca/|zxing/|favicon|manifest.webmanifest|serwist/|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
+    // Todo menos estáticos, imágenes, marca, lectores (zxing, pdf.js), manifest y service worker.
+    "/((?!_next/static|_next/image|marca/|zxing/|pdfjs/|favicon|manifest.webmanifest|serwist/|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
   ],
 };

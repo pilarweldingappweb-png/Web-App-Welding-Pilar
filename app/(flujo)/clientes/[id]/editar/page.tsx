@@ -16,7 +16,7 @@ async function Contenido({ params }: PageProps<"/clientes/[id]/editar">) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await supabaseServidor();
   const [{ data: c }, { count }] = await Promise.all([
-    supabase.from("clientes").select("id, nombre, direccion, telefono_e164, contacto, razon_social, cuit, lat, lng, activo").eq("id", id).maybeSingle(),
+    supabase.from("clientes").select("id, nombre, direccion, telefono_e164, contacto, razon_social, cuit, email, localidad, condicion_iva, notas, lat, lng, activo").eq("id", id).maybeSingle(),
     supabase.from("tubos").select("id", { count: "exact", head: true }).eq("cliente_id", id).eq("estado", "cliente"),
   ]);
   if (!c) notFound();
@@ -34,6 +34,10 @@ async function Contenido({ params }: PageProps<"/clientes/[id]/editar">) {
           contacto: c.contacto,
           razonSocial: c.razon_social,
           cuit: c.cuit,
+          email: c.email,
+          localidad: c.localidad,
+          condicionIva: c.condicion_iva,
+          notas: c.notas,
           lat: c.lat,
           lng: c.lng,
         }}

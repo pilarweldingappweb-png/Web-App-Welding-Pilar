@@ -52,15 +52,33 @@ export async function planillaModelo(): Promise<Blob> {
     "Obligatorio",
     "Opcional. Con código de área: 11 5303-8409",
     "Opcional",
+    "Opcional",
     "Opcional. 11 números: 30-71234567-8",
+    "Opcional. Responsable Inscripto, Monotributo, Exento o Consumidor Final",
+    "Opcional",
     "Opcional. Con quién hablás",
     "Opcional. Sí o No (si no ponés nada: No)",
+    "Opcional. Si paga distinto que el resto, por mes",
+    "Opcional. Copiá el link desde Google Maps › Compartir",
     "Opcional",
   ]);
-  hoja.addRow(["Herrería López", "11 5303-8409", "Ruta 8 km 50, Pilar", "20-12345678-6", "Jorge", "No", "Abre de 8 a 17"]);
+  hoja.addRow([
+    "Herrería López",
+    "11 5303-8409",
+    "Ruta 8 km 50",
+    "Pilar",
+    "20-12345678-6",
+    "Monotributo",
+    "herreria@ejemplo.com",
+    "Jorge",
+    "No",
+    "",
+    "https://www.google.com/maps/@-34.4587,-58.9142,17z",
+    "Abre de 8 a 17",
+  ]);
   hoja.getRow(1).font = { bold: true };
   hoja.getRow(2).font = { italic: true, color: { argb: "FF5B5A52" } };
-  hoja.columns.forEach((c, i) => (c.width = [32, 26, 32, 20, 20, 20, 30][i] ?? 20));
+  hoja.columns.forEach((c, i) => (c.width = [32, 26, 28, 18, 20, 26, 26, 20, 20, 22, 40, 30][i] ?? 20));
   hoja.views = [{ state: "frozen", ySplit: 1 }];
   const buffer = await libro.xlsx.writeBuffer();
   return new Blob([buffer], {

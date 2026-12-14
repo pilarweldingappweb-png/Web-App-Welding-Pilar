@@ -26,3 +26,4 @@ export { EmptyState } from "./EmptyState";
 export { Skeleton, SkeletonLista } from "./Skeleton";
 export { MapView, type MapViewProps, type PuntoMapa, type FormaPunto } from "./MapView";
 export { TuboDibujo } from "./TuboDibujo";
+export { Selector } from "./Selector";

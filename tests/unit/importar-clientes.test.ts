@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { campoDeEncabezado, decodificar, filasDesdeTabla, leerCsv, normalizarNombre, paraImportar, revisarFilas } from "@/lib/importar-clientes";
+import { campoDeEncabezado, decodificar, filasDesdeTabla, indexarExistentes, leerCsv, normalizarNombre, paraImportar, revisarFilas, type ClienteExistente, type Existentes } from "@/lib/importar-clientes";
 import { armarDireccion } from "@/lib/direccion";
 import { describirError, limpiarTexto } from "@/lib/registro-errores";
 
-const sinExistentes = { nombres: new Set<string>(), cuits: new Set<string>() };
+const sinExistentes = indexarExistentes([]);
+const existente = (id: string, nombre: string, cuit: string | null = null): ClienteExistente => ({
+  id, nombre, cuit, direccion: null, telefono: null, email: null, localidad: null, condicionIva: null, razonSocial: null, contacto: null, conUbicacion: false,
+});
 
-function revisar(csv: string, existentes = sinExistentes) {
+function revisar(csv: string, existentes: Existentes = sinExistentes) {
   const r = filasDesdeTabla(leerCsv(csv));
   if (!r) throw new Error("sin columna Nombre");
-  return revisarFilas(r.filas, r.renglones, existentes);
+  return revisarFilas(r.filas, r.renglones.map((n) => `Renglón ${n}`), existentes);
 }
 
 describe("importar clientes desde planilla (Tarea 5, pruebas 5.14–5.16)", () => {
@@ -33,7 +36,7 @@ describe("importar clientes desde planilla (Tarea 5, pruebas 5.14–5.16)", () =
     const pc = revisar('Nombre;Teléfono;Notas\nObligatorio;Opcional;Opcional\n"López; Hijos";11 5303-8409;"dice ""hola"""\n;;\n\nGomería Norte;;\n');
     expect(pc.map((f) => f.nombre)).toEqual(["López; Hijos", "Gomería Norte"]);
     expect(pc[0]!.notas).toBe('dice "hola"');
-    expect(pc[0]!.renglon).toBe(3);
+    expect(pc[0]!.origen).toBe("Renglón 3");
     const coma = revisar("Nombre,Teléfono\r\nTaller Sur,0230 442-1234\r\n");
     expect(coma[0]!.telefono).toBe("+542304421234".replace("+54", "+549"));
   });
@@ -46,15 +49,15 @@ describe("importar clientes desde planilla (Tarea 5, pruebas 5.14–5.16)", () =
   });
 
   it("marca duplicados contra la base y dentro del mismo archivo, por nombre normalizado y por CUIT", () => {
-    const existentes = { nombres: new Set(["herreria lopez"]), cuits: new Set(["30712345671"]) };
+    const existentes = indexarExistentes([existente("a", "Herrería López"), existente("b", "Otro", "30-71234567-1")]);
     const filas = revisar("Nombre,CUIT\nHerrería López S.A.,\nOtra,30-71234567-1\nNueva,\nNUEVA,\nDistinta,20-12345678-6\nDistinta 2,20123456786\n", existentes);
     expect(filas.map((f) => [f.estado, f.motivos[0] ?? ""])).toEqual([
       ["existe", "Ya está cargado."],
       ["existe", "Ya está cargado."],
       ["nuevo", ""],
-      ["existe", "Está repetido en la planilla."],
+      ["existe", "Está repetido en el archivo."],
       ["nuevo", ""],
-      ["existe", "Está repetido en la planilla."],
+      ["existe", "Está repetido en el archivo."],
     ]);
   });
 
@@ -73,7 +76,12 @@ describe("importar clientes desde planilla (Tarea 5, pruebas 5.14–5.16)", () =
 
   it("lo que se manda a la base pasa por zod y tiene el teléfono en E.164 y el CUIT con guiones", () => {
     const [f] = revisar("Nombre,Teléfono,CUIT\nTaller,11 5303-8409,20123456786\n");
-    expect(paraImportar([f!])).toEqual([{ nombre: "Taller", telefono: "+5491153038409", direccion: null, cuit: "20-12345678-6", contacto: null, paga_alquiler: false, notas: null }]);
+    expect(paraImportar([f!])).toEqual([
+      {
+        nombre: "Taller", telefono: "+5491153038409", direccion: null, localidad: null, cuit: "20-12345678-6", condicion_iva: null, email: null,
+        contacto: null, razon_social: null, paga_alquiler: false, alquiler_mes_propio: null, lat: null, lng: null, notas: null,
+      },
+    ]);
   });
 
   it("sin columna Nombre no hay vista previa", () => {

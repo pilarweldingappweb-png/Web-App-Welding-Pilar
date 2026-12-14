@@ -67,14 +67,14 @@ isOneToOne: false
                   ]
                 },"clientes": {
                   Row: {
-                    "activo": boolean,"alquiler_mes_propio": number | null,"contacto": string | null,"created_at": string,"created_by": string | null,"cuit": string | null,"direccion": string | null,"id": string,"lat": number | null,"lng": number | null,"nombre": string,"notas": string | null,"paga_alquiler": boolean,"razon_social": string | null,"telefono_e164": string | null
+                    "activo": boolean,"alquiler_mes_propio": number | null,"condicion_iva": string | null,"contacto": string | null,"created_at": string,"created_by": string | null,"cuit": string | null,"direccion": string | null,"email": string | null,"id": string,"lat": number | null,"lng": number | null,"localidad": string | null,"nombre": string,"notas": string | null,"paga_alquiler": boolean,"razon_social": string | null,"telefono_e164": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"alquiler_mes_propio"?: number | null,"contacto"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuit"?: string | null,"direccion"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"nombre": string,"notas"?: string | null,"paga_alquiler"?: boolean,"razon_social"?: string | null,"telefono_e164"?: string | null
+                    "activo"?: boolean,"alquiler_mes_propio"?: number | null,"condicion_iva"?: string | null,"contacto"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuit"?: string | null,"direccion"?: string | null,"email"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"localidad"?: string | null,"nombre": string,"notas"?: string | null,"paga_alquiler"?: boolean,"razon_social"?: string | null,"telefono_e164"?: string | null
                   }
                   Update: {
-                    "activo"?: boolean,"alquiler_mes_propio"?: number | null,"contacto"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuit"?: string | null,"direccion"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"nombre"?: string,"notas"?: string | null,"paga_alquiler"?: boolean,"razon_social"?: string | null,"telefono_e164"?: string | null
+                    "activo"?: boolean,"alquiler_mes_propio"?: number | null,"condicion_iva"?: string | null,"contacto"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuit"?: string | null,"direccion"?: string | null,"email"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"localidad"?: string | null,"nombre"?: string,"notas"?: string | null,"paga_alquiler"?: boolean,"razon_social"?: string | null,"telefono_e164"?: string | null
                   }
                   Relationships: [
                     
@@ -285,14 +285,14 @@ isOneToOne: false
                   ]
                 },"negocio_config": {
                   Row: {
-                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"dias_ph_entrega": number,"id": number,"logo_path": string | null,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
+                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"dias_ph_entrega": number,"id": number,"logo_path": string | null,"mapeo_columnas": NonNullable<Json>,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -839,6 +839,9 @@ isOneToOne: false
                            },
 "cobro_mes":
 { Args: { "p_anio": number,"p_hoy"?: string,"p_mes": number }; Returns: Json
+                           },
+"completar_clientes":
+{ Args: { "p_filas": Json }; Returns: number
                            },
 "condicion_cliente":
 { Args: { "p_cliente": string,"p_dia": string }; Returns: {
