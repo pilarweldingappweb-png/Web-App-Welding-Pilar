@@ -1,61 +1,75 @@
 import type { Metadata } from "next";
 import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
-import { Users } from "lucide-react";
+import { Bell, Building2, CalendarClock, Flame, Tag, Users } from "lucide-react";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SkeletonLista } from "@/components/ui/Skeleton";
+import { formatearDinero } from "@/lib/dinero";
 import { hoyAr } from "@/lib/fechas";
 import { telefonoParaMostrar } from "@/lib/telefono";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { datosConfig } from "./datos";
 import { ErroresApp } from "./ErroresApp";
-import { SeccionAlquiler, SeccionAvisos, SeccionGases, SeccionNegocio, SeccionPrecios } from "./Secciones";
 
 export const metadata: Metadata = { title: "Configuración" };
 
 async function Contenido() {
   const supabase = await supabaseServidor();
-  const [{ data: cfg, error }, { data: tarifas }, { data: gases }, { data: errores }] = await Promise.all([
-    supabase.from("negocio_config").select("*").eq("id", 1).single(),
-    supabase.from("tarifas").select("id, concepto, precio, vigente_desde").is("gas_id", null).is("capacidad", null).order("vigente_desde", { ascending: false }),
-    supabase.from("tipos_gas").select("id, nombre, activo").order("nombre"),
+  const [{ cfg, precios, gases }, { data: errores }] = await Promise.all([
+    datosConfig(),
     supabase.from("errores_app").select("id, created_at, ruta, mensaje, stack").order("created_at", { ascending: false }).limit(20),
   ]);
-  if (error) throw error;
-  const logoUrl = cfg.logo_path ? supabase.storage.from("logos").getPublicUrl(cfg.logo_path).data.publicUrl : null;
-  const precios = (tarifas ?? []).map((t) => ({ id: t.id, concepto: t.concepto as "alquiler_mes" | "acarreo", precio: Number(t.precio), desde: t.vigente_desde }));
+  const hoy = hoyAr();
+  const vigente = (c: "alquiler_mes" | "acarreo") => precios.find((p) => p.concepto === c && p.desde <= hoy)?.precio;
+  const alquiler = vigente("alquiler_mes");
+  const acarreo = vigente("acarreo");
+  const activos = gases.filter((g) => g.activo).length;
   return (
     <>
-      <SeccionNegocio nombre={cfg.nombre} telefono={cfg.telefono ? telefonoParaMostrar(cfg.telefono) : ""} logoUrl={logoUrl} />
-      <SeccionPrecios precios={precios} hoy={hoyAr()} />
-      <SeccionAlquiler periodo={cfg.periodo_alquiler_dias} sinCargo={cfg.periodos_sin_cargo} />
-      <SeccionGases gases={gases ?? []} />
-      <SeccionAvisos avisoPh={cfg.aviso_ph_dias} entregaPh={cfg.dias_ph_entrega} parado={cfg.umbral_parado_dias} sinMovimiento={cfg.umbral_sin_movimiento_dias} bloquearPh={cfg.bloquear_entrega_ph_vencida} />
+      <ListGroup>
+        <ListRow
+          href="/configuracion/negocio"
+          icono={<Building2 />}
+          iconoTono={cfg.telefono ? "info" : "alerta"}
+          titulo="Tu negocio"
+          // Sin teléfono, el remito y los mensajes salen sin él: se avisa hasta que se cargue (QA 14/12).
+          bajada={cfg.telefono ? `${cfg.nombre} · ${telefonoParaMostrar(cfg.telefono)}` : "Falta el teléfono (WhatsApp): sale en los remitos y los mensajes"}
+        />
+        <ListRow
+          href="/configuracion/precios"
+          icono={<Tag />}
+          iconoTono="info"
+          titulo="Precios"
+          bajada={[alquiler !== undefined ? `Alquiler ${formatearDinero(alquiler)}` : null, acarreo !== undefined ? `Acarreo ${formatearDinero(acarreo)}` : null].filter(Boolean).join(" · ") || "Sin precios cargados"}
+        />
+        <ListRow
+          href="/configuracion/alquiler"
+          icono={<CalendarClock />}
+          iconoTono="info"
+          titulo="Alquiler"
+          bajada={`Un mes cada ${cfg.periodo_alquiler_dias} días${cfg.periodos_sin_cargo ? ` · ${cfg.periodos_sin_cargo} ${cfg.periodos_sin_cargo === 1 ? "mes" : "meses"} sin cobrar` : ""}`}
+        />
+        <ListRow href="/configuracion/gases" icono={<Flame />} iconoTono="info" titulo="Tipos de gas" bajada={`${activos} en uso`} />
+        <ListRow href="/configuracion/avisos" icono={<Bell />} iconoTono="info" titulo="Avisos" bajada="Cuándo te avisa la app" />
+        <ListRow href="/configuracion/usuarios" icono={<Users />} iconoTono="info" titulo="Usuarios" bajada="Crear al empleado, cambiarle la contraseña o desactivarlo" />
+      </ListGroup>
       <ErroresApp errores={errores ?? []} />
     </>
   );
 }
 
-/** Configuración del dueño (§9.19). */
+/** Configuración del dueño (§9.19): una lista de secciones; cada una abre su pantalla (QA 14/12). */
 export default function PaginaConfiguracion() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
       <BackLink href="/" texto="Hoy" className="compu:hidden" />
       <h1 className="text-display compu:text-h1-compu">Configuración</h1>
-      <ListGroup>
-        <ListRow
-          href="/configuracion/usuarios"
-          icono={<Users />}
-          iconoTono="info"
-          titulo="Usuarios"
-          bajada="Crear al empleado, cambiarle la contraseña o desactivarlo"
-        />
-      </ListGroup>
-      <Suspense fallback={<SkeletonLista filas={5} />}>
-        <div className="grid gap-4 compu:grid-cols-2 compu:items-start">
+      <div className="flex max-w-[40rem] flex-col gap-4">
+        <Suspense fallback={<SkeletonLista filas={6} />}>
           <Contenido />
-        </div>
-      </Suspense>
+        </Suspense>
+      </div>
     </>
   );
 }

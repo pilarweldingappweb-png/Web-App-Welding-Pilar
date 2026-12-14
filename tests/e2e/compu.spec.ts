@@ -84,8 +84,9 @@ test.describe("compu y configuración", () => {
 
   test("configuración: precio con fecha de vigencia, gas nuevo y avisos", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    // Una pantalla por sección (QA 14/12): desde la lista de Configuración.
     await page.goto("/configuracion");
-
+    await page.getByRole("link", { name: /^Precios/ }).click();
     const precios = page.getByRole("region", { name: "Precios" });
     await precios.getByRole("button", { name: "Acarreo", exact: true }).click();
     await precios.getByLabel("Precio nuevo").fill("7.000");
@@ -95,11 +96,13 @@ test.describe("compu y configuración", () => {
     const { data: t } = await admin.from("tarifas").select("concepto, precio").eq("vigente_desde", "2099-01-01").single();
     expect(t).toEqual({ concepto: "acarreo", precio: 7000 });
 
+    await page.goto("/configuracion/gases");
     const gases = page.getByRole("region", { name: "Tipos de gas" });
     await gases.getByLabel("Gas nuevo").fill(`Helio ${sufijo}`);
     await gases.getByRole("button", { name: "Agregar" }).click();
     await expect(gases.getByRole("listitem").filter({ hasText: `Helio ${sufijo}` })).toBeVisible();
 
+    await page.goto("/configuracion/avisos");
     const avisos = page.getByRole("region", { name: "Avisos" });
     await avisos.getByLabel("Prueba hidráulica: avisar con días de anticipación").fill("abc");
     await avisos.getByRole("button", { name: "Guardar" }).click();

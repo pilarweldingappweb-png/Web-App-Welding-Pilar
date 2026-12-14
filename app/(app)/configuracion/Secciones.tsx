@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { ChevronDown } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
@@ -33,16 +34,12 @@ import { normalizarTelefono } from "@/lib/telefono";
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
-function Seccion({ id, titulo, bajada, children }: { id: string; titulo: string; bajada?: string; children: ReactNode }) {
+/** Cada sección tiene su pantalla (QA 14/12): el título es el de la página; acá, la explicación y el formulario. */
+function Seccion({ titulo, bajada, children }: { id: string; titulo: string; bajada?: string; children: ReactNode }) {
   return (
     <Card className="flex flex-col gap-4">
-      <section aria-labelledby={id} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id={id} className="text-h2">
-            {titulo}
-          </h2>
-          {bajada && <p className="text-secundario text-tinta-media">{bajada}</p>}
-        </div>
+      <section aria-label={titulo} className="flex flex-col gap-4">
+        {bajada && <p className="text-cuerpo text-tinta-media">{bajada}</p>}
         {children}
       </section>
     </Card>
@@ -119,11 +116,16 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
         {/* defaultValue también en el HTML del servidor: el nombre no aparece vacío mientras carga la página. */}
         <Campo etiqueta="Nombre del negocio" defaultValue={nombre} error={errors.nombre?.message} {...register("nombre")} />
         <Campo etiqueta="Teléfono (WhatsApp)" inputMode="tel" placeholder="11 5303-8409" defaultValue={telefono} error={errors.telefono?.message} {...register("telefono")} />
-        {logoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- logo público de Storage
-          <img src={logoUrl} alt="Logo actual" className="h-16 w-auto self-start rounded-boton-s border border-borde bg-tarjeta object-contain p-1" />
-        )}
-        <FileUpload etiqueta={logoUrl ? "Cambiar el logo (PNG o JPG)" : "Logo (PNG o JPG)"} modo="foto" onArchivo={setLogo} />
+        <div className="flex flex-col gap-2">
+          <p className="text-cuerpo font-bold">Logo</p>
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- logo público de Storage
+            <img src={logoUrl} alt="Logo actual" className="h-16 w-auto self-start rounded-boton-s border border-borde bg-tarjeta object-contain p-1" />
+          ) : (
+            <p className="text-secundario text-tinta-media">Todavía no cargaste el logo.</p>
+          )}
+          <FileUpload etiqueta="PNG o JPG" modo="imagen" textoBoton={logoUrl ? "Cambiar logo" : "Elegir logo"} onArchivo={setLogo} />
+        </div>
         <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar
         </Button>
@@ -194,9 +196,13 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
           Guardar precio
         </Button>
       </form>
-      <details>
-        <summary className="min-h-12 cursor-pointer content-center text-cuerpo font-bold">Precios anteriores</summary>
-        <ul className="flex flex-col divide-y divide-divisor" aria-label="Historial de precios">
+      {/* Fila con flecha, como el resto de la app (no el triángulo del navegador; QA 14/12). */}
+      <details className="group rounded-boton-m border-[1.5px] border-borde">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-cuerpo font-bold hover:bg-hover [&::-webkit-details-marker]:hidden">
+          Precios anteriores
+          <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <ul className="flex flex-col divide-y divide-divisor px-4 pb-2" aria-label="Historial de precios">
           {precios.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-cuerpo">
               <span>
@@ -235,8 +241,8 @@ export function SeccionAlquiler({ periodo, sinCargo }: { periodo: number; sinCar
       >
         {aviso}
         <div className="grid grid-cols-2 gap-3">
-          <Campo etiqueta="Días de un mes" inputMode="numeric" error={errors.periodo?.message} {...register("periodo")} />
-          <Campo etiqueta="Meses sin cargo" inputMode="numeric" error={errors.sinCargo?.message} ayuda="Al principio de cada entrega." {...register("sinCargo")} />
+          <Campo etiqueta="Cada cuántos días se cobra un mes de alquiler" inputMode="numeric" error={errors.periodo?.message} {...register("periodo")} />
+          <Campo etiqueta="Meses sin cobrar al entregar" inputMode="numeric" error={errors.sinCargo?.message} ayuda="Al principio de cada entrega." {...register("sinCargo")} />
         </div>
         <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">
           Guardar

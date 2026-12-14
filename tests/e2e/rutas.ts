@@ -22,4 +22,9 @@ export const TODAS = [
   "/tandas/nueva",
   "/camion/cargar",
   "/configuracion/usuarios",
+  "/configuracion/negocio",
+  "/configuracion/precios",
+  "/configuracion/alquiler",
+  "/configuracion/gases",
+  "/configuracion/avisos",
 ];
