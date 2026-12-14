@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    ".playwright-mcp/**",
     // Scripts sueltos de administración y pruebas (fuera de git).
     ".tmp/**",
     // Copiado tal cual de pdfjs-dist (lo sirve /public).

@@ -34,7 +34,7 @@ async function Contenido({ params }: { params: PageProps<"/clientes/[id]/pago">[
   }
   return (
     <>
-      <BackLink href={`/clientes/${id}${esDuenio ? "?ver=cuenta" : ""}`} texto={c.nombre} />
+      <BackLink href={`/clientes/${id}${esDuenio ? "?ver=cuenta" : ""}`} texto="Volver" />
       <h1 className="text-display compu:text-h1-compu">Cargar pago</h1>
       <p className="text-cuerpo-l">{c.nombre}</p>
       <FormPago clienteId={id} hoy={hoyAr()} esDuenio={esDuenio} facturas={facturas} deuda={deuda} duenio={duenio} />

@@ -1,20 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 /** Confirmar o rechazar (con motivo) un pago que cargó el empleado (§8.3). */
 export function AccionesPagoPendiente({ pagoId }: { pagoId: string }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [procesando, setProcesando] = useState<"confirmar" | "rechazar" | null>(null);
   const [rechazar, setRechazar] = useState(false);
+  // Hasta que la lista se recarga, la fila sigue: queda trabada para no confirmar dos veces.
+  const [hecho, setHecho] = useState<"confirmar" | "rechazar" | null>(null);
+  const ocupado = procesando ?? (refrescando ? hecho : null);
 
   async function ejecutar(accion: "confirmar" | "rechazar", motivo?: string) {
     setProcesando(accion);
@@ -25,8 +28,9 @@ export function AccionesPagoPendiente({ pagoId }: { pagoId: string }) {
           : await supabaseNavegador().rpc("rechazar_pago", { p_pago: pagoId, p_motivo: motivo ?? "" });
       if (error) throw error;
       setRechazar(false);
+      setHecho(accion);
       mostrar(accion === "confirmar" ? "Listo: pago confirmado" : "Listo: pago rechazado");
-      router.refresh();
+      refrescar();
     } catch (e) {
       mostrar(mensajeDeError(e));
     } finally {
@@ -36,10 +40,10 @@ export function AccionesPagoPendiente({ pagoId }: { pagoId: string }) {
 
   return (
     <div className="flex flex-wrap gap-3">
-      <Button variante="dark" tamanio="M" icono={<Check aria-hidden />} procesando={procesando === "confirmar"} disabled={procesando !== null} onClick={() => void ejecutar("confirmar")}>
+      <Button variante="dark" tamanio="M" icono={<Check aria-hidden />} procesando={ocupado === "confirmar"} disabled={ocupado !== null} onClick={() => void ejecutar("confirmar")}>
         Confirmar
       </Button>
-      <Button variante="outline" tamanio="M" icono={<X aria-hidden />} disabled={procesando !== null} onClick={() => setRechazar(true)}>
+      <Button variante="outline" tamanio="M" icono={<X aria-hidden />} procesando={ocupado === "rechazar" && !rechazar} disabled={ocupado !== null} onClick={() => setRechazar(true)}>
         Rechazar
       </Button>
       <ConfirmDialog

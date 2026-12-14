@@ -108,7 +108,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
               aria-pressed={gasId === g.id}
               onClick={() => setValue("gasId", g.id, { shouldValidate: true })}
               className={cn(
-                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-m font-bold",
+                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
                 gasId === g.id ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
@@ -134,7 +134,8 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-cuerpo font-bold">¿Cómo está ahora?</legend>
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* Un renglón por opción: si no entran las dos a lo ancho, van una abajo de la otra. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2.5">
           {(
             [
               ["galpon_lleno", "Lleno, en el galpón"],

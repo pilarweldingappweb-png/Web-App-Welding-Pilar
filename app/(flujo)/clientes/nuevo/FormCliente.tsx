@@ -237,7 +237,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
           {!cliente && (
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1.5 text-cuerpo font-bold">¿Paga alquiler?</legend>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
                 {([false, true] as const).map((v) => (
                   <button
                     key={String(v)}

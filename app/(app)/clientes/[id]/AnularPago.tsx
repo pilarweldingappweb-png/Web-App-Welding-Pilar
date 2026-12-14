@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { useToast } from "@/components/ui/Toast";
 import { formatearDinero } from "@/lib/dinero";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 /** Borrar un pago (solo dueño, con motivo; prueba 6.10): las facturas se recalculan. */
 export function AnularPago({ pagoId, importe }: { pagoId: string; importe: number }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [abierto, setAbierto] = useState(false);
   const [procesando, setProcesando] = useState(false);
@@ -23,7 +23,7 @@ export function AnularPago({ pagoId, importe }: { pagoId: string; importe: numbe
       if (error) throw error;
       setAbierto(false);
       mostrar("Listo: pago borrado y facturas recalculadas");
-      router.refresh();
+      refrescar();
     } catch (e) {
       mostrar(mensajeDeError(e));
     } finally {
@@ -33,7 +33,9 @@ export function AnularPago({ pagoId, importe }: { pagoId: string; importe: numbe
 
   return (
     <>
-      <LinkTextButton onClick={() => setAbierto(true)}>Borrar pago</LinkTextButton>
+      <LinkTextButton disabled={refrescando} aria-busy={refrescando || undefined} onClick={() => setAbierto(true)}>
+        {refrescando ? "Borrando…" : "Borrar pago"}
+      </LinkTextButton>
       <ConfirmDialog
         abierto={abierto}
         titulo={`¿Borrás el pago de ${formatearDinero(importe)}?`}

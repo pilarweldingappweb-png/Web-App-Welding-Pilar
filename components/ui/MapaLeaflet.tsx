@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { circle, divIcon, latLngBounds, layerGroup, map as crearMapa, marker, polyline, tileLayer, type LayerGroup, type Map as MapaL } from "leaflet";
+import { circle, control, divIcon, latLngBounds, layerGroup, map as crearMapa, marker, polyline, tileLayer, type LayerGroup, type Map as MapaL } from "leaflet";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Expand } from "lucide-react";
 import { htmlPin } from "./MarcaMapa";
@@ -110,11 +110,13 @@ export default function MapaLeaflet({
       doubleClickZoom: !estatico,
       touchZoom: !estatico,
       boxZoom: !estatico,
-      zoomControl: !estatico,
+      zoomControl: false,
       keyboard: !estatico,
       attributionControl: true,
     });
     mapa.attributionControl.setPrefix(false);
+    // Botones de zoom con nombre en castellano (Leaflet los trae en inglés).
+    if (!estatico) control.zoom({ zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
     // Leaflet le pone tabindex="0" para moverlo con las flechas: con rol y nombre el lector sabe qué es (WCAG 4.1.2).
     if (!estatico) {
       el.setAttribute("role", "region");

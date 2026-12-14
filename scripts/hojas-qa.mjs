@@ -5,7 +5,7 @@
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
-const CARPETA = "docs/qa";
+const CARPETA = process.argv[2] ?? "docs/qa";
 const SALIDA = `${CARPETA}/hojas`;
 mkdirSync(SALIDA, { recursive: true });
 
@@ -21,7 +21,7 @@ for (const f of archivos) {
 const navegador = await chromium.launch();
 const pagina = await navegador.newPage({ viewport: { width: 1800, height: 1000 } });
 for (const [clave, lista] of grupos) {
-  const compu = /-(1440|1024)$/.test(clave);
+  const compu = /-(1440|1280|1024)$/.test(clave);
   const porHoja = compu ? 6 : 8;
   const ancho = compu ? 580 : 420;
   const altoMax = compu ? 900 : 1400;

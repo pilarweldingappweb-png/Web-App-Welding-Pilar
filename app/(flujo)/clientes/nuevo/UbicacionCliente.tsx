@@ -44,10 +44,10 @@ export function UbicacionCliente({ direccion, valor, onCambio }: { direccion: st
     <fieldset className="flex min-w-0 flex-col gap-2.5">
       <legend className="mb-1.5 text-cuerpo font-bold">Ubicación en el mapa</legend>
       <div className="flex flex-wrap gap-2.5">
-        <Button type="button" variante="outline" tamanio="M" className="flex-1 basis-40" icono={<MapPin aria-hidden />} procesando={buscando === "direccion"} onClick={() => void buscar()}>
+        <Button type="button" variante="outline" tamanio="M" className="flex-[1_1_13rem]" icono={<MapPin aria-hidden />} procesando={buscando === "direccion"} onClick={() => void buscar()}>
           Buscar la dirección
         </Button>
-        <Button type="button" variante="outline" tamanio="M" className="flex-1 basis-40" icono={<LocateFixed aria-hidden />} procesando={buscando === "gps"} onClick={() => void aca()}>
+        <Button type="button" variante="outline" tamanio="M" className="flex-[1_1_13rem]" icono={<LocateFixed aria-hidden />} procesando={buscando === "gps"} onClick={() => void aca()}>
           Estoy en el cliente
         </Button>
       </div>

@@ -171,7 +171,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
         {aviso}
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-cuerpo font-bold">¿Qué precio cambiás?</legend>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
             {(["alquiler_mes", "acarreo"] as const).map((c) => (
               <button
                 key={c}
@@ -188,7 +188,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
             ))}
           </div>
         </fieldset>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
           <Campo etiqueta="Precio nuevo" inputMode="decimal" placeholder="22.680" error={errors.precio?.message} {...register("precio")} />
           <Campo etiqueta="Vale desde" type="date" error={errors.desde?.message} {...register("desde")} />
         </div>
@@ -240,7 +240,7 @@ export function SeccionAlquiler({ periodo, sinCargo }: { periodo: number; sinCar
         className="flex flex-col gap-4"
       >
         {aviso}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-4">
           <Campo etiqueta="Cada cuántos días se cobra un mes de alquiler" inputMode="numeric" error={errors.periodo?.message} {...register("periodo")} />
           <Campo etiqueta="Meses sin cobrar al entregar" inputMode="numeric" error={errors.sinCargo?.message} ayuda="Al principio de cada entrega." {...register("sinCargo")} />
         </div>
@@ -353,7 +353,7 @@ export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: n
         <Campo etiqueta="Tubo parado en un cliente: días" inputMode="numeric" error={errors.parado?.message} {...register("parado")} />
         <Campo etiqueta="Tubo sin movimientos: días" inputMode="numeric" error={errors.sinMovimiento?.message} {...register("sinMovimiento")} />
         <label className="flex min-h-12 items-center gap-3 text-cuerpo font-bold">
-          <input type="checkbox" checked={bloquear} onChange={(e) => setBloquear(e.target.checked)} className="size-6 accent-accion" />
+          <input type="checkbox" checked={bloquear} onChange={(e) => setBloquear(e.target.checked)} className="size-6 shrink-0 accent-accion" />
           No dejar entregar tubos con la prueba vencida
         </label>
         <Button type="submit" variante="dark" tamanio="M" procesando={isSubmitting} className="self-start">

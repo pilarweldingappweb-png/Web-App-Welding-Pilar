@@ -55,7 +55,8 @@ export function FormTanda() {
       )}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-cuerpo font-bold">¿A dónde van?</legend>
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* Un renglón por opción: si no entran las dos a lo ancho, van una abajo de la otra. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2.5">
           {(
             [
               ["recarga", "A recargar"],

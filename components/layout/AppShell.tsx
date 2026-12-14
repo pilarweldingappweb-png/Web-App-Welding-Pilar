@@ -47,8 +47,9 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
         className={cn(
           // Entre 768 y 1023 px (tablet) el diseño del celu se estira hasta 640 px, centrado.
           "mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-4 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] min-[48rem]:max-w-[40rem]",
-          "compu:max-w-[80rem] compu:gap-6 compu:px-8 compu:pt-8 compu:pb-12",
-          flujo ? "pb-8" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]",
+          "compu:gap-6 compu:px-8 compu:pt-8 compu:pb-12",
+          // Flujos (cargar factura, cliente nuevo, escanear…): en compu, columna de 640 px centrada; un campo de 1150 px no se lee.
+          flujo ? "pb-8 compu:max-w-[40rem]" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] compu:max-w-[80rem]",
         )}
       >
         {children}

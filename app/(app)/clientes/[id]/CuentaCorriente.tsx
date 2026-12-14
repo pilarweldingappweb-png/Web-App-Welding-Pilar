@@ -110,11 +110,12 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           </p>
         )}
       </Card>
-      <div className="grid grid-cols-2 gap-3">
-        <ButtonLink href={`/clientes/${cliente.id}/factura`} variante="outline" tamanio="M" icono={<FileText aria-hidden />}>
+      {/* Si no entran en un renglón cada uno, van uno abajo del otro (nunca el texto partido). */}
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href={`/clientes/${cliente.id}/factura`} variante="outline" tamanio="M" className="flex-[1_1_13rem]" icono={<FileText aria-hidden />}>
           Cargar factura
         </ButtonLink>
-        <ButtonLink href={`/clientes/${cliente.id}/pago`} tamanio="M" icono={<Plus aria-hidden />}>
+        <ButtonLink href={`/clientes/${cliente.id}/pago`} tamanio="M" className="flex-[1_1_13rem]" icono={<Plus aria-hidden />}>
           Cargar pago
         </ButtonLink>
       </div>

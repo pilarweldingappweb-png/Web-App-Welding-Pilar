@@ -119,7 +119,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
               </span>
               <EllipsisVertical aria-hidden className="size-5 shrink-0 text-tinta-suave" />
               </button>
-              <span className="flex shrink-0 gap-1">
+              <span className="flex shrink-0 flex-col gap-1">
                 <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
                   <ArrowUp aria-hidden className="size-5" />
                 </button>

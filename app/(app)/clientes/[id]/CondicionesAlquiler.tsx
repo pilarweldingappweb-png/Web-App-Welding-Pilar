@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 type Props = { cliente: { id: string; paga: boolean; propio: number | null }; texto: string };
 
@@ -19,7 +19,7 @@ type Props = { cliente: { id: string; paga: boolean; propio: number | null }; te
  * lo registra `clientes_alquiler_hist` y los meses ya cumplidos no cambian.
  */
 export function CondicionesAlquiler({ cliente, texto }: Props) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [abierto, setAbierto] = useState(false);
   const [paga, setPaga] = useState(cliente.paga);
@@ -44,7 +44,7 @@ export function CondicionesAlquiler({ cliente, texto }: Props) {
       if (e) throw e;
       setAbierto(false);
       mostrar(paga ? "Listo: desde hoy paga alquiler" : "Listo: desde hoy no paga alquiler");
-      router.refresh();
+      refrescar();
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {
@@ -54,8 +54,10 @@ export function CondicionesAlquiler({ cliente, texto }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p className="text-cuerpo">{texto}</p>
-      <LinkTextButton onClick={() => setAbierto(true)}>Cambiar</LinkTextButton>
+      <p className="text-cuerpo" aria-live="polite">{refrescando ? "Actualizando…" : texto}</p>
+      <LinkTextButton disabled={refrescando} onClick={() => setAbierto(true)}>
+        Cambiar
+      </LinkTextButton>
       <BottomSheet abierto={abierto} onCerrar={() => setAbierto(false)} titulo="¿Paga alquiler?">
         <div className="flex flex-col gap-4">
           {error && (
@@ -63,7 +65,7 @@ export function CondicionesAlquiler({ cliente, texto }: Props) {
               <AlertRow tono="peligro" titulo={error} />
             </div>
           )}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
             {([false, true] as const).map((v) => (
               <button
                 key={String(v)}

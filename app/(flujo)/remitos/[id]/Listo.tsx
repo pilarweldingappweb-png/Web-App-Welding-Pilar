@@ -22,13 +22,15 @@ function frase(remito: DatosRemito): React.ReactNode {
   const entregados = remito.items.filter((i) => i.accion === "entregado");
   const retirados = remito.items.filter((i) => i.accion === "retirado");
   const cliente = <strong>{remito.cliente.nombre}</strong>;
+  // "Hermanos Fernández S.R.L." ya termina en punto: no repetirlo.
+  const fin = remito.cliente.nombre.trim().endsWith(".") ? "" : ".";
   if (entregados.length === 1 && retirados.length === 0)
-    return <>El <strong className="codigo">{entregados[0]?.codigo}</strong> quedó en {cliente}.</>;
-  if (entregados.length > 1 && retirados.length === 0) return <>Los {entregados.length} tubos quedaron en {cliente}.</>;
+    return <>El <strong className="codigo">{entregados[0]?.codigo}</strong> quedó en {cliente}{fin}</>;
+  if (entregados.length > 1 && retirados.length === 0) return <>Los {entregados.length} tubos quedaron en {cliente}{fin}</>;
   if (entregados.length === 0 && retirados.length === 1)
-    return <>Retiraste el <strong className="codigo">{retirados[0]?.codigo}</strong> de {cliente}.</>;
-  if (entregados.length === 0) return <>Retiraste {retirados.length} tubos de {cliente}.</>;
-  return <>Dejaste {entregados.length} y retiraste {retirados.length} en {cliente}.</>;
+    return <>Retiraste el <strong className="codigo">{retirados[0]?.codigo}</strong> de {cliente}{fin}</>;
+  if (entregados.length === 0) return <>Retiraste {retirados.length} tubos de {cliente}{fin}</>;
+  return <>Dejaste {entregados.length} y retiraste {retirados.length} en {cliente}{fin}</>;
 }
 
 /** Listo (§9.9): fondo verde, check animado, remito y "Mandar remito por WhatsApp" (§8.8). */

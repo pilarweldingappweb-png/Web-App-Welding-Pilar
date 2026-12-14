@@ -11,6 +11,7 @@ import { MenuSesion } from "@/components/layout/MenuSesion";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LinkText } from "@/components/ui/LinkText";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
 import { leerAvisos, ORDEN_AVISOS, textoAviso, TONO_AVISO } from "@/lib/avisos";
@@ -391,9 +392,9 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     ))}
                   </ol>
                 )}
-                <Link href="/recorrido" className="inline-flex min-h-11 items-center text-cuerpo font-bold underline underline-offset-4">
+                <LinkText href="/recorrido" className="self-start">
                   Ver el recorrido
-                </Link>
+                </LinkText>
               </section>
             </>
           }

@@ -118,7 +118,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
               aria-pressed={medio === m.valor}
               onClick={() => setValue("medio", m.valor, { shouldValidate: false })}
               className={cn(
-                "min-h-16 rounded-boton-m border-[1.5px] px-3 text-boton-m font-bold",
+                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
                 medio === m.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >

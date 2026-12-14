@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Trash2, Truck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -9,10 +8,11 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 /** Borrar una tanda que se armó y quedó sin tubos (QA 13/12: quedaban "A prueba hidráulica" con 0 tubos). */
 export function BorrarTanda({ id, titulo }: { id: string; titulo: string }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [confirmar, setConfirmar] = useState(false);
   const [procesando, setProcesando] = useState(false);
@@ -23,7 +23,7 @@ export function BorrarTanda({ id, titulo }: { id: string; titulo: string }) {
       const { error } = await supabaseNavegador().rpc("borrar_tanda_vacia", { p_id: id });
       if (error) throw error;
       mostrar("Listo: tanda borrada");
-      router.refresh();
+      refrescar();
     } catch (e) {
       mostrar(mensajeDeError(e));
     } finally {
@@ -34,7 +34,7 @@ export function BorrarTanda({ id, titulo }: { id: string; titulo: string }) {
 
   return (
     <>
-      <Button variante="outline" tamanio="M" icono={<Trash2 aria-hidden />} className="text-peligro-texto" onClick={() => setConfirmar(true)}>
+      <Button variante="outline" tamanio="M" icono={<Trash2 aria-hidden />} className="text-peligro-texto" procesando={refrescando} onClick={() => setConfirmar(true)}>
         Borrar tanda
       </Button>
       <ConfirmDialog
@@ -52,7 +52,7 @@ export function BorrarTanda({ id, titulo }: { id: string; titulo: string }) {
 
 /** "Salió la tanda": la que se estaba armando pasa a afuera, con la fecha de salida (hoy, salvo que digas otra). */
 export function TandaSalio({ id, hoy }: { id: string; hoy: string }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [abierto, setAbierto] = useState(false);
   const [fecha, setFecha] = useState(hoy);
@@ -65,7 +65,7 @@ export function TandaSalio({ id, hoy }: { id: string; hoy: string }) {
       if (error) throw error;
       mostrar("Listo: la tanda está afuera");
       setAbierto(false);
-      router.refresh();
+      refrescar();
     } catch (e) {
       mostrar(mensajeDeError(e));
     } finally {
@@ -75,7 +75,7 @@ export function TandaSalio({ id, hoy }: { id: string; hoy: string }) {
 
   return (
     <>
-      <Button variante="dark" tamanio="M" icono={<Truck aria-hidden />} onClick={() => setAbierto(true)}>
+      <Button variante="dark" tamanio="M" icono={<Truck aria-hidden />} procesando={refrescando} onClick={() => setAbierto(true)}>
         Salió la tanda
       </Button>
       <ConfirmDialog

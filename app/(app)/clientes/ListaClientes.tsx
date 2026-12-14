@@ -25,10 +25,10 @@ export function ListaClientes({ clientes, esDuenio, paraPago = false }: { client
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
         <div className="flex flex-wrap gap-2.5">
-          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" icono={<Plus aria-hidden />}>
+          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" className="grow" icono={<Plus aria-hidden />}>
             Cliente nuevo
           </ButtonLink>
-          <ButtonLink href="/clientes/importar" tamanio="M" variante="outline" icono={<FileSpreadsheet aria-hidden />}>
+          <ButtonLink href="/clientes/importar" tamanio="M" variante="outline" className="grow" icono={<FileSpreadsheet aria-hidden />}>
             Cargar varios
           </ButtonLink>
         </div>

@@ -29,9 +29,12 @@ export default function PaginaUsuarios() {
           Quién puede entrar a la app. El empleado entra con su usuario, sin mail.
         </p>
       </div>
-      <Suspense fallback={<SkeletonLista />}>
-        <Lista />
-      </Suspense>
+      {/* Mismo ancho que las demás secciones de Configuración. */}
+      <div className="flex max-w-[40rem] flex-col gap-4">
+        <Suspense fallback={<SkeletonLista />}>
+          <Lista />
+        </Suspense>
+      </div>
     </>
   );
 }

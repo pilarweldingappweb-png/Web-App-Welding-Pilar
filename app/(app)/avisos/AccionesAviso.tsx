@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { BellOff, Clock, ShieldCheck } from "lucide-react";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -9,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
 import { EVENTO_AVISOS_VISTOS, guardarCopia, leerVistos } from "@/lib/avisos-vistos";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 const clase = "inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4 disabled:opacity-60";
 
@@ -40,7 +40,7 @@ type TandaArmando = { id: string; destino: string | null; tubos: number; creada:
  * Si no hay, se arma una nueva; si hay varias, se elige a cuál. El aviso se va.
  */
 export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: string }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
   const [confirmar, setConfirmar] = useState(false);
@@ -69,7 +69,7 @@ export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: stri
       return;
     }
     mostrar(`Listo: el ${codigo} quedó en la tanda a prueba hidráulica`);
-    router.refresh();
+    refrescar();
   }
 
   const nombreTanda = (t: TandaArmando) =>
@@ -85,9 +85,9 @@ export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: stri
 
   return (
     <>
-      <button type="button" className={clase} onClick={() => void abrir()}>
+      <button type="button" className={clase} disabled={refrescando} aria-busy={refrescando || undefined} onClick={() => void abrir()}>
         <ShieldCheck aria-hidden className="size-5" />
-        Mandar a prueba
+        {refrescando ? "Mandando…" : "Mandar a prueba"}
       </button>
       <ConfirmDialog
         abierto={confirmar}
@@ -116,17 +116,20 @@ export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: stri
 
 /** Tubo parado: "Posponer 7 días" o "Ya lo sé" (no avisa más mientras siga en ese cliente). */
 export function PosponerAviso({ tuboId, codigo }: { tuboId: string; codigo: string }) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
   const { mostrar } = useToast();
   const [procesando, setProcesando] = useState<"7" | "ya" | null>(null);
+  const [hecho, setHecho] = useState<"7" | "ya" | null>(null);
+  const ocupado = procesando ?? (refrescando ? hecho : null);
 
   async function posponer(dias: number | null) {
     setProcesando(dias ? "7" : "ya");
     try {
       const { error } = await supabaseNavegador().rpc("posponer_aviso", { p_tubo: tuboId, p_dias: dias ?? undefined });
       if (error) throw error;
+      setHecho(dias ? "7" : "ya");
       mostrar(dias ? `Listo: el ${codigo} vuelve a avisar en ${dias} días` : `Listo: el ${codigo} no avisa más mientras siga ahí`);
-      router.refresh();
+      refrescar();
     } catch (e) {
       mostrar(mensajeDeError(e));
     } finally {
@@ -136,13 +139,13 @@ export function PosponerAviso({ tuboId, codigo }: { tuboId: string; codigo: stri
 
   return (
     <>
-      <button type="button" className={clase} disabled={procesando !== null} onClick={() => void posponer(7)}>
+      <button type="button" className={clase} disabled={ocupado !== null} onClick={() => void posponer(7)}>
         <Clock aria-hidden className="size-5" />
-        {procesando === "7" ? "Posponiendo…" : "Posponer 7 días"}
+        {ocupado === "7" ? "Posponiendo…" : "Posponer 7 días"}
       </button>
-      <button type="button" className={clase} disabled={procesando !== null} onClick={() => void posponer(null)}>
+      <button type="button" className={clase} disabled={ocupado !== null} onClick={() => void posponer(null)}>
         <BellOff aria-hidden className="size-5" />
-        {procesando === "ya" ? "Guardando…" : "Ya lo sé"}
+        {ocupado === "ya" ? "Guardando…" : "Ya lo sé"}
       </button>
     </>
   );

@@ -185,6 +185,11 @@
     font-variant-numeric: tabular-nums;
     text-wrap: balance;
   }
+  /* Botones que en celus chicos no entran en un renglón: dos renglones parejos, sin una palabra sola abajo. */
+  button,
+  a[class*="rounded-boton"] {
+    text-wrap: balance;
+  }
   /* §5.3 · Foco visible en todo */
   :focus-visible {
     outline: 3px solid var(--color-accion);
@@ -345,4 +350,25 @@
 /* Chrome deja una línea fina entre baldosas del mapa con zoom de pantalla fraccionario (Leaflet #3575). */
 .leaflet-container img.leaflet-tile {
   mix-blend-mode: plus-lighter;
+}
+
+/* Mapa usable con el dedo y legible (§0, auditoría QA 14/12): zoom de 44 px y atribución de 14 px. */
+.leaflet-container.leaflet-touch .leaflet-bar a,
+.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 24px;
+}
+.leaflet-container .leaflet-control-attribution {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Botón con borde y letra blanca sobre fondo oscuro (Listo, cerrar el día): al pasar el mouse
+   el fondo crema de hover dejaba la letra blanca ilegible (auditoría QA 14/12). */
+@media (hover: hover) {
+  .superficie-oscura .text-blanco.border-current:hover {
+    background-color: rgb(255 255 255 / 0.14);
+  }
 }

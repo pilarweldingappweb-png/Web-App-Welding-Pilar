@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { z } from "zod";
 import { fechaCorta, hora } from "./fechas";
+import { telefonoParaMostrar } from "./telefono";
 import { numeroRemito } from "./whatsapp";
 
 /** Datos del remito tal como los devuelve `datos_remito` en la base. */
@@ -107,7 +108,7 @@ export async function generarPdfRemito(
   escribir(pagina, cuando, derecha - f.normal.widthOfTextAtSize(textoPdf(cuando), 11), y - 32, f.normal, 11, SUAVE);
   y -= Math.max(altoLogo, 40) + 10;
   escribir(pagina, datos.negocio.nombre, MARGEN, y, f.negrita, 11);
-  if (datos.negocio.telefono) escribir(pagina, `Tel. ${datos.negocio.telefono}`, MARGEN + 160, y, f.normal, 11, SUAVE);
+  if (datos.negocio.telefono) escribir(pagina, `Tel. ${telefonoParaMostrar(datos.negocio.telefono)}`, MARGEN + 160, y, f.normal, 11, SUAVE);
   y -= 18;
   pagina.drawLine({ start: { x: MARGEN, y }, end: { x: derecha, y }, thickness: 1, color: LINEA });
   y -= 24;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CalendarClock, Trash2 } from "lucide-react";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { AlertRow } from "@/components/ui/AlertRow";
@@ -13,12 +12,15 @@ import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
 import { hoyAr } from "@/lib/fechas";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useRefrescar } from "@/lib/use-refrescar";
 
 type Props = { tubo: { id: string; codigo: string; phUltima: string | null; baja: boolean } };
 
 /** Cambiar la fecha de la prueba (4.4) y dar de baja con motivo (2.18). Solo dueño. */
 export function AccionesHoja({ tubo }: Props) {
-  const router = useRouter();
+  const { refrescar, refrescando } = useRefrescar();
+  const [hecho, setHecho] = useState<"ph" | "baja" | null>(null);
+  const ocupado = refrescando ? hecho : null;
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
   const [editarPh, setEditarPh] = useState(false);
@@ -44,8 +46,9 @@ export function AccionesHoja({ tubo }: Props) {
       const { error: e } = await supabaseNavegador().rpc("actualizar_ph", { p_tubo: tubo.id, p_fecha: fecha, p_motivo: motivoPh || undefined });
       if (e) throw e;
       setEditarPh(false);
+      setHecho("ph");
       mostrar("Listo: fecha de prueba actualizada");
-      router.refresh();
+      refrescar();
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {
@@ -61,8 +64,9 @@ export function AccionesHoja({ tubo }: Props) {
       setErrorBaja("mensaje" in r ? r.mensaje : r.detalle);
       return;
     }
+    setHecho("baja");
     mostrar(`Listo: ${tubo.codigo} dado de baja`);
-    router.refresh();
+    refrescar();
   }
 
   return (
@@ -73,11 +77,11 @@ export function AccionesHoja({ tubo }: Props) {
         </div>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button variante="outline" tamanio="M" icono={<CalendarClock aria-hidden />} onClick={() => setEditarPh(true)}>
+        <Button variante="outline" tamanio="M" icono={<CalendarClock aria-hidden />} procesando={ocupado === "ph"} disabled={ocupado !== null} onClick={() => setEditarPh(true)}>
           Cambiar fecha de prueba
         </Button>
         {!tubo.baja && (
-          <Button variante="outline" tamanio="M" icono={<Trash2 aria-hidden />} onClick={() => setBaja(true)}>
+          <Button variante="outline" tamanio="M" icono={<Trash2 aria-hidden />} procesando={ocupado === "baja"} disabled={ocupado !== null} onClick={() => setBaja(true)}>
             Dar de baja
           </Button>
         )}
