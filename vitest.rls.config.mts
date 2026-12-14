@@ -14,6 +14,8 @@ export default defineConfig({
   },
   test: {
     include: ["tests/rls/**/*.test.ts"],
+    // Semilla de prueba solo mientras corren: ver tests/semilla.ts.
+    globalSetup: ["./tests/global-semilla.ts"],
     environment: "node",
     testTimeout: 30_000,
     hookTimeout: 60_000,

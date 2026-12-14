@@ -57,3 +57,6 @@ supabase/.temp
 /docs/qa/hojas/
 /docs/qa/completo/
 .tmp/
+
+# Planillas con datos reales de clientes (CUIT): nunca a git.
+/clientes-welding-*.csv

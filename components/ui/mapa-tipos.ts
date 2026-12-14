@@ -31,8 +31,10 @@ export type MapViewProps = {
   seleccionado?: string | null;
   /** Arranca mostrando todos los puntos y suma el botón "Ver todos". */
   verTodos?: boolean;
-  /** Une las paradas numeradas con línea punteada, en el orden dado (recorrido). */
+  /** Une las paradas numeradas en el orden dado (recorrido): camino en auto por las calles o, si no se puede, línea punteada. */
   lineaRecorrido?: boolean;
+  /** Estado del camino en auto: null sin camino (menos de 2 paradas), cargando, sin_ruta (servicio caído) o distancia y tiempo. */
+  onRuta?: (r: null | "cargando" | "sin_ruta" | { metros: number; segundos: number }) => void;
   /** Precisión del GPS en metros para dibujar el círculo alrededor de `forma: "yo"`. */
   precisionM?: number;
   onPunto?: (id: string) => void;

@@ -393,6 +393,15 @@
 - No se baja la opacidad del texto para marcar algo como hecho o borrado: lo dicen el tachado y la etiqueta.
 - La regla que fija el test `a11y-accesslint` es cero violaciones críticas o serias. Los controles desactivados no cuentan para contraste, porque WCAG 1.4.3 los exime.
 
+## 2026-12-14 · Clientes reales, semilla solo en los tests y recorrido por calles
+
+- Se borraron todos los datos de prueba (clientes, tubos, movimientos, remitos, facturas, pagos, recorrido, tandas y sus archivos), a pedido del dueño, con resguardo JSON previo en `C:/Users/Lenovo/resguardos-welding/resguardo-2026-12-14T20-27-12-101Z`. Gases, precios, configuración y usuarios quedaron.
+- Se cargaron 107 clientes reales desde el listado de los últimos 6 meses (CUIT y razón social), con "Cargar varios clientes" de la app. Sin teléfono ni dirección: se completan de a uno. El archivo no va a git (`.gitignore`).
+- El numerador de remitos sigue donde estaba (no se puede reiniciar sin permiso de escritura en SQL). Si se quiere empezar en 000001: en el SQL Editor de Supabase, `alter sequence public.remito_seq restart with 1;`.
+- El importador lee listados exportados con todo en una columna y los datos alineados con espacios ("CUIT           RAZON SOCIAL"): separa donde hay 2 o más espacios. Un documento de 7 u 8 dígitos es un DNI (consumidor final): se importa sin CUIT y el DNI queda en las notas.
+- La semilla de prueba (ids fijos de `supabase/seed.sql`) ya no queda cargada: `tests/semilla.ts` la carga al empezar las corridas de Playwright y de RLS y la borra al terminar, con todo lo que le colgaron los tests. Solo toca esos ids.
+- Recorrido: el camino en auto por las calles sale del servidor público de OSRM (OpenStreetMap, gratis y sin clave). Sin garantía: si no responde en 10 s queda la línea punteada y se avisa. Se muestran km y minutos sin tránsito. La navegación sigue siendo con Google Maps.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

@@ -162,10 +162,31 @@ export type Tabla = {
 };
 
 /**
+ * Listados que exportan algunos sistemas con todo en una sola columna y los datos alineados con espacios
+ * ("CUIT           RAZON SOCIAL" / "30716993759    ACOSTA HNOS S.R.L."): se separan donde hay 2 o más espacios.
+ * Lo que sobre a la derecha se junta en la última columna. Si la tabla ya tiene columnas, queda igual.
+ */
+export function columnasPorEspacios(tabla: string[][]): string[][] {
+  const llenas = tabla.filter((f) => f.some((c) => c.trim() !== ""));
+  if (!llenas.length || llenas.some((f) => f.filter((c) => c.trim() !== "").length > 1)) return tabla;
+  const partir = (t: string) => t.trim().split(/\s{2,}/);
+  const encabezado = llenas.find((f) => partir(f.find((c) => c.trim()) ?? "").length > 1);
+  if (!encabezado) return tabla;
+  const n = partir(encabezado.find((c) => c.trim())!).length;
+  return tabla.map((f) => {
+    const texto = f.find((c) => c.trim() !== "");
+    if (texto === undefined) return [];
+    const partes = partir(texto);
+    return partes.length > n ? [...partes.slice(0, n - 1), partes.slice(n - 1).join(" ")] : partes;
+  });
+}
+
+/**
  * De la tabla (primera fila con encabezados) a una planilla para revisar. Se saltea el renglón de explicación
  * de la planilla modelo y las filas vacías. Devuelve null si no hay columna de nombre (o de razón social).
  */
-export function analizarTabla(tabla: string[][]): Tabla | null {
+export function analizarTabla(entrada: string[][]): Tabla | null {
+  const tabla = columnasPorEspacios(entrada);
   const inicio = tabla.findIndex((f) => f.some((c) => campoDeEncabezado(c) === "nombre" || campoDeEncabezado(c) === "razonSocial"));
   if (inicio < 0) return null;
   const encabezados = tabla[inicio]!.map((c) => c.trim());
@@ -373,7 +394,10 @@ export function revisarUna(
   const telefono = telefonoOriginal ? normalizarTelefono(telefonoOriginal) : null;
   if (telefonoOriginal && !telefono) avisos.push("El teléfono no se entiende: se guarda vacío.");
   const cuitDigitos = (f.cuit ?? "").replace(/\D/g, "");
-  if (f.cuit && !cuitValido(cuitDigitos)) motivos.push("El CUIT está mal escrito.");
+  // Persona sin CUIT (consumidor final): un DNI de 7 u 8 dígitos no es un error, se guarda en las notas.
+  const dni = /^\d{7,8}$/.test(cuitDigitos) ? cuitDigitos : null;
+  if (dni) avisos.push("Tiene DNI y no CUIT: el DNI queda en las notas.");
+  else if (f.cuit && !cuitValido(cuitDigitos)) motivos.push("El CUIT está mal escrito.");
   if (!nombre) motivos.push("Falta el nombre.");
   const emailCrudo = (f.email ?? "").trim().toLowerCase();
   const email = emailValido(emailCrudo) ? emailCrudo : "";
@@ -392,7 +416,7 @@ export function revisarUna(
     telefono,
     direccion: (f.direccion ?? "").trim().slice(0, 120),
     localidad: (f.localidad ?? "").trim().slice(0, 80),
-    cuit: cuitDigitos.length === 11 ? formatearCuit(cuitDigitos) : (f.cuit ?? "").trim(),
+    cuit: cuitDigitos.length === 11 ? formatearCuit(cuitDigitos) : dni ? "" : (f.cuit ?? "").trim(),
     condicionIva: normalizarCondicionIva(f.condicionIva ?? ""),
     email,
     contacto: (f.contacto ?? "").trim().slice(0, 60),
@@ -401,7 +425,7 @@ export function revisarUna(
     precioAlquiler,
     lat: coords?.lat ?? null,
     lng: coords?.lng ?? null,
-    notas: (f.notas ?? "").trim().slice(0, 500),
+    notas: [dni ? `DNI ${dni}` : "", (f.notas ?? "").trim()].filter(Boolean).join(" · ").slice(0, 500),
     estado: motivos.length ? "revisar" : "nuevo",
     motivos,
     avisos,

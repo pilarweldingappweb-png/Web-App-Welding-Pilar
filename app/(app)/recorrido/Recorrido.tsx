@@ -9,13 +9,14 @@ import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LeyendaMapa, MarcaMapa, TEXTO_ALQUILER, TEXTO_PRUEBA } from "@/components/ui/MarcaMapa";
-import { MapView, type PuntoMapa } from "@/components/ui/MapView";
+import { MapView, type MapViewProps, type PuntoMapa } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
 import { PILAR } from "@/lib/geo";
 import { linkGoogleMaps, moverParada, type ParadaRecorrido } from "@/lib/recorrido";
+import { textoRuta } from "@/lib/ruta-auto";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 type ClienteOpcion = { id: string; nombre: string; direccion: string | null; tubos: number };
@@ -42,6 +43,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
   }
   const [orden, setOrden] = useState(() => paradas.map((p) => p.id));
   const [guardando, setGuardando] = useState(false);
+  const [ruta, setRuta] = useState<Parameters<NonNullable<MapViewProps["onRuta"]>>[0]>(null);
   const [agregar, setAgregar] = useState(false);
   const [opciones, setOpciones] = useState<ParadaRecorrido | null>(null);
   const tubosDe = new Map(clientes.map((c) => [c.id, c.tubos]));
@@ -83,8 +85,18 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
         puntos={puntos}
         verTodos
         lineaRecorrido
+        onRuta={setRuta}
         className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-mapa compu:h-96"
       />
+      {ruta !== null && (
+        <p aria-live="polite" className={cn("text-cuerpo", typeof ruta === "object" ? "font-bold" : "text-tinta-media")}>
+          {ruta === "cargando"
+            ? "Calculando el camino por las calles…"
+            : ruta === "sin_ruta"
+              ? "No se pudo calcular el camino por las calles: la línea punteada une las paradas en orden."
+              : `En auto, siguiendo este orden: ${textoRuta(ruta.metros, ruta.segundos)} sin contar el tránsito.`}
+        </p>
+      )}
       <LeyendaMapa />
 
       {lista.length === 0 ? (

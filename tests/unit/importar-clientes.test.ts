@@ -121,3 +121,40 @@ describe("registro de errores sin datos personales (Tarea 1)", () => {
     expect(describirError({ a: 1 }).mensaje).toBe('{"a":1}');
   });
 });
+
+describe("listado con columnas alineadas con espacios (exportación de otros sistemas)", () => {
+  // Mismo formato que el listado de clientes de los últimos 6 meses: una sola columna entre comillas.
+  const listado = [
+    '"CUIT           RAZON SOCIAL"',
+    '"30712345671    TALLER EL EJEMPLO S.R.L."',
+    '"12345678   PEREZ JUAN CARLOS"',
+    '"30709876542   METALURGICA  DEL  OESTE S A"',
+    '"30712345671   TALLER EL EJEMPLO SRL"',
+    '""',
+  ].join("\n");
+
+  it("separa CUIT y razón social, y usa la razón social como nombre", () => {
+    const filas = revisar(listado);
+    expect(filas).toHaveLength(4);
+    expect(filas[0]!.motivos).toEqual([]);
+    expect(filas[0]).toMatchObject({ nombre: "TALLER EL EJEMPLO S.R.L.", cuit: "30-71234567-1", estado: "nuevo", razonSocial: "" });
+    // Espacios dobles de más dentro del nombre: lo que sobra se junta en la última columna.
+    expect(filas[2]!.nombre).toBe("METALURGICA DEL OESTE S A");
+  });
+
+  it("un DNI no es un CUIT mal escrito: se importa y queda en las notas", () => {
+    const dni = revisar(listado)[1]!;
+    expect(dni.estado).toBe("nuevo");
+    expect(dni.cuit).toBe("");
+    expect(dni.notas).toBe("DNI 12345678");
+    expect(dni.avisos).toContain("Tiene DNI y no CUIT: el DNI queda en las notas.");
+  });
+
+  it("el mismo CUIT dos veces: el segundo queda para revisar", () => {
+    expect(revisar(listado)[3]!.estado).not.toBe("nuevo");
+  });
+
+  it("una planilla con columnas de verdad no se toca", () => {
+    expect(revisar("Nombre;Teléfono\nHerrería López  Hnos;1155550001")[0]!.nombre).toBe("Herrería López  Hnos");
+  });
+});

@@ -10,6 +10,8 @@ const PUERTO = 3100;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Semilla de prueba (ids fijos) solo mientras corren los tests: ver tests/semilla.ts.
+  globalSetup: "./tests/global-semilla.ts",
   fullyParallel: true,
   // Un solo proyecto de Supabase en la nube para todos: más de 3 a la vez satura el login.
   workers: 3,

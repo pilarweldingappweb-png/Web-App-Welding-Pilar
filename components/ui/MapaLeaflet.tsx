@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { circle, control, divIcon, latLngBounds, layerGroup, map as crearMapa, marker, polyline, tileLayer, type LayerGroup, type Map as MapaL } from "leaflet";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Expand } from "lucide-react";
+import { pedirRutaAuto } from "@/lib/ruta-auto";
 import { htmlPin } from "./MarcaMapa";
 import type { MapViewProps, PuntoMapa } from "./mapa-tipos";
 
@@ -85,14 +86,18 @@ export default function MapaLeaflet({
   precisionM,
   onPunto,
   onMapa,
+  onRuta,
   estatico = false,
 }: MapViewProps) {
   const caja = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<MapaL | null>(null);
   const capaRef = useRef<LayerGroup | null>(null);
+  /** Línea del recorrido aparte de los pines: cambiar el pin elegido no vuelve a pedir el camino. */
+  const rutaRef = useRef<LayerGroup | null>(null);
 
   const tocar = useEffectEvent((id: string) => onPunto?.(id));
   const tocarMapa = useEffectEvent((lat: number, lng: number) => onMapa?.({ lat, lng }));
+  const avisarRuta = useEffectEvent((r: Parameters<NonNullable<MapViewProps["onRuta"]>>[0]) => onRuta?.(r));
 
   /** Encuadre inicial: todos los puntos (con `verTodos`) o el centro pedido. */
   const encuadrarAlCrear = useEffectEvent((mapa: MapaL) => encuadrar(mapa, false, { puntos, verTodos, centro, zoom }));
@@ -126,6 +131,7 @@ export default function MapaLeaflet({
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(mapa);
+    rutaRef.current = layerGroup().addTo(mapa);
     capaRef.current = layerGroup().addTo(mapa);
     mapaRef.current = mapa;
     encuadrarAlCrear(mapa);
@@ -139,6 +145,7 @@ export default function MapaLeaflet({
       observador.disconnect();
       mapaRef.current = null;
       capaRef.current = null;
+      rutaRef.current = null;
       mapa.stop();
       mapa.off();
       mapa.remove();
@@ -155,18 +162,6 @@ export default function MapaLeaflet({
     if (!capa) return;
     capa.clearLayers();
     const lista: PuntoMapa[] = JSON.parse(clave);
-    const paradas = lista.filter((p) => p.numero !== undefined);
-    if (lineaRecorrido && paradas.length > 1) {
-      polyline(
-        paradas.map((p) => [p.lat, p.lng] as [number, number]),
-        {
-          color: colorToken("tinta"),
-          weight: 3,
-          dashArray: "6 8",
-          interactive: false,
-        },
-      ).addTo(capa);
-    }
     const yo = lista.find((p) => p.forma === "yo");
     if (yo && precisionM !== undefined) {
       circle([yo.lat, yo.lng], {
@@ -190,7 +185,42 @@ export default function MapaLeaflet({
       if (onPunto && p.forma !== "yo") m.on("click", () => tocar(p.id));
       m.addTo(capa);
     }
-  }, [clave, seleccionado, lineaRecorrido, precisionM, onPunto]);
+  }, [clave, seleccionado, precisionM, onPunto]);
+
+  // Línea del recorrido: primero punteada (une las paradas en orden) y, cuando llega, el camino en auto
+  // por las calles. Si el servicio de rutas no responde, queda la punteada.
+  const paradasClave = lineaRecorrido
+    ? JSON.stringify(puntos.filter((p) => p.numero !== undefined).map((p) => [p.lat, p.lng]))
+    : "[]";
+  useEffect(() => {
+    const capa = rutaRef.current;
+    if (!capa) return;
+    capa.clearLayers();
+    const paradas: [number, number][] = JSON.parse(paradasClave);
+    if (paradas.length < 2) {
+      if (lineaRecorrido) avisarRuta(null);
+      return;
+    }
+    const punteada = polyline(paradas, { color: colorToken("tinta"), weight: 3, dashArray: "6 8", interactive: false }).addTo(capa);
+    avisarRuta("cargando");
+    const corte = new AbortController();
+    void pedirRutaAuto(
+      paradas.map(([lat, lng]) => ({ lat, lng })),
+      corte.signal,
+    ).then((ruta) => {
+      if (corte.signal.aborted || rutaRef.current !== capa) return;
+      if (!ruta) {
+        avisarRuta("sin_ruta");
+        return;
+      }
+      capa.removeLayer(punteada);
+      // Borde claro abajo y línea de tinta arriba: se lee sobre calles de cualquier color.
+      polyline(ruta.linea, { color: colorToken("tarjeta"), weight: 8, opacity: 0.9, interactive: false }).addTo(capa);
+      polyline(ruta.linea, { color: colorToken("tinta"), weight: 4.5, interactive: false }).addTo(capa);
+      avisarRuta({ metros: ruta.metros, segundos: ruta.segundos });
+    });
+    return () => corte.abort();
+  }, [paradasClave, lineaRecorrido]);
 
   // Pin elegido: el mapa se centra en él con una animación corta.
   const elegido = puntos.find((p) => p.id === seleccionado);
