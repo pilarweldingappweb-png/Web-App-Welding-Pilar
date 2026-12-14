@@ -12,10 +12,16 @@ export function CargarCamion() {
   const [cargados, setCargados] = useState<string[]>([]);
   useAlMostrar(() => setCargados([]));
 
-  const onCodigo = useCallback(async (codigo: string): Promise<RespuestaSerie> => {
-    const r = await registrarPorCodigo(codigo, "carga_camion");
+  const onCodigo = useCallback(async function cargar(codigo: string, confirmado = false): Promise<RespuestaSerie> {
+    const r = await registrarPorCodigo(codigo, "carga_camion", { confirmado });
     if (!r.ok) {
-      return { tono: r.codigo === "sin_conexion" ? "peligro" : "alerta", titulo: r.tubo ? r.tubo.codigo : codigo, bajada: r.mensaje };
+      return {
+        tono: r.codigo === "sin_conexion" ? "peligro" : "alerta",
+        titulo: r.tubo ? r.tubo.codigo : codigo,
+        bajada: r.mensaje,
+        // Prueba por vencer: se puede cargar igual, confirmándolo.
+        confirmar: r.codigo === "requiere_confirmacion" ? { texto: "Cargarlo igual", hacer: () => cargar(codigo, true) } : undefined,
+      };
     }
     setCargados((c) => (c.includes(r.tubo.id) ? c : [...c, r.tubo.id]));
     return { tono: "ok", titulo: `${r.tubo.codigo} arriba`, bajada: r.tubo.gas };

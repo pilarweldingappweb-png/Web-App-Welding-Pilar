@@ -304,7 +304,7 @@ export function SeccionGases({ gases }: { gases: { id: string; nombre: string; a
 }
 
 // ─── Avisos ──────────────────────────────────────────────────────────────────
-export function SeccionAvisos(p: { avisoPh: number; parado: number; sinMovimiento: number; bloquearPh: boolean }) {
+export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: number; sinMovimiento: number; bloquearPh: boolean }) {
   const { guardar, aviso } = useGuardar();
   const [bloquear, setBloquear] = useState(p.bloquearPh);
   const {
@@ -313,7 +313,7 @@ export function SeccionAvisos(p: { avisoPh: number; parado: number; sinMovimient
     formState: { errors, isSubmitting },
   } = useForm<DatosUmbrales>({
     resolver: zodResolver(esquemaUmbrales),
-    defaultValues: { avisoPh: String(p.avisoPh), parado: String(p.parado), sinMovimiento: String(p.sinMovimiento), bloquearPh: p.bloquearPh },
+    defaultValues: { avisoPh: String(p.avisoPh), entregaPh: String(p.entregaPh), parado: String(p.parado), sinMovimiento: String(p.sinMovimiento), bloquearPh: p.bloquearPh },
   });
   return (
     <Seccion id="cfg-avisos" titulo="Avisos" bajada="Cuándo te avisa la app.">
@@ -324,6 +324,7 @@ export function SeccionAvisos(p: { avisoPh: number; parado: number; sinMovimient
             () =>
               actualizarConfig({
                 aviso_ph_dias: Number(d.avisoPh),
+                dias_ph_entrega: Number(d.entregaPh),
                 umbral_parado_dias: Number(d.parado),
                 umbral_sin_movimiento_dias: Number(d.sinMovimiento),
                 bloquear_entrega_ph_vencida: bloquear,
@@ -336,6 +337,13 @@ export function SeccionAvisos(p: { avisoPh: number; parado: number; sinMovimient
       >
         {aviso}
         <Campo etiqueta="Prueba hidráulica: avisar con días de anticipación" inputMode="numeric" error={errors.avisoPh?.message} {...register("avisoPh")} />
+        <Campo
+          etiqueta="Días antes del vencimiento para dejar de entregar"
+          ayuda="Si la prueba vence dentro de estos días, para entregarlo o cargarlo al camión la app pide confirmar."
+          inputMode="numeric"
+          error={errors.entregaPh?.message}
+          {...register("entregaPh")}
+        />
         <Campo etiqueta="Tubo parado en un cliente: días" inputMode="numeric" error={errors.parado?.message} {...register("parado")} />
         <Campo etiqueta="Tubo sin movimientos: días" inputMode="numeric" error={errors.sinMovimiento?.message} {...register("sinMovimiento")} />
         <label className="flex min-h-12 items-center gap-3 text-cuerpo font-bold">

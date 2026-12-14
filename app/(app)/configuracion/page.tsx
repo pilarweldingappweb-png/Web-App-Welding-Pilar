@@ -29,7 +29,7 @@ async function Contenido() {
       <SeccionPrecios precios={precios} hoy={hoyAr()} />
       <SeccionAlquiler periodo={cfg.periodo_alquiler_dias} sinCargo={cfg.periodos_sin_cargo} />
       <SeccionGases gases={gases ?? []} />
-      <SeccionAvisos avisoPh={cfg.aviso_ph_dias} parado={cfg.umbral_parado_dias} sinMovimiento={cfg.umbral_sin_movimiento_dias} bloquearPh={cfg.bloquear_entrega_ph_vencida} />
+      <SeccionAvisos avisoPh={cfg.aviso_ph_dias} entregaPh={cfg.dias_ph_entrega} parado={cfg.umbral_parado_dias} sinMovimiento={cfg.umbral_sin_movimiento_dias} bloquearPh={cfg.bloquear_entrega_ph_vencida} />
       <ErroresApp errores={errores ?? []} />
     </>
   );

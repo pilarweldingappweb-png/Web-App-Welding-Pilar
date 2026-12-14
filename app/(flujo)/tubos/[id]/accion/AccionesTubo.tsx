@@ -33,6 +33,11 @@ type Props = {
     phVencida: boolean;
   };
   esDuenio: boolean;
+  /**
+   * Prueba hidráulica: días que faltan para que venza, días de aviso y "Días antes del vencimiento para dejar
+   * de entregar" (Configuración). Dentro de ese plazo, lo primero es mandarlo a prueba (QA 13/12).
+   */
+  prueba?: { dias: number | null; aviso: number; entrega: number };
   /** Teléfono del negocio para "Reportar un problema" (solo empleado). */
   telefonoNegocio?: string | null;
   /** Visita en curso: solo se elige entregar o retirar (§8.7.2). */
@@ -40,6 +45,9 @@ type Props = {
   /** "¿Dejás otro acá?": cliente ya elegido, se abre una visita nueva ahí. */
   cliente: { id: string; nombre: string } | null;
 };
+
+/** "31/12/2026" (la fecha de vencimiento viene a mediodía UTC). */
+const diaCompleto = (d: Date) => `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
 
 const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sep.", "oct.", "nov.", "dic."];
 
@@ -84,7 +92,7 @@ const AVISO_LISTO: Partial<Record<TipoMovimiento, string>> = {
 };
 
 /** ¿Qué hacés con este tubo? (§9.5): opciones grandes con la más probable arriba y en naranja. */
-export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, cliente }: Props) {
+export function AccionesTubo({ tubo, esDuenio, prueba, telefonoNegocio = null, visita, cliente }: Props) {
   const router = useRouter();
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
@@ -107,9 +115,16 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
   const posibles = accionesPosibles(tubo.estado, esDuenio).filter((a) => !enVisita || a === "entrega" || a === "retiro");
   // Con la prueba vencida no se ofrece entregar (§8.1); la base lo bloquea igual.
   // Y lo primero (el botón naranja) pasa a ser mandarlo a prueba.
+  const diasPh = prueba?.dias ?? null;
+  const porVencer = !vencida && diasPh !== null && diasPh <= (prueba?.aviso ?? 60);
+  // Vence dentro del plazo para dejar de entregar: se le vencería en el cliente. Entregar queda como segunda
+  // opción (y la base pide confirmarlo).
+  const vencePronto = porVencer && diasPh < (prueba?.entrega ?? 30);
   const sinVencidas: AccionTubo[] = vencida
     ? [...posibles.filter((a) => a === "envio_prueba"), ...posibles.filter((a) => a !== "entrega" && a !== "envio_prueba")]
-    : posibles;
+    : vencePronto
+      ? [...posibles.filter((a) => a === "envio_prueba"), ...posibles.filter((a) => a !== "envio_prueba")]
+      : posibles;
   // "Lo retiro lleno" va justo después de "Lo retiro vacío".
   const acciones: Eleccion[] = sinVencidas.flatMap((a): Eleccion[] => (a === "retiro" ? ["retiro", "retiro_lleno"] : [a]));
 
@@ -175,7 +190,7 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
           <StatusBadge estado={vencida && tubo.estado !== "baja" ? "peligro" : ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
             {vencida && tubo.estado !== "baja" ? `${textoEstado(tubo.estado, tubo.clienteNombre)} · prueba vencida` : textoEstado(tubo.estado, tubo.clienteNombre)}
           </StatusBadge>
-          {vence && (
+          {vence && !porVencer && (
             <p className={cn("text-secundario", vencida ? "font-bold text-blanco" : "text-sobre-oscuro-suave")}>
               {vencida
                 ? `Prueba hidráulica vencida desde el ${fechaCorta(vence)}`
@@ -197,6 +212,14 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
       {vencida && posibles.includes("entrega") && (
         <AlertRow tono="alerta" titulo="Con la prueba vencida no se puede entregar." bajada="Mandalo a prueba hidráulica." />
       )}
+      {/* Mismo estilo que en Avisos: en amarillo, con la fecha y los días que faltan. */}
+      {porVencer && vence && (
+        <AlertRow
+          tono="alerta"
+          titulo={`La prueba vence el ${diaCompleto(vence)} (${diasPh === 0 ? "hoy" : diasPh === 1 ? "mañana" : `en ${diasPh} días`}).`}
+          bajada={vencePronto && posibles.includes("entrega") ? "Se le vencería en el cliente: mejor mandalo a prueba." : undefined}
+        />
+      )}
 
       {acciones.length === 0 ? (
         <AlertRow
@@ -213,7 +236,8 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
       ) : (
         <div className="flex flex-col gap-3">
           {acciones.map((accion, i) => {
-            const o = opcion(accion, tubo.estado, destino);
+            const base = opcion(accion, tubo.estado, destino);
+            const o = vencePronto && accion === "entrega" ? { ...base, bajada: "Pide confirmar: la prueba vence pronto" } : base;
             const principal = i === 0;
             return (
               <button

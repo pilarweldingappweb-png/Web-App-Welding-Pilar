@@ -11,7 +11,13 @@ import { LinkTextButton } from "@/components/ui/LinkText";
 import { cn } from "@/lib/cn";
 import { normalizarCodigo } from "@/lib/codigo";
 
-export type RespuestaSerie = { tono: "ok" | "alerta" | "peligro"; titulo: string; bajada?: string };
+export type RespuestaSerie = {
+  tono: "ok" | "alerta" | "peligro";
+  titulo: string;
+  bajada?: string;
+  /** Algo para confirmar ("La prueba vence en 18 días… ¿Lo cargás igual?"): botón que lo registra igual. */
+  confirmar?: { texto: string; hacer: () => Promise<RespuestaSerie> };
+};
 
 type Props = {
   titulo: string;
@@ -116,9 +122,30 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
               {respuesta.bajada && <p className="text-secundario">{respuesta.bajada}</p>}
             </div>
             {respuesta.tono !== "ok" && (
-              <Button variante="outline" tamanio="M" onClick={() => setRespuesta(null)}>
-                Seguir
-              </Button>
+              <div className="flex shrink-0 flex-col gap-2">
+                {respuesta.confirmar && (
+                  <Button
+                    tamanio="M"
+                    procesando={procesando}
+                    onClick={() => {
+                      const c = respuesta.confirmar!;
+                      setProcesando(true);
+                      void c
+                        .hacer()
+                        .then((r) => {
+                          setRespuesta(r);
+                          if (r.tono === "ok") temporizador.current = window.setTimeout(() => setRespuesta(null), MOSTRAR_OK_MS);
+                        })
+                        .finally(() => setProcesando(false));
+                    }}
+                  >
+                    {respuesta.confirmar.texto}
+                  </Button>
+                )}
+                <Button variante="outline" tamanio="M" onClick={() => setRespuesta(null)}>
+                  {respuesta.confirmar ? "No" : "Seguir"}
+                </Button>
+              </div>
             )}
           </div>
         )}

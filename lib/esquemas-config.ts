@@ -33,6 +33,8 @@ export type DatosPrecio = z.infer<typeof esquemaPrecio>;
 /** Umbrales de avisos (§8.4). */
 export const esquemaUmbrales = z.object({
   avisoPh: entero(0, 365, "Poné los días, de 0 a 365."),
+  // Antes de entregar o cargar un tubo que vence dentro de estos días, la app pide confirmar (QA 13/12).
+  entregaPh: entero(0, 365, "Poné los días, de 0 a 365."),
   parado: entero(1, 365, "Poné los días, de 1 a 365."),
   sinMovimiento: entero(1, 730, "Poné los días, de 1 a 730."),
   bloquearPh: z.boolean(),

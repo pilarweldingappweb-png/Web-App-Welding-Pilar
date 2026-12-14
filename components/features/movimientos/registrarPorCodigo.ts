@@ -26,7 +26,7 @@ export async function buscarTubo(texto: string): Promise<TuboLeido | null> {
 export async function registrarPorCodigo(
   texto: string,
   tipo: TipoMovimiento,
-  extra: { tanda?: string; phNueva?: string; certificado?: string | null; filtro?: (t: TuboLeido) => string | null } = {},
+  extra: { tanda?: string; phNueva?: string; certificado?: string | null; filtro?: (t: TuboLeido) => string | null; confirmado?: boolean } = {},
 ): Promise<ResultadoPorCodigo> {
   let tubo: TuboLeido | null = null;
   try {
@@ -41,11 +41,13 @@ export async function registrarPorCodigo(
       p_tanda: extra.tanda,
       p_ph_nueva: extra.phNueva,
       p_certificado_path: extra.certificado ?? undefined,
+      p_confirmado: extra.confirmado ?? false,
     });
     if (error) {
       const codigo = codigoDeError(error);
       const detalle = detalleDeError(error);
-      return { ok: false, tubo, codigo, mensaje: codigo === "transicion_invalida" && detalle ? detalle : frase(codigo) };
+      // "Figura vacío…", "La prueba vence en 18 días…": el detalle dice qué hay que confirmar.
+      return { ok: false, tubo, codigo, mensaje: (codigo === "transicion_invalida" || codigo === "requiere_confirmacion") && detalle ? detalle : frase(codigo) };
     }
     const estado = typeof data === "object" && data !== null && "estado" in data ? String(data.estado) : "";
     return { ok: true, tubo, estado };

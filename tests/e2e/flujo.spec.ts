@@ -251,10 +251,18 @@ test.describe("entrega y retiro", () => {
   });
 
   test("2.15 · con la prueba hidráulica vencida no ofrece entregar", async ({ page }) => {
+    // Tubo propio: el de la semilla lo pueden haber mandado a prueba en las revisiones.
+    const { data: vencido, error } = await admin()
+      .from("tubos")
+      .insert({ codigo: `PV${Date.now()}`, gas_id: "00000000-0000-4000-a000-000000000005", estado: "galpon_lleno", ph_ultima: "2015-01-01" })
+      .select("id")
+      .single();
+    if (error) throw error;
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
-    await page.goto("/tubos/00000000-0000-4000-c000-000000000009/accion");
+    await page.goto(`/tubos/${vencido.id}/accion`);
     await expect(page.getByText(/Prueba hidráulica vencida desde el/)).toBeVisible();
     await expect(page.getByText("Con la prueba vencida no se puede entregar.")).toBeVisible();
     await expect(page.getByRole("button", { name: /Lo dejo/ })).toHaveCount(0);
+    await admin().from("tubos").delete().eq("id", vencido.id);
   });
 });

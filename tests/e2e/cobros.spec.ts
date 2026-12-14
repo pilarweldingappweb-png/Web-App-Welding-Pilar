@@ -81,7 +81,8 @@ test.describe("clientes y cobro del mes", () => {
 
     await expect(page.getByRole("heading", { name: nombre })).toBeVisible();
     await expect(page.getByText(/Paga alquiler · \$22\.680 cada 30 días cumplidos/)).toBeVisible();
-    await expect(page.getByText(/1 mes cumplido · el próximo se cumple el 14\/12/)).toBeVisible();
+    // Cuántos meses lleva depende del día en que corre el test.
+    await expect(page.getByText(/\d+ mes(es)? cumplidos? · el próximo se cumple el \d{2}\/\d{2}/).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Llamar" })).toHaveAttribute("href", "tel:+5491153038409");
 
     await page.getByRole("button", { name: "Cambiar" }).click();

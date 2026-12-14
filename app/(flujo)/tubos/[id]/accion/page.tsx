@@ -6,6 +6,7 @@ import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { hoyAr } from "@/lib/fechas";
 import { normalizarTelefono } from "@/lib/telefono";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
+import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { AccionesTubo } from "./AccionesTubo";
 
 export const metadata: Metadata = { title: "¿Qué hacés con este tubo?" };
@@ -43,8 +44,16 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
     telefonoNegocio = tel ? normalizarTelefono(tel) : null;
   }
 
+  // Plazos de la prueba (Configuración): días de aviso y "Días antes del vencimiento para dejar de entregar".
+  // Con `plazos_prueba` también los ve el empleado, que no lee la configuración.
+  const { data: plazosCrudo } = await supabase.rpc("plazos_prueba");
+  const plazos = plazosCrudo as { aviso?: number; entrega?: number } | null;
+  const hoy = hoyAr();
+  const diasPh = tubo.ph_vence ? diasEntreFechas(hoy, tubo.ph_vence) : null;
+
   return (
     <AccionesTubo
+      prueba={{ dias: diasPh, aviso: plazos?.aviso ?? 60, entrega: plazos?.entrega ?? 30 }}
       telefonoNegocio={telefonoNegocio}
       tubo={{
         id: tubo.id ?? id,
