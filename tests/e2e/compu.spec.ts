@@ -77,7 +77,7 @@ test.describe("compu y configuración", () => {
     await expect(page.getByRole("heading", { name: `Compu Uno ${sufijo}` })).toBeVisible();
     await lista.getByRole("link", { name: new RegExp(`Compu Dos ${sufijo}`) }).click();
     await expect(page.getByRole("heading", { name: `Compu Dos ${sufijo}` })).toBeVisible();
-    await expect(page.getByText(/^Paga alquiler · /).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(/^Paga alquiler · \$/).filter({ visible: true })).toBeVisible();
     await expect(lista.getByRole("link", { name: new RegExp(`Compu Dos ${sufijo}`) })).toHaveAttribute("aria-current", "page");
     expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
   });

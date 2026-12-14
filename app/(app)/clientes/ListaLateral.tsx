@@ -2,22 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { FileSpreadsheet, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import type { FilaCliente } from "./ListaClientes";
+import { agruparPorLetra, coincide, cumpleFiltro, esFiltroCliente, type FilaCliente, type FiltroCliente } from "./lista";
+import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
 
-const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-
-/** Lista de clientes al costado, en la compu, con el elegido resaltado. */
+/** Lista de clientes al costado, en la compu, con el elegido resaltado, filtros y separadores por letra. */
 export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
   const pathname = usePathname();
+  const inicial = useSearchParams().get("filtro");
   const [buscar, setBuscar] = useState("");
-  const t = plano(buscar.trim());
-  const filtrados = t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes;
+  const [filtro, setFiltro] = useState<FiltroCliente>(esFiltroCliente(inicial) ? inicial : "todos");
+  const filtrados = clientes.filter((c) => cumpleFiltro(c, filtro) && coincide(c, buscar));
+  const grupos = agruparPorLetra(filtrados);
+  const conLetras = filtrados.length >= 15 && grupos.length > 3;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -31,27 +32,46 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
           </ButtonLink>
         </div>
       </div>
-      <SearchInput etiqueta="Buscar cliente" placeholder="Nombre o dirección" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-      <ul className="flex max-h-[calc(100dvh-16rem)] flex-col divide-y divide-divisor overflow-y-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
-        {filtrados.map((c) => {
-          const activo = pathname === `/clientes/${c.id}`;
-          return (
-            <li key={c.id}>
-              <Link
-                href={`/clientes/${c.id}`}
-                aria-current={activo ? "page" : undefined}
-                className={cn("flex min-h-14 flex-col justify-center gap-0.5 px-4 py-2.5", activo ? "bg-seleccion" : "hover:bg-hover")}
-              >
-                <span className="text-cuerpo font-bold">{c.nombre}</span>
-                <span className="flex flex-wrap items-center gap-2 text-secundario text-tinta-media">
-                  {c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}
-                  {c.pagaAlquiler && <StatusBadge estado="info">Paga alquiler</StatusBadge>}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-        {filtrados.length === 0 && <li className="px-4 py-3 text-cuerpo text-tinta-media">Ningún cliente con «{buscar}».</li>}
+      <SearchInput etiqueta="Buscar cliente en la lista (nombre, dirección o CUIT)" placeholder="Nombre, dirección o CUIT" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} envolver />
+      <p aria-live="polite" className={cn("text-secundario text-tinta-media", !buscar.trim() && filtro === "todos" && "sr-only")}>
+        {filtrados.length === 1 ? "1 cliente" : `${filtrados.length} clientes`}
+        {(buscar.trim() || filtro !== "todos") && ` de ${clientes.length}`}
+      </p>
+      {filtro === "faltan" && filtrados.length > 0 && <CompletarDatos clientes={filtrados} compacto />}
+      <ul className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+        {grupos.map((g) => (
+          <li key={g.letra}>
+            {conLetras && (
+              <p aria-hidden className="sticky top-0 z-10 border-b-[1.5px] border-divisor bg-papel px-4 py-1 text-secundario font-bold text-tinta-media">
+                {g.letra}
+              </p>
+            )}
+            <ul className="divide-y divide-divisor border-b border-divisor">
+              {g.filas.map((c) => {
+                const activo = pathname === `/clientes/${c.id}`;
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={`/clientes/${c.id}`}
+                      aria-current={activo ? "page" : undefined}
+                      className={cn("flex min-h-14 flex-col justify-center gap-0.5 px-4 py-2.5", activo ? "bg-seleccion" : "hover:bg-hover")}
+                    >
+                      <span className="text-cuerpo font-bold">{c.nombre}</span>
+                      <span className="text-secundario text-tinta-media">{c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}</span>
+                      <CartelesCliente c={c} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+        {filtrados.length === 0 && (
+          <li className="px-4 py-3 text-cuerpo text-tinta-media">
+            {buscar.trim() ? `Ningún cliente con «${buscar}».` : filtro === "faltan" ? "Todos tienen teléfono y ubicación." : "Ningún cliente con ese filtro."}
+          </li>
+        )}
       </ul>
     </>
   );

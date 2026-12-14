@@ -74,9 +74,9 @@ test.describe("clientes y cobro del mes", () => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/clientes");
-    await page.getByLabel("Buscar cliente por nombre o dirección").fill("herre");
+    await page.getByLabel("Buscar cliente por nombre, dirección o CUIT").fill("herre");
     await expect(page.getByRole("link", { name: /Herrería López/ })).toBeVisible();
-    await page.getByLabel("Buscar cliente por nombre o dirección").fill(`metalurgica cobro ${sufijo}`);
+    await page.getByLabel("Buscar cliente por nombre, dirección o CUIT").fill(`metalurgica cobro ${sufijo}`);
     await page.getByRole("link", { name: new RegExp(nombre) }).click();
 
     await expect(page.getByRole("heading", { name: nombre })).toBeVisible();

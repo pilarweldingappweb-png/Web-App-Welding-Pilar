@@ -51,7 +51,18 @@ export type ClienteEditar = {
   lng: number | null;
 };
 
-export function FormCliente({ volver, rapido = false, cliente = null }: { volver: string | null; rapido?: boolean; cliente?: ClienteEditar | null }) {
+export function FormCliente({
+  volver,
+  rapido = false,
+  cliente = null,
+  completar = null,
+}: {
+  volver: string | null;
+  rapido?: boolean;
+  cliente?: ClienteEditar | null;
+  /** "Completar datos de a uno": al guardar abre el siguiente cliente al que le falta algo (o vuelve a la lista). */
+  completar?: { siguiente: string | null } | null;
+}) {
   const router = useRouter();
   const { mostrar } = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -159,7 +170,8 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         if (e) throw e;
         mostrar(`Listo: ${d.nombre} actualizado`);
         await liberar();
-        router.replace(`/clientes/${cliente.id}`);
+        if (completar) router.replace(completar.siguiente ? `/clientes/${completar.siguiente}/editar?completar=1` : "/clientes?filtro=faltan");
+        else router.replace(`/clientes/${cliente.id}`);
         router.refresh();
       } catch (e) {
         setError(mensajeDeError(e));
@@ -299,7 +311,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         </>
       )}
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        {error === frase("sin_conexion") ? "Reintentar" : "Guardar cliente"}
+        {error === frase("sin_conexion") ? "Reintentar" : completar?.siguiente ? "Guardar y seguir" : "Guardar cliente"}
       </Button>
     </form>
     </>

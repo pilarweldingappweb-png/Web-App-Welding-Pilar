@@ -6,12 +6,15 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { leerClientes } from "./datos";
+import { esFiltroCliente } from "./lista";
 import { ListaClientes } from "./ListaClientes";
 
 export const metadata: Metadata = { title: "Clientes" };
 
 async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes">["searchParams"] }) {
-  const paraPago = (await searchParams).para === "pago";
+  const sp = await searchParams;
+  const paraPago = sp.para === "pago";
+  const filtroInicial = esFiltroCliente(sp.filtro) ? sp.filtro : "todos";
   const datos = await leerClientes();
   if (!datos) redirect("/login");
   // En la compu el dueño tiene la lista al costado (layout): acá va la invitación a elegir.
@@ -19,7 +22,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
   return (
     <>
       <div className={cn(conCostado && "compu:hidden")}>
-        <ListaClientes clientes={datos.filas} esDuenio={datos.esDuenio} paraPago={paraPago} />
+        <ListaClientes clientes={datos.filas} esDuenio={datos.esDuenio} paraPago={paraPago} filtroInicial={filtroInicial} />
       </div>
       {conCostado && (
         <div className="hidden compu:block">

@@ -6,7 +6,7 @@ async function Lateral() {
   const datos = await leerClientes();
   if (!datos?.esDuenio) return null;
   return (
-    <aside aria-label="Lista de clientes" className="hidden compu:sticky compu:top-6 compu:flex compu:w-80 compu:shrink-0 compu:flex-col compu:gap-3">
+    <aside aria-label="Lista de clientes" className="hidden compu:sticky compu:top-6 compu:flex compu:max-h-[calc(100dvh-3rem)] compu:w-80 compu:shrink-0 compu:flex-col compu:gap-3">
       <ListaLateral clientes={datos.filas} />
     </aside>
   );

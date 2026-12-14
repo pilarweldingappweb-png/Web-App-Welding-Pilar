@@ -405,3 +405,15 @@
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.
+
+## 2026-12-14 · Lista de clientes con muchos clientes
+
+Con 107 clientes reales la lista se hacía larga. El dueño eligió las cuatro mejoras propuestas:
+
+- **Buscar y filtrar:** el buscador también encuentra por razón social y por CUIT (con o sin guiones, desde 3 números). Arriba hay filtros con contador, como en Tubos: Todos · Con tubos · Paga alquiler · Deben plata · Faltan datos. El filtro queda en la dirección (`?filtro=`), así que al volver de la ficha sigue elegido. El empleado no ve los filtros, porque la base no le muestra plata ni movimientos.
+- **Arriba los que se usan:** sin búsqueda y con "Todos", primero va "Con tubos o atendidos hace poco" (tubos en el cliente o algún movimiento en los últimos 30 días, el último atendido primero). Después va "Todos, de la A a la Z", completo: un cliente puede estar en las dos partes.
+- **Letras:** con 15 clientes o más, la lista va separada por letra (sin tildes; números y signos en "#"). En el celu hay una fila de letras para saltar. En el costado de la compu solo están los separadores, porque una fila de letras de 44 px no entra en 320 px sin tapar la lista.
+- **Faltan datos:** "Falta teléfono", "Falta ubicación" o las dos cosas, en cada cliente. Con el filtro "Faltan datos" aparece "Completar datos de a uno", que abre Editar con `?completar=1`:
+  - el botón dice "Guardar y seguir" y lleva al siguiente cliente por nombre;
+  - "Saltear este cliente" pasa al siguiente sin guardar;
+  - "Terminar" vuelve a la lista filtrada.

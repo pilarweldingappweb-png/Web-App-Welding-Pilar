@@ -6,20 +6,68 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { cn } from "@/lib/cn";
+import { agruparPorLetra, coincide, cumpleFiltro, usadosPrimero, type FilaCliente, type FiltroCliente } from "./lista";
+import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
 
-export type FilaCliente = { id: string; nombre: string; direccion: string | null; tubos: number; pagaAlquiler: boolean | null };
+/** A partir de cuántos clientes en la lista aparecen las letras para saltar. */
+const CON_LETRAS = 15;
 
-/** Sin tildes y en minúscula, para buscar "herre" o "cerveceria". */
-function plano(texto: string): string {
-  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
-
-/** Lista de clientes con buscador (pruebas 5.1 y 5.2). */
-export function ListaClientes({ clientes, esDuenio, paraPago = false }: { clientes: FilaCliente[]; esDuenio: boolean; paraPago?: boolean }) {
+/**
+ * Lista de clientes del celu (pruebas 5.1 y 5.2): buscador (nombre, razón social, dirección o CUIT), filtros con
+ * contador, arriba los que se usan y después todos de la A a la Z con letras para saltar.
+ */
+export function ListaClientes({
+  clientes,
+  esDuenio,
+  paraPago = false,
+  filtroInicial = "todos",
+}: {
+  clientes: FilaCliente[];
+  esDuenio: boolean;
+  paraPago?: boolean;
+  filtroInicial?: FiltroCliente;
+}) {
   const [buscar, setBuscar] = useState("");
-  const t = plano(buscar.trim());
-  const filtrados = t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes;
+  const [filtro, setFiltroEstado] = useState<FiltroCliente>(esDuenio ? filtroInicial : "todos");
+  // El filtro queda en la dirección: al volver de la ficha sigue elegido.
+  function setFiltro(f: FiltroCliente) {
+    setFiltroEstado(f);
+    const url = new URL(window.location.href);
+    if (f === "todos") url.searchParams.delete("filtro");
+    else url.searchParams.set("filtro", f);
+    window.history.replaceState(null, "", url);
+  }
+
+  const filtrados = clientes.filter((c) => cumpleFiltro(c, filtro) && coincide(c, buscar));
+  const usados = !buscar.trim() && filtro === "todos" ? usadosPrimero(clientes, new Date()) : [];
+  const mostrarUsados = usados.length > 0 && usados.length < clientes.length;
+  const grupos = agruparPorLetra(filtrados);
+  const conLetras = filtrados.length >= CON_LETRAS && grupos.length > 3;
+  const href = (id: string) => (paraPago ? `/clientes/${id}/pago` : `/clientes/${id}`);
+  const fila = (c: FilaCliente) => (
+    <ListRow
+      key={c.id}
+      href={href(c.id)}
+      icono={<Store />}
+      titulo={c.nombre}
+      bajada={
+        <>
+          {`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
+          {/* Debajo de la dirección: a la derecha apretaba el nombre ("Cervecería / Sur"). */}
+          <CartelesCliente c={c} />
+        </>
+      }
+    />
+  );
+
+  function irALetra(letra: string) {
+    const titulo = document.getElementById(`letra-${letra}`);
+    if (!titulo) return;
+    titulo.scrollIntoView({ block: "start" });
+    titulo.focus({ preventScroll: true });
+  }
+
   return (
     <div className="flex flex-col gap-4">
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
@@ -33,31 +81,78 @@ export function ListaClientes({ clientes, esDuenio, paraPago = false }: { client
           </ButtonLink>
         </div>
       )}
-      <SearchInput etiqueta="Buscar cliente por nombre o dirección" placeholder="Nombre o dirección" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      <SearchInput
+        etiqueta={esDuenio ? "Buscar cliente por nombre, dirección o CUIT" : "Buscar cliente por nombre o dirección"}
+        placeholder={esDuenio ? "Nombre, dirección o CUIT" : "Nombre o dirección"}
+        value={buscar}
+        onChange={(e) => setBuscar(e.target.value)}
+      />
+      {esDuenio && <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} />}
+      <p aria-live="polite" className={cn("text-secundario text-tinta-media", !buscar.trim() && filtro === "todos" && "sr-only")}>
+        {filtrados.length === 1 ? "1 cliente" : `${filtrados.length} clientes`}
+        {(buscar.trim() || filtro !== "todos") && ` de ${clientes.length}`}
+      </p>
+      {filtro === "faltan" && !paraPago && filtrados.length > 0 && <CompletarDatos clientes={filtrados} />}
+
       {filtrados.length === 0 ? (
-        <EmptyState titulo={buscar ? `No encontramos ningún cliente con «${buscar}»` : "Todavía no hay clientes"} />
+        <EmptyState
+          titulo={
+            buscar.trim()
+              ? `No encontramos ningún cliente con «${buscar}»`
+              : filtro === "faltan"
+                ? "Todos los clientes tienen teléfono y ubicación"
+                : filtro !== "todos"
+                  ? "No hay clientes con ese filtro"
+                  : "Todavía no hay clientes"
+          }
+        />
       ) : (
-        <ListGroup>
-          {filtrados.map((c) => (
-            <ListRow
-              key={c.id}
-              href={paraPago ? `/clientes/${c.id}/pago` : `/clientes/${c.id}`}
-              icono={<Store />}
-              titulo={c.nombre}
-              bajada={
-                <>
-                  {`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
-                  {/* Debajo de la dirección: a la derecha apretaba el nombre ("Cervecería / Sur"). */}
-                  {c.pagaAlquiler && (
-                    <span className="mt-1 block">
-                      <StatusBadge estado="info">Paga alquiler</StatusBadge>
-                    </span>
-                  )}
-                </>
-              }
-            />
-          ))}
-        </ListGroup>
+        <>
+          {mostrarUsados && (
+            <section aria-labelledby="clientes-usados" className="flex flex-col gap-2.5">
+              <h2 id="clientes-usados" className="text-h2">
+                Con tubos o atendidos hace poco
+              </h2>
+              <ListGroup>{usados.map(fila)}</ListGroup>
+            </section>
+          )}
+          <section aria-labelledby="clientes-todos" className="flex flex-col gap-2.5">
+            <h2 id="clientes-todos" className={cn("text-h2", !mostrarUsados && "sr-only")}>
+              Todos, de la A a la Z
+            </h2>
+            {conLetras && (
+              <nav aria-label="Ir a la letra" className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] compu:mx-0 compu:flex-wrap compu:px-0">
+                {grupos.map((g) => (
+                  <button
+                    key={g.letra}
+                    type="button"
+                    onClick={() => irALetra(g.letra)}
+                    aria-label={g.letra === "#" ? "Números y signos" : `Letra ${g.letra}`}
+                    className="flex size-12 shrink-0 items-center justify-center rounded-boton-m border-[1.5px] border-borde bg-tarjeta text-boton-m font-bold text-tinta hover:bg-hover"
+                  >
+                    {g.letra}
+                  </button>
+                ))}
+              </nav>
+            )}
+            {conLetras ? (
+              grupos.map((g) => (
+                <div key={g.letra} className="flex flex-col gap-1.5">
+                  <h3
+                    id={`letra-${g.letra}`}
+                    tabIndex={-1}
+                    className="sticky top-[env(safe-area-inset-top)] z-10 -mx-1 scroll-mt-[env(safe-area-inset-top)] bg-papel px-1 py-1 text-cuerpo-l font-bold text-tinta-media outline-none"
+                  >
+                    {g.letra}
+                  </h3>
+                  <ListGroup>{g.filas.map(fila)}</ListGroup>
+                </div>
+              ))
+            ) : (
+              <ListGroup>{grupos.flatMap((g) => g.filas).map(fila)}</ListGroup>
+            )}
+          </section>
+        </>
       )}
     </div>
   );

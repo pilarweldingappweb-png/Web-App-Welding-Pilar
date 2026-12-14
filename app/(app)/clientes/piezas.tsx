@@ -1,0 +1,83 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { MapPinOff } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { cn } from "@/lib/cn";
+import { formatearDinero } from "@/lib/dinero";
+import { FILTROS_CLIENTE, cumpleFiltro, textoFaltan, type FilaCliente, type FiltroCliente } from "./lista";
+
+/** Botones de filtro con contador, como en Tubos. En el celu se deslizan de costado; con `envolver`, bajan de renglón. */
+export function FiltrosClientes({
+  clientes,
+  filtro,
+  onCambiar,
+  envolver = false,
+}: {
+  clientes: FilaCliente[];
+  filtro: FiltroCliente;
+  onCambiar: (f: FiltroCliente) => void;
+  envolver?: boolean;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Filtrar clientes"
+      className={cn(
+        "flex gap-2",
+        envolver ? "flex-wrap" : "-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] compu:mx-0 compu:flex-wrap compu:overflow-visible compu:px-0",
+      )}
+    >
+      {FILTROS_CLIENTE.map((f) => {
+        const n = clientes.filter((c) => cumpleFiltro(c, f.valor)).length;
+        return (
+          <button
+            key={f.valor}
+            type="button"
+            aria-pressed={filtro === f.valor}
+            onClick={() => onCambiar(f.valor)}
+            className={cn(
+              "min-h-12 shrink-0 rounded-full border-[1.5px] px-4 text-boton-s font-bold whitespace-nowrap",
+              filtro === f.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+            )}
+          >
+            {f.texto} · {n}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Carteles de la fila: paga alquiler, lo que debe y los datos que faltan. */
+export function CartelesCliente({ c }: { c: FilaCliente }) {
+  const faltan = textoFaltan(c);
+  const carteles: ReactNode[] = [];
+  if (c.pagaAlquiler) carteles.push(<StatusBadge key="a" estado="info">Paga alquiler</StatusBadge>);
+  if (c.saldo > 0) carteles.push(<StatusBadge key="d" estado="peligro">Debe {formatearDinero(c.saldo)}</StatusBadge>);
+  if (faltan) carteles.push(<StatusBadge key="f" estado="alerta" icono={<MapPinOff aria-hidden strokeWidth={2.4} />}>{faltan}</StatusBadge>);
+  if (carteles.length === 0) return null;
+  return <span className="mt-1 flex flex-wrap gap-1.5">{carteles}</span>;
+}
+
+/**
+ * Con el filtro "Faltan datos": cuántos son y el botón que los va abriendo de a uno para completarlos.
+ * Ordenados por nombre, como los recorre "Editar" con `?completar=1`.
+ */
+export function CompletarDatos({ clientes, compacto = false }: { clientes: FilaCliente[]; compacto?: boolean }) {
+  const primero = [...clientes].sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }))[0];
+  if (!primero) return null;
+  const n = clientes.length;
+  return (
+    <div className="flex flex-col gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+      <p className="text-cuerpo">
+        {n === 1 ? "A 1 cliente le falta" : `A ${n} clientes les falta`} el teléfono o la ubicación. Sin ubicación no aparecen en el mapa ni
+        en el recorrido.
+      </p>
+      <ButtonLink href={`/clientes/${primero.id}/editar?completar=1`} tamanio={compacto ? "S" : "M"} className="self-start">
+        Completar datos de a uno
+      </ButtonLink>
+    </div>
+  );
+}
