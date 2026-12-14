@@ -207,6 +207,33 @@
   - En la lista del Mapa, "1 tubo · Paga alquiler" es un solo texto: el "·" no queda colgando.
   - En la ficha del tubo: "Lleva N meses de alquiler generados".
 
+## 2026-12-13 · Revisión de QA, tercera tanda
+
+- **Avisos vistos en la base, por usuario** (tabla `avisos_vistos`, RLS "cada uno lo suyo"). Reemplaza lo de la segunda tanda, que los guardaba solo en el navegador.
+  - Al entrar a Avisos, `marcar_avisos_vistos` guarda las claves que se muestran. Son las mismas claves `tipo|tubo|ref|cliente|fecha`.
+  - El globito cuenta los activos que ese usuario no vio. Que el empleado vea un aviso no lo marca para el dueño.
+  - localStorage queda como copia, para que el globito cambie al instante. Cuando llega la base, manda la base.
+  - No se migra lo que había en cada celu: todavía no hay usuarios reales.
+  - Lo visto hace más de 90 días lo borra el cron diario que ya existía (`/api/salud`). Un aviso que sigue activo renueva su fecha cada vez que se mira.
+  - **"Posponer 7 días" y "Ya lo sé"** (`avisos_pospuestos`, con `created_by`, `hasta` y `para_usuario`): si lo hace el dueño, vale para todo el negocio; si lo hace el empleado, se le esconde solo a él. El empleado nunca le esconde un aviso al dueño.
+- **Tandas con estado: armando (por salir) → afuera → volvió** (`tandas.estado`).
+  - `registrar_movimiento` suma los envíos solo a una tanda que se está armando, y si no hay arma una. Con una tanda que ya salió da `tanda_ya_salio`.
+  - El botón **"Salió la tanda"** de la tarjeta (`tanda_salio`) pregunta la fecha (hoy por defecto, hasta 60 días atrás) y la pasa a afuera. "Llegó…" aparece solo afuera.
+  - Una tanda afuera no ofrece "Sumar tubos": explica que los nuevos van a una tanda nueva.
+  - El aviso de tanda atrasada cuenta solo las que están afuera.
+  - Las que ya existían quedaron afuera si tenían tubos el día que figura como salida; si no, quedaron armando. Datos de prueba corregidos:
+    - la del 12/12, que estaba vacía y a la que "Mandar a prueba" le sumó P1088765WP, quedó armando;
+    - la del 11/12 con P1130291WP quedó afuera;
+    - se borraron las dos vacías del 11/12.
+  - "Mandar a prueba" dice a qué tanda va ("Se suma a la tanda que estás armando" / "Se arma una tanda nueva"). Si hay más de una armándose, pregunta a cuál.
+- **Prueba por vencer al entregar.** En "¿Qué hacés?", si la prueba vence dentro de los días de aviso (Configuración, 60), sale en amarillo: "La prueba vence el 31/12/2026 (en 18 días)." Si vence dentro del valor nuevo de Configuración **"Días antes del vencimiento para dejar de entregar"** (`dias_ph_entrega`, 30 por defecto):
+  - lo primero es "Lo mando a prueba hidráulica";
+  - entregar o cargar al camión pide confirmación en la base ("La prueba vence en 18 días y se le va a vencer en el cliente. ¿Lo entregás igual?"). Vale para todos los flujos.
+  - El escaneo en serie (cargar el camión) ahora tiene un botón para confirmar ("Cargarlo igual").
+  - El empleado no lee la configuración: los plazos le llegan con `plazos_prueba()`.
+- **Tablet: opción (a).** Hasta 1023 px, el diseño del celu, con "Para hoy", "Mi camión" y los movimientos como lista. Entre 768 y 1023 px la columna se estira hasta 640 px, centrada. Se quitó `--breakpoint-tablet`. El de la compu queda desde 1024 px.
+- **Logo:** el nombre nunca se parte (`white-space: nowrap`). Con menos de 360 px, o con letra grande y menos de 400 px, queda solo el ícono; el nombre sigue para el lector de pantalla.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

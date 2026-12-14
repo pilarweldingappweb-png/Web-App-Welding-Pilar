@@ -38,6 +38,10 @@ Este manual es corto a propósito. Cada parte entra en una pantalla del celu. La
 - **Si tiene la prueba hidráulica vencida**, la app no deja entregarlo. El estado sale en rojo y el botón naranja es **Lo mando a prueba hidráulica**.
 - **Con lector de códigos USB o Bluetooth**, en Escanear leés la etiqueta y abre el tubo solo.
 
+### Prueba por vencer
+
+Si al escanear un tubo la prueba vence pronto, sale en amarillo: "La prueba vence el 31/12/2026 (en 18 días)". Si vence antes de los días que pusiste en Configuración › Avisos › **Días antes del vencimiento para dejar de entregar** (30, si no lo cambiás), el primer botón es **Lo mando a prueba hidráulica**. Podés entregarlo igual, pero la app te pide confirmar, porque se le va a vencer en el cliente. Lo mismo al cargarlo al camión.
+
 ## Retirar un tubo
 
 Es igual que entregar: escaneás el tubo, elegís **Lo retiro vacío**, confirmás el cliente y firmás. Si en la misma visita dejás llenos y retirás vacíos, todo sale en un solo remito.
@@ -79,7 +83,11 @@ Si el cliente lo devuelve **sin usar**, elegí **Lo retiro lleno**: se cierra el
 
 ## Tandas y camión
 
-- **Tandas:** los tubos que salieron a recargar o a prueba. Si armaste una y no sumaste ningún tubo, aparece **Borrar tanda**. Si salís sin escanear ninguno, se borra sola.
+- **Tandas:** los tubos que mandás a recargar o a prueba. Cada tanda pasa por tres pasos:
+  1. **Armando, por salir:** vas sumando tubos. Si no sumaste ninguno, aparece **Borrar tanda**; si salís sin escanear ninguno, se borra sola.
+  2. **Afuera:** cuando la llevás, tocá **Salió la tanda** y elegí el día (hoy, si no cambiás nada). Desde ahí no se le suman tubos: los nuevos van a otra tanda.
+  3. **Volvió:** cuando llega, tocá **Llegó** y escaneá los tubos (y fotografiá el certificado, si fue a prueba).
+- **Mandar a prueba** (desde Avisos o desde el tubo) suma el tubo a la tanda que estás armando, o arma una nueva. Nunca a una que ya salió. Si tenés más de una armándose, te pregunta a cuál.
 - **Tu camión:** si quedó algún tubo arriba de otro día, la app te avisa para que cierres el día.
 
 ## Cargar una factura
@@ -126,10 +134,10 @@ Si el pago lo carga el empleado, queda **a confirmar**: lo ves en Cobros › Pag
   - faltantes del camión;
   - deudas vencidas;
   - pagos a confirmar.
-- **El número rojo del menú** cuenta solo los avisos **nuevos** desde la última vez que entraste. Adentro siempre están todos. Cada celu o compu lleva su propia cuenta.
+- **El número rojo del menú** cuenta solo los avisos **nuevos** desde la última vez que entraste. Adentro siempre están todos. La cuenta es de cada usuario: si lo viste en el celu, en la compu tampoco aparece como nuevo; lo que ve el empleado no cuenta para vos.
 - **Botones de cada aviso:**
   - **Prueba vencida o por vencer** de un tubo en el galpón o el camión: **Mandar a prueba**. Lo suma a la tanda de prueba y el aviso se va.
-  - **Tubo parado:** **Sumar al recorrido**, **WhatsApp**, **Posponer 7 días** o **Ya lo sé** (no avisa más mientras el tubo siga en ese cliente).
+  - **Tubo parado:** **Sumar al recorrido**, **WhatsApp**, **Posponer 7 días** o **Ya lo sé** (no avisa más mientras el tubo siga en ese cliente). Si lo hacés vos, vale para todos; si lo hace el empleado, se le esconde solo a él.
 - **Un tubo parado de un cliente que ya está en el recorrido de hoy** dice "En el recorrido de hoy" y no suma al número.
 
 ## Si algo falla

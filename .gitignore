@@ -55,3 +55,4 @@ supabase/.temp
 # revisión de entrega: capturas y grillas (pesan mucho); se regeneran con pnpm qa:recorrido y pnpm qa:hojas
 /docs/qa/*.png
 /docs/qa/hojas/
+.tmp/

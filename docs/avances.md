@@ -82,3 +82,10 @@
 - Avisos con globito de lo nuevo, posponer y mandar a prueba; recorrido que dice qué hacer; Llevar llenos controlado; tandas vacías; camión con tubos de otro día; pendiente de facturar.
 - Pantallas: Inicio completo en celus altos y tablet, celus chicos sin "…".
 - Tests: 75 de unidad, 77 de RLS y e2e en verde (3 fallas de la corrida larga repetidas aparte: dos por login lento y una arreglada).
+
+## Revisión de QA, tercera tanda (2026-12-13)
+
+- Avisos vistos en la base, por usuario; posponer del empleado solo para él; limpieza de 90 días en el cron diario.
+- Tandas con estado (armando, afuera, volvió) y botón "Salió la tanda" con fecha; "Mandar a prueba" nunca suma a una que salió. Datos de prueba de las tandas del 11/12 y 12/12 corregidos.
+- Prueba por vencer: aviso amarillo, "Lo mando a prueba" primero y confirmación al entregar o cargar; plazo nuevo en Configuración.
+- Tablet con el diseño del celu hasta 640 px; logo nunca partido.

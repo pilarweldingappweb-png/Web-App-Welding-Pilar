@@ -197,6 +197,11 @@ Cómo repetir la revisión: `pnpm qa:recorrido` (deja las capturas en `docs/qa/*
 | 18 | De tarde, "Buenas tardes, Rubén." partía en dos renglones y el Inicio hacía scroll a 390 × 664 | `app/(app)/page.tsx` | Saludo con letras más juntas y tres recortes de 4 px; el test mide con el saludo más largo | e2e (pulido) |
 | 19 | Un pedido de retiro de una prueba manual quedó sin cerrar en el cliente del seed y tapaba el pedido del test 8.9 | base de prueba | Se borró el pedido suelto | e2e 8.9 |
 | 20 | El test 8.14–8.16 buscaba la tarjeta del mapa como diálogo, y ahora va fuera del mapa | `tests/e2e/avisos.spec.ts` | Se corrigió el test | e2e 8.14–8.16 |
+| 21 | "Mandar a prueba" sumaba tubos a una tanda que ya había salido (12/12) | `registrar_movimiento`, Tandas | Tandas con estado (armando, afuera, volvió) y botón "Salió la tanda" | RLS "tandas" y e2e 4.6–4.8 |
+| 22 | Tubo con la prueba por vencer en 18 días se entregaba sin aviso | `registrar_movimiento`, `AccionesTubo.tsx` | Aviso amarillo, "Lo mando a prueba" primero y confirmación al entregar o cargar | RLS "prueba por vencer" |
+| 23 | Avisos vistos solo en el navegador: en otro celu volvían como nuevos | `avisos_vistos`, `BottomNavAvisos.tsx` | Vistos en la base, por usuario; limpieza en el cron | RLS y e2e de avisos y cron |
+| 24 | "Welding Pilar" se partía en dos renglones a 320 px y con letra grande | `EncabezadoCelu.tsx` | Nombre en un renglón; si no entra, solo el ícono | e2e (pulido) 320 a 1280 px |
+| 25 | Los tests 2.15 y 8.5 dependían de un tubo de la semilla y de tandas sin estado | `tests/rls` | Cada test arma sus datos | RLS |
 
 ## 6. Para probar con celular real (Ivana)
 
