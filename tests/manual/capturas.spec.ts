@@ -17,6 +17,7 @@ test("capturas del manual", async ({ page }) => {
   await page.goto("/login");
   await foto(page, "01-entrar");
   await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+  await page.getByRole("heading", { name: /Tus tubos/ }).waitFor();
   await foto(page, "02-inicio");
   await page.goto(`/tubos/${TUBO}/accion`);
   await foto(page, "03-que-haces");
@@ -36,6 +37,14 @@ test("capturas del manual", async ({ page }) => {
   await foto(page, "10-avisos");
   await page.goto("/tubos");
   await foto(page, "11-buscar-tubo");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menú", exact: true }).click();
+  await foto(page, "13-menu");
+  await page.keyboard.press("Escape");
+  await page.goto("/recorrido");
+  await foto(page, "14-recorrido");
+  await page.goto(`/clientes/${IDS.glo}/editar`);
+  await foto(page, "15-editar-cliente");
   await page.goto("/clave");
   await foto(page, "12-clave");
 });

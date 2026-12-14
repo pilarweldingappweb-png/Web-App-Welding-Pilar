@@ -107,7 +107,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
                 </span>
                 {/* Qué hay que hacer en la parada, con las mismas palabras que "Agregar parada". */}
                 <span className={cn("block text-cuerpo", p.hecha ? "text-tinta-media" : p.pedido ? "font-bold" : "text-tinta-media")}>
-                  {p.hecha ? "Hecha" : p.pedido ? textoPedido(p.pedido) : "Sin pedido: tocá para anotar qué llevar o retirar"}
+                  {p.hecha ? "Hecha" : p.pedido ? textoPedido(p.pedido) : "Sin pedido: tocá para anotarlo"}
                 </span>
                 {(p.direccion || p.lat == null) && !p.hecha && (
                   <span className="block text-secundario text-tinta-media">

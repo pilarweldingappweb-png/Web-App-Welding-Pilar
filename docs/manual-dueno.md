@@ -14,36 +14,73 @@ Este manual es corto a propósito. Cada parte entra en una pantalla del celu. La
 
 ## Inicio
 
-<img src="manual/02-inicio.png" width="260" alt="Inicio">
+<img src="manual/02-inicio.png" width="260" alt="Inicio">  <img src="manual/13-menu.png" width="260" alt="Menú">
 
 - Arriba está el botón naranja **Escanear un tubo**. Con él hacés casi todo.
-- **Para hoy** muestra el recorrido, los retiros pedidos, las pruebas por vencer, los tubos parados y cuánto te deben. Tocá cualquier renglón para ir a ese lugar.
+- **Para hoy** muestra el recorrido, los retiros pedidos, las pruebas por hacer, los tubos parados y cuánto te deben. Si nadie debe pero falta facturar algo del mes, dice **A facturar: $X**. Tocá cualquier renglón para ir a ese lugar.
+- **Tus tubos:** los cuatro recuadros y **Mi camión** suman el total. Tocá un recuadro para ver esos tubos. Un tubo lleno con la prueba vencida no cuenta en "Llenos" sino en "Recarga y prueba", porque no se puede entregar.
+- Más abajo están **Para atender** y **Últimos movimientos**.
+- **Menú** (arriba a la derecha) lleva a Tubos, Cobros, Recorrido, Tandas y Configuración. En esas pantallas, **‹ Hoy** te vuelve al Inicio.
 - **Aa** agranda la letra en ese celu.
 
 ## Entregar un tubo
 
 <img src="manual/03-que-haces.png" width="260" alt="¿Qué hacés con este tubo?">  <img src="manual/04-donde-lo-dejas.png" width="260" alt="¿Dónde lo dejás?">
 
-1. Tocá **Escanear un tubo** y apuntá a la etiqueta. Si no la lee, tocá "No lee: escribir el número grabado".
+1. Tocá **Escanear un tubo** y apuntá a la etiqueta. La primera vez el celu pregunta por la cámara: tocá **Permitir**. Si no la lee, tocá "No lee: escribir el número grabado".
 2. Elegí **Lo dejo en un cliente**.
 3. La app te sugiere el cliente por dónde estás. Si es ese, tocá **Sí, es acá**. Si no, buscalo abajo.
 4. Escaneá los otros tubos de esa visita (entregados o retirados).
 5. Tocá **Terminar y firmar**, que firme el cliente y tocá **Guardar remito**.
 6. Tocá **Mandar remito por WhatsApp**: se abre el chat con el link del remito y vos solo tocás Enviar.
 
-Si el tubo tiene la prueba hidráulica vencida, la app no deja entregarlo.
+- **Si el tubo ya está en un cliente** y lo llevás a otro, elegí **Pasarlo a otro cliente**.
+- **Si tiene la prueba hidráulica vencida**, la app no deja entregarlo. El estado sale en rojo y el botón naranja es **Lo mando a prueba hidráulica**.
+- **Con lector de códigos USB o Bluetooth**, en Escanear leés la etiqueta y abre el tubo solo.
 
-## Retirar un tubo vacío
+## Retirar un tubo
 
 Es igual que entregar: escaneás el tubo, elegís **Lo retiro vacío**, confirmás el cliente y firmás. Si en la misma visita dejás llenos y retirás vacíos, todo sale en un solo remito.
+
+Si el cliente lo devuelve **sin usar**, elegí **Lo retiro lleno**: se cierra el alquiler igual, pero el tubo vuelve a "Llenos".
+
+## Recorrido del día
+
+<img src="manual/14-recorrido.png" width="260" alt="Recorrido de hoy">
+
+- Abrilo desde **Para hoy** o desde el Menú. Cada parada dice qué hacer: **Retirar 2 vacíos** o **Llevar 3 llenos**.
+- **Agregar parada** es para un pedido que llegó por teléfono. No deja retirar más tubos de los que tiene el cliente, ni llevar más llenos de los que tenés. Los clientes que ya están en el recorrido no aparecen.
+- **Tocá una parada** para marcarla como hecha, cambiar la cantidad o quitarla. Si dice "Sin pedido: tocá para anotarlo", ahí anotás qué hay que hacer.
+- Las flechas cambian el orden. **Arrancar con Google Maps** abre el camino con todas las paradas.
+
+## Clientes
+
+<img src="manual/15-editar-cliente.png" width="260" alt="Editar cliente">
+
+- En la ficha del cliente, **WhatsApp** abre el chat con un saludo y los tubos que tiene. Tocá un tubo para ver su hoja de vida.
+- **Editar** cambia el nombre, el teléfono, la dirección y la **ubicación en el mapa**. Para la ubicación podés usar:
+  - **Buscar la dirección**;
+  - **Estoy en el cliente**, si estás en la puerta;
+  - o tocar el mapa.
+- Un cliente sin ubicación no sale en el Mapa. El Mapa avisa cuántos faltan.
+- **Desactivar cliente** (abajo de todo en Editar) lo saca de las listas. Su cuenta y sus remitos quedan guardados. Solo se puede si no tiene tubos tuyos.
 
 ## Encontrar un tubo
 
 <img src="manual/11-buscar-tubo.png" width="260" alt="Tubos">  <img src="manual/05-hoja-de-vida.png" width="260" alt="Hoja de vida">
 
-- En **Tubos** escribí el código, el número grabado, el cliente o el gas.
+- En **Tubos** escribí el código, el número grabado, el cliente o el gas. Los filtros de arriba se deslizan de costado.
 - En la compu podés usar el lector de códigos USB en el buscador de arriba: abre la ficha directo.
-- La **hoja de vida** muestra dónde está, desde cuándo, la prueba hidráulica, el alquiler cobrado en el año y todo lo que le pasó.
+- La **hoja de vida** muestra:
+  - dónde está y desde cuándo;
+  - la prueba hidráulica;
+  - el alquiler generado en el año;
+  - todo lo que le pasó.
+
+## Tandas y camión
+
+- **Tandas:** los tubos que salieron a recargar o a prueba. Si armaste una y no sumaste ningún tubo, aparece **Borrar tanda**. Si salís sin escanear ninguno, se borra sola.
+- **Tu camión:** si quedó algún tubo arriba de otro día, la app te avisa para que cierres el día.
 
 ## Cargar una factura
 
@@ -56,6 +93,8 @@ Es igual que entregar: escaneás el tubo, elegís **Lo retiro vacío**, confirm�
 5. Tocá **Guardar factura**.
 
 **Más rápido, en Android:** en el Facturador Móvil tocá **Compartir** en el PDF de la factura y elegí **Welding Pilar**. Se abre Cargar factura con el PDF ya adjunto: elegí el cliente, poné el número, la fecha y el importe, y guardá. Si compartís varias, te las va pidiendo de a una. En iPhone esto no está: usá **Elegir PDF**.
+
+El alquiler y los acarreos **no son deuda hasta que cargás la factura**. Mientras tanto, la cuenta corriente del cliente muestra **Pendiente de facturar: $X**.
 
 ## Cargar un pago
 
@@ -71,13 +110,30 @@ Si el pago lo carga el empleado, queda **a confirmar**: lo ves en Cobros › Pag
 
 ## Cobro del mes y deudores
 
-<img src="manual/09-cobro-del-mes.png" width="260" alt="Cobro del mes">  <img src="manual/10-avisos.png" width="260" alt="Avisos">
+<img src="manual/09-cobro-del-mes.png" width="260" alt="Cobro del mes">
 
 - **Cobros › Alquiler del mes:** lo que tenés que facturarle a cada cliente ese mes (acarreos y meses de alquiler). No incluye el gas. **Bajar a Excel** arma la planilla.
 - **Cobros › Te deben:** quién debe, cuánto y desde cuándo, el más atrasado arriba. **Recordarle por WhatsApp** arma el mensaje.
-- **Avisos:** pruebas vencidas o por vencer, tubos parados, tubos que no se movieron hace mucho, faltantes del camión, deudas vencidas y pagos a confirmar. Cada uno tiene su botón para resolverlo.
+
+## Avisos
+
+<img src="manual/10-avisos.png" width="260" alt="Avisos">
+
+- **Qué avisa:**
+  - pruebas vencidas o por vencer;
+  - tubos parados;
+  - tubos que no se movieron hace mucho;
+  - faltantes del camión;
+  - deudas vencidas;
+  - pagos a confirmar.
+- **El número rojo del menú** cuenta solo los avisos **nuevos** desde la última vez que entraste. Adentro siempre están todos. Cada celu o compu lleva su propia cuenta.
+- **Botones de cada aviso:**
+  - **Prueba vencida o por vencer** de un tubo en el galpón o el camión: **Mandar a prueba**. Lo suma a la tanda de prueba y el aviso se va.
+  - **Tubo parado:** **Sumar al recorrido**, **WhatsApp**, **Posponer 7 días** o **Ya lo sé** (no avisa más mientras el tubo siga en ese cliente).
+- **Un tubo parado de un cliente que ya está en el recorrido de hoy** dice "En el recorrido de hoy" y no suma al número.
 
 ## Si algo falla
 
 - **Sin conexión:** la app avisa y no pierde lo que cargaste. Cuando vuelva la señal, tocá Reintentar.
+- **El celu muestra algo viejo:** cerrá la app y abrila de nuevo.
 - Cualquier duda, escribinos por WhatsApp al número de soporte que te dejamos al instalar la app.

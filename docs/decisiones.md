@@ -193,7 +193,7 @@
 - **Camión con tubos de otro día**: aviso "Quedó 1 tubo de otro día arriba del camión. ¿Cerrás el día?", que lleva a Cerrar el día.
 - **Cuenta corriente**: si el mes tiene alquiler o acarreo sin factura, abajo del saldo va "Pendiente de facturar: $X (diciembre 2026). Se suma a la deuda cuando cargues la factura." El saldo sigue siendo solo lo facturado (§8.3).
 - **Recorrido**:
-  - Cada parada dice qué hacer con las palabras de "Agregar parada" ("Retirar 2 vacíos", "Llevar 3 llenos"). Una parada sin pedido (sumada desde Avisos) dice "Sin pedido: tocá para anotar qué llevar o retirar", y en sus opciones se anota.
+  - Cada parada dice qué hacer con las palabras de "Agregar parada" ("Retirar 2 vacíos", "Llevar 3 llenos"). Una parada sin pedido (sumada desde Avisos) dice "Sin pedido: tocá para anotarlo", y en sus opciones se anota.
   - "Agregar parada" no ofrece clientes que ya tienen parada pendiente hoy.
   - El "Listo" sale cuando la parada ya se ve; mientras tanto, "Agregando X…".
 - **Pantallas**:
