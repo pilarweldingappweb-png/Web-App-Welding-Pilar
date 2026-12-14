@@ -36,3 +36,19 @@ Al cerrar cada fase: tests en verde, deploy de preview y lista de pruebas que ya
 Sin Docker. Un solo proyecto Supabase en la nube (producción, sin datos reales hasta la entrega) para desarrollo y tests. CLI: `npx supabase`. Todo dato o usuario de prueba tiene que poder borrarse con `supabase/limpiar-datos-prueba.sql`.
 
 Decisiones y dudas resueltas: docs/decisiones.md.
+
+## Auditorías
+
+Skills: `web-design-guidelines` (vercel-labs/agent-skills, en `.claude/skills`) y el plugin `accesslint@accesslint` (AccessLint/skills).
+
+- El sistema de diseño de docs/PROMPT.md §5 manda: colores, tipografías, botones y componentes NO se cambian. Si una skill sugiere otro color, otra fuente u otro estilo, va a "NECESITO DE VOS" y no se aplica.
+- Se corrige sin preguntar:
+  - contraste insuficiente, ajustando el tono dentro de la misma paleta;
+  - áreas de toque menores a 44 px;
+  - textos menores a 14 px;
+  - falta de aria-label, alt o labels de formulario;
+  - orden de foco y foco visible;
+  - roles y estados (aria-expanded, aria-current);
+  - mensajes de error asociados al campo;
+  - movimiento sin prefers-reduced-motion.
+- Las auditorías en vivo corren contra el servidor local o un deploy de preview, NUNCA contra producción.
