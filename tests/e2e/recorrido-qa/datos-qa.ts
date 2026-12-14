@@ -1,3 +1,4 @@
+import { borrarTandasDelTest } from "../../limpieza";
 import { clienteAdmin, clienteComo, type Cliente } from "../../rls/ayuda";
 
 /**
@@ -200,7 +201,8 @@ export async function borrarDatosQA(): Promise<void> {
     await admin.from("tanda_items").delete().in("tubo_id", tubos);
     await admin.from("movimientos").delete().in("tubo_id", tubos);
   }
-  if (tandas.length) await admin.from("tandas").delete().in("id", tandas);
+  // Solo las que quedaron vacías: una tanda real con otros tubos no se toca.
+  await borrarTandasDelTest(admin, [...new Set(tandas)], new Set());
   if (visitas.length) await admin.from("visitas").delete().in("id", visitas);
   if (tubos.length) await admin.from("tubos").delete().in("id", tubos);
   if (clientes.length) {

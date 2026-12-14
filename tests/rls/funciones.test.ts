@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { Database } from "@/lib/supabase/tipos";
+import { borrarTandasDelTest, idsDeTandas } from "../limpieza";
+
+let tandasPrevias = new Set<string>();
 import { IDS, clienteAdmin, clienteAnonimo, clienteComo, type Cliente } from "./ayuda";
 
 type TipoMovimiento = Database["public"]["Enums"]["tipo_movimiento"];
@@ -39,6 +42,7 @@ async function crearTubo(sufijo: string, estado: "galpon_lleno" | "galpon_vacio"
 }
 
 beforeAll(async () => {
+  tandasPrevias = await idsDeTandas(admin);
   [duenio, empleado] = await Promise.all([clienteComo("duenio"), clienteComo("empleado")]);
 });
 
@@ -56,7 +60,7 @@ afterAll(async () => {
     await admin.from("movimientos").delete().in("tubo_id", tubos);
     await admin.from("tubos").delete().in("id", tubos);
   }
-  if (tandas.length) await admin.from("tandas").delete().in("id", tandas);
+  await borrarTandasDelTest(admin, tandas, tandasPrevias);
   if (clientes.length) {
     await admin.from("visitas").delete().in("cliente_id", clientes);
     await admin.from("pagos").delete().in("cliente_id", clientes);

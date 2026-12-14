@@ -214,6 +214,9 @@ describe("QA 13/12, tercera tanda", () => {
       return data!.id;
     };
     const [t1, t2, t3] = [await tubo("1"), await tubo("2"), await tubo("3")];
+    // Las tandas que ya estaban (pueden ser de la QA o reales): el test nunca las borra (QA 14/12).
+    const { data: previas } = await admin.from("tandas").select("id");
+    const yaEstaban = new Set((previas ?? []).map((t) => t.id));
     const { data: tanda } = await duenio.rpc("armar_tanda", { p_tipo: "prueba" });
     expect((await duenio.rpc("tanda_salio", { p_id: tanda! })).error?.message).toBe("tanda_vacia");
     expect((await duenio.rpc("registrar_movimiento", { p_tubo: t1, p_tipo: "envio_prueba", p_tanda: tanda! })).error).toBeNull();
@@ -230,10 +233,11 @@ describe("QA 13/12, tercera tanda", () => {
     const { data: item } = await admin.from("tanda_items").select("tanda_id, tandas(estado)").eq("tubo_id", t3).single();
     expect(item?.tanda_id).not.toBe(tanda);
     expect(item?.tandas?.estado).toBe("armando");
-    const ids = [tanda!, item!.tanda_id];
-    await admin.from("movimientos").delete().in("tanda_id", ids);
-    await admin.from("tanda_items").delete().in("tanda_id", ids);
-    await admin.from("tandas").delete().in("id", ids);
+    // Limpieza: solo lo de los tubos del test, y solo las tandas que armó el test.
+    await admin.from("movimientos").delete().in("tubo_id", [t1, t2, t3]);
+    await admin.from("tanda_items").delete().in("tubo_id", [t1, t2, t3]);
+    const propias = [tanda!, item!.tanda_id].filter((id) => !yaEstaban.has(id));
+    await admin.from("tandas").delete().in("id", propias);
   });
 
   it("prueba por vencer antes de un mes: entregar o cargar al camión pide confirmación", async () => {

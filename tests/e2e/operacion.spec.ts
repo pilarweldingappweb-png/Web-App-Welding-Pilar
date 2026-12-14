@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { clienteAdmin, clienteComo } from "../rls/ayuda";
+import { borrarTandasDelTest, idsDeTandas } from "../limpieza";
+
+let tandasPrevias = new Set<string>();
 import { DUENIO, entrarYCrearClave, escribirNumero } from "./ayuda";
 
 /** Pruebas 4.1–4.14 y 2.18 del plan: hoja de vida, tandas y camión, en el celu. */
@@ -22,6 +25,7 @@ function dentroDe(dias: number): string {
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async () => {
+  tandasPrevias = await idsDeTandas(admin);
   const { data: c, error } = await admin.from("clientes").insert({ nombre: clienteNombre }).select("id").single();
   if (error) throw error;
   clienteId = c.id;
@@ -67,7 +71,7 @@ test.afterAll(async () => {
   await admin.from("estadias").delete().in("tubo_id", tubos);
   await admin.from("movimientos").delete().in("tubo_id", tubos);
   await admin.from("tubos").delete().in("id", tubos);
-  if (tandas.length) await admin.from("tandas").delete().in("id", tandas);
+  await borrarTandasDelTest(admin, tandas, tandasPrevias);
   await admin.from("clientes_alquiler_hist").delete().eq("cliente_id", clienteId);
   await admin.from("clientes").delete().eq("id", clienteId);
 });
