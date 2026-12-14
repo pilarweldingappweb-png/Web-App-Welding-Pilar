@@ -27,14 +27,14 @@ export type Database = {
                   ]
                 },"avisos_pospuestos": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"desde": string,"hasta": string | null,"tipo": string,"tubo_id": string
+                    "created_at": string,"created_by": string | null,"desde": string,"hasta": string | null,"id": string,"para_usuario": string | null,"tipo": string,"tubo_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"desde": string,"hasta"?: string | null,"tipo": string,"tubo_id": string
+                    "created_at"?: string,"created_by"?: string | null,"desde": string,"hasta"?: string | null,"id"?: string,"para_usuario"?: string | null,"tipo": string,"tubo_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"desde"?: string,"hasta"?: string | null,"tipo"?: string,"tubo_id"?: string
+                    "created_at"?: string,"created_by"?: string | null,"desde"?: string,"hasta"?: string | null,"id"?: string,"para_usuario"?: string | null,"tipo"?: string,"tubo_id"?: string
                   }
                   Relationships: [
                     {
@@ -50,6 +50,20 @@ isOneToOne: false
       referencedRelation: "v_tubo_publico"
       referencedColumns: ["id"]
     }
+                  ]
+                },"avisos_vistos": {
+                  Row: {
+                    "aviso_clave": string,"usuario_id": string,"visto_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aviso_clave": string,"usuario_id": string,"visto_en"?: string
+                  }
+                  Update: {
+                    "aviso_clave"?: string,"usuario_id"?: string,"visto_en"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"clientes": {
                   Row: {
@@ -271,14 +285,14 @@ isOneToOne: false
                   ]
                 },"negocio_config": {
                   Row: {
-                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"id": number,"logo_path": string | null,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
+                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"dias_ph_entrega": number,"id": number,"logo_path": string | null,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -559,14 +573,14 @@ isOneToOne: false
                   ]
                 },"tandas": {
                   Row: {
-                    "cerrada": boolean,"created_at": string,"created_by": string | null,"destino": string | null,"id": string,"salida": string,"tipo": Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada": string | null
+                    "cerrada": boolean,"created_at": string,"created_by": string | null,"destino": string | null,"estado": Database["public"]['Enums']["estado_tanda"],"id": string,"salida": string,"tipo": Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cerrada"?: boolean,"created_at"?: string,"created_by"?: string | null,"destino"?: string | null,"id"?: string,"salida"?: string,"tipo": Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada"?: string | null
+                    "cerrada"?: boolean,"created_at"?: string,"created_by"?: string | null,"destino"?: string | null,"estado"?: Database["public"]['Enums']["estado_tanda"],"id"?: string,"salida"?: string,"tipo": Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada"?: string | null
                   }
                   Update: {
-                    "cerrada"?: boolean,"created_at"?: string,"created_by"?: string | null,"destino"?: string | null,"id"?: string,"salida"?: string,"tipo"?: Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada"?: string | null
+                    "cerrada"?: boolean,"created_at"?: string,"created_by"?: string | null,"destino"?: string | null,"estado"?: Database["public"]['Enums']["estado_tanda"],"id"?: string,"salida"?: string,"tipo"?: Database["public"]['Enums']["tipo_tanda"],"vuelta_estimada"?: string | null
                   }
                   Relationships: [
                     
@@ -873,6 +887,9 @@ isOneToOne: false
 "llenos_para_entregar":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"marcar_avisos_vistos":
+{ Args: { "p_claves": (string)[] }; Returns: undefined
+                           },
 "marcar_parada":
 { Args: { "p_hecha": boolean,"p_id": string }; Returns: undefined
                            },
@@ -884,6 +901,9 @@ isOneToOne: false
                            },
 "ordenar_paradas":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"plazos_prueba":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "posponer_aviso":
 { Args: { "p_dias"?: number,"p_tubo": string }; Returns: undefined
@@ -912,6 +932,9 @@ isOneToOne: false
 "sumar_parada":
 { Args: { "p_cliente": string,"p_pedido"?: string }; Returns: string
                            },
+"tanda_salio":
+{ Args: { "p_fecha"?: string,"p_id": string }; Returns: undefined
+                           },
 "tubos_en_camion":
 { Args: { "p_usuario": string }; Returns: {
               "capacidad": string,"cliente": string,"codigo": string,"gas": string,"lleno": boolean,"subio_en": string,"tubo_id": string
@@ -919,7 +942,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_pago": "confirmado"|"a_confirmar"|"rechazado"|"anulado","estado_tubo": "galpon_lleno"|"galpon_vacio"|"cliente"|"camion"|"recarga"|"prueba"|"baja","medio_pago": "efectivo"|"transferencia"|"cheque"|"otro","rol_usuario": "duenio"|"empleado","tipo_movimiento": "alta"|"entrega"|"retiro"|"carga_camion"|"descarga_camion"|"envio_recarga"|"vuelta_recarga"|"envio_prueba"|"vuelta_prueba"|"baja"|"ajuste","tipo_tanda": "recarga"|"prueba"
+            "estado_pago": "confirmado"|"a_confirmar"|"rechazado"|"anulado","estado_tanda": "armando"|"afuera"|"volvio","estado_tubo": "galpon_lleno"|"galpon_vacio"|"cliente"|"camion"|"recarga"|"prueba"|"baja","medio_pago": "efectivo"|"transferencia"|"cheque"|"otro","rol_usuario": "duenio"|"empleado","tipo_movimiento": "alta"|"entrega"|"retiro"|"carga_camion"|"descarga_camion"|"envio_recarga"|"vuelta_recarga"|"envio_prueba"|"vuelta_prueba"|"baja"|"ajuste","tipo_tanda": "recarga"|"prueba"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1035,7 +1058,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "estado_pago": ["confirmado", "a_confirmar", "rechazado", "anulado"],"estado_tubo": ["galpon_lleno", "galpon_vacio", "cliente", "camion", "recarga", "prueba", "baja"],"medio_pago": ["efectivo", "transferencia", "cheque", "otro"],"rol_usuario": ["duenio", "empleado"],"tipo_movimiento": ["alta", "entrega", "retiro", "carga_camion", "descarga_camion", "envio_recarga", "vuelta_recarga", "envio_prueba", "vuelta_prueba", "baja", "ajuste"],"tipo_tanda": ["recarga", "prueba"]
+            "estado_pago": ["confirmado", "a_confirmar", "rechazado", "anulado"],"estado_tanda": ["armando", "afuera", "volvio"],"estado_tubo": ["galpon_lleno", "galpon_vacio", "cliente", "camion", "recarga", "prueba", "baja"],"medio_pago": ["efectivo", "transferencia", "cheque", "otro"],"rol_usuario": ["duenio", "empleado"],"tipo_movimiento": ["alta", "entrega", "retiro", "carga_camion", "descarga_camion", "envio_recarga", "vuelta_recarga", "envio_prueba", "vuelta_prueba", "baja", "ajuste"],"tipo_tanda": ["recarga", "prueba"]
           }
         }
 } as const

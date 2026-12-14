@@ -28,6 +28,8 @@ const FRASES: Record<string, string> = {
   entrega_sin_llenos: "No tenés tubos llenos para llevar: en el galpón no hay ninguno con la prueba al día.",
   entrega_mas_que_llenos: "No tenés tantos tubos llenos para llevar.",
   tanda_con_tubos: "Esta tanda ya tiene tubos: no se puede borrar.",
+  tanda_ya_salio: "Esa tanda ya salió: no se le suman tubos. Armá una nueva.",
+  tanda_vacia: "La tanda no tiene tubos: sumá alguno antes de marcar que salió.",
   // Acceso
   sesion_vencida: "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario.",
   credenciales: "El mail o usuario y la contraseña no coinciden. Revisalos y probá de nuevo.",

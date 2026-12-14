@@ -135,7 +135,14 @@ describe("avisos y tandas (QA 13/12)", () => {
     const parado = async () => ((await duenio.from("v_avisos").select("tipo, tubo_id, en_recorrido").eq("tipo", "parado").eq("tubo_id", tubo)).data ?? []);
     expect(await parado()).toHaveLength(1);
 
-    expect((await empleado.rpc("posponer_aviso", { p_tubo: tubo, p_dias: 7 })).error?.message).toBe("sin_permiso");
+    // El empleado pospone solo para él: el dueño lo sigue viendo.
+    expect((await empleado.rpc("posponer_aviso", { p_tubo: tubo, p_dias: 7 })).error).toBeNull();
+    expect(await parado()).toHaveLength(1);
+    const { data: delEmpleado } = await admin.from("avisos_pospuestos").select("para_usuario, created_by").eq("tubo_id", tubo).single();
+    expect(delEmpleado?.para_usuario).not.toBeNull();
+    expect(delEmpleado?.created_by).toBe(delEmpleado?.para_usuario);
+    await admin.from("avisos_pospuestos").delete().eq("tubo_id", tubo);
+    // El del dueño vale para todo el negocio.
     expect((await duenio.rpc("posponer_aviso", { p_tubo: tubo, p_dias: 7 })).error).toBeNull();
     expect(await parado()).toHaveLength(0);
     // Vencido el plazo, vuelve.
@@ -176,5 +183,72 @@ describe("avisos y tandas (QA 13/12)", () => {
     await admin.from("tandas").delete().eq("id", id2!);
     expect((await duenio.rpc("borrar_tanda_vacia", { p_id: id! })).error).toBeNull();
     expect((await admin.from("tandas").select("id").eq("id", id!)).data).toEqual([]);
+  });
+});
+
+describe("QA 13/12, tercera tanda", () => {
+  it("avisos vistos: en la base y por usuario; cada uno ve solo lo suyo", async () => {
+    const clave = `prueba|${marca}|||2026-12-13`;
+    expect((await duenio.rpc("marcar_avisos_vistos", { p_claves: [clave] })).error).toBeNull();
+    const delDuenio = await duenio.from("avisos_vistos").select("aviso_clave").eq("aviso_clave", clave);
+    expect(delDuenio.data).toHaveLength(1);
+    // El empleado no lo ve como visto (ni puede leer lo del dueño).
+    const delEmpleado = await empleado.from("avisos_vistos").select("aviso_clave").eq("aviso_clave", clave);
+    expect(delEmpleado.data).toEqual([]);
+    // Nadie escribe por otro.
+    const { data: yo } = await duenio.auth.getUser();
+    const ajeno = await empleado.from("avisos_vistos").insert({ usuario_id: yo.user!.id, aviso_clave: `${clave}x` });
+    expect(ajeno.error).not.toBeNull();
+    // Marcar de nuevo renueva la fecha (lo que sigue activo no llega a los 90 días del cron).
+    await admin.from("avisos_vistos").update({ visto_en: "2020-01-01T00:00:00Z" }).eq("aviso_clave", clave);
+    await duenio.rpc("marcar_avisos_vistos", { p_claves: [clave] });
+    const { data: renovado } = await admin.from("avisos_vistos").select("visto_en").eq("aviso_clave", clave).single();
+    expect(renovado!.visto_en > "2026-01-01").toBe(true);
+    await admin.from("avisos_vistos").delete().like("aviso_clave", `prueba|${marca}%`);
+  });
+
+  it("tandas: mandar a prueba nunca suma a una que salió; arma una nueva; «Ya salió» la cierra a tubos nuevos", async () => {
+    const tubo = async (s: string) => {
+      const { data } = await admin.from("tubos").insert({ codigo: `${marca}T${s}`, gas_id: IDS.gasOxigeno, estado: "galpon_vacio", ph_ultima: "2015-01-01" }).select("id").single();
+      tubos.push(data!.id);
+      return data!.id;
+    };
+    const [t1, t2, t3] = [await tubo("1"), await tubo("2"), await tubo("3")];
+    const { data: tanda } = await duenio.rpc("armar_tanda", { p_tipo: "prueba" });
+    expect((await duenio.rpc("tanda_salio", { p_id: tanda! })).error?.message).toBe("tanda_vacia");
+    expect((await duenio.rpc("registrar_movimiento", { p_tubo: t1, p_tipo: "envio_prueba", p_tanda: tanda! })).error).toBeNull();
+    expect((await empleado.rpc("tanda_salio", { p_id: tanda! })).error?.message).toBe("sin_permiso");
+    expect((await duenio.rpc("tanda_salio", { p_id: tanda!, p_fecha: sumarDias(hoyAr(), 1) })).error?.message).toBe("fecha_invalida");
+    const ayer = sumarDias(hoyAr(), -1);
+    expect((await duenio.rpc("tanda_salio", { p_id: tanda!, p_fecha: ayer })).error).toBeNull();
+    const { data: salida } = await admin.from("tandas").select("estado, salida").eq("id", tanda!).single();
+    expect(salida).toEqual({ estado: "afuera", salida: ayer });
+    // A una tanda afuera no se le suma nada…
+    expect((await duenio.rpc("registrar_movimiento", { p_tubo: t2, p_tipo: "envio_prueba", p_tanda: tanda! })).error?.message).toBe("tanda_ya_salio");
+    // …y sin elegir, va a una que se está armando (o una nueva), nunca a la que salió.
+    expect((await duenio.rpc("registrar_movimiento", { p_tubo: t3, p_tipo: "envio_prueba" })).error).toBeNull();
+    const { data: item } = await admin.from("tanda_items").select("tanda_id, tandas(estado)").eq("tubo_id", t3).single();
+    expect(item?.tanda_id).not.toBe(tanda);
+    expect(item?.tandas?.estado).toBe("armando");
+    const ids = [tanda!, item!.tanda_id];
+    await admin.from("movimientos").delete().in("tanda_id", ids);
+    await admin.from("tanda_items").delete().in("tanda_id", ids);
+    await admin.from("tandas").delete().in("id", ids);
+  });
+
+  it("prueba por vencer antes de un mes: entregar o cargar al camión pide confirmación", async () => {
+    // Vence en 18 días (ph_vence = ph_ultima + 5 años).
+    const vence = sumarDias(hoyAr(), 18);
+    const phUltima = `${Number(vence.slice(0, 4)) - 5}${vence.slice(4)}`;
+    const { data: t } = await admin.from("tubos").insert({ codigo: `${marca}PV`, gas_id: IDS.gasOxigeno, estado: "galpon_lleno", ph_ultima: phUltima }).select("id").single();
+    tubos.push(t!.id);
+    const entrega = await duenio.rpc("registrar_movimiento", { p_tubo: t!.id, p_tipo: "entrega", p_cliente: sinTubos });
+    expect(entrega.error?.message).toBe("requiere_confirmacion");
+    expect(entrega.error?.details).toContain("La prueba vence en 18 días y se le va a vencer en el cliente");
+    const carga = await duenio.rpc("registrar_movimiento", { p_tubo: t!.id, p_tipo: "carga_camion" });
+    expect(carga.error?.message).toBe("requiere_confirmacion");
+    expect(carga.error?.details).toContain("¿Lo cargás igual?");
+    const confirmada = await duenio.rpc("registrar_movimiento", { p_tubo: t!.id, p_tipo: "entrega", p_cliente: sinTubos, p_confirmado: true });
+    expect(confirmada.error).toBeNull();
   });
 });

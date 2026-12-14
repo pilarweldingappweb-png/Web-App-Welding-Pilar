@@ -93,7 +93,7 @@ describe("avisos (§8.4)", () => {
   it("8.5 · tanda atrasada y faltante del camión; el faltante se va cuando el tubo se vuelve a mover", async () => {
     const { data: t } = await admin
       .from("tandas")
-      .insert({ tipo: "recarga", destino: `${marca} Linde`, salida: sumarDias(HOY, -10), vuelta_estimada: sumarDias(HOY, -1) })
+      .insert({ tipo: "recarga", estado: "afuera", destino: `${marca} Linde`, salida: sumarDias(HOY, -10), vuelta_estimada: sumarDias(HOY, -1) })
       .select("id")
       .single();
     tanda = t!.id;

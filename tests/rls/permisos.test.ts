@@ -103,12 +103,19 @@ describe("empleado", () => {
   });
 
   it("no puede entregar un tubo con la prueba hidráulica vencida (2.15)", async () => {
+    // Tubo propio: el de la semilla lo pueden haber mandado a prueba en las revisiones.
+    const { data: t } = await admin
+      .from("tubos")
+      .insert({ codigo: `PV${Date.now()}`, gas_id: IDS.gasOxigeno, estado: "galpon_lleno", ph_ultima: "2015-01-01" })
+      .select("id")
+      .single();
     const { error } = await empleado.rpc("registrar_movimiento", {
-      p_tubo: IDS.tuboPhVencida,
+      p_tubo: t!.id,
       p_tipo: "entrega",
       p_cliente: IDS.glo,
     });
     expect(error?.message).toBe("ph_vencida");
+    await admin.from("tubos").delete().eq("id", t!.id);
   });
 
   it("su pago queda a confirmar y no cambia el saldo hasta que el dueño lo confirma (§8.3)", async () => {
