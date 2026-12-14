@@ -76,3 +76,9 @@
 - Compartir hacia la app (Android): el PDF del Facturador abre Cargar factura (prueba 6.16).
 - Revisión de QA: Inicio que suma, paradas editables, navegación con Menú y volver, editar y desactivar cliente con ubicación en el mapa, lector USB, "Lo retiro lleno".
 - Tests: 73 de unidad, 74 de RLS y e2e en verde (dos fallas arregladas y repetidas aparte).
+
+## Revisión de QA, segunda tanda (2026-12-13)
+
+- Avisos con globito de lo nuevo, posponer y mandar a prueba; recorrido que dice qué hacer; Llevar llenos controlado; tandas vacías; camión con tubos de otro día; pendiente de facturar.
+- Pantallas: Inicio completo en celus altos y tablet, celus chicos sin "…".
+- Tests: 75 de unidad, 77 de RLS y e2e en verde (3 fallas de la corrida larga repetidas aparte: dos por login lento y una arreglada).
