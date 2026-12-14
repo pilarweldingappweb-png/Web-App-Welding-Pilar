@@ -28,8 +28,11 @@ export function EncabezadoCelu({ accion, className }: { accion?: ReactNode; clas
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Image src="/marca/isotipo-welding-pilar.png" alt="" width={157} height={156} priority className="size-8 shrink-0" />
-        {/* En un celu chico el nombre baja a dos renglones en vez de cortarse ("Welding P…"). */}
-        <span className="min-w-0 text-cuerpo-l leading-none font-extrabold tracking-titulo max-[22.5rem]:text-cuerpo">Welding Pilar</span>
+        {/* Nunca partido ("Weldi / ng"): en un renglón, y si no entra (menos de 360 px, o letra grande en menos
+            de 400 px) queda solo el ícono; el nombre sigue para el lector de pantalla. */}
+        <span className="text-cuerpo-l font-extrabold tracking-titulo whitespace-nowrap max-[22.5rem]:sr-only [html[data-letra=grande]_&]:max-[25rem]:sr-only">
+          Welding Pilar
+        </span>
       </div>
       {accion}
     </header>

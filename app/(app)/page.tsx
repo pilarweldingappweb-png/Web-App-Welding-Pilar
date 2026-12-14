@@ -119,7 +119,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         <h2 id="para-hoy" className="text-h2">
           Para hoy
         </h2>
-        <p className="min-w-0 truncate text-secundario text-tinta-media tablet:hidden">{fechaLarga(ahora)}</p>
+        <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
       </div>
       <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
         <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
@@ -168,7 +168,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   return (
     <>
       {/* Celu */}
-      <div data-inicio-celu className="flex flex-col gap-1.5 tablet:hidden">
+      <div data-inicio-celu className="flex flex-col gap-1.5 compu:hidden">
         <EncabezadoCelu
           accion={
             <div className="flex shrink-0 items-center gap-2">
@@ -246,19 +246,8 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         </section>
       </div>
 
-      {/* Compu, y también tablet (desde 768 px): ahí el diseño del celu dejaba media pantalla vacía. */}
-      <div className="hidden flex-col gap-6 tablet:flex">
-        <EncabezadoCelu
-          className="compu:hidden"
-          accion={
-            <div className="flex shrink-0 items-center gap-2">
-              <BotonLetraGrande />
-              <Suspense fallback={null}>
-                <MenuSesion />
-              </Suspense>
-            </div>
-          }
-        />
+      {/* Compu (desde 1024 px). Hasta 1023, tablets incluidas, el del celu: es el más completo (QA 13/12). */}
+      <div className="hidden flex-col gap-6 compu:flex">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-h1-compu">

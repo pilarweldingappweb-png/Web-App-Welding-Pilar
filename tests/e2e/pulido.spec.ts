@@ -84,7 +84,7 @@ test.describe("pulido", () => {
     }
   });
 
-  test("QA 13/12 · celus chicos y tablet: nada cortado con «…», recuadros 2 × 2 y en tablet el Inicio de la compu", async ({ page, isMobile }) => {
+  test("QA 13/12 · celus chicos y tablet: nada cortado con «…», recuadros 2 × 2 y en tablet el Inicio del celu", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.setViewportSize({ width: 320, height: 640 });
@@ -104,10 +104,53 @@ test.describe("pulido", () => {
     await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Para atender" })).toBeAttached();
     await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Últimos movimientos" })).toBeAttached();
 
+    // Tablet: hasta 1023 px, el Inicio del celu (con "Para hoy" y "Mi camión"); los movimientos como lista.
     await page.setViewportSize({ width: 768, height: 1024 });
-    await expect(page.locator("[data-inicio-celu]")).toBeHidden();
-    await expect(page.getByRole("heading", { name: "Para atender" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Registrar un movimiento" })).toBeVisible();
+    await expect(page.locator("[data-inicio-celu]")).toBeVisible();
+    await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Para hoy" })).toBeVisible();
+    await expect(page.locator("[data-inicio-celu]").getByRole("link", { name: /Mi camión/ })).toBeVisible();
+    await expect(page.locator("[data-inicio-celu] table")).toHaveCount(0);
+  });
+
+  test("QA 13/12 · sin scroll de costado y el logo nunca partido (320 a 1280 px, letra normal y grande)", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Basta una vez");
+    test.setTimeout(120_000);
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    for (const letra of ["normal", "grande"]) {
+      await page.evaluate((l) => localStorage.setItem("wp-letra", l), letra);
+      for (const ancho of [320, 360, 375, 390, 430, 768, 1280]) {
+        await page.setViewportSize({ width: ancho, height: 800 });
+        await page.goto("/");
+        await expect(page.getByRole("heading", { name: /Buen/ }).first()).toBeVisible();
+        const m = await page.evaluate(() => {
+          const logo = Array.from(document.querySelectorAll("header span")).find((s) => s.textContent?.trim() === "Welding Pilar") as HTMLElement | undefined;
+          const visible = logo && logo.getBoundingClientRect().width > 2;
+          const alto = logo?.getBoundingClientRect().height ?? 0;
+          const renglon = logo ? parseFloat(getComputedStyle(logo).lineHeight) || parseFloat(getComputedStyle(logo).fontSize) * 1.3 : 0;
+          return { costado: document.documentElement.scrollWidth - window.innerWidth, visible, partido: Boolean(visible && alto > renglon * 1.5) };
+        });
+        expect(m.costado, `${ancho} px, letra ${letra}: scroll de costado`).toBeLessThanOrEqual(0);
+        expect(m.partido, `${ancho} px, letra ${letra}: el logo se parte`).toBe(false);
+      }
+    }
+    await page.evaluate(() => localStorage.setItem("wp-letra", "normal"));
+  });
+
+  test("QA 13/12 · el cron diario borra los avisos vistos de más de 90 días", async ({ request, isMobile }) => {
+    test.skip(isMobile, "Basta una vez");
+    const admin = clienteAdmin();
+    const { data: u } = await admin.from("profiles").select("id").eq("rol", "duenio").limit(1).single();
+    const clave = `cron|${Date.now()}`;
+    const { error } = await admin.from("avisos_vistos").insert([
+      { usuario_id: u!.id, aviso_clave: `${clave}|viejo`, visto_en: "2020-01-01T00:00:00Z" },
+      { usuario_id: u!.id, aviso_clave: `${clave}|nuevo`, visto_en: new Date().toISOString() },
+    ]);
+    expect(error).toBeNull();
+    const r = await request.get("/api/salud", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+    expect(r.status()).toBe(200);
+    const { data } = await admin.from("avisos_vistos").select("aviso_clave").like("aviso_clave", `${clave}%`);
+    expect(data?.map((d) => d.aviso_clave)).toEqual([`${clave}|nuevo`]);
+    await admin.from("avisos_vistos").delete().like("aviso_clave", `${clave}%`);
   });
 
   test("accesibilidad: sin problemas graves de axe en las pantallas principales", async ({ page }) => {

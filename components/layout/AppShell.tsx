@@ -17,6 +17,7 @@ type AppShellProps = {
 /**
  * Estructura común de todas las pantallas (§5.5).
  * - Celu (< 1024 px): contenido de ancho de diseño 390 px, padding lateral de 20 px y `BottomNav` fijo.
+ *   En tablet (768–1023 px) la columna llega a 640 px, centrada.
  * - Compu (≥ 1024 px): `TopNav` y contenido con `max-width: 1280px` y padding de 32 px.
  */
 export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShellProps) {
@@ -34,7 +35,8 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       <main
         id="contenido"
         className={cn(
-          "mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-4 px-5 pt-[max(0.75rem,env(safe-area-inset-top))]",
+          // Entre 768 y 1023 px (tablet) el diseño del celu se estira hasta 640 px, centrado.
+          "mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-4 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] min-[48rem]:max-w-[40rem]",
           "compu:max-w-[80rem] compu:gap-6 compu:px-8 compu:pt-8 compu:pb-12",
           flujo ? "pb-8" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]",
         )}
