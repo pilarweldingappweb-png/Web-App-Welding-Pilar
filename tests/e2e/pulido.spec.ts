@@ -84,6 +84,32 @@ test.describe("pulido", () => {
     }
   });
 
+  test("QA 13/12 · celus chicos y tablet: nada cortado con «…», recuadros 2 × 2 y en tablet el Inicio de la compu", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Se prueba en el celu");
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(page.getByRole("heading", { name: "Tus tubos", exact: false })).toBeVisible();
+    const chico = await page.evaluate(() => {
+      const celu = document.querySelector("[data-inicio-celu]")!;
+      const cortados = Array.from(celu.querySelectorAll("span, p, h1, h2, a")).filter((el) => {
+        const e = el as HTMLElement;
+        return getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1;
+      });
+      const grilla = celu.querySelector("[data-inicio-ultimo] .grid")!;
+      return { cortados: cortados.map((e) => e.textContent), columnas: getComputedStyle(grilla).gridTemplateColumns.split(" ").length };
+    });
+    expect(chico.cortados).toEqual([]);
+    expect(chico.columnas).toBe(2);
+    // Debajo de "Tus tubos", lo mismo que en la compu.
+    await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Para atender" })).toBeAttached();
+    await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Últimos movimientos" })).toBeAttached();
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator("[data-inicio-celu]")).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Para atender" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Registrar un movimiento" })).toBeVisible();
+  });
+
   test("accesibilidad: sin problemas graves de axe en las pantallas principales", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     for (const ruta of PANTALLAS) {

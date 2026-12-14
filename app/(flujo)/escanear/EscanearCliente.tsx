@@ -210,7 +210,7 @@ function TarjetaResultado({
             <CircleAlert aria-hidden className="size-7" />
           </span>
           <div className="min-w-0">
-            <p className="codigo truncate text-h2">{resultado.codigo}</p>
+            <p className="codigo text-h2 [overflow-wrap:anywhere]">{resultado.codigo}</p>
             <p className="text-cuerpo text-tinta-media">
               {esDuenio ? "Este tubo no está cargado." : "Este tubo no está cargado. Avisale al dueño."}
             </p>
@@ -235,7 +235,7 @@ function TarjetaResultado({
           <Check aria-hidden className="size-7" strokeWidth={3} />
         </span>
         <div className="min-w-0">
-          <p className="codigo truncate text-h2">{tubo.codigo}</p>
+          <p className="codigo text-h2 [overflow-wrap:anywhere]">{tubo.codigo}</p>
           <p className="text-cuerpo text-tinta-media">
             {tubo.gas}
             {tubo.capacidad ? ` · ${tubo.capacidad}` : ""}

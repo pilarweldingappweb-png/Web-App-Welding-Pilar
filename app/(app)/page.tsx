@@ -13,9 +13,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
-import { leerAvisos, textoAviso, TONO_AVISO } from "@/lib/avisos";
+import { leerAvisos, ORDEN_AVISOS, textoAviso, TONO_AVISO } from "@/lib/avisos";
 import { cn } from "@/lib/cn";
-import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
+import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
 import { fechaLarga, hora, hoyAr, ZONA_AR } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
@@ -60,8 +60,8 @@ function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono
         <span aria-hidden className="shrink-0 [&_svg]:size-6">
           {icono}
         </span>
-        {/* Un solo renglón: un nombre largo termina en "…" y el Inicio sigue entrando sin scroll (Tarea 4). */}
-        <span className="min-w-0 flex-1 truncate text-cuerpo font-bold">{titulo}</span>
+        {/* Si no entra, baja de renglón: nunca "…" (QA 13/12, celus chicos y letra grande). */}
+        <span className="min-w-0 flex-1 text-cuerpo font-bold">{titulo}</span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-tinta-suave" />
       </Link>
     </li>
@@ -96,8 +96,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const pendientes = (paradas ?? []).filter((p) => !p.hecha);
   const lista = leerAvisos(avisos ?? []);
   const phPorVencer = lista.filter((a) => a.tipo === "ph_por_vencer" || a.tipo === "ph_vencida").length;
-  const parados = lista.filter((a) => a.tipo === "parado").length;
+  // Un parado de un cliente que ya está en el recorrido de hoy ya está atendido: no suma.
+  const parados = lista.filter((a) => a.tipo === "parado" && !a.enRecorrido).length;
   const teDeben = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
+  // Lo urgente primero; los parados de clientes que ya están en el recorrido no se repiten acá.
+  const paraAtender = ORDEN_AVISOS.flatMap((tipo) => lista.filter((a) => a.tipo === tipo && !a.enRecorrido));
   const ahora = new Date();
 
   // Primero los retiros pedidos (prueba 8.9), después pruebas y tubos parados.
@@ -116,7 +119,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         <h2 id="para-hoy" className="text-h2">
           Para hoy
         </h2>
-        <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
+        <p className="min-w-0 truncate text-secundario text-tinta-media tablet:hidden">{fechaLarga(ahora)}</p>
       </div>
       <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
         <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
@@ -134,7 +137,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono="peligro" titulo={`Te deben ${formatearDinero(teDeben)}`} />
         ) : aFacturar > 0 ? (
           // Sin deudas cargadas pero con alquiler o acarreo sin facturar: "Nadie te debe" engañaba.
-          <FilaHoy href="/cobros" icono={<Banknote />} titulo={`${formatearDinero(aFacturar)} a facturar de ${nombreMes(mesCobro).split(" ")[0]!.toLowerCase()}`} />
+          <FilaHoy href="/cobros" icono={<Banknote />} titulo={`A facturar: ${formatearDinero(aFacturar)}`} />
         ) : (
           <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} titulo="Nadie te debe" />
         )}
@@ -145,9 +148,16 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const total = (tubos ?? []).length;
   // Tiles más bajos en el celu (Tarea 4): misma letra, menos aire.
   const bajo = "gap-0 px-2.5 py-1";
+  // Todos los recuadros iguales: "Clientes" en oscuro parecía elegido (QA 13/12). En celus de menos de 360 px
+  // o con letra grande en uno chico, 2 × 2 para no partir palabras.
   const tiles = (compu: boolean) => (
-    <div className={cn("grid gap-2.5", compu ? "grid-cols-5" : "grid-cols-4")}>
-      <StatTile href="/tubos?filtro=cliente" oscuro cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+    <div
+      className={cn(
+        "grid gap-2.5",
+        compu ? "grid-cols-5" : "grid-cols-4 max-[22.5rem]:grid-cols-2 [html[data-letra=grande]_&]:max-[25rem]:grid-cols-2",
+      )}
+    >
+      <StatTile href="/tubos?filtro=cliente" cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=galpon_lleno" cifra={llenos} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=galpon_vacio" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Recarga y prueba"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
@@ -158,7 +168,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   return (
     <>
       {/* Celu */}
-      <div data-inicio-celu className="flex flex-col gap-1.5 compu:hidden">
+      <div data-inicio-celu className="flex flex-col gap-1.5 tablet:hidden">
         <EncabezadoCelu
           accion={
             <div className="flex shrink-0 items-center gap-2">
@@ -189,10 +199,66 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           </div>
           {tiles(false)}
         </section>
+        {/* Debajo de "Tus tubos", lo mismo que en la compu: en los celus altos ya no queda la pantalla vacía. */}
+        <section aria-labelledby="para-atender-celu" className="mt-4 flex flex-col gap-2">
+          <h2 id="para-atender-celu" className="text-h2">
+            Para atender
+          </h2>
+          {paraAtender.length === 0 ? (
+            <AlertRow tono="ok" titulo="Todo en orden" />
+          ) : (
+            <>
+              {paraAtender.slice(0, 3).map((a, i) => {
+                const t = textoAviso(a, formatearDinero);
+                return <AlertRow key={i} tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} href="/avisos" />;
+              })}
+              {paraAtender.length > 3 && (
+                <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+                  Ver los {paraAtender.length} avisos
+                </Link>
+              )}
+            </>
+          )}
+        </section>
+        <section aria-labelledby="ultimos-celu" className="mt-4 flex flex-col gap-2">
+          <h2 id="ultimos-celu" className="text-h2">
+            Últimos movimientos
+          </h2>
+          {(movs ?? []).length === 0 ? (
+            <p className="text-cuerpo text-tinta-media">Todavía no hay movimientos.</p>
+          ) : (
+            <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+              {(movs ?? []).slice(0, 5).map((m) => (
+                <li key={m.id} className="flex items-baseline gap-3 px-4 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-cuerpo">
+                      <span className="codigo font-bold">{m.tubos?.codigo}</span> · {TEXTO_MOVIMIENTO[m.tipo]}
+                    </span>
+                    {m.clientes?.nombre && <span className="block text-secundario text-tinta-media">{m.clientes.nombre}</span>}
+                  </span>
+                  <span className="cifra shrink-0 text-secundario text-tinta-media">
+                    {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      {/* Compu */}
-      <div className="hidden flex-col gap-6 compu:flex">
+      {/* Compu, y también tablet (desde 768 px): ahí el diseño del celu dejaba media pantalla vacía. */}
+      <div className="hidden flex-col gap-6 tablet:flex">
+        <EncabezadoCelu
+          className="compu:hidden"
+          accion={
+            <div className="flex shrink-0 items-center gap-2">
+              <BotonLetraGrande />
+              <Suspense fallback={null}>
+                <MenuSesion />
+              </Suspense>
+            </div>
+          }
+        />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-h1-compu">
@@ -212,11 +278,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 <h2 id="para-atender" className="text-h2">
                   Para atender
                 </h2>
-                {lista.length === 0 ? (
+                {paraAtender.length === 0 ? (
                   <AlertRow tono="ok" titulo="Todo en orden" />
                 ) : (
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-3">
-                    {lista.slice(0, 6).map((a, i) => {
+                    {paraAtender.slice(0, 6).map((a, i) => {
                       const t = textoAviso(a, formatearDinero);
                       return <AlertRow key={i} tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} href="/avisos" />;
                     })}

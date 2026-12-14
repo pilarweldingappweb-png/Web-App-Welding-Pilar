@@ -30,7 +30,9 @@ export function StatTile({
     <span
       className={cn(
         // Interlineado justo: una etiqueta de dos renglones ("Recarga y prueba") no agranda tanto el recuadro.
-        "block text-minimo leading-tight font-normal",
+        // Las palabras se parten solo si no entran, y con guion ("Clien-tes"), nunca a mitad sin aviso.
+        // En el Inicio, debajo de 360 px los recuadros pasan a 2 × 2 y ni eso hace falta.
+        "block text-minimo leading-tight font-normal hyphens-auto [overflow-wrap:break-word]",
         oscuro ? "text-sobre-oscuro-suave" : "text-tinta-suave",
       )}
     >

@@ -29,18 +29,19 @@ const tubos = (n: number) => (n === 1 ? "1 tubo" : `${n} tubos`);
 /** Renglón "Tiene N tubos · Paga alquiler", con la misma marca del pin. */
 function Resumen({ c, tiene = false, sinMarca = false }: { c: ClienteMapa; tiene?: boolean; sinMarca?: boolean }) {
   const f = forma(c);
+  const cuantos = tiene ? `Tiene ${tubos(c.tubos)}` : tubos(c.tubos);
+  // Sin marca va como un solo texto: el "·" nunca queda colgando al final de un renglón (QA 13/12).
+  if (sinMarca || f === "neutro") {
+    return <span className="block text-secundario text-tinta-media">{f === "neutro" ? cuantos : `${cuantos} · ${TEXTO_ALQUILER[f]}`}</span>;
+  }
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-secundario text-tinta-media">
-      <span>
-        {tiene ? `Tiene ${tubos(c.tubos)}` : tubos(c.tubos)}
-        {f !== "neutro" && " ·"}
+      <span>{cuantos}</span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden>·</span>
+        <MarcaMapa forma={f} />
+        {TEXTO_ALQUILER[f]}
       </span>
-      {f !== "neutro" && (
-        <span className="inline-flex items-center gap-1.5">
-          {!sinMarca && <MarcaMapa forma={f} />}
-          {TEXTO_ALQUILER[f]}
-        </span>
-      )}
     </span>
   );
 }

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
  * (en el Inicio, el botón "Aa"). Fondo sólido, sin blur ni transparencias (Tarea 3): cuando el contenido
  * pasa por debajo aparece solo una línea de 1 px.
  */
-export function EncabezadoCelu({ accion }: { accion?: ReactNode }) {
+export function EncabezadoCelu({ accion, className }: { accion?: ReactNode; className?: string }) {
   const [conScroll, setConScroll] = useState(false);
   useEffect(() => {
     const revisar = () => setConScroll(window.scrollY > 4);
@@ -23,11 +23,13 @@ export function EncabezadoCelu({ accion }: { accion?: ReactNode }) {
       className={cn(
         "sticky top-[env(safe-area-inset-top)] z-30 -mx-5 flex min-h-12 items-center justify-between gap-3 border-b bg-papel px-5",
         conScroll ? "border-divisor" : "border-transparent",
+        className,
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Image src="/marca/isotipo-welding-pilar.png" alt="" width={157} height={156} priority className="size-8 shrink-0" />
-        <span className="truncate text-cuerpo-l font-extrabold tracking-titulo">Welding Pilar</span>
+        {/* En un celu chico el nombre baja a dos renglones en vez de cortarse ("Welding P…"). */}
+        <span className="min-w-0 text-cuerpo-l leading-none font-extrabold tracking-titulo max-[22.5rem]:text-cuerpo">Welding Pilar</span>
       </div>
       {accion}
     </header>

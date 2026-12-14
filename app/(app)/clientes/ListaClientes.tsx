@@ -44,8 +44,17 @@ export function ListaClientes({ clientes, esDuenio, paraPago = false }: { client
               href={paraPago ? `/clientes/${c.id}/pago` : `/clientes/${c.id}`}
               icono={<Store />}
               titulo={c.nombre}
-              bajada={`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
-              extra={c.pagaAlquiler ? <StatusBadge estado="info">Paga alquiler</StatusBadge> : undefined}
+              bajada={
+                <>
+                  {`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
+                  {/* Debajo de la dirección: a la derecha apretaba el nombre ("Cervecería / Sur"). */}
+                  {c.pagaAlquiler && (
+                    <span className="mt-1 block">
+                      <StatusBadge estado="info">Paga alquiler</StatusBadge>
+                    </span>
+                  )}
+                </>
+              }
             />
           ))}
         </ListGroup>

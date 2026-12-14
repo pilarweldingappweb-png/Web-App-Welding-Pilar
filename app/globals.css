@@ -58,6 +58,9 @@
   --text-display--line-height: 1.05;
   --text-h1-compu: clamp(2.5rem, 1.6rem + 1.4vw, 2.75rem);
   --text-h1-compu--line-height: 1.05;
+  /* Código del tubo como título: achica en pantallas chicas en vez de cortarse ("P1131…"). */
+  --text-codigo-titulo: clamp(1.5rem, 0.55rem + 5.2vw, 2.75rem);
+  --text-codigo-titulo--line-height: 1.05;
   --text-h2: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
   --text-h2--line-height: 1.2;
   --text-cifra: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
@@ -94,6 +97,8 @@
 
   /* Breakpoint de compu (§5.5) */
   --breakpoint-compu: 64rem;
+  /* Tablet: el Inicio usa el diseño de la compu (QA 13/12); el resto sigue como en el celu. */
+  --breakpoint-tablet: 48rem;
 
   /* §5.6 · Motion */
   --animate-check: dibujar-check 0.5s ease-out 0.1s both;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FILTROS, type Filtro } from "./filtros";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,6 +42,11 @@ export function ListaTubos({
   filtroInicial?: Filtro;
 }) {
   const [filtro, setFiltro] = useState<Filtro>(filtroInicial);
+  // Si llegás con un filtro (desde un recuadro del Inicio), el botón elegido queda a la vista en la fila.
+  const refFiltros = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    refFiltros.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, []);
   const [buscar, setBuscar] = useState(buscarInicial);
   const [elegido, setElegido] = useState<string | null>(null);
   const router = useRouter();
@@ -115,8 +120,10 @@ export function ListaTubos({
           onChange={(e) => setBuscar(e.target.value)}
         />
       </form>
+      {/* Una sola fila que se desliza de costado (antes eran 3 renglones antes de la lista); en la compu, todos a la vista. */}
       <div
-        className="flex flex-wrap gap-2"
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] compu:mx-0 compu:flex-wrap compu:overflow-visible compu:px-0"
+        ref={refFiltros}
         role="group"
         aria-label="Filtrar tubos"
       >
@@ -129,7 +136,7 @@ export function ListaTubos({
               aria-pressed={filtro === f.valor}
               onClick={() => setFiltro(f.valor)}
               className={cn(
-                "min-h-12 rounded-full border-[1.5px] px-4 text-boton-s font-bold",
+                "min-h-12 shrink-0 rounded-full border-[1.5px] px-4 text-boton-s font-bold whitespace-nowrap",
                 filtro === f.valor
                   ? "border-tinta bg-tinta text-tarjeta"
                   : "border-borde bg-tarjeta text-tinta hover:bg-hover",
