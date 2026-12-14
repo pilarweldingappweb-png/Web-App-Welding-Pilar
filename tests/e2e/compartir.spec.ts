@@ -74,7 +74,7 @@ test("6.16 · sin sesión: compartir dos archivos, entrar y cargarlos de a uno",
   await expect(page).toHaveURL(/\/login\?volver=%2Ffacturas%2Fcompartida/);
   await page.getByLabel("Mail o usuario").fill(DUENIO.usuario);
   await page.getByLabel("Contraseña", { exact: true }).fill(DUENIO.contrasena());
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Creá tu clave." })).toBeVisible({ timeout: 20_000 });
   await teclear(page, "1958");
   await page.getByRole("button", { name: "Seguir" }).click();

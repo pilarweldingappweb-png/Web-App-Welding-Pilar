@@ -205,13 +205,13 @@ test("estados · sin sesión", async ({ browser }) => {
   await page.goto("/login");
   await page.getByLabel("Mail o usuario").fill("duenio-prueba");
   await page.getByLabel("Contraseña", { exact: true }).fill("equivocada-123");
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: /.+/ }).first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: `${CARPETA.capturas}/anonimo-390-login-error.png`, fullPage: true });
   obs["login error"] = (await page.getByRole("alert").allInnerTexts()).filter(Boolean);
   // Login vacío.
   await page.goto("/login");
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${CARPETA.capturas}/anonimo-390-login-vacio.png`, fullPage: true });
   obs["login vacío"] = (await page.locator("main").innerText()).slice(0, 300);

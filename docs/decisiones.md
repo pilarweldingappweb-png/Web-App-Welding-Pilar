@@ -307,6 +307,82 @@
   - Test `escaner-zxing-curvada`: video vertical de 720 × 1280 con la etiqueta inclinada 20° y curvada. Sin los giros falla.
 - **Para más adelante (no implementado, a decidir):** si en la calle cuesta, la etiqueta se puede imprimir con barras más altas o con un QR al lado, que se lee en cualquier ángulo y con menos resolución.
 
+## 2026-12-14 · Cargar varios clientes ampliado
+
+- **Formatos:** se pueden subir varios archivos a la vez. La pantalla dice: "Podés subir: la planilla modelo, una planilla tuya (Excel o CSV), facturas del Facturador Móvil (PDF) o el archivo de ventas del Facturador Móvil (.txt)."
+  - **Facturas de ARCA en PDF:** se leen con pdf.js, sin IA ni servicios pagos (`lib/importar-fuentes.ts`).
+    - Sale el receptor: "Apellido y Nombre / Razón Social", CUIT o DNI, domicilio y condición frente al IVA.
+    - El emisor se distingue porque su bloque va junto a "Ingresos Brutos" y "Domicilio Comercial".
+    - Domicilio "Calle 123 - Pilar, Buenos Aires" → dirección "Calle 123" y localidad "Pilar".
+    - Un cliente por documento: las copias ORIGINAL, DUPLICADO y TRIPLICADO no se repiten.
+    - Consumidor final sin documento: no se carga.
+    - Con DNI: queda en notas ("DNI 28123456"), porque el campo es CUIT.
+  - **.txt de ventas:** diseño del Régimen Informativo de Compras y Ventas (RG 3685), de ancho fijo. Es el mismo diseño del Libro IVA Digital.
+    - Código de documento 80/86 → CUIT; 96 → DNI en notas; 99 → no se carga.
+    - **A confirmar con un archivo real del Facturador Móvil:** si el que exporta tiene otro diseño, hay que ajustar las posiciones.
+  - **Otros PDF:** si tienen una fila de encabezados con "Nombre", "Cliente" o "Razón social", se leen como planilla, ubicando cada celda en su columna por posición. Si no, cada renglón con un CUIT válido es un cliente.
+    - Sin texto (escaneado o foto) o sin nada reconocible: "No pudimos leer este PDF. Probá con la planilla modelo o con las facturas del Facturador Móvil."
+    - Plazo de 30 s por archivo: la pantalla nunca queda cargando.
+- **Campos nuevos del cliente:**
+  - email, localidad y condición frente al IVA son columnas nuevas.
+  - El precio de alquiler propio ya existía (`alquiler_mes_propio`).
+  - Del link de Google Maps sale la ubicación. Los links cortos (maps.app.goo.gl) los resuelve `/api/maps`: con sesión iniciada y solo hacia dominios de Google. El link no se guarda.
+  - En Cliente nuevo, lo opcional va en "Más datos (opcional)", plegado.
+  - El precio propio aparece solo si paga alquiler. Al editar se cambia desde la ficha ("Cambiar"), que guarda desde cuándo.
+- **Columnas desconocidas:** cada una tiene "«Encabezado»: esta columna es [campo / Notas / Ignorar]".
+  - Si no se elige nada, va a Notas como "Encabezado: valor", para no perder datos.
+  - Lo elegido se guarda en `negocio_config.mapeo_columnas` (para todo el negocio) y viene elegido la próxima vez.
+- **Ya existe:** si el archivo trae datos que le faltan al cliente, la fila ofrece "Completar los datos que faltan: CUIT, localidad…" (marcado).
+  - `completar_clientes(jsonb)` solo llena lo vacío y nunca pisa.
+  - La ubicación se completa solo si no tiene ninguna.
+
+## 2026-12-14 · Revisión completa (segunda pasada)
+
+- **Lleno con la prueba vencida:**
+  - Cuenta en "Llenos" en todos lados. El recuadro dice "N no se puede(n) entregar".
+  - "Recarga y prueba" cuenta solo lo que está afuera.
+  - En la lista, la tabla y la hoja de vida se ve en rojo: "Prueba vencida · no se puede entregar" (`estadoVisible`).
+  - Reemplaza la decisión anterior, que lo contaba en "Recarga y prueba".
+- **Parada hecha:** un tubo parado en un cliente cuya parada de hoy ya está hecha vuelve a contar en Avisos (función `avisos()`).
+- **Corrección de los dos ajustes:**
+  - Se cambió el texto de los dos movimientos de ajuste (P1088765WP y P1140210WP) a "Corrección de datos: vuelve a lleno en el galpón.". Solo el texto; no se borró nada.
+  - En pantalla, el tipo "Ajuste" ahora dice "Corrección".
+- **Tubos 1150333 y 1150334:**
+  - Son de la carga inicial de prueba (seed, "Carga inicial de prueba"), como el resto del seed.
+  - No se borran ahora: los usan los tests.
+  - Se van con `limpiar-datos-prueba.sql` antes de la entrega.
+- **Tests y uso real:** hay una sola base (CLAUDE.md), así que los tests y la QA la comparten.
+  - Cada test lleva su marca y verifica al terminar que no quedó nada.
+  - Conviene correr la suite cuando nadie esté usando la app.
+- **Cobros:**
+  - Pestañas "Este mes · Te deben · A confirmar".
+  - No se pasa del mes actual.
+  - Arriba, el total y una línea con el detalle; "Bajar a Excel" al final.
+  - Las tarjetas tienen flecha y el botón "Cargar factura" visible.
+  - Sin facturas impagas pero con algo para facturar: "No hay facturas impagas. Para facturar este mes: $…".
+- **Inicio:**
+  - "Recorrido de hoy: N de M hechas".
+  - Sin teléfono del negocio, una fila lo pide (también en Configuración).
+  - En el celu, "Para atender" muestra solo lo que "Para hoy" no dice.
+  - Los recuadros van en 2 × 2 debajo de 430 px.
+  - En la compu, los avisos van en una sola lista, del más grave al menos grave.
+  - En los movimientos sin cliente, la columna dice dónde quedó el tubo.
+- **Configuración:**
+  - Es una lista de secciones (Tu negocio, Precios, Alquiler, Tipos de gas, Avisos, Usuarios). Cada sección tiene su pantalla (`/configuracion/[seccion]`) con un solo "Guardar".
+  - Textos nuevos: "Cada cuántos días se cobra un mes de alquiler" y "Meses sin cobrar al entregar".
+  - El logo muestra el actual y "Cambiar logo".
+- **Pantalla de clave:**
+  - "¿No sos …? Entrar con otra cuenta" cierra la sesión sin borrar la clave de ese usuario.
+  - En pantallas bajas (760 px o menos de alto) hay menos aire y las teclas son más bajas, de 48 px como mínimo.
+- **Resto:**
+  - Ficha del cliente: título de 30 px; "Editar" va con WhatsApp, Llamar y Cómo llegar; un solo estilo de selector; el filtro "Se cumple esta semana" aparece desde 4 tubos.
+  - Agregar parada: los clientes con la parada hecha van al final, con "Ya está en el recorrido de hoy (hecha)".
+  - Camión: "Al volver al galpón" es una tarjeta clara.
+  - Menú: "Cerrar sesión" va separado abajo y más chico.
+  - Lista de tubos en el celu: el estado va en un renglón abajo, con ícono y color.
+  - Tabla de tubos en la compu: una sola columna de estado.
+  - Hoja de vida: "Alquiler generado" aparece solo si es mayor a $0, en claro.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.

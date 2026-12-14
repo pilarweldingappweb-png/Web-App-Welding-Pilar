@@ -77,7 +77,20 @@ export const TEXTO_MOVIMIENTO: Record<TipoMovimiento, string> = {
   envio_prueba: "Salió a prueba hidráulica",
   vuelta_prueba: "Volvió de la prueba hidráulica",
   baja: "Dado de baja",
-  ajuste: "Ajuste",
+  // "Corrección", no "Ajuste": es lo que se entiende al leerlo (QA 14/12).
+  ajuste: "Corrección",
+};
+
+/** Dónde quedó el tubo después de un movimiento sin cliente ("Últimos movimientos" del Inicio, QA 14/12). */
+export const LUGAR_MOVIMIENTO: Partial<Record<TipoMovimiento, string>> = {
+  alta: "Galpón",
+  retiro: "Galpón",
+  carga_camion: "Camión",
+  descarga_camion: "Galpón",
+  envio_recarga: "Recarga",
+  vuelta_recarga: "Galpón",
+  envio_prueba: "Prueba",
+  vuelta_prueba: "Galpón",
 };
 
 export function linkMapa(lat: number, lng: number): string {

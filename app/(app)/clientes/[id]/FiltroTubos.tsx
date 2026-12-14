@@ -16,6 +16,8 @@ export function FiltroTubos({ tubos, periodo, hoy, clienteId }: { tubos: Tubo[];
   const lista = filtro === "semana" ? tubos.filter((t) => t.porCumplirse) : tubos;
   return (
     <div className="flex flex-col gap-3">
+      {/* Con pocos tubos el filtro no hace falta (QA 14/12). */}
+      {tubos.length >= 4 && (
       <SegmentedTabs
         etiqueta="Filtrar tubos"
         valor={filtro}
@@ -25,6 +27,7 @@ export function FiltroTubos({ tubos, periodo, hoy, clienteId }: { tubos: Tubo[];
           { valor: "semana", texto: `Se cumple esta semana · ${tubos.filter((t) => t.porCumplirse).length}` },
         ]}
       />
+      )}
       {lista.length === 0 ? (
         <p className="text-cuerpo text-tinta-media">Ningún tubo cumple mes esta semana.</p>
       ) : (

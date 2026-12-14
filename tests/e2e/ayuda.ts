@@ -15,7 +15,7 @@ export async function entrar(page: Page, usuario: string, contrasena: string) {
   await page.goto("/login");
   await page.getByLabel("Mail o usuario").fill(usuario);
   await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   // El login va contra Supabase en la nube: con varios tests a la vez puede tardar.
   await expect(page).toHaveURL(/\/clave/, { timeout: 20_000 });
 }

@@ -48,3 +48,21 @@ export function StatusBadge({ estado, children, icono, solido = false, className
     </span>
   );
 }
+
+const textos: Record<Estado, string> = {
+  ok: "text-ok-texto",
+  alerta: "text-alerta-texto",
+  peligro: "text-peligro-texto",
+  info: "text-info-texto",
+  neutro: "text-tinta-media",
+};
+
+/** Estado como renglón (ícono + texto de color, sin pastilla): en las listas del celu no se parte (QA 14/12). */
+export function EstadoLinea({ estado, children, className }: { estado: Estado; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-1.5 text-secundario font-bold [&_svg]:size-4 [&_svg]:shrink-0", textos[estado], className)}>
+      {iconos[estado]}
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}

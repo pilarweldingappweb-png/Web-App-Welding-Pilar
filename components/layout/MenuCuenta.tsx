@@ -68,18 +68,20 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
               ))}
             </nav>
           )}
-          <Button
-            variante="outline"
-            tamanio="L"
-            ancho
-            icono={<LogOut aria-hidden />}
-            onClick={() => {
-              setAbierto(false);
-              setConfirmar(true);
-            }}
-          >
-            Cerrar sesión
-          </Button>
+          {/* Separado y más chico que las secciones, para no tocarlo sin querer (QA 14/12). */}
+          <div className="mt-4 flex justify-center border-t border-divisor pt-4">
+            <Button
+              variante="outline"
+              tamanio="S"
+              icono={<LogOut aria-hidden />}
+              onClick={() => {
+                setAbierto(false);
+                setConfirmar(true);
+              }}
+            >
+              Cerrar sesión
+            </Button>
+          </div>
         </div>
       </BottomSheet>
       <ConfirmDialog

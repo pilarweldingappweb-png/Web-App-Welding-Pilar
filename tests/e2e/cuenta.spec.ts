@@ -152,7 +152,7 @@ test.describe("cuenta corriente", () => {
     await expect(fila).toContainText(/\d+ días de atraso/);
     await expect(fila).toContainText("$55.000");
 
-    await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
+    await page.getByRole("link", { name: /A confirmar/ }).click();
     const pendiente = page.getByRole("list", { name: "Pagos a confirmar" }).getByRole("listitem").filter({ hasText: nombre });
     await expect(pendiente).toContainText("Cheque");
     await expect(pendiente).toContainText("se cobra el 15/01/2027");

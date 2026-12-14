@@ -18,7 +18,8 @@ Este manual es corto a propósito. Cada parte entra en una pantalla del celu. La
 
 - Arriba está el botón naranja **Escanear un tubo**. Con él hacés casi todo.
 - **Para hoy** muestra el recorrido, los retiros pedidos, las pruebas por hacer, los tubos parados y cuánto te deben. Si nadie debe pero falta facturar algo del mes, dice **A facturar: $X**. Tocá cualquier renglón para ir a ese lugar.
-- **Tus tubos:** los cuatro recuadros y **Mi camión** suman el total. Tocá un recuadro para ver esos tubos. Un tubo lleno con la prueba vencida no cuenta en "Llenos" sino en "Recarga y prueba", porque no se puede entregar.
+- **Tus tubos:** los cuatro recuadros y **Mi camión** suman el total. Tocá un recuadro para ver esos tubos. Un tubo lleno con la prueba vencida cuenta en "Llenos", con un triángulo rojo y el número de los que no se pueden entregar; en la lista sale en rojo: "Prueba vencida · no se puede entregar". "Afuera" son los que están en recarga o en prueba.
+- Si falta el teléfono del negocio, un renglón amarillo te lo pide: sale en los remitos y los mensajes.
 - Más abajo están **Para atender** y **Últimos movimientos**.
 - **Menú** (arriba a la derecha) lleva a Tubos, Cobros, Recorrido, Tandas y Configuración. En esas pantallas, **‹ Hoy** te vuelve al Inicio.
 - **Aa** agranda la letra en ese celu.
@@ -68,6 +69,12 @@ Si el cliente lo devuelve **sin usar**, elegí **Lo retiro lleno**: se cierra el
   - **Estoy en el cliente**, si estás en la puerta;
   - o tocar el mapa.
 - Un cliente sin ubicación no sale en el Mapa. El Mapa avisa cuántos faltan.
+- En Cliente nuevo y Editar, lo que no es obligatorio está en **Más datos (opcional)**: contacto, razón social, CUIT, condición frente al IVA, email, localidad, link de Google Maps (de ahí saca la ubicación), precio de alquiler propio y notas.
+- **Cargar varios** (en Clientes) carga muchos de una vez. Podés subir la planilla modelo, una planilla tuya (Excel o CSV), facturas del Facturador Móvil en PDF (varias juntas) o el archivo de ventas del Facturador Móvil (.txt).
+  - Antes de guardar ves cada cliente: **Nuevo**, **Ya existe** o **Revisar** (con el motivo). Podés corregir o destildar.
+  - Si un cliente ya existe y el archivo trae datos que le faltan, sale **Completar los datos que faltan**: nunca pisa lo que ya tenía.
+  - Si tu planilla tiene columnas que la app no conoce, elegís qué es cada una (o Notas, o Ignorar). La próxima vez ya viene elegido.
+  - Las facturas a consumidor final sin documento no cargan a nadie.
 - **Desactivar cliente** (abajo de todo en Editar) lo saca de las listas. Su cuenta y sus remitos quedan guardados. Solo se puede si no tiene tubos tuyos.
 
 ## Encontrar un tubo
@@ -140,6 +147,10 @@ Si el pago lo carga el empleado, queda **a confirmar**: lo ves en Cobros › Pag
   - **Prueba vencida o por vencer** de un tubo en el galpón o el camión: **Mandar a prueba**. Lo suma a la tanda de prueba y el aviso se va.
   - **Tubo parado:** **Sumar al recorrido**, **WhatsApp**, **Posponer 7 días** o **Ya lo sé** (no avisa más mientras el tubo siga en ese cliente). Si lo hacés vos, vale para todos; si lo hace el empleado, se le esconde solo a él.
 - **Un tubo parado de un cliente que ya está en el recorrido de hoy** dice "En el recorrido de hoy" y no suma al número.
+
+## Configuración
+
+En el Menú, **Configuración** es una lista: Tu negocio (nombre, teléfono y logo), Precios, Alquiler, Tipos de gas, Avisos y Usuarios. Tocá una para abrirla; cada una tiene un solo botón **Guardar**.
 
 ## Si algo falla
 

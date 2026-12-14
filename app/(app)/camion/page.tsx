@@ -93,13 +93,14 @@ async function Contenido() {
       </section>
 
       {camion.arriba.length > 0 || camion.jornada ? (
-        <div className="superficie-oscura flex flex-col gap-3 rounded-tarjeta bg-ok p-4.5 text-blanco">
+        // Tarjeta clara (QA 14/12): con el verde eran cuatro colores fuertes en la misma pantalla.
+        <Card className="flex flex-col gap-3">
           <h2 className="text-h2">Al volver al galpón</h2>
-          <p className="text-cuerpo">Escaneá lo que bajás y te decimos si falta algo.</p>
-          <ButtonLink href="/camion/cerrar" variante="light" tamanio="L" ancho icono={<PackageCheck aria-hidden />}>
+          <p className="text-cuerpo text-tinta-media">Escaneá lo que bajás y te decimos si falta algo.</p>
+          <ButtonLink href="/camion/cerrar" variante="dark" tamanio="L" ancho icono={<PackageCheck aria-hidden />}>
             Cerrar el día
           </ButtonLink>
-        </div>
+        </Card>
       ) : (
         <Card>
           <p className="text-cuerpo text-tinta-media">El camión está vacío y no hay un día abierto.</p>

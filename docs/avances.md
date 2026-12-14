@@ -95,3 +95,10 @@
 - P1088765WP y P1140210WP corregidos con un ajuste; la limpieza de los tests ya no toca tandas ni movimientos ajenos.
 - Chequeo de integridad (SQL y test) y recorrido completo con clicks como dueño y empleado, que limpia y verifica al final.
 - "Desde hoy" de la lista de tubos con la fecha de Argentina; P1120455WP vuelve a Avisos.
+
+## Cargar varios clientes ampliado y revisión completa (2026-12-14)
+
+- Cargar varios: facturas del Facturador Móvil en PDF (varias juntas, con pdf.js), .txt de ventas, PDF con lista, planillas propias con columnas a elegir (se recuerdan) y "Completar los datos que faltan".
+- Cliente: email, localidad, condición frente al IVA, link de Google Maps y precio propio; lo opcional plegado en "Más datos (opcional)".
+- Revisión 14/12 (puntos 1 a 35): llenos con prueba vencida en "Llenos" y en rojo, parada hecha no tapa al tubo parado, Cobros compacto con pestañas, Configuración en secciones, pantalla de clave en celus bajos, ficha del cliente, menú, camión y tablas.
+- Migración `20261221120000_importar_ampliado` aplicada. Textos de los dos ajustes corregidos (solo el texto).

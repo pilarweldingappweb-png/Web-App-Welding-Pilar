@@ -158,8 +158,10 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
       />
       <AgregarParada
         abierto={agregar}
-        // Un cliente que ya tiene parada pendiente hoy no se ofrece de nuevo.
+        // Un cliente que ya tiene parada pendiente hoy no se ofrece de nuevo; uno con la parada hecha sí (puede
+        // hacer falta volver), pero al final y avisando que ya está en el recorrido (QA 14/12).
         clientes={clientes.filter((c) => !lista.some((p) => p.clienteId === c.id && !p.hecha))}
+        yaHechos={new Set(lista.flatMap((p) => (p.hecha && p.clienteId ? [p.clienteId] : [])))}
         llenos={llenos}
         onCerrar={() => setAgregar(false)}
         onListo={(nombre) => {
@@ -354,12 +356,14 @@ function OpcionesParada({
 function AgregarParada({
   abierto,
   clientes,
+  yaHechos,
   llenos,
   onCerrar,
   onListo,
 }: {
   abierto: boolean;
   clientes: ClienteOpcion[];
+  yaHechos: Set<string>;
   llenos: number;
   onCerrar: () => void;
   onListo: (nombre: string) => void;
@@ -377,7 +381,9 @@ function AgregarParada({
   const refCliente = useRef<HTMLDivElement>(null);
   const refCantidad = useRef<HTMLDivElement>(null);
   const t = plano(buscar.trim());
-  const opciones = (t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes).slice(0, 6);
+  const opciones = (t ? clientes.filter((c) => plano(c.nombre).includes(t) || plano(c.direccion ?? "").includes(t)) : clientes)
+    .toSorted((a, b) => Number(yaHechos.has(a.id)) - Number(yaHechos.has(b.id)))
+    .slice(0, 6);
 
   function elegir(c: ClienteOpcion) {
     setCliente(c);
@@ -445,6 +451,7 @@ function AgregarParada({
                     <button type="button" onClick={() => elegir(c)} className="flex min-h-12 w-full flex-col items-start rounded-boton-s px-3 py-2 text-left hover:bg-hover">
                       <span className="text-cuerpo font-bold">{c.nombre}</span>
                       {c.direccion && <span className="text-secundario text-tinta-media">{c.direccion}</span>}
+                      {yaHechos.has(c.id) && <span className="text-secundario font-bold text-alerta-texto">Ya está en el recorrido de hoy (hecha)</span>}
                     </button>
                   </li>
                 ))}

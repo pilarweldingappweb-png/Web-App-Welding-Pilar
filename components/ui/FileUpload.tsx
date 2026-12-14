@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Camera, FileText, X } from "lucide-react";
+import { Camera, FileText, ImageUp, X } from "lucide-react";
 import { claseBoton } from "./Button";
 import { cn } from "@/lib/cn";
 
 type FileUploadProps = {
   etiqueta: string;
-  /** `foto`: solo cámara. `factura`: cámara o PDF (§10). */
-  modo?: "foto" | "factura";
+  /** `foto`: solo cámara. `factura`: cámara o PDF (§10). `imagen`: elegir una imagen (el logo). */
+  modo?: "foto" | "factura" | "imagen";
+  /** Texto del botón en modo `imagen` ("Cambiar logo"). */
+  textoBoton?: string;
   onArchivo: (archivo: File | null) => void;
   /** Progreso de subida de 0 a 100, si se está subiendo. */
   progreso?: number | null;
@@ -32,6 +34,7 @@ export function FileUpload({
   error,
   className,
   inicial = null,
+  textoBoton,
 }: FileUploadProps) {
   const id = useId();
   const fotoRef = useRef<HTMLInputElement>(null);
@@ -109,6 +112,13 @@ export function FileUpload({
         </div>
       ) : (
         <div className="flex flex-wrap gap-2.5">
+          {modo === "imagen" ? (
+            <label className={claseBoton({ variante: "outline", tamanio: "M", className: "flex-1 basis-40" })}>
+              <ImageUp aria-hidden />
+              <span>{textoBoton ?? "Elegir imagen"}</span>
+              <input ref={fotoRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(e) => elegir(e.target.files)} />
+            </label>
+          ) : (
           <label className={claseBoton({ variante: "outline", tamanio: "M", className: "flex-1 basis-40" })}>
             <Camera aria-hidden />
             <span>Sacar foto</span>
@@ -121,6 +131,7 @@ export function FileUpload({
               onChange={(e) => elegir(e.target.files)}
             />
           </label>
+          )}
           {modo === "factura" && (
             <label className={claseBoton({ variante: "outline", tamanio: "M", className: "flex-1 basis-40" })}>
               <FileText aria-hidden />

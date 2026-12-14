@@ -17,7 +17,8 @@ type NumberKeypadProps = {
 const DIGITOS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
 const claseTecla =
-  "flex h-18 items-center justify-center rounded-boton-l border-[1.5px] border-borde bg-tarjeta " +
+  // En pantallas bajas, teclas más bajas (siempre 48 px o más): el teclado entero entra sin scroll (QA 14/12).
+  "flex h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12 items-center justify-center rounded-boton-l border-[1.5px] border-borde bg-tarjeta " +
   "text-[1.75rem] font-extrabold text-tinta transition-[transform,background-color] duration-75 " +
   "hover:bg-hover active:translate-y-0.5 active:bg-hover disabled:opacity-55";
 
@@ -30,9 +31,9 @@ export function NumberKeypad({
   compacto = false,
   className,
 }: NumberKeypadProps) {
-  const clase = compacto ? claseTecla.replace("h-18", "h-14") : claseTecla;
+  const clase = compacto ? claseTecla.replace("h-18 ", "h-14 ") : claseTecla;
   return (
-    <div className={cn("grid grid-cols-3 gap-2.5", className)}>
+    <div className={cn("grid grid-cols-3 gap-2.5 [@media(max-height:600px)]:gap-2", className)}>
       {DIGITOS.map((d) => (
         <button
           key={d}

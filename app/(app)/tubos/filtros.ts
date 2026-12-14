@@ -3,8 +3,8 @@
 export type Filtro =
   "todos" | "cliente" | "galpon_lleno" | "galpon_vacio" | "fuera" | "camion" | "ph";
 
-// Los mismos grupos que los recuadros del Inicio: un lleno con la prueba vencida no se puede entregar
-// y va con "Recarga y prueba".
+// Los mismos grupos que los recuadros del Inicio. Un lleno con la prueba vencida sigue en "Llenos" (se ve en
+// rojo: no se puede entregar); "Recarga y prueba" son solo los que están afuera (QA 14/12).
 export const FILTROS: { valor: Filtro; texto: string }[] = [
   { valor: "todos", texto: "Todos" },
   { valor: "cliente", texto: "En clientes" },

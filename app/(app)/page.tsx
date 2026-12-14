@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
-import { Banknote, ChevronRight, ChevronsRight, Clock, PackageOpen, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
+import { Banknote, ChevronRight, ChevronsRight, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
@@ -18,7 +18,7 @@ import { cn } from "@/lib/cn";
 import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
 import { fechaLarga, hora, hoyAr, ZONA_AR } from "@/lib/fechas";
-import { TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
+import { LUGAR_MOVIMIENTO, TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor, type Sesion } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = { title: "Hoy" };
@@ -68,13 +68,50 @@ function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono
   );
 }
 
+/** Sin el teléfono del negocio, el remito y los mensajes salen sin él: se pide hasta que se cargue (QA 14/12). */
+function AvisoTelefono() {
+  return (
+    <Link href="/configuracion/negocio" className="mt-4 flex min-h-14 items-center gap-3 rounded-tarjeta border-[1.5px] border-alerta bg-alerta-bg px-4 py-2.5 text-alerta-texto compu:mt-0">
+      <Phone aria-hidden className="size-6 shrink-0" />
+      <span className="min-w-0 flex-1 text-cuerpo font-bold">Cargá el teléfono del negocio: sale en los remitos y los mensajes</span>
+      <ChevronRight aria-hidden className="size-5 shrink-0" />
+    </Link>
+  );
+}
+
+/** Avisos como filas de una sola lista, del más grave al menos grave (QA 14/12: antes, tres estilos de tarjeta). */
+function ListaAvisos({ avisos }: { avisos: ReturnType<typeof leerAvisos> }) {
+  return (
+    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+      {avisos.map((a, i) => {
+        const t = textoAviso(a, formatearDinero);
+        const tono = TONO_AVISO[a.tipo];
+        return (
+          <li key={i}>
+            <Link href="/avisos" className="flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-hover">
+              <span aria-hidden className={cn("shrink-0 [&_svg]:size-6", tono === "peligro" ? "text-peligro-texto" : tono === "alerta" ? "text-alerta-texto" : "text-tinta-media")}>
+                {tono === "peligro" ? <TriangleAlert /> : tono === "alerta" ? <Clock /> : <ChevronsRight />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block text-cuerpo font-bold", tono === "peligro" && "text-peligro-texto")}>{t.titulo}</span>
+                {t.bajada && <span className="block text-secundario text-tinta-media">{t.bajada}</span>}
+              </span>
+              <ChevronRight aria-hidden className="size-5 shrink-0 text-tinta-suave" />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const supabase = await supabaseServidor();
   const hoy = hoyAr();
   const mesCobro = mesPorDefecto(hoy);
-  const [{ data: tubos }, { data: paradas }, { data: pedidos }, { data: avisos }, { data: saldos }, { data: movs }, { data: cobroCrudo }] = await Promise.all([
+  const [{ data: tubos }, { data: paradas }, { data: pedidos }, { data: avisos }, { data: saldos }, { data: movs }, { data: cobroCrudo }, { data: cfg }] = await Promise.all([
     supabase.from("tubos").select("estado, ph_vence").neq("estado", "baja"),
     supabase.from("paradas").select("id, hecha, orden, cliente_id, destino, clientes(nombre)").eq("fecha", formatInTimeZone(new Date(), ZONA_AR, "yyyy-MM-dd")).order("orden"),
     supabase.from("pedidos").select("id, cliente_id, cantidad, clientes(nombre)").eq("tipo", "retiro").eq("hecho", false),
@@ -82,18 +119,21 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     supabase.from("v_cliente_saldo").select("saldo").gt("saldo", 0),
     supabase.from("movimientos").select("id, tipo, ocurrido_en, tubos(codigo), clientes(nombre)").order("ocurrido_en", { ascending: false }).limit(8),
     supabase.rpc("cobro_mes", { p_anio: mesCobro.anio, p_mes: mesCobro.mes }),
+    supabase.from("negocio_config").select("telefono").eq("id", 1).maybeSingle(),
   ]);
   const cuenta = (e: string) => (tubos ?? []).filter((t) => t.estado === e).length;
-  // Un lleno con la prueba vencida no se puede entregar: no cuenta como lleno sino como "Recarga y prueba",
-  // así los cuatro recuadros más el camión suman el total.
+  // Un lleno con la prueba vencida sigue contando como lleno, y el recuadro aclara cuántos no se pueden
+  // entregar. "Recarga y prueba" son solo los que están afuera (QA 14/12: el mismo tubo no cuenta en dos lados).
   const llenoVencido = (t: { estado: string; ph_vence: string | null }) => t.estado === "galpon_lleno" && t.ph_vence !== null && t.ph_vence < hoy;
-  const llenos = (tubos ?? []).filter((t) => t.estado === "galpon_lleno" && !llenoVencido(t)).length;
-  const recargaYPrueba = cuenta("recarga") + cuenta("prueba") + (tubos ?? []).filter(llenoVencido).length;
+  const llenos = cuenta("galpon_lleno");
+  const llenosVencidos = (tubos ?? []).filter(llenoVencido).length;
+  const recargaYPrueba = cuenta("recarga") + cuenta("prueba");
   const enCamion = cuenta("camion");
   // Lo que falta facturar del mes (Cobros › Alquiler del mes): clientes con importe y sin factura cargada.
   const cobro = esquemaCobro.safeParse(cobroCrudo);
   const aFacturar = cobro.success ? cobro.data.clientes.filter((c) => !c.facturado).reduce((a, c) => a + c.total, 0) : 0;
-  const pendientes = (paradas ?? []).filter((p) => !p.hecha);
+  const hechas = (paradas ?? []).filter((p) => p.hecha).length;
+  const totalParadas = (paradas ?? []).length;
   const lista = leerAvisos(avisos ?? []);
   const phPorVencer = lista.filter((a) => a.tipo === "ph_por_vencer" || a.tipo === "ph_vencida").length;
   // Un parado de un cliente que ya está en el recorrido de hoy ya está atendido: no suma.
@@ -101,6 +141,9 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const teDeben = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
   // Lo urgente primero; los parados de clientes que ya están en el recorrido no se repiten acá.
   const paraAtender = ORDEN_AVISOS.flatMap((tipo) => lista.filter((a) => a.tipo === tipo && !a.enRecorrido));
+  // En el celu, "Para atender" muestra solo lo que "Para hoy" no dice ya (pruebas y parados: QA 14/12).
+  const paraAtenderCelu = paraAtender.filter((a) => a.tipo !== "ph_por_vencer" && a.tipo !== "ph_vencida" && a.tipo !== "parado");
+  const sinTelefono = !cfg?.telefono;
   const ahora = new Date();
 
   // Primero los retiros pedidos (prueba 8.9), después pruebas y tubos parados.
@@ -122,7 +165,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
       </div>
       <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
-        <FilaHoy href="/recorrido" icono={<Route />} titulo={pendientes.length ? `${plural(pendientes.length, "parada", "paradas")} en el recorrido` : "Armar el recorrido de hoy"} />
+        <FilaHoy
+          href="/recorrido"
+          icono={<Route />}
+          titulo={totalParadas ? `Recorrido de hoy: ${hechas} de ${totalParadas} ${totalParadas === 1 ? "hecha" : "hechas"}` : "Armar el recorrido de hoy"}
+        />
         {/* Como mucho 4 filas, para que el Inicio entre sin scroll con la barra del navegador (Tarea 4): el recorrido,
             lo que te deben y en el medio dos; si hay más, la segunda pasa a "N cosas más para revisar" (lleva a Avisos). */}
         {medio.length > 2 ? (
@@ -154,13 +201,36 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     <div
       className={cn(
         "grid gap-2.5",
+        // En fila de a cuatro con etiquetas cortas, para que "Tus tubos" entre arriba del menú (QA 14/12: en 2 × 2
+        // quedaba tapado). En celus de menos de 360 px o con letra grande en uno chico, 2 × 2.
         compu ? "grid-cols-5" : "grid-cols-4 max-[22.5rem]:grid-cols-2 [html[data-letra=grande]_&]:max-[25rem]:grid-cols-2",
       )}
     >
       <StatTile href="/tubos?filtro=cliente" cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/tubos?filtro=galpon_lleno" cifra={llenos} etiqueta="Llenos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile
+        href="/tubos?filtro=galpon_lleno"
+        cifra={
+          // En el celu, al lado de la cifra (un renglón más tapaba "Tus tubos" con el menú); en la compu, abajo.
+          !compu && llenosVencidos ? (
+            <span className="inline-flex items-baseline gap-1.5">
+              {llenos}
+              <span className="inline-flex items-center gap-0.5 text-minimo font-bold text-peligro-texto">
+                <TriangleAlert aria-hidden className="size-4" />
+                {llenosVencidos}
+                <span className="sr-only">{` no se ${llenosVencidos === 1 ? "puede" : "pueden"} entregar`}</span>
+              </span>
+            </span>
+          ) : (
+            llenos
+          )
+        }
+        etiqueta="Llenos"
+        detalle={compu && llenosVencidos ? `${llenosVencidos} no se ${llenosVencidos === 1 ? "puede" : "pueden"} entregar` : undefined}
+        orden={compu ? "arriba" : "abajo"}
+        className={compu ? undefined : bajo}
+      />
       <StatTile href="/tubos?filtro=galpon_vacio" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Recarga y prueba"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
@@ -200,26 +270,20 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           {tiles(false)}
         </section>
         {/* Debajo de "Tus tubos", lo mismo que en la compu: en los celus altos ya no queda la pantalla vacía. */}
-        <section aria-labelledby="para-atender-celu" className="mt-4 flex flex-col gap-2">
-          <h2 id="para-atender-celu" className="text-h2">
-            Para atender
-          </h2>
-          {paraAtender.length === 0 ? (
-            <AlertRow tono="ok" titulo="Todo en orden" />
-          ) : (
-            <>
-              {paraAtender.slice(0, 3).map((a, i) => {
-                const t = textoAviso(a, formatearDinero);
-                return <AlertRow key={i} tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} href="/avisos" />;
-              })}
-              {paraAtender.length > 3 && (
-                <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
-                  Ver los {paraAtender.length} avisos
-                </Link>
-              )}
-            </>
-          )}
-        </section>
+        {sinTelefono && <AvisoTelefono />}
+        {paraAtenderCelu.length > 0 && (
+          <section aria-labelledby="para-atender-celu" className="mt-4 flex flex-col gap-2">
+            <h2 id="para-atender-celu" className="text-h2">
+              Para atender
+            </h2>
+            <ListaAvisos avisos={paraAtenderCelu.slice(0, 3)} />
+            {paraAtenderCelu.length > 3 && (
+              <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+                Ver todos los avisos
+              </Link>
+            )}
+          </section>
+        )}
         <section aria-labelledby="ultimos-celu" className="mt-4 flex flex-col gap-2">
           <h2 id="ultimos-celu" className="text-h2">
             Últimos movimientos
@@ -234,7 +298,9 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     <span className="block text-cuerpo">
                       <span className="codigo font-bold">{m.tubos?.codigo}</span> · {TEXTO_MOVIMIENTO[m.tipo]}
                     </span>
-                    {m.clientes?.nombre && <span className="block text-secundario text-tinta-media">{m.clientes.nombre}</span>}
+                    {(m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]) && (
+                      <span className="block text-secundario text-tinta-media">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]}</span>
+                    )}
                   </span>
                   <span className="cifra shrink-0 text-secundario text-tinta-media">
                     {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
@@ -267,15 +333,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 <h2 id="para-atender" className="text-h2">
                   Para atender
                 </h2>
+                {sinTelefono && <AvisoTelefono />}
                 {paraAtender.length === 0 ? (
                   <AlertRow tono="ok" titulo="Todo en orden" />
                 ) : (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-3">
-                    {paraAtender.slice(0, 6).map((a, i) => {
-                      const t = textoAviso(a, formatearDinero);
-                      return <AlertRow key={i} tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} href="/avisos" />;
-                    })}
-                  </div>
+                  <ListaAvisos avisos={paraAtender.slice(0, 6)} />
                 )}
               </section>
               <section aria-labelledby="ultimos" className="flex flex-col gap-3">
@@ -289,7 +351,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                         <th className="px-4 py-3 font-bold">Hora</th>
                         <th className="px-4 py-3 font-bold">Tubo</th>
                         <th className="px-4 py-3 font-bold">Qué pasó</th>
-                        <th className="px-4 py-3 font-bold">Cliente</th>
+                        <th className="px-4 py-3 font-bold">Dónde quedó</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-divisor">
@@ -300,7 +362,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                           </td>
                           <td className="codigo px-4 py-3 font-bold">{m.tubos?.codigo}</td>
                           <td className="px-4 py-3">{TEXTO_MOVIMIENTO[m.tipo]}</td>
-                          <td className="px-4 py-3">{m.clientes?.nombre ?? "—"}</td>
+                          <td className="px-4 py-3">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo] ?? "—"}</td>
                         </tr>
                       ))}
                     </tbody>

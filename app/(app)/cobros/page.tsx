@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/ui/LinkText";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Download, FileUp } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
-import { StatTile } from "@/components/ui/StatTile";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Money } from "@/components/ui/Texto";
 import { claseBoton } from "@/components/ui/Button";
@@ -23,8 +22,9 @@ export const metadata: Metadata = { title: "Cobros" };
 function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   const acarreos = c.acarreos.length;
   return (
-    <details className="group rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
-      <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 p-4 [&::-webkit-details-marker]:hidden">
+    <div className="rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+    <details className="group">
+      <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 basis-48">
           <span className="block text-cuerpo-l font-bold">{c.nombre}</span>
           <span className="block text-secundario text-tinta-media">
@@ -40,6 +40,8 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
         <span className="flex items-center gap-3">
           <StatusBadge estado={c.facturado ? "ok" : "neutro"}>{c.facturado ? "Facturado" : "Sin factura"}</StatusBadge>
           <Money monto={c.total} className="text-h2" />
+          {/* La flecha dice que se despliega (QA 14/12). */}
+          <ChevronDown aria-hidden className="size-6 shrink-0 text-tinta-media transition-transform group-open:rotate-180" />
         </span>
       </summary>
       <div className="flex flex-col gap-4 border-t border-divisor p-4">
@@ -75,23 +77,30 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
           </div>
         )}
         <div className="flex flex-wrap gap-x-6">
-          {!c.facturado && c.total > 0 && (
-            <Link href={`/clientes/${c.cliente_id}/factura?periodo=${periodo}&importe=${c.total}`} className="inline-flex min-h-12 items-center text-cuerpo font-bold underline">
-              Cargar factura
-            </Link>
-          )}
           <Link href={`/clientes/${c.cliente_id}`} className="inline-flex min-h-12 items-center text-cuerpo font-bold underline">
             Ver cliente
           </Link>
         </div>
       </div>
     </details>
+      {/* "Cargar factura" a la vista, sin desplegar (QA 14/12); fuera del summary para que no sea un botón dentro de otro. */}
+      {!c.facturado && c.total > 0 && (
+        <div className="px-4 pb-4">
+          <Link href={`/clientes/${c.cliente_id}/factura?periodo=${periodo}&importe=${c.total}`} className={claseBoton({ variante: "outline", tamanio: "S" })}>
+            <FileUp aria-hidden />
+            Cargar factura
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 
 async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams"]> }) {
   const hoy = hoyAr();
-  const mes = leerMes(typeof sp.mes === "string" ? sp.mes : null) ?? mesPorDefecto(hoy);
+  const pedido = leerMes(typeof sp.mes === "string" ? sp.mes : null);
+  // No se pasa del mes actual (QA 14/12): un mes que todavía no empezó no tiene nada para cobrar.
+  const mes = pedido && textoMes(pedido) <= hoy.slice(0, 7) ? pedido : mesPorDefecto(hoy);
   const supabase = await supabaseServidor();
   const { data, error } = await supabase.rpc("cobro_mes", { p_anio: mes.anio, p_mes: mes.mes });
   if (error) throw error;
@@ -99,6 +108,7 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
   const enCurso = textoMes(mes) === hoy.slice(0, 7);
   const anterior = sumarMeses(mes, -1);
   const siguiente = sumarMeses(mes, 1);
+  const haySiguiente = textoMes(siguiente) <= hoy.slice(0, 7);
 
   return (
     <>
@@ -109,25 +119,28 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
         <h2 className="text-center text-h2" aria-live="polite">
           {nombreMes(mes)}
         </h2>
-        <Link href={`/cobros?mes=${textoMes(siguiente)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} aria-label={`Ver ${nombreMes(siguiente)}`}>
-          <ChevronRight aria-hidden />
-        </Link>
+        {haySiguiente ? (
+          <Link href={`/cobros?mes=${textoMes(siguiente)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} aria-label={`Ver ${nombreMes(siguiente)}`}>
+            <ChevronRight aria-hidden />
+          </Link>
+        ) : (
+          <span aria-hidden className={cn(claseBoton({ variante: "outline", tamanio: "M" }), "invisible")}>
+            <ChevronRight />
+          </span>
+        )}
       </nav>
 
-      <div className="grid grid-cols-2 gap-3 compu:grid-cols-4">
-        <StatTile oscuro orden="arriba" cifra={formatearDinero(cobro.total)} etiqueta="Total a cobrar" className="col-span-2 compu:col-span-1" />
-        <StatTile orden="arriba" cifra={formatearDinero(cobro.total_acarreo)} etiqueta="Acarreos" detalle={`${cobro.tubos_entregados} ${cobro.tubos_entregados === 1 ? "tubo entregado" : "tubos entregados"}`} />
-        <StatTile orden="arriba" cifra={formatearDinero(cobro.total_alquiler)} etiqueta="Alquiler" detalle={`${cobro.meses_alquiler} ${cobro.meses_alquiler === 1 ? "mes cumplido" : "meses cumplidos"}`} />
-        <StatTile orden="arriba" cifra={`${cobro.clientes_facturados} de ${cobro.clientes.length}`} etiqueta="Clientes con factura" className="col-span-2 compu:col-span-1" />
+      {/* Compacto (QA 14/12): el total, una línea con el detalle y enseguida a quién cobrarle. */}
+      <div className="flex flex-col gap-1">
+        <p className="text-secundario font-bold text-tinta-media">Total a cobrar</p>
+        <Money monto={cobro.total} className="text-display" />
+        <p className="text-cuerpo text-tinta-media">
+          Acarreos {formatearDinero(cobro.total_acarreo)} · Alquiler {formatearDinero(cobro.total_alquiler)} · Facturados {cobro.clientes_facturados} de {cobro.clientes.length}
+        </p>
+        <p className="text-secundario text-tinta-suave">
+          No incluye el gas.{enCurso ? " El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
+        </p>
       </div>
-      <p className="text-secundario text-tinta-media">
-        No incluye el gas.{enCurso ? " El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
-      </p>
-
-      <a href={`/api/cobros/excel?mes=${textoMes(mes)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} download>
-        <Download aria-hidden />
-        <span>Bajar a Excel</span>
-      </a>
 
       {cobro.clientes.length === 0 ? (
         <EmptyState titulo="Nada para cobrar este mes" bajada="No hubo entregas ni meses de alquiler cumplidos." />
@@ -138,14 +151,20 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
           ))}
         </div>
       )}
+
+      <a href={`/api/cobros/excel?mes=${textoMes(mes)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} download>
+        <Download aria-hidden />
+        <span>Bajar a Excel</span>
+      </a>
     </>
   );
 }
 
 const PESTANIAS = [
-  { ver: "mes", texto: "Alquiler del mes" },
+  // Cortas, para que entren en un renglón (QA 14/12).
+  { ver: "mes", texto: "Este mes" },
   { ver: "deben", texto: "Te deben" },
-  { ver: "confirmar", texto: "Pagos a confirmar" },
+  { ver: "confirmar", texto: "A confirmar" },
 ] as const;
 
 async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">["searchParams"] }) {

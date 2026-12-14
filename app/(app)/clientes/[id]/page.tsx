@@ -40,7 +40,9 @@ function Acciones({
   lng,
   direccion,
   texto,
+  editar,
 }: {
+  editar?: string;
   telefono: string | null;
   lat: number | null;
   lng: number | null;
@@ -57,7 +59,8 @@ function Acciones({
   const clase =
     "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border-[1.5px] border-borde bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
   return (
-    <div className="flex gap-2.5">
+    // Se acomodan solas: con "Editar" son cuatro y a 320 px no entraban en una fila (QA 14/12).
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2.5">
       {telefono && (
         <a
           href={linkWhatsApp(telefono, texto)}
@@ -85,6 +88,12 @@ function Acciones({
           <MapPin aria-hidden className="size-6" />
           Cómo llegar
         </a>
+      )}
+      {editar && (
+        <Link href={editar} className={clase}>
+          <Pencil aria-hidden className="size-6" />
+          Editar
+        </Link>
       )}
     </div>
   );
@@ -211,12 +220,12 @@ async function Contenido({
     <>
       <Encabezado
         nombre={c.nombre}
-        editar={`/clientes/${id}/editar`}
         detalle={
-          [c.razon_social, c.direccion].filter(Boolean).join(" · ") || null
+          [c.razon_social, [c.direccion, c.localidad].filter(Boolean).join(", "), c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null
         }
       />
       <Acciones
+        editar={`/clientes/${id}/editar`}
         telefono={c.telefono_e164}
         lat={c.lat}
         lng={c.lng}
@@ -358,16 +367,7 @@ async function Contenido({
   );
 }
 
-function Encabezado({
-  nombre,
-  detalle,
-  editar,
-}: {
-  nombre: string;
-  detalle: string | null;
-  /** Link a "Editar cliente" (solo dueño). */
-  editar?: string;
-}) {
+function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | null }) {
   return (
     <div className="flex items-center gap-4">
       <span
@@ -376,16 +376,11 @@ function Encabezado({
       >
         {iniciales(nombre)}
       </span>
+      {/* ~30 px y sin el botón al lado: el nombre entra en un renglón (QA 14/12). "Editar" va con las acciones. */}
       <div className="min-w-0">
-        <h1 className="text-h1-compu break-words">{nombre}</h1>
+        <h1 className="text-[1.875rem] leading-tight font-extrabold tracking-[-0.02em] break-words">{nombre}</h1>
         {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
       </div>
-      {editar && (
-        <Link href={editar} className="ml-auto inline-flex min-h-12 shrink-0 items-center gap-1.5 self-start rounded-boton-s border-[1.5px] border-borde bg-tarjeta px-3 text-boton-s font-bold hover:bg-hover">
-          <Pencil aria-hidden className="size-5" />
-          Editar
-        </Link>
-      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ test.describe("acceso", () => {
     await page.goto("/login");
     await page.getByLabel("Mail o usuario").fill(DUENIO.usuario);
     await page.getByLabel("Contraseña", { exact: true }).fill("no-es-esta");
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page.getByText(/no coinciden/)).toBeVisible();
   });
 
@@ -29,7 +29,7 @@ test.describe("acceso", () => {
     await expect(otra.getByRole("heading", { name: /^Hola, Rubén\./ })).toBeVisible();
     await expect(otra.getByLabel("Mail o usuario")).toHaveCount(0);
     await teclear(otra, "1958");
-    await otra.getByRole("button", { name: "Entrar" }).click();
+    await otra.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(otra).toHaveURL(/\/$/);
   });
 
@@ -40,11 +40,11 @@ test.describe("acceso", () => {
     await expect(otra).toHaveURL(/\/clave/);
     for (let i = 1; i <= 4; i++) {
       await teclear(otra, "0000");
-      await otra.getByRole("button", { name: "Entrar" }).click();
+      await otra.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(otra.getByText(/Esa no es tu clave/)).toBeVisible();
     }
     await teclear(otra, "0000");
-    await otra.getByRole("button", { name: "Entrar" }).click();
+    await otra.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(otra).toHaveURL(/\/login\?motivo=intentos/);
   });
 
@@ -127,10 +127,10 @@ test.describe("usuarios (dueño)", () => {
     await viejo.goto("/login");
     await viejo.getByLabel("Mail o usuario").fill(usuario);
     await viejo.getByLabel("Contraseña", { exact: true }).fill("primera1");
-    await viejo.getByRole("button", { name: "Entrar" }).click();
+    await viejo.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(viejo.getByText(/no coinciden/)).toBeVisible();
     await viejo.getByLabel("Contraseña", { exact: true }).fill("segunda2");
-    await viejo.getByRole("button", { name: "Entrar" }).click();
+    await viejo.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(viejo).toHaveURL(/\/clave/);
 
     // 1.9: desactivado, no entra más, ni con la sesión abierta.
@@ -144,7 +144,7 @@ test.describe("usuarios (dueño)", () => {
     await viejo.goto("/login");
     await viejo.getByLabel("Mail o usuario").fill(usuario);
     await viejo.getByLabel("Contraseña", { exact: true }).fill("segunda2");
-    await viejo.getByRole("button", { name: "Entrar" }).click();
+    await viejo.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(viejo.getByText(/usuario está desactivado/)).toBeVisible();
 
     await Promise.all([ctxDuenio.close(), ctxEmp.close(), ctxViejo.close()]);

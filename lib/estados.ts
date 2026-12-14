@@ -17,6 +17,15 @@ export function textoEstado(estado: EstadoTubo, cliente?: string | null): string
   return estado === "cliente" && cliente ? `En ${cliente}` : ESTADOS_TUBO[estado].texto;
 }
 
+/**
+ * Estado como se muestra en listas y fichas: un lleno en el galpón con la prueba vencida sigue contando como
+ * lleno, pero se ve en rojo porque no se puede entregar (QA 14/12, igual que en Avisos).
+ */
+export function estadoVisible(t: { estado: EstadoTubo; cliente?: string | null; phVence?: string | null }, hoy: string): { texto: string; tono: Estado } {
+  if (t.estado === "galpon_lleno" && t.phVence && t.phVence < hoy) return { texto: "Prueba vencida · no se puede entregar", tono: "peligro" };
+  return { texto: textoEstado(t.estado, t.cliente), tono: ESTADOS_TUBO[t.estado].tono };
+}
+
 export type AccionTubo = "entrega" | "retiro" | "envio_recarga" | "vuelta_recarga" | "envio_prueba" | "carga_camion" | "descarga_camion";
 
 /**

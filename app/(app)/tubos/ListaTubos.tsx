@@ -9,10 +9,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { EstadoLinea, StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { normalizarCodigo } from "@/lib/codigo";
-import { ESTADOS_TUBO, textoEstado, type EstadoTubo } from "@/lib/estados";
+import { estadoVisible, type EstadoTubo } from "@/lib/estados";
 import { fechaAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 
@@ -59,14 +59,11 @@ export function ListaTubos({
   const cumple = useMemo(() => {
     const porVencer = (t: FilaTubo) =>
       t.phVence !== null && diasEntreFechas(hoy, t.phVence) <= avisoPhDias;
-    const llenoVencido = (t: FilaTubo) => t.estado === "galpon_lleno" && t.phVence !== null && t.phVence < hoy;
     return (t: FilaTubo, f: Filtro) =>
       f === "todos" ||
       (f === "fuera"
-        ? t.estado === "recarga" || t.estado === "prueba" || llenoVencido(t)
-        : f === "galpon_lleno"
-          ? t.estado === "galpon_lleno" && !llenoVencido(t)
-          : f === "ph"
+        ? t.estado === "recarga" || t.estado === "prueba"
+        : f === "ph"
             ? porVencer(t)
             : t.estado === f);
   }, [hoy, avisoPhDias]);
@@ -166,11 +163,14 @@ export function ListaTubos({
                   key={t.id}
                   href={`/tubos/${t.id}`}
                   titulo={<span className="codigo">{t.codigo}</span>}
-                  bajada={`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}
-                  extra={
-                    <StatusBadge estado={ESTADOS_TUBO[t.estado].tono}>
-                      {textoEstado(t.estado, t.cliente)}
-                    </StatusBadge>
+                  bajada={
+                    <>
+                      {`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}
+                      {/* El estado abajo, a la izquierda y en un renglón: la pastilla a la derecha se partía en dos (QA 14/12). */}
+                      <EstadoLinea estado={estadoVisible(t, hoy).tono} className="mt-0.5">
+                        {estadoVisible(t, hoy).texto}
+                      </EstadoLinea>
+                    </>
                   }
                 />
               );
@@ -220,10 +220,9 @@ function TablaTubos({
               {[
                 "Tubo",
                 "Gas",
-                "Dónde está",
+                "Estado",
                 "Desde",
                 "Días",
-                "Estado",
                 "Prueba hasta",
               ].map((h) => (
                 <th
@@ -263,17 +262,13 @@ function TablaTubos({
                     {t.capacidad ? ` · ${t.capacidad}` : ""}
                   </td>
                   <td className="px-4 py-2">
-                    {textoEstado(t.estado, t.cliente)}
+                    {/* Una sola columna de estado (antes "Dónde está" y "Estado" repetían lo mismo y la tabla no entraba). */}
+                    <EstadoLinea estado={estadoVisible(t, hoy).tono}>{estadoVisible(t, hoy).texto}</EstadoLinea>
                   </td>
                   <td className="cifra px-4 py-2 whitespace-nowrap">
                     {dia(fechaAr(t.desde))}
                   </td>
                   <td className="cifra px-4 py-2 text-right">{dias}</td>
-                  <td className="px-4 py-2">
-                    <StatusBadge estado={ESTADOS_TUBO[t.estado].tono}>
-                      {ESTADOS_TUBO[t.estado].texto}
-                    </StatusBadge>
-                  </td>
                   <td className="cifra px-4 py-2 whitespace-nowrap">
                     {t.phVence ? dia(t.phVence) : "—"}
                   </td>
@@ -293,9 +288,7 @@ function TablaTubos({
           {actual.capacidad ? ` · ${actual.capacidad}` : ""}
           {actual.numeroGrabado ? ` · N° ${actual.numeroGrabado}` : ""}
         </p>
-        <StatusBadge estado={ESTADOS_TUBO[actual.estado].tono}>
-          {textoEstado(actual.estado, actual.cliente)}
-        </StatusBadge>
+        <StatusBadge estado={estadoVisible(actual, hoy).tono}>{estadoVisible(actual, hoy).texto}</StatusBadge>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-cuerpo">
           <dt className="text-tinta-media">Desde</dt>
           <dd className="cifra">{dia(fechaAr(actual.desde))}</dd>

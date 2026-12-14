@@ -310,7 +310,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
   test("dueño · confirma el pago del empleado", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/cobros");
-    await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
+    await page.getByRole("link", { name: /A confirmar/ }).click();
     const pendiente = page.getByRole("list", { name: "Pagos a confirmar" }).getByRole("listitem").filter({ hasText: clienteNombre });
     await pendiente.getByRole("button", { name: "Confirmar" }).click();
     await expect(pendiente).toHaveCount(0);

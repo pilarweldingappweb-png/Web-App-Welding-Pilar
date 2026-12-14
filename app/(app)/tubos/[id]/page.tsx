@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Timeline, type TimelineItem } from "@/components/ui/Timeline";
 import { TuboDibujo } from "@/components/ui/TuboDibujo";
 import { Money } from "@/components/ui/Texto";
-import { ESTADOS_TUBO, textoEstado } from "@/lib/estados";
+import { estadoVisible, textoEstado } from "@/lib/estados";
 import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO, alquilerEstadia, estadisticasTubo, linkMapa, pasoRonda } from "@/lib/hoja-de-vida";
 import { supabaseServidor } from "@/lib/supabase/servidor";
@@ -114,8 +114,8 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
           <h1 className="codigo text-codigo-titulo [overflow-wrap:anywhere]">{tubo.codigo}</h1>
           <p className="text-cuerpo text-sobre-oscuro-suave">{detalleTubo}</p>
           {tubo.numero_grabado && <p className="text-secundario text-sobre-oscuro-suave">N° grabado {tubo.numero_grabado}</p>}
-          <StatusBadge estado={ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
-            {textoEstado(tubo.estado, tubo.clientes?.nombre)}
+          <StatusBadge estado={estadoVisible({ estado: tubo.estado, cliente: tubo.clientes?.nombre, phVence: tubo.ph_vence }, hoy).tono} solido className="self-start">
+            {estadoVisible({ estado: tubo.estado, cliente: tubo.clientes?.nombre, phVence: tubo.ph_vence }, hoy).texto}
           </StatusBadge>
         </div>
       </CardDark>
@@ -177,11 +177,14 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         <StatTile orden="arriba" cifra={promedioDias ?? "—"} etiqueta="Días promedio por cliente" />
       </div>
 
-      <div className="superficie-oscura flex items-center justify-between gap-3 rounded-tarjeta bg-marca-oscuro px-4.5 py-3.5 text-blanco">
-        {/* "Generado", no "cobrado": es lo que sumó a los cobros del mes; se cobra cuando se carga la factura y el pago. */}
-        <span className="text-cuerpo">Alquiler generado en {hoy.slice(0, 4)}</span>
-        <Money monto={Number(alquilerAnio ?? 0)} className="text-h2" />
-      </div>
+      {/* Solo si generó alquiler, y en claro: tres bloques oscuros seguidos pesaban mucho (QA 14/12).
+          "Generado", no "cobrado": es lo que sumó a los cobros del mes; se cobra con la factura y el pago. */}
+      {Number(alquilerAnio ?? 0) > 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta px-4.5 py-3.5">
+          <span className="text-cuerpo">Alquiler generado en {hoy.slice(0, 4)}</span>
+          <Money monto={Number(alquilerAnio ?? 0)} className="text-h2" />
+        </div>
+      )}
 
       <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja" }} />
 

@@ -121,6 +121,15 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
     }
   }
 
+  /** Otro usuario en este celu (QA 14/12): sale sin borrar la clave de este, que la sigue teniendo. */
+  async function otraCuenta() {
+    try {
+      await cerrarSesion();
+    } finally {
+      router.replace("/login");
+    }
+  }
+
   async function meOlvide() {
     borrarRegistro(localStorage, usuarioId);
     try {
@@ -142,9 +151,10 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
   const intentosPrevios = modo === "ingresar" ? leerIntentosSeguro(usuarioId) : 0;
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-display">{titulo}</h1>
+    // En pantallas bajas (375 × 667, 448 × 535) todo entra sin scroll: menos aire y teclas más bajas (QA 14/12).
+    <div className="flex flex-1 flex-col gap-5 [@media(max-height:760px)]:gap-3">
+      <div className="flex flex-col gap-1.5 [@media(max-height:760px)]:gap-0.5">
+        <h1 className="text-display [@media(max-height:600px)]:text-cifra">{titulo}</h1>
         <p className="text-cuerpo text-tinta-media">{bajada}</p>
       </div>
 
@@ -173,9 +183,10 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
         </Button>
       )}
 
-      <div className="mt-auto flex flex-col items-center gap-2 pt-4 text-center">
+      <div className="mt-auto flex flex-col items-center gap-2 pt-4 text-center [@media(max-height:760px)]:gap-0 [@media(max-height:760px)]:pt-1">
         {modo === "ingresar" && <LinkTextButton onClick={meOlvide}>Me olvidé la clave</LinkTextButton>}
-        <p className="text-secundario text-tinta-media">
+        {modo !== "cargando" && <LinkTextButton onClick={otraCuenta}>{`¿No sos ${nombre.split(" ")[0]}? Entrar con otra cuenta`}</LinkTextButton>}
+        <p className="text-secundario text-tinta-media [@media(max-height:760px)]:hidden">
           Este celu queda recordado. La clave se pide al abrir la app y después de 10 minutos sin usarla.
         </p>
       </div>

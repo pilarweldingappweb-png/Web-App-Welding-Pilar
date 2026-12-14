@@ -4,7 +4,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { StatTile } from "@/components/ui/StatTile";
 import { Money } from "@/components/ui/Texto";
 import { cn } from "@/lib/cn";
+import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
+import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio } from "@/lib/whatsapp";
 
@@ -13,11 +15,16 @@ const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`
 /** Deudores (§9.18, prueba 6.12): quién debe, cuánto, desde cuándo y días de atraso; el más atrasado arriba. */
 export async function TeDeben() {
   const supabase = await supabaseServidor();
-  const [{ data: saldos, error }, { data: pendientes }, { data: clientes }] = await Promise.all([
+  const mes = mesPorDefecto(hoyAr());
+  const [{ data: saldos, error }, { data: pendientes }, { data: clientes }, { data: cobroCrudo }] = await Promise.all([
     supabase.from("v_cliente_saldo").select("*").gt("saldo", 0),
     supabase.from("v_factura_estado").select("cliente_id, numero, fecha, vencimiento, saldo").gt("saldo", 0).order("fecha"),
     supabase.from("clientes").select("id, telefono_e164"),
+    supabase.rpc("cobro_mes", { p_anio: mes.anio, p_mes: mes.mes }),
   ]);
+  // Lo que todavía no se facturó del mes: "Nadie te debe" engañaba si había para facturar (QA 14/12).
+  const cobro = esquemaCobro.safeParse(cobroCrudo);
+  const aFacturar = cobro.success ? cobro.data.clientes.filter((c) => !c.facturado).reduce((a, c) => a + c.total, 0) : 0;
   if (error) throw error;
   const telefonos = new Map((clientes ?? []).map((c) => [c.id, c.telefono_e164]));
   const filas = (saldos ?? [])
@@ -33,7 +40,17 @@ export async function TeDeben() {
     <>
       <StatTile oscuro orden="arriba" cifra={formatearDinero(total)} etiqueta="Te deben en total" detalle={`${filas.length} ${filas.length === 1 ? "cliente" : "clientes"}`} />
       {filas.length === 0 ? (
-        <EmptyState titulo="Nadie te debe" bajada="Todas las facturas están pagadas." />
+        aFacturar > 0 ? (
+          <div className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+            <p className="text-cuerpo-l font-bold">No hay facturas impagas.</p>
+            <p className="text-cuerpo">Para facturar este mes: {formatearDinero(aFacturar)}</p>
+            <Link href="/cobros" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+              Ver lo de este mes
+            </Link>
+          </div>
+        ) : (
+          <EmptyState titulo="No hay facturas impagas" bajada="Todas las facturas están pagadas." />
+        )
       ) : (
         <ul className="flex flex-col gap-3" aria-label="Clientes que deben">
           {filas.map((f) => (

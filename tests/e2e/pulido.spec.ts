@@ -100,8 +100,7 @@ test.describe("pulido", () => {
     });
     expect(chico.cortados).toEqual([]);
     expect(chico.columnas).toBe(2);
-    // Debajo de "Tus tubos", lo mismo que en la compu.
-    await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Para atender" })).toBeAttached();
+    // Debajo de "Tus tubos", los últimos movimientos ("Para atender" solo si hay algo que "Para hoy" no dice).
     await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Últimos movimientos" })).toBeAttached();
 
     // Tablet: hasta 1023 px, el Inicio del celu (con "Para hoy" y "Mi camión"); los movimientos como lista.
