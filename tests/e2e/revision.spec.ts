@@ -170,7 +170,7 @@ test.describe("cargar varios clientes (Tarea 5, pruebas 5.14–5.17)", () => {
     await expect(page.getByLabel("Teléfono (WhatsApp, si lo tenés)")).toBeVisible();
     await expect(page.getByLabel("Dirección")).toHaveCount(0);
     await expect(page.getByLabel("CUIT")).toHaveCount(0);
-    await expect(page.getByText("La dirección y la ubicación se guardan solas con esta entrega.")).toBeVisible();
+    await expect(page.getByText("La ubicación se guarda sola con esta entrega.")).toBeVisible();
     // Chrome de escritorio y de prueba no tienen la lista de contactos: el botón no aparece.
     await expect(page.getByRole("button", { name: "Elegir de mis contactos" })).toHaveCount(0);
     await page.getByLabel("Nombre").fill(`Rápido ${marca}`);

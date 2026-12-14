@@ -116,6 +116,22 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
       }
       return;
     }
+    if (rapido) {
+      // Desde la entrega: lo puede hacer también el empleado, por la función de la base (QA 14/12).
+      try {
+        const { data: id, error: e } = await supabaseNavegador().rpc("crear_cliente_rapido", {
+          p_nombre: d.nombre,
+          p_telefono: d.telefono ? (normalizarTelefono(d.telefono) ?? undefined) : undefined,
+        });
+        if (e) throw e;
+        mostrar(`Listo: ${d.nombre} cargado`);
+        const destino = volver ?? "/escanear";
+        router.replace(`${destino}${destino.includes("?") ? "&" : "?"}cliente=${String(id)}`);
+      } catch (e) {
+        setError(mensajeDeError(e));
+      }
+      return;
+    }
     try {
       const { data, error: e } = await supabaseNavegador()
         .from("clientes")
@@ -165,7 +181,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         {...register("telefono")}
       />
       {rapido ? (
-        <p className="text-cuerpo text-tinta-media">La dirección y la ubicación se guardan solas con esta entrega. El resto lo completás después desde la ficha.</p>
+        <p className="text-cuerpo text-tinta-media">La ubicación se guarda sola con esta entrega. El resto se completa después desde la ficha.</p>
       ) : (
         <>
           <Campo etiqueta="Persona de contacto" autoComplete="off" error={errors.contacto?.message} {...register("contacto")} />

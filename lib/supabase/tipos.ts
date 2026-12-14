@@ -848,6 +848,9 @@ isOneToOne: false
 "confirmar_pago":
 { Args: { "p_pago": string }; Returns: undefined
                            },
+"crear_cliente_rapido":
+{ Args: { "p_nombre": string,"p_telefono"?: string }; Returns: string
+                           },
 "datos_negocio":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

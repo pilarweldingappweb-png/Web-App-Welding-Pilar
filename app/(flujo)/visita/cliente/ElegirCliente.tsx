@@ -234,11 +234,10 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
         ) : (
           busqueda && <p className="text-cuerpo text-tinta-media">No encontramos ningún cliente con «{busqueda}».</p>
         )}
-        {esDuenio && (
-          <ButtonLink href={`/clientes/nuevo?volver=${encodeURIComponent(volverAca)}`} variante="outline" tamanio="M" ancho icono={<Plus aria-hidden />}>
-            Cliente nuevo
-          </ButtonLink>
-        )}
+        {/* Los dos: el empleado carga el cliente rápido sin entrar a la pantalla de clientes (QA 14/12). */}
+        <ButtonLink href={`/visita/cliente/nuevo?volver=${encodeURIComponent(volverAca)}`} variante="outline" tamanio="M" ancho icono={<Plus aria-hidden />}>
+          Cliente nuevo
+        </ButtonLink>
       </section>
 
       <ConfirmDialog
