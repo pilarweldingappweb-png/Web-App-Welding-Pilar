@@ -232,7 +232,7 @@ async function Contenido({
       <div className="hidden grid-cols-4 gap-3 compu:grid">
         <StatTile orden="arriba" cifra={filas.length} etiqueta="Tubos" />
         <StatTile orden="arriba" cifra={c.paga_alquiler ? "Sí" : "No"} etiqueta="Paga alquiler" />
-        <StatTile orden="arriba" cifra={mesesEsteMes} etiqueta="Meses cobrados este mes" />
+        <StatTile orden="arriba" cifra={mesesEsteMes} etiqueta="Meses de alquiler este mes" />
         <StatTile
           oscuro={saldoCliente > 0}
           orden="arriba"

@@ -13,6 +13,7 @@ import { fechaCorta, hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { TITULO_TANDA, avanceTanda, faltantesTanda, type Tanda } from "@/lib/tandas";
 import { leerTandas } from "@/lib/tandas-servidor";
+import { BorrarTanda } from "./BorrarTanda";
 
 export const metadata: Metadata = { title: "Tandas" };
 
@@ -29,8 +30,8 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
           {TITULO_TANDA[tanda.tipo]}
           {tanda.destino ? ` · ${tanda.destino}` : ""}
         </h2>
-        <p className="text-secundario text-tinta-media">
-          {tanda.items.length === 1 ? "1 tubo" : `${tanda.items.length} tubos`}
+        <p className={cn("text-secundario", tanda.items.length === 0 ? "font-bold text-alerta-texto" : "text-tinta-media")}>
+          {tanda.items.length === 0 ? "Sin tubos todavía" : tanda.items.length === 1 ? "1 tubo" : `${tanda.items.length} tubos`}
           {volvieron > 0 ? ` · volvieron ${volvieron}` : ""}
         </p>
       </div>
@@ -84,6 +85,7 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
         <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=ida`} variante="outline" tamanio="M" icono={<Plus aria-hidden />}>
           Sumar tubos
         </ButtonLink>
+        {tanda.items.length === 0 && <BorrarTanda id={tanda.id} titulo={TITULO_TANDA[tanda.tipo]} />}
       </div>
     </Card>
   );

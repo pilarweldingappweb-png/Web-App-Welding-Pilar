@@ -54,7 +54,11 @@ export function EscanearTanda({ tanda, modo, hoy }: Props) {
     [tipoMov, tanda, datosPrueba, modo, hechos],
   );
 
-  const salir = () => {
+  const salir = async () => {
+    // Una tanda que se armó y de la que no salió ningún tubo no queda colgada con 0 tubos (QA 13/12).
+    if (modo === "ida" && hechos.length === 0) {
+      await supabaseNavegador().rpc("borrar_tanda_vacia", { p_id: tanda.id });
+    }
     router.push("/tandas");
     router.refresh();
   };
@@ -71,8 +75,8 @@ export function EscanearTanda({ tanda, modo, hoy }: Props) {
       avance={modo === "ida" ? `${hechos.length} en la tanda` : `Volvieron ${hechos.length} de ${total}`}
       onCodigo={onCodigo}
       textoTerminar="Listo, terminé"
-      onTerminar={salir}
-      onCerrar={salir}
+      onTerminar={() => void salir()}
+      onCerrar={() => void salir()}
     >
       {pendientes.length > 0 && hechos.length > 0 && (
         <div className="flex flex-col gap-1.5">

@@ -111,7 +111,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       <CardDark className="flex items-center gap-4">
         <TuboDibujo className="h-30 w-14 shrink-0" />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="codigo truncate text-h1-compu">{tubo.codigo}</h1>
+          <h1 className="codigo text-codigo-titulo [overflow-wrap:anywhere]">{tubo.codigo}</h1>
           <p className="text-cuerpo text-sobre-oscuro-suave">{detalleTubo}</p>
           {tubo.numero_grabado && <p className="text-secundario text-sobre-oscuro-suave">N° grabado {tubo.numero_grabado}</p>}
           <StatusBadge estado={ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
@@ -130,7 +130,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
             </p>
             {tubo.clientes?.paga_alquiler ? (
               <p className="text-cuerpo text-tinta-media">
-                Lleva {alquiler.meses === 1 ? "1 mes cobrado" : `${alquiler.meses} meses cobrados`}; el próximo se cumple el {fechaCorta(dia(alquiler.proximo))}.
+                Lleva {alquiler.meses === 1 ? "1 mes de alquiler generado" : `${alquiler.meses} meses de alquiler generados`}; el próximo se cumple el {fechaCorta(dia(alquiler.proximo))}.
               </p>
             ) : (
               <p className="text-cuerpo text-tinta-media">No paga alquiler · solo acarreo.</p>

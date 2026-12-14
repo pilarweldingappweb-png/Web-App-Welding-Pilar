@@ -9,7 +9,8 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
 import { esquemaCamion, textoHecho } from "@/lib/camion";
-import { hora } from "@/lib/fechas";
+import { AlertRow } from "@/components/ui/AlertRow";
+import { hora, hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = { title: "Tu camión" };
@@ -21,6 +22,10 @@ async function Contenido() {
   const camion = esquemaCamion.parse(data);
   const llenos = camion.arriba.filter((t) => t.lleno);
   const vacios = camion.arriba.filter((t) => !t.lleno);
+  // Tubos que subieron otro día y siguen arriba: el día anterior no se cerró (QA 13/12).
+  const hoy = hoyAr();
+  const deAntes = camion.arriba.filter((t) => hoyAr(new Date(t.subio_en)) < hoy);
+  const diaAbiertoViejo = camion.jornada != null && camion.jornada.fecha < hoy;
 
   return (
     <>
@@ -28,6 +33,21 @@ async function Contenido() {
         <StatTile oscuro orden="arriba" cifra={llenos.length} etiqueta="Llenos arriba" detalle={camion.salio_con ? `Saliste con ${camion.salio_con}` : undefined} />
         <StatTile orden="arriba" cifra={vacios.length} etiqueta="Vacíos levantados" />
       </div>
+
+      {(deAntes.length > 0 || diaAbiertoViejo) && (
+        <AlertRow
+          tono="alerta"
+          titulo={
+            deAntes.length === 0
+              ? "Quedó abierto un día anterior del camión."
+              : deAntes.length === 1
+                ? "Quedó 1 tubo de otro día arriba del camión."
+                : `Quedaron ${deAntes.length} tubos de otro día arriba del camión.`
+          }
+          bajada="¿Cerrás el día? Escaneá lo que bajás y anotamos lo que falte."
+          href="/camion/cerrar"
+        />
+      )}
 
       <ButtonLink href="/camion/cargar" tamanio="L" ancho icono={<Upload aria-hidden />}>
         Cargar tubos al camión
@@ -53,7 +73,11 @@ async function Contenido() {
       <section className="flex flex-col gap-3" aria-labelledby="hoy">
         <h2 id="hoy" className="text-h2">Lo que hiciste hoy</h2>
         {camion.hoy.length === 0 ? (
-          <EmptyState icono={<Truck />} titulo="Todavía no hiciste nada hoy" bajada="Cargá los llenos al camión para arrancar." />
+          <EmptyState
+            icono={<Truck />}
+            titulo="Todavía no hiciste nada hoy"
+            bajada={camion.arriba.length > 0 ? "Lo de arriba del camión está en la lista de arriba." : "Cargá los llenos al camión para arrancar."}
+          />
         ) : (
           <ListGroup>
             {camion.hoy.map((m) => (

@@ -1,3 +1,5 @@
+import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
+import { hoyAr } from "@/lib/fechas";
 import { FileText, MessageCircle, Plus, Receipt } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -33,10 +35,13 @@ const ESTADO_PAGO: Record<PagoCuenta["estado"], { texto: string; tono: Estado } 
 
 /** Cuenta corriente del cliente (§9.11): saldo, facturas y pagos con el saldo después de cada uno. Solo dueño. */
 export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente; cliente: { id: string; nombre: string; telefono: string | null } }) {
-  const [{ data: fs, error: e1 }, { data: ps, error: e2 }, { data: saldo }] = await Promise.all([
+  const mes = mesPorDefecto(hoyAr());
+  const [{ data: fs, error: e1 }, { data: ps, error: e2 }, { data: saldo }, { data: cobroCrudo }] = await Promise.all([
     supabase.from("v_factura_estado").select("*").eq("cliente_id", cliente.id),
     supabase.from("pagos").select("*").eq("cliente_id", cliente.id),
     supabase.from("v_cliente_saldo").select("*").eq("cliente_id", cliente.id).maybeSingle(),
+    // Lo del mes que todavía no tiene factura: no es deuda, pero "Está al día · $0" engañaba (QA 13/12).
+    supabase.rpc("cobro_mes", { p_anio: mes.anio, p_mes: mes.mes }),
   ]);
   if (e1) throw e1;
   if (e2) throw e2;
@@ -82,6 +87,8 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
   ]);
 
   const total = Number(saldo?.saldo ?? 0);
+  const cobro = esquemaCobro.safeParse(cobroCrudo);
+  const delMes = cobro.success ? cobro.data.clientes.find((c) => c.cliente_id === cliente.id && !c.facturado && c.total > 0) : undefined;
   const vencidaMasVieja = facturas.filter((f) => f.vencida).sort((a, b) => (a.vencimiento ?? "").localeCompare(b.vencimiento ?? ""))[0];
   const masViejaConSaldo = vencidaMasVieja ?? facturas.filter((f) => f.saldo > 0).sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
   const movimientos = armarCuenta(facturas, pagos);
@@ -94,6 +101,12 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
         {vencidaMasVieja && (
           <p className="text-cuerpo font-bold text-peligro-texto">
             La más vieja vencida: N° {vencidaMasVieja.numero}, venció el {dia(vencidaMasVieja.vencimiento!)} ({formatearDinero(vencidaMasVieja.saldo)} pendientes).
+          </p>
+        )}
+        {delMes && (
+          <p className="border-t-[1.5px] border-divisor pt-2 text-cuerpo">
+            <span className="font-bold">Pendiente de facturar: {formatearDinero(delMes.total)}</span>
+            <span className="text-tinta-media"> ({nombreMes(mes).toLowerCase()}). Se suma a la deuda cuando cargues la factura.</span>
           </p>
         )}
       </Card>

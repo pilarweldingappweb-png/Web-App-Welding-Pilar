@@ -106,7 +106,10 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
   const vencida = tubo.phVencida;
   const posibles = accionesPosibles(tubo.estado, esDuenio).filter((a) => !enVisita || a === "entrega" || a === "retiro");
   // Con la prueba vencida no se ofrece entregar (§8.1); la base lo bloquea igual.
-  const sinVencidas: AccionTubo[] = vencida ? posibles.filter((a) => a !== "entrega") : posibles;
+  // Y lo primero (el botón naranja) pasa a ser mandarlo a prueba.
+  const sinVencidas: AccionTubo[] = vencida
+    ? [...posibles.filter((a) => a === "envio_prueba"), ...posibles.filter((a) => a !== "entrega" && a !== "envio_prueba")]
+    : posibles;
   // "Lo retiro lleno" va justo después de "Lo retiro vacío".
   const acciones: Eleccion[] = sinVencidas.flatMap((a): Eleccion[] => (a === "retiro" ? ["retiro", "retiro_lleno"] : [a]));
 
@@ -163,13 +166,14 @@ export function AccionesTubo({ tubo, esDuenio, telefonoNegocio = null, visita, c
       <CardDark className="flex items-center gap-4">
         <TuboDibujo className="h-30 w-14 shrink-0" />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="codigo truncate text-h2">{tubo.codigo}</p>
+          <p className="codigo text-h2 [overflow-wrap:anywhere]">{tubo.codigo}</p>
           <p className="text-cuerpo text-sobre-oscuro-suave">
             {tubo.gas}
             {tubo.capacidad ? ` · ${tubo.capacidad}` : ""}
           </p>
-          <StatusBadge estado={ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
-            {textoEstado(tubo.estado, tubo.clienteNombre)}
+          {/* Con la prueba vencida el estado va como alerta, aunque esté lleno: no se puede entregar. */}
+          <StatusBadge estado={vencida && tubo.estado !== "baja" ? "peligro" : ESTADOS_TUBO[tubo.estado].tono} solido className="self-start">
+            {vencida && tubo.estado !== "baja" ? `${textoEstado(tubo.estado, tubo.clienteNombre)} · prueba vencida` : textoEstado(tubo.estado, tubo.clienteNombre)}
           </StatusBadge>
           {vence && (
             <p className={cn("text-secundario", vencida ? "font-bold text-blanco" : "text-sobre-oscuro-suave")}>
