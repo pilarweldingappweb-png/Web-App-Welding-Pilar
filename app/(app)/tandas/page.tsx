@@ -13,7 +13,9 @@ import { fechaCorta, hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { TITULO_TANDA, avanceTanda, faltantesTanda, type Tanda } from "@/lib/tandas";
 import { leerTandas } from "@/lib/tandas-servidor";
-import { BorrarTanda } from "./BorrarTanda";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TEXTO_ESTADO_TANDA } from "@/lib/tandas";
+import { BorrarTanda, TandaSalio } from "./BorrarTanda";
 
 export const metadata: Metadata = { title: "Tandas" };
 
@@ -23,6 +25,7 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
   const { dias, estimados, atrasada } = avanceTanda(tanda, hoy);
   const faltan = faltantesTanda(tanda);
   const volvieron = tanda.items.filter((i) => i.volvio).length;
+  const armando = tanda.estado === "armando";
   return (
     <Card className="flex flex-col gap-3" aria-label={`${TITULO_TANDA[tanda.tipo]} del ${fechaCorta(dia(tanda.salida))}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -35,11 +38,20 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
           {volvieron > 0 ? ` · volvieron ${volvieron}` : ""}
         </p>
       </div>
-      <p className="text-cuerpo">
-        Salió el {fechaCorta(dia(tanda.salida))} · hace {dias} {dias === 1 ? "día" : "días"}
-        {tanda.vueltaEstimada ? ` · vuelve aprox. el ${fechaCorta(dia(tanda.vueltaEstimada))}` : ""}
-      </p>
-      {estimados !== null && (
+      <StatusBadge estado={armando ? "info" : "alerta"} className="self-start">
+        {TEXTO_ESTADO_TANDA[tanda.estado]}
+      </StatusBadge>
+      {armando ? (
+        <p className="text-cuerpo">
+          Todavía no salió. Sumá los tubos y, cuando la lleves, tocá <strong>Salió la tanda</strong>.
+        </p>
+      ) : (
+        <p className="text-cuerpo">
+          Salió el {fechaCorta(dia(tanda.salida))} · hace {dias} {dias === 1 ? "día" : "días"}
+          {tanda.vueltaEstimada ? ` · vuelve aprox. el ${fechaCorta(dia(tanda.vueltaEstimada))}` : ""}
+        </p>
+      )}
+      {!armando && estimados !== null && (
         <div
           role="meter"
           aria-label="Días fuera contra lo estimado"
@@ -68,25 +80,31 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
           ))}
         </ul>
       )}
-      {faltan.length > 0 && (
+      {!armando && faltan.length > 0 && (
         <AlertRow
           tono="peligro"
           icono={<CircleAlert />}
           titulo={faltan.length === 1 ? `Falta volver el ${faltan[0]!.codigo}` : `Faltan volver ${faltan.length}: ${faltan.map((f) => f.codigo).join(", ")}`}
         />
       )}
-      {faltan.length === 0 && atrasada && <AlertRow tono="alerta" titulo="Ya tendría que haber vuelto." />}
-      <div className="flex flex-wrap gap-3">
-        {tanda.items.length > 0 && (
-          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=vuelta`} variante="dark" tamanio="M" icono={<ScanLine aria-hidden />}>
+      {!armando && faltan.length === 0 && atrasada && <AlertRow tono="alerta" titulo="Ya tendría que haber vuelto." />}
+      {armando ? (
+        <div className="flex flex-wrap gap-3">
+          {tanda.items.length > 0 && <TandaSalio id={tanda.id} hoy={hoy} />}
+          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=ida`} variante="outline" tamanio="M" icono={<Plus aria-hidden />}>
+            Sumar tubos
+          </ButtonLink>
+          {tanda.items.length === 0 && <BorrarTanda id={tanda.id} titulo={TITULO_TANDA[tanda.tipo]} />}
+        </div>
+      ) : (
+        <>
+          {/* "Llegó" solo cuando la tanda está afuera: es el momento de registrar la vuelta. */}
+          <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=vuelta`} variante="dark" tamanio="M" icono={<ScanLine aria-hidden />} className="self-start">
             {tanda.tipo === "prueba" ? "Llegó: fotografiar certificado y escanear" : "Llegó: escanear al recibir"}
           </ButtonLink>
-        )}
-        <ButtonLink href={`/tandas/${tanda.id}/escanear?modo=ida`} variante="outline" tamanio="M" icono={<Plus aria-hidden />}>
-          Sumar tubos
-        </ButtonLink>
-        {tanda.items.length === 0 && <BorrarTanda id={tanda.id} titulo={TITULO_TANDA[tanda.tipo]} />}
-      </div>
+          <p className="text-secundario text-tinta-media">Ya salió: no se le suman tubos. Los que mandes ahora van a una tanda nueva.</p>
+        </>
+      )}
     </Card>
   );
 }

@@ -52,6 +52,8 @@ test.beforeAll(async () => {
       p_lat: -34.45,
       p_lng: -58.91,
       p_precision: 10,
+      // La prueba vence en 20 días: la entrega pide confirmar (QA 13/12).
+      p_confirmado: true,
       p_idempotency: randomUUID(),
     });
     if (e) throw e;
@@ -114,6 +116,13 @@ test.describe("operación", () => {
 
     const tarjeta = page.getByLabel(/A recarga del/).filter({ hasText: `Gases ${sufijo}` });
     await expect(tarjeta.getByText(codigo(2))).toBeVisible();
+    // QA 13/12: mientras se arma no ofrece "Llegó"; después de "Ya salió", no acepta tubos nuevos.
+    await expect(tarjeta.getByText("Armando, por salir")).toBeVisible();
+    await expect(tarjeta.getByRole("link", { name: /Llegó/ })).toHaveCount(0);
+    await tarjeta.getByRole("button", { name: "Salió la tanda" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Salió", exact: true }).click();
+    await expect(tarjeta.getByText("Afuera", { exact: true })).toBeVisible();
+    await expect(tarjeta.getByRole("link", { name: "Sumar tubos" })).toHaveCount(0);
     await tarjeta.getByRole("link", { name: "Llegó: escanear al recibir" }).click();
     await escribirNumero(page, n(2));
     await expect(page.getByText(`${codigo(2)} volvió`)).toBeVisible();

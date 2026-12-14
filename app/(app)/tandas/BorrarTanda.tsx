@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash2, Truck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
@@ -45,6 +46,49 @@ export function BorrarTanda({ id, titulo }: { id: string; titulo: string }) {
         onCancelar={() => setConfirmar(false)}
         onConfirmar={() => void borrar()}
       />
+    </>
+  );
+}
+
+/** "Salió la tanda": la que se estaba armando pasa a afuera, con la fecha de salida (hoy, salvo que digas otra). */
+export function TandaSalio({ id, hoy }: { id: string; hoy: string }) {
+  const router = useRouter();
+  const { mostrar } = useToast();
+  const [abierto, setAbierto] = useState(false);
+  const [fecha, setFecha] = useState(hoy);
+  const [procesando, setProcesando] = useState(false);
+
+  async function salio() {
+    setProcesando(true);
+    try {
+      const { error } = await supabaseNavegador().rpc("tanda_salio", { p_id: id, p_fecha: fecha || hoy });
+      if (error) throw error;
+      mostrar("Listo: la tanda está afuera");
+      setAbierto(false);
+      router.refresh();
+    } catch (e) {
+      mostrar(mensajeDeError(e));
+    } finally {
+      setProcesando(false);
+    }
+  }
+
+  return (
+    <>
+      <Button variante="dark" tamanio="M" icono={<Truck aria-hidden />} onClick={() => setAbierto(true)}>
+        Salió la tanda
+      </Button>
+      <ConfirmDialog
+        abierto={abierto}
+        titulo="¿Salió la tanda?"
+        mensaje="Desde que sale no se le suman tubos. Cuando vuelva, tocá «Llegó»."
+        textoConfirmar="Salió"
+        procesando={procesando}
+        onCancelar={() => setAbierto(false)}
+        onConfirmar={() => void salio()}
+      >
+        <Campo etiqueta="¿Qué día salió?" type="date" max={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />
+      </ConfirmDialog>
     </>
   );
 }

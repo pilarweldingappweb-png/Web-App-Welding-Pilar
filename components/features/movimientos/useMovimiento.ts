@@ -16,6 +16,8 @@ export type DatosMovimiento = {
   notas?: string | null;
   /** Retiro de un tubo que el cliente no usó: vuelve lleno (función `retirar_lleno`). */
   lleno?: boolean;
+  /** Envío a recarga o prueba: la tanda que se está armando a la que va (si no, la elige la base). */
+  tanda?: string;
 };
 
 export type ResultadoMovimiento =
@@ -47,7 +49,7 @@ export function useMovimiento() {
       };
       const { data, error } = d.lleno && d.tipo === "retiro"
         ? await supabaseNavegador().rpc("retirar_lleno", comunes)
-        : await supabaseNavegador().rpc("registrar_movimiento", { ...comunes, p_tipo: d.tipo, p_notas: d.notas ?? undefined });
+        : await supabaseNavegador().rpc("registrar_movimiento", { ...comunes, p_tipo: d.tipo, p_notas: d.notas ?? undefined, p_tanda: d.tanda });
       if (error) {
         const codigo = codigoDeError(error);
         if (codigo === "requiere_confirmacion") {

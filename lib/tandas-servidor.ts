@@ -8,7 +8,7 @@ type Cliente = Awaited<ReturnType<typeof supabaseServidor>>;
 export async function leerTandas(supabase: Cliente, filtro: { id?: string; abiertas?: boolean }): Promise<Tanda[]> {
   let consulta = supabase
     .from("tandas")
-    .select("id, tipo, destino, salida, vuelta_estimada, cerrada, tanda_items(tubo_id, volvio_en, tubos(codigo, tipos_gas(nombre)))")
+    .select("id, tipo, destino, salida, vuelta_estimada, cerrada, estado, tanda_items(tubo_id, volvio_en, tubos(codigo, tipos_gas(nombre)))")
     .order("salida", { ascending: false })
     .order("created_at", { ascending: false });
   if (filtro.id) consulta = consulta.eq("id", filtro.id);
@@ -22,6 +22,7 @@ export async function leerTandas(supabase: Cliente, filtro: { id?: string; abier
     salida: t.salida,
     vueltaEstimada: t.vuelta_estimada,
     cerrada: t.cerrada,
+    estado: t.estado,
     items: t.tanda_items
       .map((i) => ({ tuboId: i.tubo_id, codigo: i.tubos?.codigo ?? "", gas: i.tubos?.tipos_gas?.nombre ?? "", volvio: i.volvio_en !== null }))
       .sort((a, b) => a.codigo.localeCompare(b.codigo)),

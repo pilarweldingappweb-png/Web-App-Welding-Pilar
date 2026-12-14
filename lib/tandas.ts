@@ -8,10 +8,15 @@ export type Tanda = {
   salida: string;
   vueltaEstimada: string | null;
   cerrada: boolean;
+  /** Armando (por salir, acepta tubos) → afuera (ya no acepta) → volvió (QA 13/12). */
+  estado: EstadoTanda;
   items: { tuboId: string; codigo: string; gas: string; volvio: boolean }[];
 };
 
 export const TITULO_TANDA = { recarga: "A recarga", prueba: "A prueba hidráulica" } as const;
+
+export type EstadoTanda = "armando" | "afuera" | "volvio";
+export const TEXTO_ESTADO_TANDA: Record<EstadoTanda, string> = { armando: "Armando, por salir", afuera: "Afuera", volvio: "Volvió" };
 
 /** Días fuera y avance contra lo estimado (§9.17). */
 export function avanceTanda(t: Pick<Tanda, "salida" | "vueltaEstimada">, hoy: string): { dias: number; estimados: number | null; atrasada: boolean } {
