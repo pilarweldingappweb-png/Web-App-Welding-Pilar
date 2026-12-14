@@ -87,7 +87,7 @@ export function FileUpload({
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-cuerpo font-bold">{archivo.name}</p>
-            <p className="text-minimo text-tinta-suave">{(archivo.size / 1024 / 1024).toFixed(1)} MB</p>
+            <p className="text-minimo text-tinta-suave">{new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 }).format(archivo.size / 1024 / 1024)}&nbsp;MB</p>
             {progreso !== null && (
               <div
                 role="progressbar"

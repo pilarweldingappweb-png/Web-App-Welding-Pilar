@@ -14,7 +14,8 @@ type CampoProps = Omit<ComponentProps<"input">, "className"> & {
 };
 
 /** Campo de texto de 56 px con etiqueta visible arriba y error abajo (§5.4, §11). */
-export function Campo({ etiqueta, error, ayuda, className, type = "text", id, ...resto }: CampoProps) {
+// Sin autoComplete explícito, "off": que el gestor de contraseñas no se meta en campos que no son de entrar (guía de Vercel).
+export function Campo({ etiqueta, error, ayuda, className, type = "text", id, autoComplete = "off", ...resto }: CampoProps) {
   const idAuto = useId();
   const idCampo = id ?? idAuto;
   const idMensaje = `${idCampo}-mensaje`;
@@ -30,6 +31,7 @@ export function Campo({ etiqueta, error, ayuda, className, type = "text", id, ..
         <input
           id={idCampo}
           type={esContrasena && visible ? "text" : type}
+          autoComplete={autoComplete}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || ayuda ? idMensaje : undefined}
           className={cn(

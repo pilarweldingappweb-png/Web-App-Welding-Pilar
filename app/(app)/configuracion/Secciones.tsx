@@ -114,8 +114,8 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
       <form method="post" onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-4">
         {aviso}
         {/* defaultValue también en el HTML del servidor: el nombre no aparece vacío mientras carga la página. */}
-        <Campo etiqueta="Nombre del negocio" defaultValue={nombre} error={errors.nombre?.message} {...register("nombre")} />
-        <Campo etiqueta="Teléfono (WhatsApp)" inputMode="tel" placeholder="11 5303-8409" defaultValue={telefono} error={errors.telefono?.message} {...register("telefono")} />
+        <Campo etiqueta="Nombre del negocio" autoComplete="organization" defaultValue={nombre} error={errors.nombre?.message} {...register("nombre")} />
+        <Campo etiqueta="Teléfono (WhatsApp)" type="tel" inputMode="tel" autoComplete="tel" placeholder="11 5303-8409" defaultValue={telefono} error={errors.telefono?.message} {...register("telefono")} />
         <div className="flex flex-col gap-2">
           <p className="text-cuerpo font-bold">Logo</p>
           {logoUrl ? (

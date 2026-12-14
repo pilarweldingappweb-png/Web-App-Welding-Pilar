@@ -24,14 +24,14 @@
   --color-borde: #d9d1c1;
   --color-divisor: #e6dfd0;
   --color-hover: #efe8da;
-  --color-accion: #c2410c;
+  --color-accion: #be400c; /* auditoría 14/12: #c2410c daba 4,44:1 sobre papel; mismo tono, 4,58:1 */
   --color-accion-hover: #a8380a;
   --color-accion-sombra: #8a2e08;
   --color-accion-oscuro: #e8590c;
   --color-ok: #2e6b45;
   --color-ok-bg: #e3eee6;
   --color-ok-texto: #1e4d31;
-  --color-alerta: #b07a00;
+  --color-alerta: #a87300; /* auditoría 14/12: #b07a00 daba 2,94:1 sobre alerta-bg; mismo tono, 3,24:1 */
   --color-alerta-bg: #f6e3b4;
   --color-alerta-texto: #4a3300;
   --color-peligro: #b42318;
@@ -196,6 +196,15 @@
   button,
   [role="button"] {
     cursor: pointer;
+  }
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
   }
   button:disabled {
     cursor: not-allowed;

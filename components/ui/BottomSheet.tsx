@@ -36,7 +36,7 @@ export function BottomSheet({ abierto, onCerrar, titulo, children, className }: 
         if (e.target === e.currentTarget) onCerrar();
       }}
       className={cn(
-        "m-0 mt-auto max-h-[90dvh] w-full max-w-none animate-hoja rounded-t-tarjeta bg-tarjeta p-0 text-tinta",
+        "m-0 mt-auto max-h-[90dvh] w-full max-w-none overscroll-contain animate-hoja rounded-t-tarjeta bg-tarjeta p-0 text-tinta",
         "backdrop:bg-velo compu:m-auto compu:max-w-xl compu:rounded-tarjeta",
         className,
       )}

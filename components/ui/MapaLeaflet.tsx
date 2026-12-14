@@ -115,6 +115,11 @@ export default function MapaLeaflet({
       attributionControl: true,
     });
     mapa.attributionControl.setPrefix(false);
+    // Leaflet le pone tabindex="0" para moverlo con las flechas: con rol y nombre el lector sabe qué es (WCAG 4.1.2).
+    if (!estatico) {
+      el.setAttribute("role", "region");
+      el.setAttribute("aria-label", "Mapa: movelo con las flechas y acercá con + y −");
+    }
     tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,

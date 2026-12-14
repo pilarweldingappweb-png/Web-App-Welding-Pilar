@@ -168,7 +168,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                 </div>
               </li>
             ) : (
-              <li key={`p-${m.pago.id}`} className={cn("flex flex-col gap-1 p-4", (m.pago.estado === "anulado" || m.pago.estado === "rechazado") && "opacity-70")}>
+              <li key={`p-${m.pago.id}`} className="flex flex-col gap-1 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-cuerpo-l font-bold">Pago · {TEXTO_MEDIO[m.pago.medio]}</span>
                   <Money monto={-m.pago.importe} className={cn("text-cuerpo-l font-bold", m.pago.estado === "anulado" && "line-through")} />

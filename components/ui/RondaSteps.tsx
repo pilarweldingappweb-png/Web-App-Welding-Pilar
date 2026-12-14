@@ -13,8 +13,10 @@ export type PasoRonda = (typeof PASOS)[number]["clave"];
 /** Los 4 pasos de la ronda del tubo con el actual resaltado (§5.4). */
 export function RondaSteps({ actual, className }: { actual: PasoRonda; className?: string }) {
   return (
-    <ol className={cn("relative grid grid-cols-4", className)}>
+    // La línea que une los pasos va en el contenedor: dentro de la <ol> solo puede haber <li> (WCAG 1.3.1).
+    <div className={cn("relative", className)}>
       <span aria-hidden className="absolute top-6 right-[12.5%] left-[12.5%] h-0.5 bg-borde" />
+    <ol className="relative grid grid-cols-4">
       {PASOS.map(({ clave, texto, Icono }) => {
         const esActual = clave === actual;
         return (
@@ -45,5 +47,6 @@ export function RondaSteps({ actual, className }: { actual: PasoRonda; className
         );
       })}
     </ol>
+    </div>
   );
 }

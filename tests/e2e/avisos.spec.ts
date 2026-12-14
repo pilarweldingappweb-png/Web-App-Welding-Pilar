@@ -152,10 +152,10 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
 
     // QA: una parada se puede marcar hecha, volver a pendiente y quitar (con su pedido).
     await page.goto("/recorrido");
-    await page.getByRole("button", { name: `Opciones de ${sinUbicacion}` }).click();
+    await page.getByRole("button", { name: new RegExp(`^Opciones de ${sinUbicacion}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Marcar como hecha" }).click();
     await expect(page.getByRole("list", { name: "Paradas" }).getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Hecha");
-    await page.getByRole("button", { name: `Opciones de ${sinUbicacion}` }).click();
+    await page.getByRole("button", { name: new RegExp(`^Opciones de ${sinUbicacion}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Quitar del recorrido" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click();
     await expect(page.getByRole("list", { name: "Paradas" }).getByText(sinUbicacion)).toHaveCount(0);

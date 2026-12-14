@@ -155,11 +155,12 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     ...(parados > 0 ? [<FilaHoy key="parados" href="/avisos?ver=parado" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />] : []),
   ];
 
-  const paraHoy = (
-    <section aria-labelledby="para-hoy" className="flex flex-col gap-1.5">
+  // Se dibuja dos veces (celu y compu): cada una con su id, para que el título no se repita (WCAG 4.1.2).
+  const paraHoy = (id: string) => (
+    <section aria-labelledby={id} className="flex flex-col gap-1.5">
       {/* En el celu la fecha va en este renglón (Tarea 4): un renglón menos y el Inicio entra sin scroll. */}
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="para-hoy" className="text-h2">
+        <h2 id={id} className="text-h2">
           Para hoy
         </h2>
         <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
@@ -256,7 +257,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           </h1>
         </div>
         <BotonEscanear />
-        {paraHoy}
+        {paraHoy("para-hoy-celu")}
         <section data-inicio-ultimo aria-labelledby="tus-tubos" className="flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
             <h2 id="tus-tubos" className="text-h2">
@@ -373,7 +374,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           }
           costado={
             <>
-              {paraHoy}
+              {paraHoy("para-hoy")}
               <section aria-labelledby="recorrido-hoy" className="flex flex-col gap-2">
                 <h2 id="recorrido-hoy" className="text-h2">
                   Recorrido de hoy
@@ -450,7 +451,7 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
                 </>
               );
               return (
-                <li key={p.id} className={cn(p.hecha && "opacity-70")}>
+                <li key={p.id}>
                   {p.cliente_id ? (
                     <Link href={`/clientes/${p.cliente_id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-hover">
                       {contenido}

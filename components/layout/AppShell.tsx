@@ -25,6 +25,13 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
   return (
     <div className="flex min-h-dvh flex-col">
       <PrecargarLector />
+      {/* Con el teclado (compu), el primer Tab permite saltar el menú (WCAG 2.4.1). Invisible hasta tener el foco. */}
+      <a
+        href="#contenido"
+        className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-[60] focus-visible:rounded-boton-m focus-visible:bg-tarjeta focus-visible:px-5 focus-visible:py-3 focus-visible:text-cuerpo focus-visible:font-bold focus-visible:text-tinta"
+      >
+        Saltar al contenido
+      </a>
       {/* Zona del notch o la cámara (iPhone con viewport-fit=cover): del mismo color sólido que la pantalla,
           para que el contenido no se vea pasar por detrás (Tarea 3). */}
       <div aria-hidden className="fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-papel compu:hidden" />
@@ -36,6 +43,7 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       </div>
       <main
         id="contenido"
+        tabIndex={-1}
         className={cn(
           // Entre 768 y 1023 px (tablet) el diseño del celu se estira hasta 640 px, centrado.
           "mx-auto flex w-full max-w-[30rem] flex-1 flex-col gap-4 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] min-[48rem]:max-w-[40rem]",

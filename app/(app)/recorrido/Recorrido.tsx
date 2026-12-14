@@ -92,10 +92,12 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
       ) : (
         <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Paradas" aria-busy={guardando}>
           {lista.map((p, i) => (
-            <li key={p.id} className={cn("flex items-center gap-3 px-3 py-3", p.hecha && "opacity-70")}>
+            <li key={p.id} className="flex items-center gap-3 px-3 py-3">
               <span className="cifra flex size-9 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo font-extrabold text-blanco">{i + 1}</span>
               {/* Tocar la parada abre sus opciones: hecha, cambiar cantidad o quitarla. */}
-              <button type="button" aria-label={`Opciones de ${p.nombre}`} onClick={() => setOpciones(p)} className="flex min-w-0 flex-1 items-center gap-1 rounded-boton-s text-left hover:bg-hover">
+              <button type="button" onClick={() => setOpciones(p)} className="flex min-w-0 flex-1 items-center gap-1 rounded-boton-s text-left hover:bg-hover">
+              {/* El nombre del botón contiene lo que se ve (WCAG 2.5.3); "Opciones de" queda para el lector. */}
+              <span className="sr-only">Opciones de </span>
               <span className="min-w-0 flex-1">
                 <span className={cn("flex items-start gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
                   <MarcaMapa forma={p.pagaAlquiler ? "cuadrado" : "circulo"} prueba={p.prueba} className="mt-0.5" />

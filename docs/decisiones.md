@@ -383,6 +383,16 @@
   - Tabla de tubos en la compu: una sola columna de estado.
   - Hoja de vida: "Alquiler generado" aparece solo si es mayor a $0, en claro.
 
+## 2026-12-14 · Auditoría de UX y accesibilidad
+
+- El informe completo está en docs/auditoria-ux-a11y.md. Se usaron web-design-guidelines (Vercel) y AccessLint (WCAG 2.2 A y AA), siempre contra el servidor local.
+- Dos tonos de la paleta se ajustaron, dentro del mismo color, para llegar al contraste mínimo:
+  - `--color-accion` pasó de #C2410C a #BE400C (4,58:1 sobre papel);
+  - `--color-alerta` pasó de #B07A00 a #A87300 (3,24:1 como ícono sobre alerta-bg).
+  - La tabla de §5 en docs/PROMPT.md sigue con los valores originales: manda este ajuste.
+- No se baja la opacidad del texto para marcar algo como hecho o borrado: lo dicen el tachado y la etiqueta.
+- La regla que fija el test `a11y-accesslint` es cero violaciones críticas o serias. Los controles desactivados no cuentan para contraste, porque WCAG 1.4.3 los exime.
+
 ## Pendiente
 
 - La maqueta trae capturas repetidas (por ejemplo `04-clientes-alquiler-00`, `06-ruta-00` y `08-camion-00` son la misma imagen del Inicio). No falta nada para la Fase 0.
