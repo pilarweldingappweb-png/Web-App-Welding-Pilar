@@ -165,7 +165,7 @@
 ## 2026-12-13 · Revisión de QA como dueña
 
 - **Recuadros de "Tus tubos"**: los cuatro más el camión suman el total. "Mi camión: N" muestra cuántos van arriba. Un lleno con la prueba vencida no se puede entregar: no cuenta en "Llenos" sino en "Recarga y prueba" (recarga + prueba + llenos vencidos). Los recuadros se tocan y abren Tubos con el mismo filtro (`?filtro=`); la lista de Tubos usa los mismos grupos y suma "En el camión". El filtro de prueba se llama "Prueba vencida o por vencer", porque incluye las dos.
-- **"Nadie te debe"** solo cuando no hay deudas ni nada sin facturar. Si no hay deudas pero el mes tiene alquiler o acarreo sin factura, dice "$X a facturar de diciembre" y lleva a Cobros.
+- **"Nadie te debe"** solo cuando no hay deudas ni nada sin facturar. Si no hay deudas pero el mes tiene alquiler o acarreo sin factura, dice "A facturar: $X" y lleva a Cobros.
 - **Las facturas siguen siendo a mano (§8.3)**: el alquiler y el acarreo del mes no generan deuda solos en la cuenta corriente. La deuda nace cuando se carga la factura hecha en el Facturador Móvil. Así la cuenta corriente coincide con lo facturado de verdad.
 - **"Alquiler generado"** en la hoja de vida del tubo (antes "cobrado"): es lo que sumó a los cobros, no lo que se cobró.
 - **Avisos**: el contador es el total para atender (§8.4), no "sin ver". Baja cuando se resuelve el aviso, no al entrar. Su nombre accesible pasó a "Avisos: N para atender". "N pruebas por hacer" y "N tubos parados" abren Avisos filtrado (`?ver=prueba`, `?ver=parado`) con "Ver todos los avisos".
@@ -179,6 +179,33 @@
 - **Mismo nombre para lo mismo**: "Paga alquiler" en el celu y en la compu (antes "Cobrando" en la compu, §9 decía "cobrando"). La leyenda del mapa suma "Prueba vencida".
 - **Códigos de tubo**: se muestran como están en la etiqueta. §2 dice que el patrón es P + número grabado + WP, pero que no todos lo cumplen. Los del seed `1150333` y `1150334` son así a propósito, y la búsqueda encuentra los dos formatos por número grabado.
 - **Carga**: el mapa muestra "Cargando el mapa…" mientras baja y las pestañas del cliente muestran una ruedita mientras cambian. En Configuración, el nombre del negocio viene ya escrito en el HTML: no aparece vacío un instante.
+
+## 2026-12-13 · Revisión de QA como dueña, segunda tanda
+
+- **El globito de Avisos cuenta solo lo nuevo** (pedido de la dueña; cambia §8.4, que decía el total). Al entrar a Avisos, lo que ves queda visto y el globito vuelve a 0. Adentro de Avisos se ven todos igual. Lo visto se guarda en cada celu o compu (localStorage, sin tabla nueva). Un tubo que vuelve a quedar parado en otra estadía cuenta como nuevo, porque la clave lleva la fecha.
+- **Tubo parado de un cliente que ya está en el recorrido de hoy**: se muestra con "En el recorrido de hoy" (también después de recargar), pero no suma al globito, ni a "N tubos parados" ni a "Para atender". `avisos()` devuelve `en_recorrido`.
+- **Acciones directas en Avisos**:
+  - "Mandar a prueba" en la prueba vencida o por vencer de un tubo en el galpón o el camión. Lo suma a la tanda de prueba abierta, o arma una. Un tubo en prueba hidráulica ya no avisa la prueba: lo sigue el aviso de tanda.
+  - "Posponer 7 días" y "Ya lo sé" en el tubo parado (`posponer_aviso`, tabla `avisos_pospuestos`). "Ya lo sé" vale mientras siga en esa estadía: si lo retiran y vuelve a quedar parado, avisa de nuevo.
+- **"Llevar llenos" no pide más de los que hay**: llenos en el galpón con la prueba al día, más los del camión. Lo controla la base (trigger `pedidos_entrega_valida`) y el formulario muestra cuántos hay.
+- **Tubo con la prueba vencida en "¿Qué hacés?"**: el botón naranja es "Lo mando a prueba hidráulica" y el estado va en rojo ("Lleno, en tu galpón · prueba vencida").
+- **Tandas vacías**: "Borrar tanda" en las que no tienen tubos (`borrar_tanda_vacia`). Si armás una y salís sin escanear ninguno, se borra sola.
+- **Camión con tubos de otro día**: aviso "Quedó 1 tubo de otro día arriba del camión. ¿Cerrás el día?", que lleva a Cerrar el día.
+- **Cuenta corriente**: si el mes tiene alquiler o acarreo sin factura, abajo del saldo va "Pendiente de facturar: $X (diciembre 2026). Se suma a la deuda cuando cargues la factura." El saldo sigue siendo solo lo facturado (§8.3).
+- **Recorrido**:
+  - Cada parada dice qué hacer con las palabras de "Agregar parada" ("Retirar 2 vacíos", "Llevar 3 llenos"). Una parada sin pedido (sumada desde Avisos) dice "Sin pedido: tocá para anotar qué llevar o retirar", y en sus opciones se anota.
+  - "Agregar parada" no ofrece clientes que ya tienen parada pendiente hoy.
+  - El "Listo" sale cuando la parada ya se ve; mientras tanto, "Agregando X…".
+- **Pantallas**:
+  - Inicio del celu: debajo de "Tus tubos" van "Para atender" (3) y "Últimos movimientos" (5), igual que la compu. Lo de arriba sigue entrando sin scroll.
+  - Desde 768 px (tablet), el Inicio usa el diseño de la compu, con el encabezado y el menú del celu. Token `--breakpoint-tablet`.
+  - Celus de menos de 360 px, o con letra grande en uno de menos de 400 px: los recuadros pasan a 2 × 2 y no se parten palabras. Las filas de "Para hoy" bajan de renglón en vez de cortarse con "…", y el nombre del encabezado va en dos renglones.
+  - Todos los recuadros de "Tus tubos" iguales: ninguno en oscuro.
+  - El código del tubo como título achica la letra (`--text-codigo-titulo`) en vez de cortarse.
+  - En Clientes, "Paga alquiler" va debajo de la dirección.
+  - Los filtros de Tubos van en una fila que se desliza de costado (en la compu, todos a la vista).
+  - En la lista del Mapa, "1 tubo · Paga alquiler" es un solo texto: el "·" no queda colgando.
+  - En la ficha del tubo: "Lleva N meses de alquiler generados".
 
 ## Pendiente
 

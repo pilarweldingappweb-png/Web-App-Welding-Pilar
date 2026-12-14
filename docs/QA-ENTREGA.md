@@ -2,6 +2,15 @@
 
 Guía: `docs/prompt-qa-entrega.md`. Fecha: 11/12/2026.
 
+## Cuarta vuelta · 13/12/2026 (segunda tanda de la dueña)
+
+Detalle en `docs/decisiones.md` (2026-12-13, segunda tanda).
+
+- **Avisos:** el globito cuenta solo lo nuevo. Un parado ya en el recorrido no suma. Hay "Mandar a prueba", "Posponer 7 días" y "Ya lo sé".
+- **Funcionamiento:** "Llevar llenos" se controla contra los llenos que hay. Un tubo vencido muestra el botón de prueba primero y el estado en rojo. Las tandas vacías se pueden borrar. El camión avisa si quedó algo de otro día. La cuenta corriente suma la línea "Pendiente de facturar".
+- **Recorrido:** dice qué hacer en cada parada, no repite clientes y el "Listo" sale a tiempo.
+- **Pantallas:** el Inicio del celu suma lo de abajo y en tablet usa el de la compu. En celus chicos no hay "…" y los recuadros van 2 × 2. Los filtros de Tubos se deslizan.
+
 ## Tercera vuelta · 13/12/2026 (recorrido como dueña)
 
 Lo que se corrigió y por qué está en `docs/decisiones.md` (2026-12-13).
