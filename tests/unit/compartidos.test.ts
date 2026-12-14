@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fechaAr } from "@/lib/fechas";
 import { esTipoAceptado } from "@/lib/compartidos";
 
 describe("compartir hacia la app (6.16)", () => {
@@ -27,5 +28,12 @@ describe("WhatsApp desde la ficha del cliente (QA)", () => {
     expect(textoSaludoCliente({ cliente: "GLO", negocio: null, tubos: [] })).toBe("Hola GLO, ¿cómo va?");
     const muchos = textoSaludoCliente({ cliente: "X", negocio: "W", tubos: Array.from({ length: 8 }, (_, i) => `T${i}`) });
     expect(muchos).toBe("Hola X, ¿cómo va? Te escribo de W. Tenés 8 tubos nuestros.");
+  });
+});
+
+describe("fechaAr (QA 14/12)", () => {
+  it("da el día en Argentina, no en UTC", () => {
+    expect(fechaAr("2026-12-14T01:23:43+00:00")).toBe("2026-12-13");
+    expect(fechaAr("2026-12-14T03:00:00+00:00")).toBe("2026-12-14");
   });
 });

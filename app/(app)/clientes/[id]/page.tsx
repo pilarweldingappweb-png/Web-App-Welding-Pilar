@@ -11,7 +11,7 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { formatearDinero } from "@/lib/dinero";
-import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
+import { fechaAr, fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { telefonoParaMostrar } from "@/lib/telefono";
@@ -194,7 +194,7 @@ async function Contenido({
     (tarifa?.precio != null ? Number(tarifa.precio) : null);
   const filas = (tubos ?? []).map((t) => {
     const desde =
-      t.estadias.find((e) => e.hasta === null)?.desde ?? t.desde.slice(0, 10);
+      t.estadias.find((e) => e.hasta === null)?.desde ?? fechaAr(t.desde);
     const dias = Math.max(0, diasEntreFechas(desde, hoy));
     return {
       id: t.id,

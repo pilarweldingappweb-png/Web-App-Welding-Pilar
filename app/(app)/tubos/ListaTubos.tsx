@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { normalizarCodigo } from "@/lib/codigo";
 import { ESTADOS_TUBO, textoEstado, type EstadoTubo } from "@/lib/estados";
+import { fechaAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 
 export type FilaTubo = {
@@ -158,7 +159,7 @@ export function ListaTubos({
             {filtrados.map((t) => {
               const dias = Math.max(
                 0,
-                diasEntreFechas(t.desde.slice(0, 10), hoy),
+                diasEntreFechas(fechaAr(t.desde), hoy),
               );
               return (
                 <ListRow
@@ -239,7 +240,7 @@ function TablaTubos({
             {tubos.map((t) => {
               const dias = Math.max(
                 0,
-                diasEntreFechas(t.desde.slice(0, 10), hoy),
+                diasEntreFechas(fechaAr(t.desde), hoy),
               );
               const sel = t.id === actual.id;
               return (
@@ -265,7 +266,7 @@ function TablaTubos({
                     {textoEstado(t.estado, t.cliente)}
                   </td>
                   <td className="cifra px-4 py-2 whitespace-nowrap">
-                    {dia(t.desde.slice(0, 10))}
+                    {dia(fechaAr(t.desde))}
                   </td>
                   <td className="cifra px-4 py-2 text-right">{dias}</td>
                   <td className="px-4 py-2">
@@ -297,7 +298,7 @@ function TablaTubos({
         </StatusBadge>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-cuerpo">
           <dt className="text-tinta-media">Desde</dt>
-          <dd className="cifra">{dia(actual.desde.slice(0, 10))}</dd>
+          <dd className="cifra">{dia(fechaAr(actual.desde))}</dd>
           <dt className="text-tinta-media">Prueba hasta</dt>
           <dd className="cifra">
             {actual.phVence ? dia(actual.phVence) : "Sin dato"}

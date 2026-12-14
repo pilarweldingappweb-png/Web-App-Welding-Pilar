@@ -38,6 +38,15 @@ export function fechaRelativa(fecha: Date, ahora: Date = new Date()): string {
   return fechaCorta(fecha);
 }
 
+/**
+ * Día en Argentina ("AAAA-MM-DD") de un momento guardado en la base. No cortar el texto con `slice(0, 10)`:
+ * eso da el día en UTC, y desde las 21 h ya es "mañana" (QA 14/12: "desde hoy" en la lista y "desde el 13/12"
+ * en la ficha).
+ */
+export function fechaAr(momento: string | Date): string {
+  return formatInTimeZone(typeof momento === "string" ? new Date(momento) : momento, ZONA_AR, "yyyy-MM-dd");
+}
+
 /** Fecha de hoy en Argentina, "AAAA-MM-DD" (igual que `hoy_ar()` en la base). */
 export function hoyAr(ahora: Date = new Date()): string {
   return formatInTimeZone(ahora, ZONA_AR, "yyyy-MM-dd");
