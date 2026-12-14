@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
+import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Contact } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
@@ -67,7 +68,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosCliente>({
     resolver: zodResolver(esquemaCliente),
     defaultValues: {
@@ -87,6 +88,8 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
     },
   });
   const [avisoMaps, setAvisoMaps] = useState<string | null>(null);
+  const ubicacionCambio = (ubicacion?.lat ?? null) !== (cliente?.lat ?? null) || (ubicacion?.lng ?? null) !== (cliente?.lng ?? null);
+  const { dialogo, liberar } = useAvisoSinGuardar((isDirty || ubicacionCambio) && !isSubmitting);
 
   /** Link de Google Maps → ubicación del cliente (los links cortos los resuelve el servidor). */
   async function usarLinkMaps(link: string) {
@@ -155,6 +158,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
           .eq("id", cliente.id);
         if (e) throw e;
         mostrar(`Listo: ${d.nombre} actualizado`);
+        await liberar();
         router.replace(`/clientes/${cliente.id}`);
         router.refresh();
       } catch (e) {
@@ -171,6 +175,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         });
         if (e) throw e;
         mostrar(`Listo: ${d.nombre} cargado`);
+        await liberar();
         const destino = volver ?? "/escanear";
         router.replace(`${destino}${destino.includes("?") ? "&" : "?"}cliente=${String(id)}`);
       } catch (e) {
@@ -192,6 +197,7 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         .single();
       if (e) throw e;
       mostrar(`Listo: ${d.nombre} cargado`);
+      await liberar();
       if (volver && volver !== "/clientes") router.replace(`${volver}${volver.includes("?") ? "&" : "?"}cliente=${data.id}`);
       else router.replace(`/clientes/${data.id}`);
     } catch (e) {
@@ -200,6 +206,8 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
   }
 
   return (
+    <>
+    {dialogo}
     <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
       {error && (
         <div role="alert">
@@ -294,5 +302,6 @@ export function FormCliente({ volver, rapido = false, cliente = null }: { volver
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar cliente"}
       </Button>
     </form>
+    </>
   );
 }

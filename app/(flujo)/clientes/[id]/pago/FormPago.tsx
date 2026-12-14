@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
+import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
@@ -49,11 +50,12 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosPago>({
     resolver: zodResolver(esquemaPago),
     defaultValues: { importe: "", medio: "efectivo", fecha: hoy, chequeCobro: "", facturaId: "" },
   });
+  const { dialogo, liberar } = useAvisoSinGuardar((isDirty || comprobante !== null) && !isSubmitting);
   const medio = useWatch({ control, name: "medio" });
   const facturaId = useWatch({ control, name: "facturaId" });
 
@@ -77,6 +79,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
       });
       if (e) throw e;
       setClave(crypto.randomUUID());
+      await liberar();
       mostrar(esDuenio ? `Listo: pago de ${formatearDinero(leerMonto(d.importe)!)} cargado` : `Listo: lo confirma ${duenio ?? "el dueño"}`);
       router.replace(esDuenio ? `/clientes/${clienteId}?ver=cuenta` : `/clientes/${clienteId}`);
       router.refresh();
@@ -95,6 +98,8 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
   }
 
   return (
+    <>
+    {dialogo}
     <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
       {!esDuenio && <AlertRow tono="alerta" titulo={`Lo confirma ${duenio ?? "el dueño"}.`} bajada="Hasta que lo confirme, no cambia lo que debe el cliente." />}
       {error && (
@@ -164,5 +169,6 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
         }}
       />
     </form>
+    </>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
@@ -40,11 +41,12 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosFactura>({
     resolver: zodResolver(esquemaFactura),
     defaultValues: { numero: "", fecha: hoy, vencimiento: "", importe: importe ? formatearDinero(importe).replace("$", "").trim() : "", periodo },
   });
+  const { dialogo, liberar } = useAvisoSinGuardar((isDirty || archivo !== archivoInicial) && !isSubmitting);
 
   async function guardar(d: DatosFactura) {
     setError(null);
@@ -73,6 +75,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
         throw e;
       }
       mostrar(`Listo: factura ${d.numero.trim()} cargada`);
+      await liberar();
       if (onGuardada) {
         onGuardada(d.numero.trim());
         return;
@@ -85,6 +88,8 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
   }
 
   return (
+    <>
+    {dialogo}
     <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
       {error && (
         <div role="alert">
@@ -103,5 +108,6 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}
       </Button>
     </form>
+    </>
   );
 }
