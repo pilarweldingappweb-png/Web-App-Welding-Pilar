@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, ZoomIn } from "lucide-react";
-import { crearConfirmador, crearLector } from "@/lib/escaneo";
+import { crearConfirmador, crearLector, estadoLector, type Lector } from "@/lib/escaneo";
 import { cn } from "@/lib/cn";
 
 export type EstadoCamara = "iniciando" | "leyendo" | "sin-permiso" | "sin-camara";
@@ -14,18 +14,58 @@ type Props = {
   onEstado?: (estado: EstadoCamara) => void;
   /** Segundos sin leer desde que arrancó (para las pistas). */
   onSegundos?: (segundos: number) => void;
+  /** /escanear?debug=1 (solo dueño): muestra qué pasa con cada análisis (QA 14/12, iPhone). */
+  diagnostico?: boolean;
 };
 
 type Capacidades = MediaTrackCapabilities & { torch?: boolean; zoom?: { min: number; max: number } };
 type Restriccion = MediaTrackConstraintSet & { torch?: boolean; zoom?: number };
+type Zona = { x: number; y: number; w: number; h: number };
 
-const INTERVALO_MS = 100; // ~10 por segundo (§10)
+/** ~5 análisis por segundo, uno por vez: en el iPhone cada uno tarda y no deben pisarse (QA 14/12). */
+const PERIODO_MS = 200;
+/** El cuadro completo se analiza reducido a este ancho. */
+const ANCHO_MAXIMO = 1280;
+
+export type Diagnostico = {
+  detector: string;
+  wasm: string;
+  video: string;
+  porSegundo: number;
+  ultimoMs: number | null;
+  promedioMs: number | null;
+  zona: string;
+  ultimo: string;
+  error: string | null;
+};
 
 /**
- * Cámara trasera a pantalla completa con marco apaisado (§9.4, §10): analiza solo la zona del marco,
- * acepta 2 lecturas iguales seguidas, linterna y "Acercar" si el celu los tiene.
+ * Zona del marco en coordenadas del video. El video se ve con `object-fit: cover`: se escala para cubrir
+ * y se recorta centrado. `videoWidth/Height` ya vienen en la orientación en que se muestra (también en el
+ * iPhone). Con margen, porque la etiqueta casi nunca queda justa dentro del marco.
  */
-export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
+function zonaDelMarco(v: HTMLVideoElement, marco: HTMLElement): Zona | null {
+  const rv = v.getBoundingClientRect();
+  const rm = marco.getBoundingClientRect();
+  if (!v.videoWidth || !v.videoHeight || !rv.width || !rv.height) return null;
+  const escala = Math.max(rv.width / v.videoWidth, rv.height / v.videoHeight);
+  const dx = (rv.width - v.videoWidth * escala) / 2;
+  const dy = (rv.height - v.videoHeight * escala) / 2;
+  const margen = 0.5;
+  const x = (rm.left - rv.left - dx) / escala - (rm.width / escala) * margen;
+  const y = (rm.top - rv.top - dy) / escala - (rm.height / escala) * margen;
+  const w = (rm.width / escala) * (1 + 2 * margen);
+  const h = (rm.height / escala) * (1 + 2 * margen);
+  const zona = { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(v.videoWidth - Math.max(0, x), w), h: Math.min(v.videoHeight - Math.max(0, y), h) };
+  return zona.w >= 64 && zona.h >= 32 ? zona : null;
+}
+
+/**
+ * Cámara trasera a pantalla completa con marco apaisado (§9.4, §10). Analiza, alternando, la zona del
+ * marco y el cuadro completo (reducido a 1280 px), así lee aunque la etiqueta no esté justo en el marco.
+ * Linterna y "Acercar" si el celu los tiene.
+ */
+export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = false }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const marco = useRef<HTMLDivElement>(null);
   const pista = useRef<MediaStreamTrack | null>(null);
@@ -33,6 +73,8 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
   const onLeidoRef = useRef(onLeido);
   const [linterna, setLinterna] = useState<boolean | null>(null);
   const [zoom, setZoom] = useState<{ max: number; activo: boolean } | null>(null);
+  const [diag, setDiag] = useState<Diagnostico | null>(null);
+  const [recuadro, setRecuadro] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
     pausadaRef.current = pausada;
@@ -42,20 +84,96 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
   useEffect(() => {
     let cancelado = false;
     let flujo: MediaStream | null = null;
-    let cuadro = 0;
-    let ultimo = 0;
+    let temporizador = 0;
+    let reloj = 0;
     let inicio = Date.now();
-    let ultimoSegundo = -1;
+    let vuelta = 0;
     const confirmar = crearConfirmador();
     const lienzo = document.createElement("canvas");
     const ctx = lienzo.getContext("2d", { willReadFrequently: true });
+    // Datos del diagnóstico: se juntan acá y se muestran dos veces por segundo.
+    const d = { tiempos: [] as number[], momentos: [] as number[], ultimoMs: null as number | null, zona: "—", ultimo: "nada todavía", error: null as string | null };
+
+    function publicarDiagnostico() {
+      const v = video.current;
+      const e = estadoLector();
+      const ahora = performance.now();
+      d.momentos = d.momentos.filter((t) => ahora - t < 1000);
+      setDiag({
+        detector: e.tipo === "nativo" ? "nativo (BarcodeDetector)" : e.tipo === "zxing" ? `zxing-wasm ${e.version ?? ""}` : "eligiendo…",
+        wasm: e.wasm === "cargado" ? `cargado (${e.wasmMs} ms, /zxing/zxing_reader.wasm)` : e.wasm === "error" ? `ERROR: ${e.error ?? "sin detalle"}` : e.wasm,
+        video: v?.videoWidth ? `${v.videoWidth} × ${v.videoHeight} (pantalla ${Math.round(v.clientWidth)} × ${Math.round(v.clientHeight)}, dpr ${window.devicePixelRatio})` : "sin imagen todavía",
+        porSegundo: d.momentos.length,
+        ultimoMs: d.ultimoMs,
+        promedioMs: d.tiempos.length ? Math.round(d.tiempos.reduce((a, b) => a + b, 0) / d.tiempos.length) : null,
+        zona: d.zona,
+        ultimo: d.ultimo,
+        error: d.error,
+      });
+    }
+
+    function mostrarRecuadro(v: HTMLVideoElement, z: Zona) {
+      const escala = Math.max(v.clientWidth / v.videoWidth, v.clientHeight / v.videoHeight);
+      const dx = (v.clientWidth - v.videoWidth * escala) / 2;
+      const dy = (v.clientHeight - v.videoHeight * escala) / 2;
+      setRecuadro({ left: dx + z.x * escala, top: dy + z.y * escala, width: z.w * escala, height: z.h * escala });
+    }
+
+    async function analizar(lector: Lector) {
+      if (cancelado) return;
+      const segundos = Math.floor((Date.now() - inicio) / 1000);
+      onSegundos?.(segundos);
+      let duracion = 0;
+      const v = video.current;
+      if (pausadaRef.current) {
+        inicio = Date.now();
+      } else if (v && v.videoWidth && ctx) {
+        // Una vuelta la zona del marco y otra el cuadro completo.
+        const zonaMarco = marco.current ? zonaDelMarco(v, marco.current) : null;
+        const usarMarco = zonaMarco !== null && vuelta % 2 === 0;
+        vuelta++;
+        const z: Zona = usarMarco ? zonaMarco : { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+        const reduccion = Math.min(1, ANCHO_MAXIMO / z.w);
+        lienzo.width = Math.max(1, Math.round(z.w * reduccion));
+        lienzo.height = Math.max(1, Math.round(z.h * reduccion));
+        ctx.drawImage(v, z.x, z.y, z.w, z.h, 0, 0, lienzo.width, lienzo.height);
+        // Copia de los píxeles: el lienzo se puede volver a dibujar mientras se analiza.
+        const imagen = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+        const t0 = performance.now();
+        try {
+          const leidos = await lector.detectar(imagen);
+          const leido = leidos[0]?.trim() || null;
+          if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"})`;
+          d.error = null;
+          const aceptado = confirmar(leido);
+          if (aceptado && !pausadaRef.current && !cancelado) {
+            navigator.vibrate?.(60);
+            onLeidoRef.current(aceptado);
+          }
+        } catch (e) {
+          // Un cuadro que no se pudo analizar no corta el escaneo.
+          d.error = e instanceof Error ? e.message : String(e);
+        }
+        duracion = performance.now() - t0;
+        d.ultimoMs = Math.round(duracion);
+        d.tiempos = [...d.tiempos.slice(-19), duracion];
+        d.momentos.push(performance.now());
+        d.zona = `${usarMarco ? "marco" : "cuadro completo"}: ${Math.round(z.w)} × ${Math.round(z.h)} desde (${Math.round(z.x)}, ${Math.round(z.y)}) → ${lienzo.width} × ${lienzo.height}`;
+        if (diagnostico) mostrarRecuadro(v, z);
+      }
+      if (!cancelado) temporizador = window.setTimeout(() => void analizar(lector), Math.max(10, PERIODO_MS - duracion));
+    }
 
     async function arrancar() {
       onEstado?.("iniciando");
+      if (diagnostico) reloj = window.setInterval(publicarDiagnostico, 500);
       if (!navigator.mediaDevices?.getUserMedia) {
         onEstado?.("sin-camara");
         return;
       }
+      // El lector se prepara mientras se pide la cámara (el .wasm pesa ~1 MB).
+      const lectorListo = crearLector();
+      lectorListo.catch(() => undefined);
       try {
         flujo = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -78,63 +196,30 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
 
       video.current.srcObject = flujo;
       await video.current.play().catch(() => undefined);
-      const lector = await crearLector();
+      let lector: Lector;
+      try {
+        lector = await lectorListo;
+      } catch (e) {
+        // Sin lector (el .wasm no cargó): la cámara se ve, pero queda escribir el número.
+        d.error = `No cargó el lector: ${e instanceof Error ? e.message : String(e)}`;
+        onEstado?.("leyendo");
+        return;
+      }
       onEstado?.("leyendo");
       inicio = Date.now();
-
-      const ciclo = async (ahora: number) => {
-        if (cancelado) return;
-        cuadro = requestAnimationFrame(ciclo);
-        const segundos = Math.floor((Date.now() - inicio) / 1000);
-        if (segundos !== ultimoSegundo) {
-          ultimoSegundo = segundos;
-          onSegundos?.(segundos);
-        }
-        if (pausadaRef.current) {
-          inicio = Date.now();
-          return;
-        }
-        if (ahora - ultimo < INTERVALO_MS || !video.current || !marco.current || !ctx) return;
-        ultimo = ahora;
-        const v = video.current;
-        if (!v.videoWidth) return;
-        // Zona del marco en coordenadas del video (object-cover), con margen.
-        const rv = v.getBoundingClientRect();
-        const rm = marco.current.getBoundingClientRect();
-        const escala = Math.max(rv.width / v.videoWidth, rv.height / v.videoHeight);
-        const dx = (rv.width - v.videoWidth * escala) / 2;
-        const dy = (rv.height - v.videoHeight * escala) / 2;
-        const margen = 0.35;
-        const x = Math.max(0, (rm.left - rv.left - dx) / escala - (rm.width / escala) * margen);
-        const y = Math.max(0, (rm.top - rv.top - dy) / escala - (rm.height / escala) * margen);
-        const w = Math.min(v.videoWidth - x, (rm.width / escala) * (1 + 2 * margen));
-        const h = Math.min(v.videoHeight - y, (rm.height / escala) * (1 + 2 * margen));
-        lienzo.width = Math.round(w);
-        lienzo.height = Math.round(h);
-        ctx.drawImage(v, x, y, w, h, 0, 0, lienzo.width, lienzo.height);
-        try {
-          const leidos = await lector.detectar(lienzo);
-          const aceptado = confirmar(leidos[0]?.trim() || null);
-          if (aceptado && !pausadaRef.current) {
-            navigator.vibrate?.(60);
-            onLeidoRef.current(aceptado);
-          }
-        } catch {
-          // Un cuadro que no se pudo analizar no corta el escaneo.
-        }
-      };
-      cuadro = requestAnimationFrame(ciclo);
+      void analizar(lector);
     }
 
     void arrancar();
     return () => {
       cancelado = true;
-      cancelAnimationFrame(cuadro);
+      window.clearTimeout(temporizador);
+      window.clearInterval(reloj);
       // Detener la cámara al salir de la pantalla (§10).
       flujo?.getTracks().forEach((t) => t.stop());
       pista.current = null;
     };
-    // onEstado y onSegundos son estables (setState del padre).
+    // onEstado y onSegundos son estables (setState del padre); diagnostico no cambia en la pantalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -174,6 +259,15 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
           {!pausada && <span className="absolute inset-x-3 top-1/2 h-0.5 animate-escaneo rounded-full bg-accion" />}
         </div>
       </div>
+      {diagnostico && recuadro && (
+        <div
+          aria-hidden
+          data-zona-analizada
+          className="pointer-events-none absolute border-2 border-dashed border-accion"
+          style={{ left: recuadro.left, top: recuadro.top, width: recuadro.width, height: recuadro.height }}
+        />
+      )}
+      {diagnostico && diag && <PanelDiagnostico diag={diag} />}
       <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 flex flex-col gap-3">
         {linterna !== null && (
           <button
@@ -205,5 +299,39 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos }: Props) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Panel de /escanear?debug=1: texto que se puede copiar y mandar por WhatsApp. */
+function PanelDiagnostico({ diag }: { diag: Diagnostico }) {
+  const lineas = [
+    `Detector: ${diag.detector}`,
+    `Lector (.wasm): ${diag.wasm}`,
+    `Video: ${diag.video}`,
+    `Análisis por segundo: ${diag.porSegundo}`,
+    `Tarda: ${diag.ultimoMs ?? "—"} ms (promedio ${diag.promedioMs ?? "—"} ms)`,
+    `Zona: ${diag.zona}`,
+    `Último resultado: ${diag.ultimo}`,
+    `Último error: ${diag.error ?? "ninguno"}`,
+    `Navegador: ${typeof navigator === "undefined" ? "" : navigator.userAgent}`,
+  ];
+  return (
+    <section
+      aria-label="Diagnóstico del escáner"
+      className="absolute inset-x-2 bottom-2 z-10 max-h-[45%] overflow-y-auto rounded-tarjeta bg-tinta/90 p-3 text-secundario text-blanco"
+    >
+      <ul className="flex flex-col gap-0.5 [overflow-wrap:anywhere]">
+        {lineas.map((l) => (
+          <li key={l.slice(0, 12)}>{l}</li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => void navigator.clipboard?.writeText(lineas.join("\n"))}
+        className="mt-2 min-h-11 rounded-full bg-blanco px-4 font-bold text-tinta"
+      >
+        Copiar el diagnóstico
+      </button>
+    </section>
   );
 }

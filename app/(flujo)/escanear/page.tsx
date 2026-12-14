@@ -19,6 +19,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
       visita={texto(params.visita)}
       cliente={texto(params.cliente)}
       censo={params.censo === "1" && sesion.rol === "duenio"}
+      diagnostico={params.debug === "1" && sesion.rol === "duenio"}
     />
   );
 }

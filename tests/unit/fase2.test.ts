@@ -86,8 +86,13 @@ describe("acciones según estado (§8.1, §9.5)", () => {
 
 import { crearConfirmador } from "@/lib/escaneo";
 
-describe("escaneo (§10)", () => {
-  it("acepta solo 2 lecturas iguales seguidas", () => {
+describe("escaneo (§10, QA 14/12)", () => {
+  it("una etiqueta nuestra (P…WP) alcanza con una lectura", () => {
+    const c = crearConfirmador();
+    expect(c("P1110087WP")).toBe("P1110087WP");
+    expect(c("p1131003wp")).toBe("p1131003wp");
+  });
+  it("cualquier otra cosa tiene que repetirse dos veces seguidas", () => {
     const c = crearConfirmador();
     expect(c("P1")).toBeNull();
     expect(c("P2")).toBeNull();

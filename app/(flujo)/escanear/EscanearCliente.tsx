@@ -15,7 +15,14 @@ import { mensajeDeError } from "@/lib/errores";
 import { ESTADOS_TUBO, textoEstado, type EstadoTubo } from "@/lib/estados";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
-type Props = { esDuenio: boolean; visita: string | null; cliente: string | null; censo: boolean };
+type Props = {
+  esDuenio: boolean;
+  visita: string | null;
+  cliente: string | null;
+  censo: boolean;
+  /** /escanear?debug=1, solo dueño: diagnóstico del escáner (QA 14/12). */
+  diagnostico?: boolean;
+};
 
 type Tubo = {
   id: string;
@@ -32,7 +39,7 @@ type Resultado =
   | { tipo: "error"; mensaje: string };
 
 /** Escanear (§9.4): cámara, lectura, tarjeta del tubo y entrada manual del número grabado. */
-export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
+export function EscanearCliente({ esDuenio, visita, cliente, censo, diagnostico = false }: Props) {
   const router = useRouter();
   const [estadoCamara, setEstadoCamara] = useState<EstadoCamara>("iniciando");
   const [segundos, setSegundos] = useState(0);
@@ -101,7 +108,7 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo }: Props) {
 
   return (
     <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco">
-      {!sinCamara && <Camara pausada={pausada} onLeido={buscar} onEstado={setEstadoCamara} onSegundos={setSegundos} />}
+      {!sinCamara && <Camara pausada={pausada} onLeido={buscar} onEstado={setEstadoCamara} onSegundos={setSegundos} diagnostico={diagnostico} />}
 
       <div className="relative z-10 flex flex-col items-center gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex w-full items-center justify-between">
