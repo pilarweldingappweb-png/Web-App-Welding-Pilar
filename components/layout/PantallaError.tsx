@@ -5,15 +5,19 @@ import Link from "next/link";
 import { CloudAlert, House, RotateCw } from "lucide-react";
 import { claseBoton } from "@/components/ui/Button";
 import { reportarError } from "@/lib/registro-errores";
+import { esVersionVieja, recargarPorVersion } from "@/lib/version-vieja";
 
 /**
  * Red de seguridad para cualquier error que se escape (Tarea 1): en castellano, sin detalles técnicos,
  * con "Reintentar" y "Ir al inicio". El error se guarda en `errores_app`.
  */
 export function PantallaError({ error, reintentar, origen, pantallaCompleta = false }: { error: unknown; reintentar: () => void; origen: string; pantallaCompleta?: boolean }) {
+  const versionVieja = esVersionVieja(error);
   useEffect(() => {
     reportarError(error, origen);
-  }, [error, origen]);
+    // Versión vieja abierta: se recarga sola una vez y trae la nueva.
+    if (versionVieja) recargarPorVersion();
+  }, [error, origen, versionVieja]);
 
   return (
     <div role="alert" className={pantallaCompleta ? "mx-auto flex min-h-dvh max-w-[30rem] flex-col justify-center gap-5 px-5 py-10" : "flex flex-col gap-5 py-8 compu:max-w-[30rem]"}>
@@ -22,7 +26,12 @@ export function PantallaError({ error, reintentar, origen, pantallaCompleta = fa
       </span>
       <h1 className="text-display">Algo no anduvo</h1>
       <p className="text-cuerpo-l text-tinta-media">No se perdió nada de lo que cargaste.</p>
-      <button type="button" onClick={reintentar} className={claseBoton({ tamanio: "L", ancho: true })}>
+      <button
+        type="button"
+        // Con una versión vieja, "Reintentar" sin recargar vuelve a fallar: recarga la página.
+        onClick={versionVieja ? () => window.location.reload() : reintentar}
+        className={claseBoton({ tamanio: "L", ancho: true })}
+      >
         <RotateCw aria-hidden />
         Reintentar
       </button>
