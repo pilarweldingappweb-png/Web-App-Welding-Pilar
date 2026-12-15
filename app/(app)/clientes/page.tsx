@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Store } from "lucide-react";
+import { FileSpreadsheet, Store } from "lucide-react";
+import { LinkText } from "@/components/ui/LinkText";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -21,6 +22,15 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
   const conCostado = datos.esDuenio && !paraPago;
   return (
     <>
+      {/* "Cargar varios" se usa poco: va al lado del título y no ocupa un renglón más antes de la lista. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 compu:contents">
+        <h1 className="text-display compu:sr-only">Clientes</h1>
+        {conCostado && (
+          <LinkText href="/clientes/importar" className="compu:hidden" icono={<FileSpreadsheet aria-hidden />}>
+            Cargar varios
+          </LinkText>
+        )}
+      </div>
       <div className={cn(conCostado && "compu:hidden")}>
         <ListaClientes clientes={datos.filas} esDuenio={datos.esDuenio} paraPago={paraPago} filtroInicial={filtroInicial} />
       </div>
@@ -36,8 +46,14 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
 export default function PaginaClientes({ searchParams }: PageProps<"/clientes">) {
   return (
     <>
-      <h1 className="text-display compu:sr-only">Clientes</h1>
-      <Suspense fallback={<SkeletonLista filas={6} />}>
+      <Suspense
+        fallback={
+          <>
+            <h1 className="text-display compu:sr-only">Clientes</h1>
+            <SkeletonLista filas={6} />
+          </>
+        }
+      >
         <Contenido searchParams={searchParams} />
       </Suspense>
     </>

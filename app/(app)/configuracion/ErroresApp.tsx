@@ -24,6 +24,11 @@ export function ErroresApp({ errores }: { errores: ErrorApp[] }) {
             No hubo errores.
           </p>
         ) : (
+          // Plegada: es para quien mantiene el sistema y con 20 errores tapaba media Configuración.
+          <details>
+            <summary className="inline-flex min-h-12 cursor-pointer items-center gap-2 text-cuerpo font-bold underline decoration-2 underline-offset-4">
+              {errores.length === 1 ? "Ver el error" : `Ver los ${errores.length} errores`}
+            </summary>
           <ul className="flex flex-col divide-y divide-divisor" aria-label="Últimos errores">
             {errores.map((e) => {
               const f = new Date(e.created_at);
@@ -43,6 +48,7 @@ export function ErroresApp({ errores }: { errores: ErrorApp[] }) {
               );
             })}
           </ul>
+          </details>
         )}
       </section>
     </Card>

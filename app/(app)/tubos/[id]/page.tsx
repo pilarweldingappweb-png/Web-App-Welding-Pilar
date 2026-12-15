@@ -172,10 +172,13 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         </div>
       </CardDark>
 
-      <div className="grid grid-cols-2 gap-3">
-        <StatTile orden="arriba" cifra={vueltas} etiqueta={`Vueltas en ${hoy.slice(0, 4)}`} />
-        <StatTile orden="arriba" cifra={promedioDias ?? "—"} etiqueta="Días promedio por cliente" />
-      </div>
+      {/* Con 0 vueltas los dos recuadros decían "0" y "—": no aportaban y empujaban todo para abajo. */}
+      {vueltas > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          <StatTile orden="arriba" cifra={vueltas} etiqueta={`Vueltas en ${hoy.slice(0, 4)}`} />
+          <StatTile orden="arriba" cifra={promedioDias ?? "—"} etiqueta="Días promedio por cliente" />
+        </div>
+      )}
 
       {/* Solo si generó alquiler, y en claro: tres bloques oscuros seguidos pesaban mucho (QA 14/12).
           "Generado", no "cobrado": es lo que sumó a los cobros del mes; se cobra con la factura y el pago. */}
@@ -188,11 +191,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
 
       <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja" }} />
 
-      <section className="flex flex-col gap-3" aria-labelledby="historial">
-        <h2 id="historial" className="text-h2">Todo lo que le pasó</h2>
-        <Timeline items={items} />
-      </section>
-
+      {/* Lo que más se usa va antes del historial: abajo de todo quedaba tapado por 10 o 20 movimientos. */}
       <div className="flex flex-col gap-3">
         {tubo.estado !== "baja" && (
           <ButtonLink href={`/tubos/${tubo.id}/accion`} tamanio="L" ancho icono={<ScanLine aria-hidden />}>
@@ -205,8 +204,22 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
             Imprimir etiqueta nueva
           </span>
         </a>
-        <LinkText href="/tubos">Ver todos los tubos</LinkText>
       </div>
+
+      <section className="flex flex-col gap-3" aria-labelledby="historial">
+        <h2 id="historial" className="text-h2">Todo lo que le pasó</h2>
+        <Timeline items={items.slice(0, HISTORIAL_VISIBLE)} />
+        {items.length > HISTORIAL_VISIBLE && (
+          <details>
+            <summary className="inline-flex min-h-12 w-fit cursor-pointer items-center text-cuerpo font-bold underline decoration-2 underline-offset-4">
+              {items.length - HISTORIAL_VISIBLE === 1 ? "Ver 1 movimiento más viejo" : `Ver los ${items.length - HISTORIAL_VISIBLE} movimientos más viejos`}
+            </summary>
+            <Timeline items={items.slice(HISTORIAL_VISIBLE)} continuacion className="mt-3" />
+          </details>
+        )}
+      </section>
+
+      <LinkText href="/tubos">Ver todos los tubos</LinkText>
     </>
   );
 }
@@ -221,6 +234,9 @@ async function Volver({ searchParams }: { searchParams: PageProps<"/tubos/[id]">
   const texto = destino.startsWith("/clientes/") ? "Cliente" : destino.startsWith("/avisos") ? "Avisos" : destino === "/tubos" || destino.startsWith("/tubos?") ? "Tubos" : "Volver";
   return <BackLink href={destino === "/" ? "/tubos" : destino} texto={texto} />;
 }
+
+/** Movimientos de la hoja de vida que se ven sin abrir "Ver los más viejos". */
+const HISTORIAL_VISIBLE = 6;
 
 export default function PaginaHojaDeVida({ params, searchParams }: PageProps<"/tubos/[id]">) {
   return (

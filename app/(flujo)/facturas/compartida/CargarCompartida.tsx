@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Store } from "lucide-react";
+import { FileText } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -142,7 +142,7 @@ export function CargarCompartida({ clientes, hoy, sinArchivo }: Props) {
           {filtrados.length ? (
             <ListGroup>
               {filtrados.map((c) => (
-                <ListRow key={c.id} icono={<Store />} titulo={c.nombre} bajada={c.direccion ?? undefined} onClick={() => setCliente(c)} />
+                <ListRow key={c.id} titulo={c.nombre} bajada={c.direccion ?? undefined} onClick={() => setCliente(c)} />
               ))}
             </ListGroup>
           ) : (

@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge, type Estado } from "@/components/ui/StatusBadge";
 import { Money } from "@/components/ui/Texto";
-import { claseBoton } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { armarCuenta, type FacturaCuenta, type PagoCuenta } from "@/lib/cuenta";
 import { formatearDinero } from "@/lib/dinero";
@@ -103,6 +102,27 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
             La más vieja vencida: N° {vencidaMasVieja.numero}, venció el {dia(vencidaMasVieja.vencimiento!)} ({formatearDinero(vencidaMasVieja.saldo)} pendientes).
           </p>
         )}
+        {/* Como link dentro de la tarjeta de la deuda y no como un tercer botón grande: menos carga en el celu. */}
+        {total > 0 && cliente.telefono && masViejaConSaldo && (
+          <a
+            href={linkWhatsApp(
+              cliente.telefono,
+              textoRecordatorio({
+                cliente: cliente.nombre,
+                factura: `N° ${masViejaConSaldo.numero}`,
+                fecha: dia(masViejaConSaldo.fecha),
+                importe: formatearDinero(masViejaConSaldo.saldo),
+                vencimiento: masViejaConSaldo.vencimiento ? dia(masViejaConSaldo.vencimiento) : dia(masViejaConSaldo.fecha),
+              }),
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 w-fit items-center gap-2 text-cuerpo font-bold text-tinta underline decoration-2 underline-offset-4 hover:decoration-[3px] [&_svg]:size-5 [&_svg]:shrink-0"
+          >
+            <MessageCircle aria-hidden />
+            Recordarle por WhatsApp
+          </a>
+        )}
         {delMes && (
           <p className="border-t-[1.5px] border-divisor pt-2 text-cuerpo">
             <span className="font-bold">Pendiente de facturar: {formatearDinero(delMes.total)}</span>
@@ -119,26 +139,6 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           Cargar pago
         </ButtonLink>
       </div>
-      {total > 0 && cliente.telefono && masViejaConSaldo && (
-        <a
-          href={linkWhatsApp(
-            cliente.telefono,
-            textoRecordatorio({
-              cliente: cliente.nombre,
-              factura: `N° ${masViejaConSaldo.numero}`,
-              fecha: dia(masViejaConSaldo.fecha),
-              importe: formatearDinero(masViejaConSaldo.saldo),
-              vencimiento: masViejaConSaldo.vencimiento ? dia(masViejaConSaldo.vencimiento) : dia(masViejaConSaldo.fecha),
-            }),
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={claseBoton({ variante: "outline", tamanio: "M", ancho: true })}
-        >
-          <MessageCircle aria-hidden />
-          <span>Recordarle por WhatsApp</span>
-        </a>
-      )}
 
       {movimientos.length === 0 ? (
         <EmptyState icono={<Receipt />} titulo="Todavía no hay facturas ni pagos" />

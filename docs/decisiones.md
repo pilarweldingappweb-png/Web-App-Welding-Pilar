@@ -417,3 +417,27 @@ Con 107 clientes reales la lista se hacía larga. El dueño eligió las cuatro m
   - el botón dice "Guardar y seguir" y lleva al siguiente cliente por nombre;
   - "Saltear este cliente" pasa al siguiente sin guardar;
   - "Terminar" vuelve a la lista filtrada.
+
+## 2026-12-14 · Menos carga en las pantallas sin sacar nada
+
+Pedido del dueño: aprovechar mejor el espacio, que no se vea tan cargado y que no falte nada. Se repasaron las capturas de todas las pantallas (`pnpm qa:recorrido`, 270 capturas) y se cambió lo que ocupaba lugar sin aportar. Los colores, las letras y los componentes de §5 no se tocaron.
+
+- **Clientes:**
+  - "Cargar varios" pasó al lado del título, como link.
+  - Los datos que faltan se ven en una línea gris chica, en lugar de un cartel amarillo en casi todos los clientes.
+  - Las filas no llevan el ícono de negocio, que era igual en todas y le quitaba ancho al nombre.
+  - El mismo ícono se sacó de "¿Dónde lo dejás?" y de "Cargar factura" al compartir.
+- **Ficha del cliente:**
+  - La razón social no se repite abajo del nombre cuando dice lo mismo.
+  - Las iniciales miden 48 px en el celu, para que el nombre tenga más ancho.
+  - "Recordarle por WhatsApp" es un link dentro de la tarjeta de la deuda, en lugar de un tercer botón grande.
+- **Recorrido:** Subir y Bajar van debajo de cada parada, a la derecha. Antes iban al costado y el nombre quedaba con una palabra por renglón. Con una sola parada no aparecen.
+- **Avisos:**
+  - Se ven 5 por tipo y el resto queda en "Ver los otros N". Antes, 23 tubos parados llenaban varias pantallas.
+  - En la compu van en dos columnas.
+- **Cobros:** la cantidad de "A confirmar" va en un globito, como en Avisos. Antes la pestaña se partía en dos renglones.
+- **Configuración:** la lista de errores de la app va plegada en "Ver los N errores".
+- **Hoja de vida del tubo:**
+  - "Registrar un movimiento" va antes del historial.
+  - Se ven los últimos 6 movimientos y el resto queda en "Ver los N movimientos más viejos".
+  - Los recuadros de vueltas y días promedio aparecen solo si hubo vueltas.

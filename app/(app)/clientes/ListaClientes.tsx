@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileSpreadsheet, Plus, Store } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -49,7 +49,6 @@ export function ListaClientes({
     <ListRow
       key={c.id}
       href={href(c.id)}
-      icono={<Store />}
       titulo={c.nombre}
       bajada={
         <>
@@ -72,14 +71,9 @@ export function ListaClientes({
     <div className="flex flex-col gap-4">
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
-        <div className="flex flex-wrap gap-2.5">
-          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" className="grow" icono={<Plus aria-hidden />}>
-            Cliente nuevo
-          </ButtonLink>
-          <ButtonLink href="/clientes/importar" tamanio="M" variante="outline" className="grow" icono={<FileSpreadsheet aria-hidden />}>
-            Cargar varios
-          </ButtonLink>
-        </div>
+        <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" ancho icono={<Plus aria-hidden />}>
+          Cliente nuevo
+        </ButtonLink>
       )}
       <SearchInput
         etiqueta={esDuenio ? "Buscar cliente por nombre, dirección o CUIT" : "Buscar cliente por nombre o dirección"}
@@ -137,7 +131,8 @@ export function ListaClientes({
             )}
             {conLetras ? (
               grupos.map((g) => (
-                <div key={g.letra} className="flex flex-col gap-1.5">
+                // content-visibility: con más de 100 clientes, lo que está fuera de la pantalla no se dibuja hasta llegar.
+                <div key={g.letra} className="flex flex-col gap-1.5 [contain-intrinsic-size:auto_20rem] [content-visibility:auto]">
                   <h3
                     id={`letra-${g.letra}`}
                     tabIndex={-1}

@@ -221,7 +221,7 @@ async function Contenido({
       <Encabezado
         nombre={c.nombre}
         detalle={
-          [c.razon_social, [c.direccion, c.localidad].filter(Boolean).join(", "), c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null
+          [mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, [c.direccion, c.localidad].filter(Boolean).join(", "), c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null
         }
       />
       <Acciones
@@ -367,12 +367,18 @@ async function Contenido({
   );
 }
 
+/** La razón social no se repite abajo del nombre si dice lo mismo (pasa con casi todos los clientes cargados del listado). */
+function mismoNombre(razon: string | null, nombre: string): boolean {
+  const limpio = (t: string) => t.normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  return !razon || limpio(razon) === limpio(nombre);
+}
+
 function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | null }) {
   return (
     <div className="flex items-center gap-4">
       <span
         aria-hidden
-        className="flex size-16 shrink-0 items-center justify-center rounded-full bg-marca-oscuro text-h2 text-blanco"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-marca-oscuro text-cuerpo-l font-bold text-blanco compu:size-16 compu:text-h2"
       >
         {iniciales(nombre)}
       </span>

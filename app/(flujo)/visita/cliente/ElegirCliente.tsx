@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, LocateFixed, MapPinOff, Plus, Store } from "lucide-react";
+import { Check, LocateFixed, MapPinOff, Plus } from "lucide-react";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -223,8 +223,6 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
             {filtrados.map((c) => (
               <ListRow
                 key={c.id}
-                icono={<Store />}
-                iconoTono="neutro"
                 titulo={c.nombre}
                 bajada={c.direccion ?? undefined}
                 onClick={ocupado ? undefined : () => elegir(c.id)}

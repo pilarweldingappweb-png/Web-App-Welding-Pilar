@@ -153,21 +153,42 @@ async function Contenido({ ver }: { ver: string | null }) {
           <h2 id={`av-${g.tipo}`} className="text-h2">
             {tituloSeccion(g.tipo, umbrales)} <span className="text-tinta-media">· {g.avisos.length}</span>
           </h2>
-          <ul className="flex flex-col gap-3">
-            {g.avisos.map((a, i) => {
-              const t = textoAviso(a, formatearDinero);
-              return (
-                <li key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} className="flex flex-col gap-1">
-                  <AlertRow tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} />
-                  <Acciones a={a} esDuenio={sesion.rol === "duenio"} />
-                </li>
-              );
-            })}
+          {/* Con muchos avisos del mismo tipo se ven los primeros y el resto queda plegado: 23 tubos parados
+              uno abajo del otro llenaban varias pantallas (QA 14/12). En la compu van en dos columnas. */}
+          <ul className="grid gap-3 compu:grid-cols-2">
+            {g.avisos.slice(0, VISIBLES).map((a, i) => (
+              <ItemAviso key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} a={a} esDuenio={sesion.rol === "duenio"} />
+            ))}
           </ul>
+          {g.avisos.length > VISIBLES && (
+            <details className="flex flex-col gap-3">
+              <summary className="inline-flex min-h-12 w-fit cursor-pointer items-center text-cuerpo font-bold underline decoration-2 underline-offset-4">
+                {g.avisos.length - VISIBLES === 1 ? "Ver 1 más" : `Ver los otros ${g.avisos.length - VISIBLES}`}
+              </summary>
+              <ul className="mt-3 grid gap-3 compu:grid-cols-2">
+                {g.avisos.slice(VISIBLES).map((a, i) => (
+                  <ItemAviso key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} a={a} esDuenio={sesion.rol === "duenio"} />
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       ))}
       {verTodos}
     </>
+  );
+}
+
+/** Cuántos avisos de un mismo tipo se ven sin tocar "Ver los otros". */
+const VISIBLES = 5;
+
+function ItemAviso({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
+  const t = textoAviso(a, formatearDinero);
+  return (
+    <li className="flex flex-col gap-1">
+      <AlertRow tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} />
+      <Acciones a={a} esDuenio={esDuenio} />
+    </li>
   );
 }
 

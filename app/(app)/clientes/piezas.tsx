@@ -56,9 +56,20 @@ export function CartelesCliente({ c }: { c: FilaCliente }) {
   const carteles: ReactNode[] = [];
   if (c.pagaAlquiler) carteles.push(<StatusBadge key="a" estado="info">Paga alquiler</StatusBadge>);
   if (c.saldo > 0) carteles.push(<StatusBadge key="d" estado="peligro">Debe {formatearDinero(c.saldo)}</StatusBadge>);
-  if (faltan) carteles.push(<StatusBadge key="f" estado="alerta" icono={<MapPinOff aria-hidden strokeWidth={2.4} />}>{faltan}</StatusBadge>);
-  if (carteles.length === 0) return null;
-  return <span className="mt-1 flex flex-wrap gap-1.5">{carteles}</span>;
+  // Lo que falta va en gris y sin recuadro: hoy son casi todos y 107 carteles amarillos cargaban la lista.
+  const nota = faltan && (
+    <span className="mt-0.5 flex items-center gap-1.5 text-minimo text-tinta-media">
+      <MapPinOff aria-hidden className="size-4 shrink-0" strokeWidth={2.4} />
+      {faltan}
+    </span>
+  );
+  if (carteles.length === 0) return nota || null;
+  return (
+    <>
+      <span className="mt-1 flex flex-wrap gap-1.5">{carteles}</span>
+      {nota}
+    </>
+  );
 }
 
 /**

@@ -10,12 +10,21 @@ export type TimelineItem = {
 };
 
 /** Historial vertical, el más nuevo arriba (§5.4). El primero va resaltado. */
-export function Timeline({ items, className }: { items: TimelineItem[]; className?: string }) {
+export function Timeline({
+  items,
+  className,
+  continuacion = false,
+}: {
+  items: TimelineItem[];
+  className?: string;
+  /** La parte plegada de un historial largo: ninguno va resaltado como el actual. */
+  continuacion?: boolean;
+}) {
   return (
     <ol className={cn("flex flex-col", className)}>
       {items.map((item, i) => {
         const ultimo = i === items.length - 1;
-        const actual = i === 0;
+        const actual = i === 0 && !continuacion;
         return (
           <li key={item.id} className="relative flex gap-3.5 pb-5 last:pb-0">
             {!ultimo && (

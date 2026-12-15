@@ -104,8 +104,11 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
       ) : (
         <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Paradas" aria-busy={guardando}>
           {lista.map((p, i) => (
-            <li key={p.id} className="flex items-center gap-3 px-3 py-3">
-              <span className="cifra flex size-9 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo font-extrabold text-blanco">{i + 1}</span>
+            // Subir y Bajar van abajo, a la derecha: al costado le sacaban tanto ancho al nombre que quedaba una
+            // palabra por renglón (QA 14/12). Con una sola parada no hay nada que ordenar.
+            <li key={p.id} className="flex flex-col gap-1 px-3 py-3">
+              <div className="flex items-start gap-3">
+              <span className="cifra mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo font-extrabold text-blanco">{i + 1}</span>
               {/* Tocar la parada abre sus opciones: hecha, cambiar cantidad o quitarla. */}
               <button type="button" onClick={() => setOpciones(p)} className="flex min-w-0 flex-1 items-center gap-1 rounded-boton-s text-left hover:bg-hover">
               {/* El nombre del botón contiene lo que se ve (WCAG 2.5.3); "Opciones de" queda para el lector. */}
@@ -129,9 +132,11 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
                   </span>
                 )}
               </span>
-              <EllipsisVertical aria-hidden className="size-5 shrink-0 text-tinta-suave" />
+              <EllipsisVertical aria-hidden className="size-5 shrink-0 self-center text-tinta-suave" />
               </button>
-              <span className="flex shrink-0 flex-col gap-1">
+              </div>
+              {lista.length > 1 && (
+              <span className="flex justify-end gap-2">
                 <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
                   <ArrowUp aria-hidden className="size-5" />
                 </button>
@@ -139,6 +144,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
                   <ArrowDown aria-hidden className="size-5" />
                 </button>
               </span>
+              )}
             </li>
           ))}
           {refrescando && agregando && (

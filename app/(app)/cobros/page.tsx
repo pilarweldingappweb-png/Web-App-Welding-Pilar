@@ -182,12 +182,20 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
             replace
             aria-current={ver === p.ver ? "page" : undefined}
             className={cn(
-              "flex min-h-12 items-center justify-center rounded-boton-s px-2 text-center text-boton-s font-bold",
+              "relative flex min-h-12 items-center justify-center rounded-boton-s px-2 text-center text-boton-s font-bold",
               ver === p.ver ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
             )}
           >
             {p.texto}
-            {p.ver === "confirmar" && count ? ` · ${count}` : ""}
+            {/* La cantidad en un globito arriba, como en Avisos: con " · 3" la pestaña se partía en dos renglones. */}
+            {p.ver === "confirmar" && count ? (
+              <>
+                <span className="sr-only"> · {count}</span>
+                <span aria-hidden className="absolute -top-1.5 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-tarjeta bg-peligro px-1 text-minimo leading-none font-extrabold text-blanco">
+                  {count}
+                </span>
+              </>
+            ) : null}
           </Link>
         ))}
       </nav>
