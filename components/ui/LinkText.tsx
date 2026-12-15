@@ -66,7 +66,7 @@ export function BackLink({ texto = "Volver", className, ...resto }: BackLinkProp
   return (
     <Link
       className={cn(
-        "-ml-1 inline-flex min-h-12 items-center gap-1.5 pr-3 text-cuerpo font-bold text-tinta",
+        "inline-flex min-h-12 w-fit items-center gap-1 self-start rounded-full border border-borde bg-tarjeta pr-4 pl-2.5 text-cuerpo font-semibold text-tinta shadow-tarjeta hover:bg-hover",
         className,
       )}
       {...resto}

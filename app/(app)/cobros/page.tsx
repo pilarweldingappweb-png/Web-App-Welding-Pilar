@@ -24,24 +24,27 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   return (
     <div className="rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
     <details className="group">
-      <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1 basis-48">
-          <span className="block text-cuerpo-l font-bold">{c.nombre}</span>
-          <span className="block text-secundario text-tinta-media">
-            {acarreos > 0 ? `${acarreos} ${acarreos === 1 ? "entregado" : "entregados"} × acarreo` : "Sin entregas"}
-            {" · "}
-            {c.alquileres.length > 0
-              ? `${c.alquileres.length} ${c.alquileres.length === 1 ? "mes" : "meses"} de alquiler`
-              : c.paga_alquiler
-                ? "Sin meses cumplidos"
-                : "No paga alquiler"}
+      {/* Nombre e importe arriba; estado y "Ver detalle" abajo (QA 15/12: en el celu quedaba todo apretado). */}
+      <summary className="flex min-h-16 cursor-pointer list-none flex-col gap-2.5 p-4 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-cuerpo-l font-bold [overflow-wrap:anywhere]">{c.nombre}</span>
+            <span className="block text-secundario text-tinta-media">
+              {acarreos > 0 ? `${acarreos} ${acarreos === 1 ? "entregado" : "entregados"} × acarreo` : "Sin entregas"}
+              {" · "}
+              {c.alquileres.length > 0
+                ? `${c.alquileres.length} ${c.alquileres.length === 1 ? "mes" : "meses"} de alquiler`
+                : c.paga_alquiler
+                  ? "Sin meses cumplidos"
+                  : "No paga alquiler"}
+            </span>
           </span>
+          <Money monto={c.total} className="shrink-0 text-h2" />
         </span>
-        <span className="flex items-center gap-3">
+        <span className="flex items-center justify-between gap-3">
           <StatusBadge estado={c.facturado ? "ok" : "neutro"}>{c.facturado ? "Facturado" : "Sin factura"}</StatusBadge>
-          <Money monto={c.total} className="text-h2" />
           {/* "Ver detalle" y la flecha dicen que se despliega (QA 14/12). */}
-          <span className="flex items-center gap-1 text-secundario font-bold text-tinta-media">
+          <span className="flex items-center gap-1 text-secundario font-semibold text-marca">
             <span className="group-open:hidden">Ver detalle</span>
             <span className="hidden group-open:inline">Ocultar</span>
             <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />

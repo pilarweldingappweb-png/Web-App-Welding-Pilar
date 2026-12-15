@@ -251,7 +251,7 @@ export default function MapaLeaflet({
         <button
           type="button"
           onClick={() => mapaRef.current && encuadrar(mapaRef.current, true, { puntos, verTodos, centro, zoom })}
-          className="absolute top-2.5 right-2.5 z-[1000] flex min-h-12 items-center gap-1.5 rounded-boton-s border-2 border-tinta bg-tarjeta px-3 text-boton-s font-bold text-tinta hover:bg-hover"
+          className="absolute top-2.5 right-2.5 z-[1000] flex min-h-12 items-center gap-1.5 rounded-boton-s border border-borde-campo bg-tarjeta px-3 text-boton-s font-semibold text-tinta shadow-elevada hover:bg-hover"
         >
           <Expand aria-hidden className="size-5" />
           Ver todos

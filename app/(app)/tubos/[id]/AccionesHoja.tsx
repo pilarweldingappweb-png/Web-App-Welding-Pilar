@@ -76,12 +76,13 @@ export function AccionesHoja({ tubo }: Props) {
           <AlertRow tono="peligro" titulo={errorBaja} />
         </div>
       )}
-      <div className="flex flex-wrap gap-3">
+      {/* En el celu, uno debajo del otro y del mismo ancho (QA 15/12). */}
+      <div className="flex flex-col gap-3 compu:flex-row compu:flex-wrap">
         <Button variante="outline" tamanio="M" icono={<CalendarClock aria-hidden />} procesando={ocupado === "ph"} disabled={ocupado !== null} onClick={() => setEditarPh(true)}>
           Cambiar fecha de prueba
         </Button>
         {!tubo.baja && (
-          <Button variante="outline" tamanio="M" icono={<Trash2 aria-hidden />} procesando={ocupado === "baja"} disabled={ocupado !== null} onClick={() => setBaja(true)}>
+          <Button variante="outline" tamanio="M" className="text-peligro-texto!" icono={<Trash2 aria-hidden />} procesando={ocupado === "baja"} disabled={ocupado !== null} onClick={() => setBaja(true)}>
             Dar de baja
           </Button>
         )}

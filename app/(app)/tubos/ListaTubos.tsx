@@ -82,10 +82,12 @@ export function ListaTubos({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 compu:flex compu:flex-wrap">
+      {/* Los dos en una fila sin partir el texto; si no entran (320 px), "Escanear" baja (QA 15/12). */}
+      <div className="flex flex-wrap gap-2.5 compu:gap-3">
         <ButtonLink
           href="/escanear?censo=1"
           tamanio="M"
+          className="flex-1 gap-2! px-4! whitespace-nowrap compu:flex-none"
           icono={<Plus aria-hidden />}
         >
           Agregar tubos
@@ -94,6 +96,7 @@ export function ListaTubos({
           href="/escanear"
           variante="outline"
           tamanio="M"
+          className="flex-1 gap-2! px-4! whitespace-nowrap compu:flex-none"
           icono={<ScanLine aria-hidden />}
         >
           Escanear
@@ -134,13 +137,15 @@ export function ListaTubos({
               aria-pressed={filtro === f.valor}
               onClick={() => setFiltro(f.valor)}
               className={cn(
-                "min-h-12 shrink-0 rounded-full border-[1.5px] px-4 text-boton-s font-bold whitespace-nowrap",
+                "inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-boton-s font-semibold whitespace-nowrap shadow-tarjeta transition-colors duration-100",
                 filtro === f.valor
                   ? "border-marca-oscuro bg-marca-oscuro text-blanco"
-                  : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                  : "border-borde-campo/60 bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
-              {f.texto} · {n}
+              {f.texto}
+            <span className="sr-only"> · </span>
+              <span className={cn("min-w-6 rounded-full px-1.5 py-0.5 text-center text-secundario tabular-nums", filtro === f.valor ? "bg-blanco/20" : "bg-divisor text-tinta-media")}>{n}</span>
             </button>
           );
         })}

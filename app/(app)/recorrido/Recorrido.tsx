@@ -535,7 +535,7 @@ function AgregarParada({
       <div className="flex flex-col gap-4">
         <div ref={refCliente} className="flex flex-col gap-2">
           {cliente ? (
-            <div className="flex items-center justify-between gap-3 rounded-boton-m border-[1.5px] border-tinta px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-boton-m border border-borde bg-papel px-4 py-3">
               <span className="min-w-0">
                 <span className="block text-cuerpo-l font-bold [overflow-wrap:anywhere]">{cliente.nombre}</span>
                 <span className="block text-secundario text-tinta-media">{cliente.tubos === 0 ? "No tiene tubos tuyos" : `Tiene ${cliente.tubos === 1 ? "1 tubo" : `${cliente.tubos} tubos`}`}</span>

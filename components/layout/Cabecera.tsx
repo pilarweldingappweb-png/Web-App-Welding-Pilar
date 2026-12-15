@@ -43,7 +43,18 @@ export function Cabecera({ titulo, volver, accion, bajada, compuOculto = false, 
             <ChevronLeft aria-hidden className="size-7" strokeWidth={2.4} />
           </Link>
         )}
-        <h1 className={cn("min-w-0 flex-1 text-display compu:text-h1-compu", compuOculto && "compu:sr-only")}>{titulo}</h1>
+        <h1
+          className={cn(
+            "min-w-0 flex-1 text-display break-normal compu:text-h1-compu",
+            // Títulos largos ("Configuración", "Recorrido de hoy"): más chicos en el celu para no partir la palabra
+            // al lado del Menú (QA 15/12).
+            typeof titulo === "string" && titulo.length > 12 && "max-compu:text-[1.5rem] max-compu:leading-tight",
+            typeof titulo === "string" && titulo.length > 9 && titulo.length <= 12 && "max-compu:text-[1.75rem] max-compu:leading-tight",
+            compuOculto && "compu:sr-only",
+          )}
+        >
+          {titulo}
+        </h1>
         <div className="shrink-0 compu:hidden">
           <Suspense fallback={null}>
             <MenuSesion claro />

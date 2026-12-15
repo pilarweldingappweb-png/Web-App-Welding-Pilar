@@ -56,7 +56,9 @@ function Acciones({
         ? encodeURIComponent(direccion)
         : null;
   const clase =
-    "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border border-borde shadow-tarjeta bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
+    "flex min-h-21 flex-1 flex-col items-center justify-center gap-1.5 rounded-boton-m border border-borde bg-tarjeta px-1 py-2 text-center text-secundario leading-tight font-semibold shadow-tarjeta hover:bg-hover [&_svg]:size-5";
+  // Ícono en un círculo celeste arriba del texto (QA 15/12: "WhatsApp" se salía del recuadro).
+  const icono = "flex size-10 items-center justify-center rounded-full bg-info-bg text-marca";
   return (
     // Se acomodan solas: con "Editar" son cuatro y a 320 px no entraban en una fila (QA 14/12).
     <div className="grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2.5">
@@ -67,13 +69,17 @@ function Acciones({
           rel="noopener noreferrer"
           className={clase}
         >
-          <MessageCircle aria-hidden className="size-6" />
+          <span className={icono}>
+            <MessageCircle aria-hidden />
+          </span>
           WhatsApp
         </a>
       )}
       {telefono && (
         <a href={`tel:${telefono}`} className={clase}>
-          <Phone aria-hidden className="size-6" />
+          <span className={icono}>
+            <Phone aria-hidden />
+          </span>
           Llamar
         </a>
       )}
@@ -84,13 +90,17 @@ function Acciones({
           rel="noopener noreferrer"
           className={clase}
         >
-          <MapPin aria-hidden className="size-6" />
+          <span className={icono}>
+            <MapPin aria-hidden />
+          </span>
           Cómo llegar
         </a>
       )}
       {editar && (
         <Link href={editar} className={clase}>
-          <Pencil aria-hidden className="size-6" />
+          <span className={icono}>
+            <Pencil aria-hidden />
+          </span>
           Editar
         </Link>
       )}

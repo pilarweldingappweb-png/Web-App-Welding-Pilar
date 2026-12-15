@@ -33,7 +33,7 @@ export function Timeline({
             <span
               aria-hidden
               className={cn(
-                "relative mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-tinta bg-tarjeta",
+                "relative mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-marca bg-tarjeta",
               )}
             >
               {actual && <span className="size-3.5 rounded-full bg-accion" />}

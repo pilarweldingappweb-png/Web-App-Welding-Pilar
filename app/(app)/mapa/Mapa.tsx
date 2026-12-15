@@ -61,7 +61,7 @@ function Tarjeta({ c, esDuenio, onCerrar }: { c: ClienteMapa; esDuenio: boolean;
     <section
       id="tarjeta-cliente"
       aria-label={`Cliente elegido: ${c.nombre}`}
-      className="flex scroll-mb-[calc(7.5rem+env(safe-area-inset-bottom))] flex-col gap-3 rounded-tarjeta border-2 border-tinta bg-tarjeta p-4"
+      className="flex scroll-mb-[calc(7.5rem+env(safe-area-inset-bottom))] flex-col gap-3 rounded-tarjeta border border-borde bg-tarjeta p-4 shadow-elevada"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
