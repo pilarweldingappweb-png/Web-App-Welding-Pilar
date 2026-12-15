@@ -70,7 +70,7 @@ export function FormTanda() {
               onClick={() => setValue("tipo", valor)}
               className={cn(
                 "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                tipo === valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                tipo === valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
               {texto}

@@ -86,7 +86,7 @@ export function SignaturePad({ ref, onCambio, className, claseLienzo }: Signatur
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div className="relative overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+      <div className="relative overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
         <canvas
           ref={canvasRef}
           aria-label="Espacio para firmar con el dedo"

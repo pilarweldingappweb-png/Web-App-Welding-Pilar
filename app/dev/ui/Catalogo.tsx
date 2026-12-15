@@ -177,7 +177,7 @@ export function Catalogo() {
           <a
             key={id}
             href={`#${id}`}
-            className="flex min-h-12 items-center rounded-full border-[1.5px] border-borde bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
+            className="flex min-h-12 items-center rounded-full border border-borde shadow-tarjeta bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
           >
             {texto}
           </a>
@@ -190,7 +190,7 @@ export function Catalogo() {
             {/* eslint-disable-next-line @next/next/no-img-element -- muestra estática de la marca */}
             <img src="/marca/logo-welding-pilar-fondo-oscuro.png" alt="Logo sobre fondo oscuro" className="h-14 w-auto" />
           </div>
-          <div className="flex min-h-28 items-center justify-center rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-5">
+          <div className="flex min-h-28 items-center justify-center rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-5">
             {/* eslint-disable-next-line @next/next/no-img-element -- muestra estática de la marca */}
             <img src="/marca/logo-welding-pilar-fondo-claro.png" alt="Logo sobre fondo claro" className="h-14 w-auto" />
           </div>
@@ -203,7 +203,7 @@ export function Catalogo() {
       <Seccion id="colores" titulo="Colores">
         <Grilla min="9rem">
           {COLORES.map(([nombre, hex, clase]) => (
-            <div key={nombre} className="overflow-hidden rounded-boton-m border-[1.5px] border-borde bg-tarjeta">
+            <div key={nombre} className="overflow-hidden rounded-boton-m border border-borde shadow-tarjeta bg-tarjeta">
               <div className={`h-14 ${clase}`} />
               <div className="px-3 py-2">
                 <p className="text-secundario font-bold">{nombre}</p>

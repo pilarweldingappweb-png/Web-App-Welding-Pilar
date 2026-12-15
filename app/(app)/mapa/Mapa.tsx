@@ -173,7 +173,7 @@ export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMa
           seleccionado={elegido}
           verTodos
           onPunto={desdePin}
-          className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-mapa compu:h-[36rem]"
+          className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-mapa compu:h-[36rem]"
         />
       </div>
 
@@ -183,7 +183,7 @@ export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMa
         <ResumenMapa clientes={clientes} sinTubos={sinTubos} />
         <ul
           ref={lista}
-          className="relative flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta compu:max-h-[36rem] compu:overflow-y-auto"
+          className="relative flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta compu:max-h-[36rem] compu:overflow-y-auto"
           aria-label="Clientes con tubos"
         >
           {clientes.map((c) => {

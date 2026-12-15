@@ -3,7 +3,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SCRIPT_LETRA } from "@/components/layout/LetraGrande";
 import { VigiaErrores } from "@/components/layout/VigiaErrores";
-import { atkinson, atkinsonMono } from "@/lib/fuentes";
+import { fuenteMono, fuenteUi } from "@/lib/fuentes";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es-AR"
       dir="ltr"
-      className={`${atkinson.variable} ${atkinsonMono.variable} antialiased`}
+      className={`${fuenteUi.variable} ${fuenteMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

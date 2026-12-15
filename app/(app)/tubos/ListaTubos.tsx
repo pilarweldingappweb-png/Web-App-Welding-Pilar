@@ -136,7 +136,7 @@ export function ListaTubos({
               className={cn(
                 "min-h-12 shrink-0 rounded-full border-[1.5px] px-4 text-boton-s font-bold whitespace-nowrap",
                 filtro === f.valor
-                  ? "border-tinta bg-tinta text-tarjeta"
+                  ? "border-marca-oscuro bg-marca-oscuro text-blanco"
                   : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
@@ -213,7 +213,7 @@ function TablaTubos({
   const actual = tubos.find((t) => t.id === elegido) ?? tubos[0]!;
   return (
     <div className="hidden items-start gap-6 compu:flex">
-      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
         <table className="w-full text-left text-cuerpo">
           <thead className="text-secundario text-tinta-media">
             <tr>
@@ -280,7 +280,7 @@ function TablaTubos({
       </div>
       <aside
         aria-label={`Ficha de ${actual.codigo}`}
-        className="sticky top-6 flex w-80 shrink-0 flex-col gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-5"
+        className="sticky top-6 flex w-80 shrink-0 flex-col gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-5"
       >
         <p className="codigo text-h2 font-bold">{actual.codigo}</p>
         <p className="text-cuerpo text-tinta-media">

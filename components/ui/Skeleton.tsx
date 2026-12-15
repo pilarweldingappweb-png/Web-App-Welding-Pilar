@@ -11,7 +11,7 @@ export function SkeletonLista({ filas = 3 }: { filas?: number }) {
     <div
       role="status"
       aria-label="Cargando"
-      className="divide-y-[1.5px] divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta"
+      className="divide-y-[1.5px] divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta"
     >
       {Array.from({ length: filas }, (_, i) => (
         <div key={i} className="flex items-center gap-3.5 px-4 py-3">

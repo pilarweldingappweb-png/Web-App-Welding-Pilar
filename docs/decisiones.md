@@ -474,3 +474,13 @@ Sin migraciones ni cambios de reglas: mismas funciones de la base, mismos datos 
 - **Quitar un tubo de la visita (pedido de Ivana, 15/12).** Migración `20261223120000_quitar_de_visita`: cada movimiento nuevo guarda cómo estaba el tubo antes (trigger) y `quitar_de_visita` deshace el último movimiento del tubo en la visita abierta (tubo como estaba, estadías arregladas, movimiento borrado y anotado en auditoría). No se puede si el tubo se movió después o si el movimiento es anterior a la migración. Botón «Quitar» en la lista del contador del escáner.
 - **Nombre de quien recibe: opcional (Ivana, 15/12).** «Guardar remito» se activa con la firma; el nombre figura como «(opcional)».
 - **Quedan para más adelante (Ivana, 15/12):** «Avisar que voy» y «No se pudo entregar».
+
+## 2026-12-15 · Rediseño visual (pedido de Ivana: "un cambio visual mucho más fuerte, más profesional")
+
+Cambia §5 de PROMPT.md por pedido explícito. Rama `rediseno-visual`, no va a producción hasta que Ivana apruebe.
+- Paleta fría y limpia en vez de papel crema: fondo `#f2f4f7`, tarjetas blancas, tinta `#101828`, azul marino `#0b2545`. El naranja de acción queda (es la marca). Estados con los tonos de Untitled UI, contraste AA.
+- Tipografía Inter para la interfaz (como Jobber, Onfleet, Mercado Pago); los códigos siguen en Atkinson Mono (0 vs O).
+- Radios más chicos (16/14/12/10) y sombras suaves en tarjetas, botones y la barra de abajo, en vez de bordes de 1,5 px y sombras sólidas.
+- Inicio del celu: franja azul marino con saludo y fecha, "Escanear un tubo" montado sobre el borde. Cuadros de tubos con franja de color por estado.
+- Barra de abajo: pestaña activa con fondo celeste. Filtros elegidos en azul marino. Campos con borde gris en vez de negro.
+- Tamaños de toque, textos y flujos: sin cambios.

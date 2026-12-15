@@ -76,7 +76,7 @@ export function EntradaManual({
             <output
               aria-live="polite"
               aria-label="Número escrito"
-              className="codigo flex min-h-16 items-center justify-center rounded-boton-m border-[1.5px] border-tinta bg-tarjeta px-4 text-[2rem] font-extrabold tracking-wider"
+              className="codigo flex min-h-16 items-center justify-center rounded-boton-m border-[1.5px] border-tinta-suave bg-tarjeta px-4 text-[2rem] font-extrabold tracking-wider"
             >
               {numero || <span className="text-tinta-suave">· · · · · · ·</span>}
             </output>

@@ -39,7 +39,7 @@ export function FiltrosClientes({
             onClick={() => onCambiar(f.valor)}
             className={cn(
               "min-h-12 shrink-0 rounded-full border-[1.5px] px-4 text-boton-s font-bold whitespace-nowrap",
-              filtro === f.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+              filtro === f.valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
             )}
           >
             {f.texto} · {n}
@@ -81,7 +81,7 @@ export function CompletarDatos({ clientes, compacto = false }: { clientes: FilaC
   if (!primero) return null;
   const n = clientes.length;
   return (
-    <div className="flex flex-col gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+    <div className="flex flex-col gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
       <p className="text-cuerpo">
         {n === 1 ? "A 1 cliente le falta" : `A ${n} clientes les falta`} el teléfono o la ubicación. Sin ubicación no aparecen en el mapa ni
         en el recorrido.

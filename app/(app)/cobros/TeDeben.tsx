@@ -40,7 +40,7 @@ export async function TeDeben() {
       {filas.length > 0 && <p className="text-cuerpo text-tinta-media">{`${filas.length} ${filas.length === 1 ? "cliente" : "clientes"} · ${formatearDinero(total)}`}</p>}
       {filas.length === 0 ? (
         aFacturar > 0 ? (
-          <div className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+          <div className="flex flex-col gap-2 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
             <p className="text-cuerpo-l font-bold">Nadie te debe: no hay facturas impagas.</p>
             <p className="text-cuerpo">Para facturar este mes: {formatearDinero(aFacturar)}</p>
             <Link href="/cobros" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
@@ -53,7 +53,7 @@ export async function TeDeben() {
       ) : (
         <ul className="flex flex-col gap-3" aria-label="Clientes que deben">
           {filas.map((f) => (
-            <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+            <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <Link href={`/clientes/${f.id}?ver=cuenta`} className="inline-flex min-h-12 items-center text-cuerpo-l font-bold underline-offset-4 hover:underline">
                   {f.nombre}

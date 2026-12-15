@@ -263,7 +263,7 @@ export function FormCliente({
                     onClick={() => setValue("pagaAlquiler", v)}
                     className={cn(
                       "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                      paga === v ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                      paga === v ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
                     )}
                   >
                     {v ? "Sí, paga alquiler" : "No, solo acarreo"}
@@ -273,7 +273,7 @@ export function FormCliente({
             </fieldset>
           )}
           {/* Lo que no hace falta para empezar va plegado (QA 14/12): el formulario queda corto. */}
-          <details open={masDatosAbierto} className="group rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+          <details open={masDatosAbierto} className="group rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-cuerpo-l font-bold [&::-webkit-details-marker]:hidden">
               Más datos (opcional)
               <ChevronDown aria-hidden className="size-6 shrink-0 transition-transform group-open:rotate-180" />

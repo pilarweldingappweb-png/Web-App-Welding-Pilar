@@ -6,7 +6,7 @@ try {
   // En CI las variables llegan por el entorno.
 }
 
-const PUERTO = 3100;
+const PUERTO = Number(process.env.PUERTO ?? 3100);
 
 export default defineConfig({
   testDir: "tests/e2e",

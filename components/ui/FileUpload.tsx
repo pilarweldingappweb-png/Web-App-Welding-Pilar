@@ -77,7 +77,7 @@ export function FileUpload({
       <legend className="mb-2 text-cuerpo font-bold">{etiqueta}</legend>
 
       {archivo ? (
-        <div className="flex items-center gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-3">
+        <div className="flex items-center gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-3">
           {vista ? (
             // eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:)
             <img src={vista} alt="Vista previa" className="size-18 shrink-0 rounded-boton-s object-cover" />

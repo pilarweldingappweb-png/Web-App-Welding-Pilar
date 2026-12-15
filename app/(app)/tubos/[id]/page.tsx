@@ -183,7 +183,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       {/* Solo si generó alquiler, y en claro: tres bloques oscuros seguidos pesaban mucho (QA 14/12).
           "Generado", no "cobrado": es lo que sumó a los cobros del mes; se cobra con la factura y el pago. */}
       {Number(alquilerAnio ?? 0) > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta px-4.5 py-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta px-4.5 py-3.5">
           <span className="text-cuerpo">Alquiler generado en {hoy.slice(0, 4)}</span>
           <Money monto={Number(alquilerAnio ?? 0)} className="text-h2" />
         </div>

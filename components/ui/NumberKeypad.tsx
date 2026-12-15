@@ -18,7 +18,7 @@ const DIGITOS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
 const claseTecla =
   // En pantallas bajas, teclas más bajas (siempre 48 px o más): el teclado entero entra sin scroll (QA 14/12).
-  "flex h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12 items-center justify-center rounded-boton-l border-[1.5px] border-borde bg-tarjeta " +
+  "flex h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12 items-center justify-center rounded-boton-l border border-borde shadow-tarjeta bg-tarjeta " +
   "text-[1.75rem] font-extrabold text-tinta transition-[transform,background-color] duration-75 " +
   "hover:bg-hover active:translate-y-0.5 active:bg-hover disabled:opacity-55";
 

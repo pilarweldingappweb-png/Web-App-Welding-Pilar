@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
  * (en el Inicio, el botón "Aa"). Fondo sólido, sin blur ni transparencias (Tarea 3): cuando el contenido
  * pasa por debajo aparece solo una línea de 1 px.
  */
-export function EncabezadoCelu({ accion, className }: { accion?: ReactNode; className?: string }) {
+export function EncabezadoCelu({ accion, className, oscuro = false }: { accion?: ReactNode; className?: string; oscuro?: boolean }) {
   const [conScroll, setConScroll] = useState(false);
   useEffect(() => {
     const revisar = () => setConScroll(window.scrollY > 4);
@@ -21,8 +21,8 @@ export function EncabezadoCelu({ accion, className }: { accion?: ReactNode; clas
   return (
     <header
       className={cn(
-        "sticky top-[env(safe-area-inset-top)] z-30 -mx-5 flex min-h-12 items-center justify-between gap-3 border-b bg-papel px-5",
-        conScroll ? "border-divisor" : "border-transparent",
+        "sticky top-[env(safe-area-inset-top)] z-30 -mx-5 flex min-h-12 items-center justify-between gap-3 border-b px-5",
+        oscuro ? "border-transparent bg-marca-oscuro text-blanco" : cn("bg-papel", conScroll ? "border-divisor" : "border-transparent"),
         className,
       )}
     >

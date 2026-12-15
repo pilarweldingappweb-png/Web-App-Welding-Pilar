@@ -22,7 +22,7 @@ export function Selector({ etiqueta, opciones, className, id, ...resto }: Select
       <div className="relative">
         <select
           id={idCampo}
-          className="h-14 w-full min-w-0 appearance-none rounded-boton-m border-[1.5px] border-tinta bg-tarjeta pr-12 pl-4 text-cuerpo-l text-tinta"
+          className="h-14 w-full min-w-0 appearance-none rounded-boton-m border-[1.5px] border-tinta-suave bg-tarjeta pr-12 pl-4 text-cuerpo-l text-tinta"
           {...resto}
         >
           {opciones.map((o) => (

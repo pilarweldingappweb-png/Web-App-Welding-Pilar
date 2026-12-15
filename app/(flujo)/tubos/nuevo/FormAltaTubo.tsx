@@ -109,7 +109,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
               onClick={() => setValue("gasId", g.id, { shouldValidate: true })}
               className={cn(
                 "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                gasId === g.id ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                gasId === g.id ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
               {g.nombre}
@@ -149,7 +149,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
               onClick={() => setValue("estado", valor)}
               className={cn(
                 "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                estado === valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                estado === valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
               {texto}

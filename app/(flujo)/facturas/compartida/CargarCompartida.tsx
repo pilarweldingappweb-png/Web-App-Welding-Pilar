@@ -119,7 +119,7 @@ export function CargarCompartida({ clientes, hoy, sinArchivo }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-3">
+      <div className="flex items-center gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-3">
         <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-icono bg-hover [&_svg]:size-6">
           <FileText />
         </span>

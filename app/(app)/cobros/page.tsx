@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Cobros" };
 function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   const acarreos = c.acarreos.length;
   return (
-    <div className="rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+    <div className="rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
     <details className="group">
       <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 basis-48">
@@ -184,7 +184,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
   return (
     <>
       {/* Benchmarking UX 2.3 (Jobber): tres filas con su número, que funcionan como pestañas. */}
-      <nav aria-label="Secciones de cobros" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+      <nav aria-label="Secciones de cobros" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
         {filas.map((f) => (
           <Link
             key={f.ver}

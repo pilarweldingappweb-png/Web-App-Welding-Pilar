@@ -34,9 +34,9 @@ function BotonEscanear() {
   return (
     <Link
       href="/escanear"
-      className="flex items-center gap-4 rounded-tarjeta bg-accion px-4 py-1.5 text-blanco transition-transform hover:bg-accion-hover active:translate-y-0.5"
+      className="flex items-center gap-4 rounded-tarjeta bg-accion px-4 py-2.5 text-blanco shadow-accion transition-transform hover:bg-accion-hover active:translate-y-0.5"
     >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-boton-m bg-accion-sombra">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-boton-m bg-blanco/15">
         <ScanLine aria-hidden className="size-7.5" strokeWidth={2.4} />
       </span>
       <span className="min-w-0">
@@ -83,7 +83,7 @@ function AvisoTelefono() {
 /** Avisos como filas de una sola lista, del más grave al menos grave (QA 14/12: antes, tres estilos de tarjeta). */
 function ListaAvisos({ avisos }: { avisos: ReturnType<typeof leerAvisos> }) {
   return (
-    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
       {avisos.map((a, i) => {
         const t = textoAviso(a, formatearDinero);
         const tono = TONO_AVISO[a.tipo];
@@ -112,7 +112,7 @@ type Mov = { id: string; tipo: keyof typeof TEXTO_MOVIMIENTO; ocurrido_en: strin
 
 function ListaMovimientos({ movs }: { movs: Mov[] }) {
   return (
-    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
       {movs.map((m) => (
         <li key={m.id} className="flex items-baseline gap-3 px-4 py-2.5">
           <span className="min-w-0 flex-1">
@@ -210,9 +210,8 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           <h2 id={id} className="text-h2">
             Para hoy
           </h2>
-          <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
         </div>
-        <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+        <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
           {todoEnOrden && (
             <li className="flex min-h-12 items-center gap-3 px-4 py-2 text-ok-texto">
               <CircleCheck aria-hidden className="size-6 shrink-0" />
@@ -239,9 +238,9 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         compu ? "grid-cols-6" : "grid-cols-5 max-[26.875rem]:grid-cols-2",
       )}
     >
-      <StatTile href="/tubos?filtro=cliente" cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=cliente" tono="info" cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile
-        href="/tubos?filtro=galpon_lleno"
+        href="/tubos?filtro=galpon_lleno" tono="ok"
         cifra={
           // En el celu, al lado de la cifra (un renglón más tapaba "Tus tubos" con el menú); en la compu, abajo.
           !compu && llenosVencidos ? (
@@ -262,9 +261,9 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         orden={compu ? "arriba" : "abajo"}
         className={compu ? undefined : bajo}
       />
-      <StatTile href="/tubos?filtro=galpon_vacio" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/camion" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=galpon_vacio" tono="alerta" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=fuera" tono="retiro" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/camion" tono="marca" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
@@ -273,23 +272,28 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     <>
       {/* Celu */}
       <div data-inicio-celu className="flex flex-col gap-1.5 compu:hidden">
-        <EncabezadoCelu
-          accion={
-            <div className="flex shrink-0 items-center gap-2">
-              <BotonLetraGrande />
-              <Suspense fallback={null}>
-                <MenuSesion />
-              </Suspense>
-            </div>
-          }
-        />
-        <div>
+        {/* Rediseño 15/12: franja azul marino arriba (como Jobber) y "Escanear" montado sobre el borde. */}
+        <div className="superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] rounded-b-[1.75rem] bg-marca-oscuro px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 text-blanco">
+          <EncabezadoCelu
+            oscuro
+            accion={
+              <div className="flex shrink-0 items-center gap-2">
+                <BotonLetraGrande claro />
+                <Suspense fallback={null}>
+                  <MenuSesion claro />
+                </Suspense>
+              </div>
+            }
+          />
           {/* Letras un poco más juntas: "Buenas noches, Rubén." entra en un renglón a 390 px y el Inicio no hace scroll. */}
-          <h1 className="text-display tracking-[-0.035em]">
+          <h1 className="mt-2 text-display tracking-[-0.035em]">
             {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
           </h1>
+          <p className="text-cuerpo text-sobre-oscuro-suave first-letter:uppercase">{fechaLarga(ahora)}</p>
         </div>
-        <BotonEscanear />
+        <div className="-mt-8">
+          <BotonEscanear />
+        </div>
         {paraHoy("para-hoy-celu", false)}
         <section data-inicio-ultimo aria-labelledby="tus-tubos" className="flex flex-col gap-1">
           <h2 id="tus-tubos" className="text-h2">
@@ -352,7 +356,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 <h2 id="ultimos" className="text-h2">
                   Últimos movimientos
                 </h2>
-                <div className="overflow-x-auto rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+                <div className="overflow-x-auto rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
                   <table className="w-full text-left text-cuerpo">
                     <thead className="text-secundario text-tinta-media">
                       <tr>
@@ -444,7 +448,7 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
         {(paradas ?? []).length === 0 ? (
           <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." />
         ) : (
-          <ol className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+          <ol className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
             {(paradas ?? []).map((p, i) => {
               const c = p.cliente_id ? porId.get(p.cliente_id) : null;
               const contenido = (

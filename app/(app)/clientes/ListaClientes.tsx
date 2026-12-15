@@ -122,7 +122,7 @@ export function ListaClientes({
                     type="button"
                     onClick={() => irALetra(g.letra)}
                     aria-label={g.letra === "#" ? "Números y signos" : `Letra ${g.letra}`}
-                    className="flex size-12 shrink-0 items-center justify-center rounded-boton-m border-[1.5px] border-borde bg-tarjeta text-boton-m font-bold text-tinta hover:bg-hover"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-boton-m border border-borde shadow-tarjeta bg-tarjeta text-boton-m font-bold text-tinta hover:bg-hover"
                   >
                     {g.letra}
                   </button>

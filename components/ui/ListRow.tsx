@@ -104,7 +104,7 @@ export function ListGroup({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta",
+        "overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta",
         "divide-y-[1.5px] divide-divisor",
         className,
       )}

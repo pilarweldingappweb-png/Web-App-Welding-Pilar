@@ -170,7 +170,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
                 onClick={() => setValue("medio", m.valor, { shouldValidate: false, shouldDirty: true })}
                 className={cn(
                   "min-h-16 rounded-boton-m border-[1.5px] px-3 text-boton-l font-bold",
-                  medio === m.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                  medio === m.valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
                 )}
               >
                 {m.texto}
@@ -210,7 +210,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
 
       {paso === 4 && (
         <div className="flex flex-col gap-4">
-          <dl className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+          <dl className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
             {(
               [
                 ["Importe", leerMonto(importe) !== null ? formatearDinero(leerMonto(importe)!) : importe, 1],
@@ -241,7 +241,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
                     onClick={() => setValue("facturaId", o.id)}
                     className={cn(
                       "min-h-14 rounded-boton-m border-[1.5px] px-4 text-left text-boton-s font-bold",
-                      facturaId === o.id ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                      facturaId === o.id ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
                     )}
                   >
                     {o.texto}

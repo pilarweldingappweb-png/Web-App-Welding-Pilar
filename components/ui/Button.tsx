@@ -7,7 +7,7 @@ export type ButtonVariante = "primary" | "dark" | "outline" | "light" | "peligro
 export type ButtonTamanio = "L" | "M" | "S";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 font-bold text-center select-none " +
+  "inline-flex items-center justify-center gap-2.5 font-semibold text-center select-none " +
   "transition-[transform,box-shadow,background-color] duration-100 " +
   "disabled:opacity-55 aria-disabled:opacity-55 aria-disabled:pointer-events-none";
 
@@ -22,8 +22,9 @@ const variantes: Record<ButtonVariante, string> = {
     "bg-accion text-blanco shadow-accion hover:bg-accion-hover " +
     "active:translate-y-0.5 active:shadow-accion-hundido",
   dark: "bg-tinta text-tarjeta hover:bg-tinta-media active:translate-y-0.5",
-  outline: "border-2 border-current bg-transparent hover:bg-hover active:translate-y-0.5",
-  light: "bg-tarjeta text-tinta hover:bg-hover active:translate-y-0.5",
+  // Rediseño 15/12: borde fino del color del texto al 35 %, como las apps de referencia (sirve en claro y en oscuro).
+  outline: "border-[1.5px] border-current/35 bg-transparent hover:bg-current/5 active:translate-y-0.5",
+  light: "bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover active:translate-y-0.5",
   /** Solo para confirmar acciones destructivas dentro de ConfirmDialog (§11). */
   peligro: "bg-peligro text-blanco hover:bg-peligro-texto active:translate-y-0.5",
 };

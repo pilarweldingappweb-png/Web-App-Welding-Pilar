@@ -56,7 +56,7 @@ function Acciones({
         ? encodeURIComponent(direccion)
         : null;
   const clase =
-    "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border-[1.5px] border-borde bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
+    "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-boton-m border border-borde shadow-tarjeta bg-tarjeta px-2 text-boton-s font-bold hover:bg-hover";
   return (
     // Se acomodan solas: con "Editar" son cuatro y a 320 px no entraban en una fila (QA 14/12).
     <div className="grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2.5">
@@ -226,7 +226,7 @@ async function Contenido({
       <Link
         href={`/clientes/${c.id}?ver=cuenta`}
         replace
-        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta px-4 py-2 hover:bg-hover"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta px-4 py-2 hover:bg-hover"
       >
         <span className="min-w-0 text-cuerpo">
           {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}

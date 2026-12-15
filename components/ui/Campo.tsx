@@ -37,7 +37,7 @@ export function Campo({ etiqueta, error, ayuda, className, type = "text", id, au
           className={cn(
             "h-14 w-full min-w-0 rounded-boton-m border-[1.5px] bg-tarjeta px-4 text-cuerpo-l text-tinta",
             "placeholder:text-tinta-suave",
-            error ? "border-peligro" : "border-tinta",
+            error ? "border-peligro" : "border-tinta-suave",
             esContrasena && "pr-28",
           )}
           {...resto}

@@ -55,10 +55,10 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
         aria-label={conContador ? `${texto}: ${avisos > 99 ? "99+" : avisos} ${avisos === 1 ? "nuevo" : "nuevos"}` : undefined}
         className={cn(
           "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-minimo font-bold",
-          esActivo ? "text-accion" : "text-tinta-media",
+          esActivo ? "text-marca-oscuro" : "text-tinta-suave",
         )}
       >
-        <span className="relative">
+        <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full", esActivo && "bg-info-bg")}>
           <Icono aria-hidden className="size-7" strokeWidth={2.2} />
           {conContador && (
             <span
@@ -70,7 +70,6 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
           )}
         </span>
         <span>{texto}</span>
-        {esActivo && <span aria-hidden className="absolute bottom-1 h-1 w-8 rounded-full bg-marca" />}
       </Link>
     );
   }
@@ -78,7 +77,7 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
   return (
     <nav
       aria-label="Menú principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-borde bg-tarjeta pb-seguro compu:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-divisor bg-tarjeta pb-seguro shadow-hoja compu:hidden"
     >
       <div className="mx-auto flex h-22 max-w-[30rem] items-stretch px-1">
         {(empleado ? IZQUIERDA_EMPLEADO : IZQUIERDA).map(renderItem)}
@@ -86,7 +85,7 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
           <Link
             href="/escanear"
             aria-label="Escanear un tubo"
-            className="absolute -top-7.5 flex size-17 items-center justify-center rounded-full bg-accion text-blanco ring-6 ring-papel transition-transform active:translate-y-0.5 hover:bg-accion-hover"
+            className="absolute -top-7.5 flex size-17 items-center justify-center rounded-full bg-accion text-blanco shadow-accion ring-6 ring-papel transition-transform active:translate-y-0.5 hover:bg-accion-hover"
           >
             <ScanLine aria-hidden className="size-8" strokeWidth={2.4} />
           </Link>

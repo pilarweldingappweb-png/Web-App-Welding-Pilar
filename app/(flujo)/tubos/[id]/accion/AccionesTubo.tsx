@@ -137,7 +137,7 @@ export function AccionesTubo({ tubo, esDuenio, prueba, telefonoNegocio = null, v
                   "flex min-h-19 items-center gap-4 rounded-boton-l px-4 py-3 text-left transition-transform active:translate-y-0.5 disabled:opacity-55",
                   principal
                     ? "bg-accion text-blanco shadow-accion hover:bg-accion-hover"
-                    : "border-[1.5px] border-borde bg-tarjeta text-tinta hover:bg-hover",
+                    : "border border-borde shadow-tarjeta bg-tarjeta text-tinta hover:bg-hover",
                 )}
               >
                 <span

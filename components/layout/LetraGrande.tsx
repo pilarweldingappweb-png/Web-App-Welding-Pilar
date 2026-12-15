@@ -22,7 +22,7 @@ const leer = () => document.documentElement.dataset.letra === "grande";
 const leerEnServidor = () => false;
 
 /** Botón "Aa" del encabezado del Inicio: activa o desactiva la escala 1,15 (§5.7). */
-export function BotonLetraGrande({ className }: { className?: string }) {
+export function BotonLetraGrande({ className, claro = false }: { className?: string; claro?: boolean }) {
   const grande = useSyncExternalStore(suscribir, leer, leerEnServidor);
   const { mostrar } = useToast();
 
@@ -45,8 +45,14 @@ export function BotonLetraGrande({ className }: { className?: string }) {
       aria-pressed={grande}
       aria-label="Letra grande"
       className={cn(
-        "flex h-12 min-w-14 items-center justify-center rounded-boton-s border-2 border-tinta px-3 font-extrabold",
-        grande ? "bg-tinta text-tarjeta" : "bg-transparent text-tinta hover:bg-hover",
+        "flex h-12 min-w-14 items-center justify-center rounded-boton-s border-2 px-3 font-extrabold",
+        claro
+          ? grande
+            ? "border-blanco bg-blanco text-marca-oscuro"
+            : "border-sobre-oscuro-suave bg-transparent text-blanco hover:bg-marca"
+          : grande
+            ? "border-marca-oscuro bg-marca-oscuro text-blanco"
+            : "border-tinta bg-transparent text-tinta hover:bg-hover",
         className,
       )}
     >

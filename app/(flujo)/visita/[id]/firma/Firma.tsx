@@ -87,7 +87,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
   return (
     <div className="flex flex-col gap-5">
       {/* Lo que el cliente lee antes de firmar. */}
-      <section aria-labelledby="titulo-cierre" className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+      <section aria-labelledby="titulo-cierre" className="flex flex-col gap-2 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
         <p className="text-cuerpo font-bold text-tinta-media">Cerrar la entrega</p>
         <h1 id="titulo-cierre" className="text-display compu:text-h1-compu">
           {cliente}
