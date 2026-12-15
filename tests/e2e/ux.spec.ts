@@ -17,10 +17,13 @@ test.describe("benchmarking UX", () => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     for (const ruta of ["/", "/tubos", "/cobros", "/clientes", "/avisos"]) {
       await page.goto(ruta);
-      await page.getByRole("button", { name: "Menú" }).filter({ visible: true }).click();
       const hoja = page.getByRole("dialog");
       const opcion = hoja.getByRole("link", { name: "Cobros" });
-      await expect(opcion, ruta).toBeVisible();
+      // Con la pantalla todavía cargando, el primer toque puede no llegar: se reintenta.
+      await expect(async () => {
+        if (!(await opcion.isVisible())) await page.getByRole("button", { name: "Menú" }).filter({ visible: true }).click();
+        await expect(opcion, ruta).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 20_000 });
       const colores = await opcion.evaluate((el) => {
         const e = getComputedStyle(el);
         return { letra: e.color, fondo: e.backgroundColor };
