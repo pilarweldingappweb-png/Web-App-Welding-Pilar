@@ -55,7 +55,7 @@ export function Campo({ etiqueta, error, ayuda, className, type = "text", id, au
         )}
       </div>
       {error ? (
-        <p id={idMensaje} role="alert" className="text-secundario font-bold text-peligro-texto">
+        <p id={idMensaje} role="alert" className="text-secundario font-bold text-peligro-texto [.pantalla-oscura_&]:text-peligro-claro">
           {error}
         </p>
       ) : ayuda ? (

@@ -37,6 +37,8 @@
   --color-peligro: #c01f14;
   --color-peligro-bg: #fee4e2;
   --color-peligro-texto: #912018;
+  /* Error sobre el azul marino de la pantalla de entrar (rediseño 15/12) */
+  --color-peligro-claro: #fda29b;
   --color-info: #175cd3;
   --color-info-bg: #d1e9ff;
   --color-info-texto: #194185;

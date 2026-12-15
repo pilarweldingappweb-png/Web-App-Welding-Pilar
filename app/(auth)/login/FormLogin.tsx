@@ -72,7 +72,7 @@ export function FormLogin({ aviso, volver }: { aviso?: string; volver: string })
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         Entrar
       </Button>
-      <p className="text-secundario text-tinta-media">
+      <p className="text-secundario text-sobre-oscuro-suave">
         ¿Te olvidaste la contraseña? Si sos empleado, pedile una nueva al dueño.
       </p>
       <Link href="/recuperar" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">

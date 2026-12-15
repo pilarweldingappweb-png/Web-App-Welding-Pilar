@@ -8,7 +8,7 @@ export default function PaginaRestablecer() {
     <>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display">Contraseña nueva</h1>
-        <p className="text-cuerpo text-tinta-media">Elegí una contraseña de 6 letras o números como mínimo.</p>
+        <p className="text-cuerpo text-sobre-oscuro-suave">Elegí una contraseña de 6 letras o números como mínimo.</p>
       </div>
       <FormRestablecer />
     </>

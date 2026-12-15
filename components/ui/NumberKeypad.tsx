@@ -37,7 +37,9 @@ export function NumberKeypad({
   const clase = redondo
     ? claseTecla
         .replace("h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12", "size-18 [@media(max-height:760px)]:size-15 [@media(max-height:600px)]:size-12")
-        .replace("rounded-boton-l border border-borde", "rounded-full")
+        .replace("rounded-boton-l border border-borde shadow-tarjeta bg-tarjeta", "rounded-full bg-blanco/10")
+        .replace("text-tinta", "text-blanco")
+        .replace("hover:bg-hover active:translate-y-0.5 active:bg-hover", "hover:bg-blanco/20 active:translate-y-0.5 active:bg-blanco/25")
     : compacto
       ? claseTecla.replace("h-18 ", "h-14 ")
       : claseTecla;
@@ -92,7 +94,7 @@ export function NumberKeypad({
 }
 
 /** Los 4 puntos de la clave (§9.1). */
-export function PinDots({ cantidad, total = 4 }: { cantidad: number; total?: number }) {
+export function PinDots({ cantidad, total = 4, claro = false }: { cantidad: number; total?: number; claro?: boolean }) {
   return (
     <div
       role="status"
@@ -104,8 +106,9 @@ export function PinDots({ cantidad, total = 4 }: { cantidad: number; total?: num
           key={i}
           aria-hidden
           className={cn(
-            "size-4.5 rounded-full border-2 border-marca-oscuro transition-colors duration-100",
-            i < cantidad ? "bg-marca-oscuro" : "bg-transparent",
+            "size-4.5 rounded-full border-2 transition-colors duration-100",
+            claro ? "border-blanco" : "border-marca-oscuro",
+            i < cantidad ? (claro ? "bg-blanco" : "bg-marca-oscuro") : "bg-transparent",
           )}
         />
       ))}

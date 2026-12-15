@@ -155,10 +155,10 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
     <div className="flex flex-1 flex-col gap-5 [@media(max-height:760px)]:gap-3">
       <div className="flex flex-col items-center gap-1.5 text-center [@media(max-height:760px)]:gap-0.5">
         <h1 className="text-display [@media(max-height:600px)]:text-cifra">{titulo}</h1>
-        <p className="max-w-[22rem] text-cuerpo text-tinta-media">{bajada}</p>
+        <p className="max-w-[22rem] text-cuerpo text-sobre-oscuro-suave">{bajada}</p>
       </div>
 
-      <PinDots cantidad={digitos.length} />
+      <PinDots claro cantidad={digitos.length} />
 
       <div aria-live="polite" className="min-h-0">
         {error ? (
@@ -185,9 +185,9 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
       )}
 
       <div className="mt-auto flex flex-col items-center gap-2 pt-4 text-center [@media(max-height:760px)]:gap-0 [@media(max-height:760px)]:pt-1">
-        {modo === "ingresar" && <LinkTextButton onClick={meOlvide}>Me olvidé la clave</LinkTextButton>}
-        {modo !== "cargando" && <LinkTextButton onClick={otraCuenta}>{`¿No sos ${nombre.split(" ")[0]}? Entrar con otra cuenta`}</LinkTextButton>}
-        <p className="text-secundario text-tinta-media [@media(max-height:760px)]:hidden">
+        {modo === "ingresar" && <LinkTextButton tono="claro" onClick={meOlvide}>Me olvidé la clave</LinkTextButton>}
+        {modo !== "cargando" && <LinkTextButton tono="claro" onClick={otraCuenta}>{`¿No sos ${nombre.split(" ")[0]}? Entrar con otra cuenta`}</LinkTextButton>}
+        <p className="text-secundario text-sobre-oscuro-suave [@media(max-height:760px)]:hidden">
           Este celu queda recordado. La clave se pide al abrir la app y después de 10 minutos sin usarla.
         </p>
       </div>

@@ -26,7 +26,7 @@ export default function PaginaLogin({ searchParams }: PageProps<"/login">) {
     <>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display">Entrar</h1>
-        <p className="text-cuerpo text-tinta-media">Con tu mail o usuario y tu contraseña.</p>
+        <p className="text-cuerpo text-sobre-oscuro-suave">Con tu mail o usuario y tu contraseña.</p>
       </div>
       <Suspense
         fallback={
