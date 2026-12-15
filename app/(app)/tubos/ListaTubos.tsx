@@ -116,7 +116,7 @@ export function ListaTubos({
       >
         <SearchInput
           etiqueta="Buscar tubo, cliente o gas"
-          placeholder="Código, número grabado, cliente o gas"
+          placeholder="Código, cliente o gas"
           value={buscar}
           onChange={(e) => setBuscar(e.target.value)}
         />

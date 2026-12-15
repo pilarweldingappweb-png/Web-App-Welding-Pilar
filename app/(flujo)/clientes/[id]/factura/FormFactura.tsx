@@ -97,7 +97,8 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
         </div>
       )}
       <Campo etiqueta="Número de factura" autoComplete="off" error={errors.numero?.message} {...register("numero")} />
-      <div className="grid grid-cols-2 gap-3">
+      {/* Una debajo de la otra en el celu: lado a lado no entraban en el iPhone (QA 15/12). */}
+      <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
         <Campo etiqueta="Fecha" type="date" error={errors.fecha?.message} {...register("fecha")} />
         <Campo etiqueta="Vence (opcional)" type="date" error={errors.vencimiento?.message} {...register("vencimiento")} />
       </div>

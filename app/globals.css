@@ -164,6 +164,24 @@
   }
 }
 
+/* iPhone (QA 15/12): Safari da a los campos de fecha un ancho propio que no respeta el 100 % y se salían
+   de la pantalla; además centraba la fecha. Solo en iOS (`-webkit-touch-callout` existe solo ahí). */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="month"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    display: block;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em;
+  }
+}
+
 @layer base {
   html {
     font-size: 100%;

@@ -34,12 +34,13 @@ export function NumberKeypad({
   redondo = false,
   className,
 }: NumberKeypadProps) {
+  // Teclado redondo (clave): las teclas llenan el ancho, con tope, y se achican solo en pantallas muy bajas.
+  // Antes medían 60 px fijos en el iPhone (barra de Safari = pantalla "baja") y quedaban chicas y separadas (QA 15/12).
   const clase = redondo
-    ? claseTecla
-        .replace("h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12", "size-18 [@media(max-height:760px)]:size-15 [@media(max-height:600px)]:size-12")
-        .replace("rounded-boton-l border border-borde shadow-tarjeta bg-tarjeta", "rounded-full bg-blanco/10")
-        .replace("text-tinta", "text-blanco")
-        .replace("hover:bg-hover active:translate-y-0.5 active:bg-hover", "hover:bg-blanco/20 active:translate-y-0.5 active:bg-blanco/25")
+    ? "flex aspect-square w-full max-w-[5.25rem] items-center justify-center rounded-full border border-blanco/15 bg-blanco/10 " +
+      "text-[2rem] font-extrabold text-blanco transition-[transform,background-color] duration-75 " +
+      "hover:bg-blanco/20 active:translate-y-0.5 active:bg-blanco/25 disabled:opacity-55 " +
+      "[@media(max-height:700px)]:max-w-[4.5rem] [@media(max-height:600px)]:max-w-[3.75rem] [@media(max-height:600px)]:text-[1.625rem]"
     : compacto
       ? claseTecla.replace("h-18 ", "h-14 ")
       : claseTecla;
@@ -48,7 +49,7 @@ export function NumberKeypad({
       className={cn(
         "grid grid-cols-3",
         redondo
-          ? "mx-auto w-full max-w-[18rem] justify-items-center gap-x-4 gap-y-3.5 [@media(max-height:760px)]:gap-y-2.5"
+          ? "mx-auto w-full max-w-[18.5rem] justify-items-center gap-x-5 gap-y-3 [@media(max-height:700px)]:max-w-[16rem] [@media(max-height:700px)]:gap-y-2"
           : "gap-2.5 [@media(max-height:600px)]:gap-2",
         className,
       )}

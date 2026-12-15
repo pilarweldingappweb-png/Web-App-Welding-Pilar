@@ -86,7 +86,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
             id="buscar-tubo"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Pasá el lector o escribí el número"
+            placeholder="Código o número grabado"
             autoComplete="off"
             className="h-12 min-w-0 flex-1 bg-transparent text-cuerpo placeholder:text-tinta-suave focus-visible:outline-none"
           />
