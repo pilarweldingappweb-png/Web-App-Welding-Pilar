@@ -16,7 +16,7 @@ export default function PaginaRecuperar({ searchParams }: PageProps<"/recuperar"
       <BackLink href="/login" texto="Entrar" />
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display">Me olvidé la contraseña</h1>
-        <p className="text-cuerpo text-sobre-oscuro-suave">Si sos el dueño, te mandamos un mail con un link para poner una nueva.</p>
+        <p className="text-cuerpo text-tinta-media">Si sos el dueño, te mandamos un mail con un link para poner una nueva.</p>
       </div>
       <Suspense fallback={null}>
         <Aviso searchParams={searchParams} />

@@ -6,11 +6,10 @@ import Image from "next/image";
  */
 export default function LayoutAuth({ children }: LayoutProps<"/">) {
   return (
-    // Rediseño 15/12 (Ivana): toda la pantalla azul marino y el logo suelto arriba, sin franja que divida.
-    <div className="pantalla-oscura superficie-oscura flex min-h-dvh flex-col bg-marca-oscuro text-blanco">
-      {/* Rediseño 15/12: franja con el logo centrado, borde recto como el Inicio. */}
-      <header className="pt-seguro">
-        <div className="mx-auto flex max-w-[30rem] items-center justify-center px-5 pt-6 pb-7 [@media(max-height:760px)]:pt-3 [@media(max-height:760px)]:pb-4">
+    // Taller claro (patrón F): franja azul marino arriba con el logo original y el resto sobre papel.
+    <div className="flex min-h-dvh flex-col bg-papel text-tinta">
+      <header className="superficie-oscura bg-marca-oscuro pt-seguro text-blanco">
+        <div className="mx-auto flex max-w-[30rem] items-center justify-center px-5 pt-6 pb-6 [@media(max-height:760px)]:pt-3 [@media(max-height:760px)]:pb-3">
           <Image
             src="/marca/logo-welding-pilar-fondo-oscuro.png"
             alt="Welding Pilar"

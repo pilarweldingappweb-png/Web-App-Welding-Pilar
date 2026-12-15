@@ -36,11 +36,9 @@ export function NumberKeypad({
 }: NumberKeypadProps) {
   // Teclado redondo (clave): las teclas llenan el ancho, con tope, y se achican solo en pantallas muy bajas.
   // Antes medían 60 px fijos en el iPhone (barra de Safari = pantalla "baja") y quedaban chicas y separadas (QA 15/12).
+  // Taller claro: la clave usa las teclas de 72 px sobre tarjeta (patrón F); "redondo" queda como sinónimo.
   const clase = redondo
-    ? "flex aspect-square w-full max-w-[5.25rem] items-center justify-center rounded-full border border-blanco/15 bg-blanco/10 " +
-      "text-[2rem] font-extrabold text-blanco transition-[transform,background-color] duration-75 " +
-      "hover:bg-blanco/20 active:translate-y-0.5 active:bg-blanco/25 disabled:opacity-55 " +
-      "[@media(max-height:700px)]:max-w-[4.5rem] [@media(max-height:600px)]:max-w-[3.75rem] [@media(max-height:600px)]:text-[1.625rem]"
+    ? claseTecla
     : compacto
       ? claseTecla.replace("h-18 ", "h-14 ")
       : claseTecla;
@@ -49,7 +47,7 @@ export function NumberKeypad({
       className={cn(
         "grid grid-cols-3",
         redondo
-          ? "mx-auto w-full max-w-[18.5rem] justify-items-center gap-x-5 gap-y-3 [@media(max-height:700px)]:max-w-[16rem] [@media(max-height:700px)]:gap-y-2"
+          ? "mx-auto w-full max-w-[22rem] gap-2.5 [@media(max-height:600px)]:gap-2"
           : "gap-2.5 [@media(max-height:600px)]:gap-2",
         className,
       )}
@@ -107,7 +105,7 @@ export function PinDots({ cantidad, total = 4, claro = false }: { cantidad: numb
           key={i}
           aria-hidden
           className={cn(
-            "size-4.5 rounded-full border-2 transition-colors duration-100",
+            "size-5 rounded-full border-2 transition-colors duration-100",
             claro ? "border-blanco" : "border-marca-oscuro",
             i < cantidad ? (claro ? "bg-blanco" : "bg-marca-oscuro") : "bg-transparent",
           )}

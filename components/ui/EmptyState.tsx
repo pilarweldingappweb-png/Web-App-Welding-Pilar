@@ -21,7 +21,7 @@ export function EmptyState({ icono, titulo, bajada, accion, className }: EmptySt
       )}
     >
       {/* Siempre con ícono: un vacío sin dibujo parecía un error (QA 15/12). */}
-      <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-info-bg text-marca [&_svg]:size-7">
+      <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-hover text-tinta-media [&_svg]:size-7">
         {icono ?? <Inbox />}
       </span>
       <p className="text-cuerpo-l font-bold">{titulo}</p>

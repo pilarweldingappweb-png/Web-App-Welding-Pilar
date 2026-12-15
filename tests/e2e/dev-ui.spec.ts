@@ -57,7 +57,7 @@ test.describe("/dev/ui · catálogo de componentes", () => {
     const respuesta = await request.get("/manifest.webmanifest");
     expect(respuesta.ok()).toBe(true);
     const manifest = (await respuesta.json()) as { theme_color: string; display: string; icons: unknown[] };
-    expect(manifest.theme_color).toBe("#0b2545");
+    expect(manifest.theme_color).toBe("#f2ede3");
     expect(manifest.display).toBe("standalone");
     expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   });
