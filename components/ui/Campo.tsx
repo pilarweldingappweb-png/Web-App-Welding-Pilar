@@ -35,9 +35,9 @@ export function Campo({ etiqueta, error, ayuda, className, type = "text", id, au
           aria-invalid={error ? true : undefined}
           aria-describedby={error || ayuda ? idMensaje : undefined}
           className={cn(
-            "h-14 w-full min-w-0 rounded-boton-m border-[1.5px] bg-tarjeta px-4 text-cuerpo-l text-tinta",
+            "h-14 w-full min-w-0 rounded-boton-m border-[1.5px] bg-tarjeta px-4 text-cuerpo-l text-tinta shadow-tarjeta",
             "placeholder:text-tinta-suave",
-            error ? "border-peligro" : "border-tinta-suave",
+            error ? "border-peligro" : "border-borde-campo focus:border-marca",
             esContrasena && "pr-28",
           )}
           {...resto}

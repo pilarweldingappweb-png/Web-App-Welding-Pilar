@@ -68,7 +68,8 @@ test("Cargar pago: Salir sin guardar sale de verdad", async ({ page }) => {
   await page.goto(`/clientes/${GLO}/pago`);
   await page.getByLabel("Importe").fill("1000");
   await page.goBack();
-  const aviso = page.getByRole("alertdialog", { name: "¿Salís sin guardar?" });
+  // El título dice qué se pierde: "¿Salís sin guardar el pago?" (UX 2.5).
+  const aviso = page.getByRole("alertdialog", { name: /¿Salís sin guardar/ });
   await expect(aviso).toBeVisible();
   await aviso.getByRole("button", { name: "Salir sin guardar" }).click();
   await expect(page).toHaveURL(new RegExp(`/clientes/${GLO}$`));

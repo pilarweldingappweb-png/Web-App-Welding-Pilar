@@ -6,10 +6,10 @@ import { cn } from "@/lib/cn";
 export type AlertTono = "ok" | "alerta" | "peligro" | "oscura";
 
 const estilos: Record<AlertTono, string> = {
-  ok: "bg-ok-bg text-ok-texto border-ok",
-  alerta: "bg-alerta-bg text-alerta-texto border-transparent",
-  peligro: "bg-tarjeta text-peligro-texto border-peligro",
-  oscura: "superficie-oscura bg-marca-oscuro text-blanco border-transparent",
+  ok: "bg-ok-bg text-ok-texto border-l-ok",
+  alerta: "bg-alerta-bg text-alerta-texto border-l-alerta",
+  peligro: "bg-peligro-bg text-peligro-texto border-l-peligro",
+  oscura: "superficie-oscura bg-marca-oscuro text-blanco border-l-accion",
 };
 
 const iconoPorDefecto: Record<AlertTono, ReactNode> = {
@@ -51,7 +51,8 @@ export function AlertRow({ tono, titulo, bajada, icono, href, className }: Alert
     </>
   );
   const clase = cn(
-    "flex items-start gap-3 rounded-boton-l border-[1.5px] px-4 py-3.5",
+    // Rediseño 15/12: fondo de color suave y una barra a la izquierda, en vez de recuadro.
+    "flex items-start gap-3 rounded-boton-l border-l-4 px-4 py-3.5",
     estilos[tono],
     href && "transition-transform active:translate-y-0.5",
     className,

@@ -92,7 +92,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
           />
           <button
             type="submit"
-            className="min-h-12 shrink-0 rounded-boton-s bg-tinta px-4 text-boton-s font-bold text-tarjeta hover:bg-tinta-media"
+            className="min-h-12 shrink-0 rounded-boton-s bg-accion px-4 text-boton-s font-bold text-blanco hover:bg-accion-hover"
           >
             Buscar
           </button>

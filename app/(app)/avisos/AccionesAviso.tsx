@@ -12,7 +12,9 @@ import { EVENTO_AVISOS_VISTOS, guardarCopia, leerVistos } from "@/lib/avisos-vis
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
 
-const clase = "inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4 disabled:opacity-60";
+// Igual que las acciones de la página (pastillas, rediseño 15/12).
+const clase =
+  "inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover disabled:opacity-60 [&_svg]:size-5";
 
 /**
  * Al entrar a Avisos, lo que se ve queda como visto en la base (por usuario): el globito del menú vuelve a 0

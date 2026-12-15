@@ -22,6 +22,8 @@
   --color-tinta-suave: #526072;
   --color-tinta-media: #344054;
   --color-borde: #d6dce4;
+  /* Borde de campos y botones secundarios: 3,5:1 sobre blanco (WCAG 1.4.11), más liviano que la tinta */
+  --color-borde-campo: #7d8799;
   --color-divisor: #e7ebf0;
   --color-hover: #eef2f6;
   --color-accion: #c4400b; /* auditoría 14/12: #c2410c daba 4,44:1 sobre papel; mismo tono, 4,58:1 */
@@ -83,7 +85,7 @@
   --text-boton-s: 1rem;
   --text-boton-s--line-height: 1.2;
 
-  --tracking-titulo: -0.015em;
+  --tracking-titulo: -0.025em;
 
   /* Radios */
   --radius-tarjeta: 1rem;
@@ -184,7 +186,7 @@
   h1,
   h2,
   h3 {
-    font-weight: 800;
+    font-weight: 750;
     letter-spacing: var(--tracking-titulo);
     font-variant-numeric: tabular-nums;
     text-wrap: balance;
@@ -371,7 +373,17 @@
 
 /* Botón con borde y letra blanca sobre fondo oscuro (Listo, cerrar el día): al pasar el mouse
    el fondo crema de hover dejaba la letra blanca ilegible (auditoría QA 14/12). */
+/* Rediseño 15/12: botón secundario sobre fondo oscuro (Listo, cerrar el día): translúcido en vez de blanco. */
+.superficie-oscura .boton-secundario {
+  background-color: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.35);
+  color: var(--color-blanco);
+  box-shadow: none;
+}
 @media (hover: hover) {
+  .superficie-oscura .boton-secundario:hover {
+    background-color: rgb(255 255 255 / 0.16);
+  }
   .superficie-oscura .text-blanco.border-current:hover {
     background-color: rgb(255 255 255 / 0.14);
   }

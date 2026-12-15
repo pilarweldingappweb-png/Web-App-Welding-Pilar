@@ -34,7 +34,7 @@ function BotonEscanear() {
   return (
     <Link
       href="/escanear"
-      className="flex items-center gap-4 rounded-tarjeta bg-accion px-4 py-2.5 text-blanco shadow-accion transition-transform hover:bg-accion-hover active:translate-y-0.5"
+      className="flex items-center gap-4 rounded-tarjeta bg-accion px-4 py-1.5 text-blanco shadow-accion transition-transform hover:bg-accion-hover active:translate-y-0.5"
     >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-boton-m bg-blanco/15">
         <ScanLine aria-hidden className="size-7.5" strokeWidth={2.4} />
@@ -58,7 +58,14 @@ function FilaHoy({ href, icono, titulo, tono = "neutro" }: { href: string; icono
           tono === "alerta" && "text-alerta-texto",
         )}
       >
-        <span aria-hidden className="shrink-0 [&_svg]:size-6">
+        {/* Rediseño 15/12: ícono en un cuadradito de color (32 px: la fila sigue de 48). */}
+        <span
+          aria-hidden
+          className={cn(
+            "flex size-8 shrink-0 items-center justify-center rounded-boton-s [&_svg]:size-5",
+            tono === "peligro" ? "bg-peligro-bg text-peligro" : tono === "alerta" ? "bg-alerta-bg text-alerta-texto" : "bg-info-bg text-info",
+          )}
+        >
           {icono}
         </span>
         {/* Si no entra, baja de renglón: nunca "…" (QA 13/12, celus chicos y letra grande). */}
@@ -289,7 +296,8 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           <h1 className="mt-2 text-display tracking-[-0.035em]">
             {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
           </h1>
-          <p className="text-cuerpo text-sobre-oscuro-suave first-letter:uppercase">{fechaLarga(ahora)}</p>
+          {/* En celus bajos (barra del navegador visible) la fecha no va: "Para hoy" tiene que entrar sin scroll. */}
+          <p className="text-cuerpo text-sobre-oscuro-suave first-letter:uppercase [@media(max-height:700px)]:hidden">{fechaLarga(ahora)}</p>
         </div>
         <div className="-mt-8">
           <BotonEscanear />

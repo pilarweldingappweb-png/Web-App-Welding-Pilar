@@ -87,7 +87,7 @@ export function ConfirmDialog({
               aria-describedby={`${id}-ayuda`}
               className={cn(
                 "w-full rounded-boton-m border-[1.5px] bg-tarjeta p-3 text-cuerpo",
-                intento && faltaMotivo ? "border-peligro" : "border-tinta-suave",
+                intento && faltaMotivo ? "border-peligro" : "border-borde-campo focus:border-marca",
               )}
             />
             <p

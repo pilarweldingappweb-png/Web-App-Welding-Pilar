@@ -37,7 +37,7 @@ export function StatusBadge({ estado, children, icono, solido = false, className
   return (
     <span
       className={cn(
-        "inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-minimo font-bold",
+        "inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-minimo font-bold ring-1 ring-current/20 ring-inset",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         solido && estado === "ok" ? "bg-ok text-blanco" : estilos[estado],
         className,

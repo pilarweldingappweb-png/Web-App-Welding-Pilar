@@ -47,7 +47,7 @@ export function SumarAlRecorrido({
       type="button"
       onClick={() => void sumar()}
       disabled={procesando}
-      className="inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4 disabled:opacity-60"
+      className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover disabled:opacity-60"
     >
       <Route aria-hidden className="size-5" />
       {procesando ? "Sumando…" : texto}

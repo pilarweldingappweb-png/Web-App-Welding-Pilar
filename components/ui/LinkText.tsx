@@ -4,12 +4,13 @@ import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const claseLink =
-  "inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline decoration-2 " +
-  "underline-offset-4 hover:decoration-[3px] [&_svg]:size-5 [&_svg]:shrink-0";
+  // Rediseño 15/12: subrayado fino y más suave (se marca al pasar el mouse); los links en el azul de la marca.
+  "inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline decoration-[1.5px] decoration-current/45 " +
+  "underline-offset-[5px] hover:decoration-current [&_svg]:size-5 [&_svg]:shrink-0";
 
 type Tono = "tinta" | "accion" | "peligro" | "claro";
 const tonos: Record<Tono, string> = {
-  tinta: "text-tinta",
+  tinta: "text-marca",
   accion: "text-accion",
   peligro: "text-peligro",
   claro: "text-blanco",

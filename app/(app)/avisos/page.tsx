@@ -20,7 +20,9 @@ const PUEDE_IR_A_PRUEBA = ["galpon_lleno", "galpon_vacio", "camion"];
 export const metadata: Metadata = { title: "Avisos" };
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
-const claseAccion = "inline-flex min-h-12 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4";
+// Rediseño 15/12: acciones como pastillas blancas con borde, en vez de links subrayados.
+const claseAccion =
+  "inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover [&_svg]:size-5";
 
 function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   const acciones = [];
@@ -99,7 +101,7 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
       </a>,
     );
   }
-  return acciones.length ? <div className="flex flex-wrap gap-x-5 px-1">{acciones}</div> : null;
+  return acciones.length ? <div className="flex flex-wrap gap-2">{acciones}</div> : null;
 }
 
 /** Secciones que se pueden abrir solas desde el Inicio ("2 pruebas por hacer" → solo las pruebas). */

@@ -62,7 +62,7 @@ export function StatTile({
   const contenido = (
     <>
       {orden === "arriba" && textoEtiqueta}
-      <span className="cifra block text-cifra">{cifra}</span>
+      <span className={cn("cifra block text-cifra", !oscuro && "text-marca-oscuro")}>{cifra}</span>
       {orden === "abajo" && textoEtiqueta}
       {detalle && (
         <span

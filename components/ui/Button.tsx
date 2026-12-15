@@ -21,9 +21,10 @@ const variantes: Record<ButtonVariante, string> = {
   primary:
     "bg-accion text-blanco shadow-accion hover:bg-accion-hover " +
     "active:translate-y-0.5 active:shadow-accion-hundido",
-  dark: "bg-tinta text-tarjeta hover:bg-tinta-media active:translate-y-0.5",
-  // Rediseño 15/12: borde fino del color del texto al 35 %, como las apps de referencia (sirve en claro y en oscuro).
-  outline: "border-[1.5px] border-current/35 bg-transparent hover:bg-current/5 active:translate-y-0.5",
+  dark: "bg-marca-oscuro text-blanco shadow-tarjeta hover:bg-tinta-media active:translate-y-0.5",
+  // Rediseño 15/12: botón secundario blanco con borde gris y sombra suave (sobre fondo oscuro, translúcido: globals.css).
+  outline:
+    "boton-secundario border border-borde-campo bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover active:translate-y-0.5",
   light: "bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover active:translate-y-0.5",
   /** Solo para confirmar acciones destructivas dentro de ConfirmDialog (§11). */
   peligro: "bg-peligro text-blanco hover:bg-peligro-texto active:translate-y-0.5",
