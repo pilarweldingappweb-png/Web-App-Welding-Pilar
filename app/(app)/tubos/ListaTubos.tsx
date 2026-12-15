@@ -87,7 +87,7 @@ export function ListaTubos({
         <ButtonLink
           href="/escanear?censo=1"
           tamanio="M"
-          className="flex-1 gap-2! px-4! whitespace-nowrap compu:flex-none"
+          className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none"
           icono={<Plus aria-hidden />}
         >
           Agregar tubos
@@ -96,7 +96,7 @@ export function ListaTubos({
           href="/escanear"
           variante="outline"
           tamanio="M"
-          className="flex-1 gap-2! px-4! whitespace-nowrap compu:flex-none"
+          className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none"
           icono={<ScanLine aria-hidden />}
         >
           Escanear

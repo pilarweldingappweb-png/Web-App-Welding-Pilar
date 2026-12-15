@@ -5,19 +5,19 @@ import Link from "next/link";
 import { CloudAlert, House, RotateCw } from "lucide-react";
 import { claseBoton } from "@/components/ui/Button";
 import { reportarError } from "@/lib/registro-errores";
-import { esVersionVieja, recargarPorVersion } from "@/lib/version-vieja";
+import { esErrorDeCarga, hayVersionNueva, recargarSiHayVersionNueva } from "@/lib/version-vieja";
 
 /**
  * Red de seguridad para cualquier error que se escape (Tarea 1): en castellano, sin detalles técnicos,
  * con "Reintentar" y "Ir al inicio". El error se guarda en `errores_app`.
  */
 export function PantallaError({ error, reintentar, origen, pantallaCompleta = false }: { error: unknown; reintentar: () => void; origen: string; pantallaCompleta?: boolean }) {
-  const versionVieja = esVersionVieja(error);
+  const deCarga = esErrorDeCarga(error);
   useEffect(() => {
     reportarError(error, origen);
-    // Versión vieja abierta: se recarga sola una vez y trae la nueva.
-    if (versionVieja) recargarPorVersion();
-  }, [error, origen, versionVieja]);
+    // Versión vieja abierta: si el servidor confirma que hay otra, se recarga sola y trae la nueva.
+    if (deCarga) void recargarSiHayVersionNueva();
+  }, [error, origen, deCarga]);
 
   return (
     <div role="alert" className={pantallaCompleta ? "mx-auto flex min-h-dvh max-w-[30rem] flex-col justify-center gap-5 px-5 py-10" : "flex flex-col gap-5 py-8 compu:max-w-[30rem]"}>
@@ -29,7 +29,14 @@ export function PantallaError({ error, reintentar, origen, pantallaCompleta = fa
       <button
         type="button"
         // Con una versión vieja, "Reintentar" sin recargar vuelve a fallar: recarga la página.
-        onClick={versionVieja ? () => window.location.reload() : reintentar}
+        onClick={
+          deCarga
+            ? async () => {
+                if (await hayVersionNueva()) window.location.reload();
+                else reintentar();
+              }
+            : reintentar
+        }
         className={claseBoton({ tamanio: "L", ancho: true })}
       >
         <RotateCw aria-hidden />
