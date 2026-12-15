@@ -11,6 +11,8 @@ type NumberKeypadProps = {
   deshabilitado?: boolean;
   /** Teclas de 56 px en vez de 72 (dentro de una hoja, para que entre el botón de abajo). */
   compacto?: boolean;
+  /** Teclas redondas y separadas, como el teclado del teléfono (pantalla de la clave, rediseño 15/12). */
+  redondo?: boolean;
   className?: string;
 };
 
@@ -29,11 +31,26 @@ export function NumberKeypad({
   teclaExtra,
   deshabilitado = false,
   compacto = false,
+  redondo = false,
   className,
 }: NumberKeypadProps) {
-  const clase = compacto ? claseTecla.replace("h-18 ", "h-14 ") : claseTecla;
+  const clase = redondo
+    ? claseTecla
+        .replace("h-18 [@media(max-height:760px)]:h-14 [@media(max-height:600px)]:h-12", "size-18 [@media(max-height:760px)]:size-15 [@media(max-height:600px)]:size-12")
+        .replace("rounded-boton-l border border-borde", "rounded-full")
+    : compacto
+      ? claseTecla.replace("h-18 ", "h-14 ")
+      : claseTecla;
   return (
-    <div className={cn("grid grid-cols-3 gap-2.5 [@media(max-height:600px)]:gap-2", className)}>
+    <div
+      className={cn(
+        "grid grid-cols-3",
+        redondo
+          ? "mx-auto w-full max-w-[18rem] justify-items-center gap-x-4 gap-y-3.5 [@media(max-height:760px)]:gap-y-2.5"
+          : "gap-2.5 [@media(max-height:600px)]:gap-2",
+        className,
+      )}
+    >
       {DIGITOS.map((d) => (
         <button
           key={d}
@@ -80,15 +97,15 @@ export function PinDots({ cantidad, total = 4 }: { cantidad: number; total?: num
     <div
       role="status"
       aria-label={`${cantidad} de ${total} números`}
-      className="flex justify-center gap-5"
+      className="flex justify-center gap-4"
     >
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
           aria-hidden
           className={cn(
-            "size-5 rounded-full border-2 border-tinta",
-            i < cantidad ? "bg-tinta" : "bg-transparent",
+            "size-4.5 rounded-full border-2 border-marca-oscuro transition-colors duration-100",
+            i < cantidad ? "bg-marca-oscuro" : "bg-transparent",
           )}
         />
       ))}

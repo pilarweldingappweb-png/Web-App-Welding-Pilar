@@ -153,9 +153,9 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
   return (
     // En pantallas bajas (375 × 667, 448 × 535) todo entra sin scroll: menos aire y teclas más bajas (QA 14/12).
     <div className="flex flex-1 flex-col gap-5 [@media(max-height:760px)]:gap-3">
-      <div className="flex flex-col gap-1.5 [@media(max-height:760px)]:gap-0.5">
+      <div className="flex flex-col items-center gap-1.5 text-center [@media(max-height:760px)]:gap-0.5">
         <h1 className="text-display [@media(max-height:600px)]:text-cifra">{titulo}</h1>
-        <p className="text-cuerpo text-tinta-media">{bajada}</p>
+        <p className="max-w-[22rem] text-cuerpo text-tinta-media">{bajada}</p>
       </div>
 
       <PinDots cantidad={digitos.length} />
@@ -169,6 +169,7 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
       </div>
 
       <NumberKeypad
+        redondo
         deshabilitado={modo === "cargando" || procesando}
         onDigito={(d) => {
           setError(null);

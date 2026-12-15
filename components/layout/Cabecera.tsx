@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { MenuSesion } from "@/components/layout/MenuSesion";
 
 type CabeceraProps = {
   titulo: ReactNode;
@@ -29,16 +30,25 @@ export function Cabecera({ titulo, volver, accion, bajada, compuOculto = false, 
         className,
       )}
     >
-      {volver && (
-        <Link
-          href={volver.href}
-          className="-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 pr-3 text-cuerpo font-bold text-sobre-oscuro-suave hover:text-blanco compu:hidden"
-        >
-          <ChevronLeft aria-hidden className="size-6" strokeWidth={2.4} />
-          {volver.texto}
-        </Link>
-      )}
-      <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1", !volver && "pt-3 compu:pt-0")}>
+      {/* Arriba: volver a la izquierda y el menú a la derecha, en todas las pantallas (pedido de Ivana, 15/12:
+          ir a otra sección sin pasar por el Inicio). En la compu el menú está en la barra de arriba. */}
+      <div className="flex min-h-12 items-center justify-between gap-3 compu:hidden">
+        {volver ? (
+          <Link
+            href={volver.href}
+            className="-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 pr-3 text-cuerpo font-bold text-sobre-oscuro-suave hover:text-blanco"
+          >
+            <ChevronLeft aria-hidden className="size-6" strokeWidth={2.4} />
+            {volver.texto}
+          </Link>
+        ) : (
+          <span />
+        )}
+        <Suspense fallback={null}>
+          <MenuSesion claro />
+        </Suspense>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className={cn("text-display compu:text-h1-compu", compuOculto && "compu:sr-only")}>{titulo}</h1>
         {accion}
       </div>

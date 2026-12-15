@@ -485,3 +485,4 @@ Cambia §5 de PROMPT.md por pedido explícito. Rama `rediseno-visual`, no va a p
 - Barra de abajo: pestaña activa con fondo celeste. Filtros elegidos en azul marino. Campos con borde gris en vez de negro.
 - Tamaños de toque, textos y flujos: sin cambios.
 - **Segunda vuelta (Ivana, 15/12: "quiero más todavía").** Franja azul marino arriba en todas las pantallas principales del celu (`components/layout/Cabecera.tsx`; en la compu se ve como antes). Filas de tubos con ícono de color según el estado y filas de clientes con las iniciales. Ficha del cliente con tarjeta azul marino; total de Cobros en tarjeta azul. En Tubos, "Agregar" y "Escanear" lado a lado.
+- **Clave y menú (Ivana, 15/12).** Pantalla de la clave: logo centrado en una franja redondeada, título centrado y teclado de teclas redondas separadas (como el del teléfono; siguen de 72 px). El botón «Menú» va arriba a la derecha en todas las pantallas principales del celu, no solo en el Inicio.
