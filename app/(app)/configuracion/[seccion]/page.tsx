@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/ui/LinkText";
@@ -42,7 +43,7 @@ async function Seccion({ params }: { params: PageProps<"/configuracion/[seccion]
   if (!esSeccion(seccion)) notFound();
   return (
     <>
-      <h1 className="text-display compu:text-h1-compu">{SECCIONES[seccion]}</h1>
+      <Cabecera titulo={SECCIONES[seccion]} />
       <div className="max-w-[40rem]">
         <Contenido seccion={seccion} />
       </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/ui/LinkText";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { redirect } from "next/navigation";
@@ -51,8 +51,7 @@ export default function PaginaTubos({ searchParams }: PageProps<"/tubos">) {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <BackLink href="/" texto="Hoy" className="compu:hidden" />
-      <h1 className="text-display compu:text-h1-compu">Tubos</h1>
+      <Cabecera titulo="Tubos" volver={{ href: "/", texto: "Hoy" }} />
       <Suspense fallback={<SkeletonLista filas={6} />}>
         <Contenido searchParams={searchParams} />
       </Suspense>

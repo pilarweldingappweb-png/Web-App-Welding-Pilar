@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/ui/LinkText";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { PackageCheck, Truck, Undo2, Upload } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -114,8 +114,7 @@ export default function PaginaCamion() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <BackLink href="/" texto="Hoy" className="compu:hidden" />
-      <h1 className="text-display compu:text-h1-compu">Tu camión</h1>
+      <Cabecera titulo="Tu camión" volver={{ href: "/", texto: "Hoy" }} />
       <Suspense
         fallback={
           <div className="flex flex-col gap-4" aria-busy>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/ui/LinkText";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { Bell, Building2, CalendarClock, Flame, Tag, Users } from "lucide-react";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -65,8 +65,7 @@ export default function PaginaConfiguracion() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <BackLink href="/" texto="Hoy" className="compu:hidden" />
-      <h1 className="text-display compu:text-h1-compu">Configuración</h1>
+      <Cabecera titulo="Configuración" volver={{ href: "/", texto: "Hoy" }} />
       <div className="flex max-w-[40rem] flex-col gap-4">
         <Suspense fallback={<SkeletonLista filas={6} />}>
           <Contenido />

@@ -374,18 +374,19 @@ function mismoNombre(razon: string | null, nombre: string): boolean {
 
 function Encabezado({ nombre, detalle, extra = null }: { nombre: string; detalle: string | null; extra?: string | null }) {
   return (
-    <div className="flex items-center gap-4">
+    // Rediseño 15/12: tarjeta azul marino, como la ficha del tubo.
+    <div className="superficie-oscura flex items-center gap-4 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco shadow-elevada">
       <span
         aria-hidden
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-marca-oscuro text-cuerpo-l font-bold text-blanco compu:size-16 compu:text-h2"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo-l font-bold text-blanco compu:size-16 compu:text-h2"
       >
         {iniciales(nombre)}
       </span>
       {/* ~30 px y sin el botón al lado: el nombre entra en un renglón (QA 14/12). "Editar" va con las acciones. */}
       <div className="min-w-0">
         <h1 className="text-[1.875rem] leading-tight font-extrabold tracking-[-0.02em] break-words">{nombre}</h1>
-        {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
-        {extra && <p className="text-secundario text-tinta-media">{extra}</p>}
+        {detalle && <p className="text-cuerpo text-sobre-oscuro-suave">{detalle}</p>}
+        {extra && <p className="text-secundario text-sobre-oscuro-suave">{extra}</p>}
       </div>
     </div>
   );

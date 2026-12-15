@@ -484,3 +484,4 @@ Cambia §5 de PROMPT.md por pedido explícito. Rama `rediseno-visual`, no va a p
 - Inicio del celu: franja azul marino con saludo y fecha, "Escanear un tubo" montado sobre el borde. Cuadros de tubos con franja de color por estado.
 - Barra de abajo: pestaña activa con fondo celeste. Filtros elegidos en azul marino. Campos con borde gris en vez de negro.
 - Tamaños de toque, textos y flujos: sin cambios.
+- **Segunda vuelta (Ivana, 15/12: "quiero más todavía").** Franja azul marino arriba en todas las pantallas principales del celu (`components/layout/Cabecera.tsx`; en la compu se ve como antes). Filas de tubos con ícono de color según el estado y filas de clientes con las iniciales. Ficha del cliente con tarjeta azul marino; total de Cobros en tarjeta azul. En Tubos, "Agregar" y "Escanear" lado a lado.

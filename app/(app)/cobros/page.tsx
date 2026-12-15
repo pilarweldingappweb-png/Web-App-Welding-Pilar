@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/ui/LinkText";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileUp } from "lucide-react";
@@ -135,13 +135,14 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
       </nav>
 
       {/* Compacto (QA 14/12): el total, una línea con el detalle y enseguida a quién cobrarle. */}
-      <div className="flex flex-col gap-1">
-        <p className="text-secundario font-bold text-tinta-media">Total a cobrar</p>
+      {/* Rediseño 15/12: el total en una tarjeta azul marino, como el saldo en una app de banco. */}
+      <div className="superficie-oscura flex flex-col gap-1 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco shadow-elevada">
+        <p className="text-secundario font-bold text-sobre-oscuro-suave">Total a cobrar</p>
         <Money monto={cobro.total} className="text-display" />
-        <p className="text-cuerpo text-tinta-media">
+        <p className="text-cuerpo text-sobre-oscuro-suave">
           Acarreos {formatearDinero(cobro.total_acarreo)} · Alquiler {formatearDinero(cobro.total_alquiler)} · Facturados {cobro.clientes_facturados} de {cobro.clientes.length}
         </p>
-        <p className="text-secundario text-tinta-media">
+        <p className="text-secundario text-sobre-oscuro-suave">
           No incluye el gas.{enCurso ? " El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
         </p>
       </div>
@@ -211,8 +212,7 @@ export default function PaginaCobros({ searchParams }: PageProps<"/cobros">) {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <BackLink href="/" texto="Hoy" className="compu:hidden" />
-      <h1 className="text-display compu:text-h1-compu">Cobros</h1>
+      <Cabecera titulo="Cobros" volver={{ href: "/", texto: "Hoy" }} />
       <Suspense
         fallback={
           <Card className="flex flex-col gap-3" aria-busy>

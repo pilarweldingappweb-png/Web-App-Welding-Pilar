@@ -25,7 +25,7 @@ export function CardDark({ sinPadding = false, className, ...resto }: CardProps)
   return (
     <div
       className={cn(
-        "superficie-oscura rounded-tarjeta bg-marca-oscuro text-blanco",
+        "superficie-oscura rounded-tarjeta bg-marca-oscuro text-blanco shadow-elevada",
         !sinPadding && "p-4.5",
         className,
       )}

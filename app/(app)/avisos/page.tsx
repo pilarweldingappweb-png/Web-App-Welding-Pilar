@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -195,7 +196,7 @@ function ItemAviso({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
 export default function PaginaAvisos({ searchParams }: PageProps<"/avisos">) {
   return (
     <>
-      <h1 className="text-display compu:text-h1-compu">Avisos</h1>
+      <Cabecera titulo="Avisos" />
       <Suspense fallback={<SkeletonLista filas={5} />}>
         <ContenidoConFiltro searchParams={searchParams} />
       </Suspense>

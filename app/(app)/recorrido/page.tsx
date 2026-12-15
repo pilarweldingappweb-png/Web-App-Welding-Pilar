@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/ui/LinkText";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -60,8 +60,7 @@ export default function PaginaRecorrido() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <BackLink href="/" texto="Hoy" className="compu:hidden" />
-      <h1 className="text-display compu:text-h1-compu">Recorrido de hoy</h1>
+      <Cabecera titulo="Recorrido de hoy" volver={{ href: "/", texto: "Hoy" }} />
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <Contenido />
       </Suspense>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -56,7 +57,7 @@ async function Contenido() {
 export default function PaginaMapa() {
   return (
     <>
-      <h1 className="text-display compu:text-h1-compu">Mapa</h1>
+      <Cabecera titulo="Mapa" />
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <Contenido />
       </Suspense>

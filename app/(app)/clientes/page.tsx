@@ -1,3 +1,4 @@
+import { Cabecera } from "@/components/layout/Cabecera";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -23,14 +24,17 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
   return (
     <>
       {/* "Cargar varios" se usa poco: va al lado del título y no ocupa un renglón más antes de la lista. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 compu:contents">
-        <h1 className="text-display compu:sr-only">Clientes</h1>
-        {conCostado && (
-          <LinkText href="/clientes/importar" className="compu:hidden" icono={<FileSpreadsheet aria-hidden />}>
-            Cargar varios
-          </LinkText>
-        )}
-      </div>
+      <Cabecera
+        titulo="Clientes"
+        compuOculto
+        accion={
+          conCostado && (
+            <LinkText href="/clientes/importar" tono="claro" className="compu:hidden" icono={<FileSpreadsheet aria-hidden />}>
+              Cargar varios
+            </LinkText>
+          )
+        }
+      />
       <div className={cn(conCostado && "compu:hidden")}>
         <ListaClientes clientes={datos.filas} esDuenio={datos.esDuenio} paraPago={paraPago} filtroInicial={filtroInicial} />
       </div>
@@ -49,7 +53,7 @@ export default function PaginaClientes({ searchParams }: PageProps<"/clientes">)
       <Suspense
         fallback={
           <>
-            <h1 className="text-display compu:sr-only">Clientes</h1>
+            <Cabecera titulo="Clientes" compuOculto />
             <SkeletonLista filas={6} />
           </>
         }

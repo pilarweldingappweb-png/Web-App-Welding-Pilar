@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FILTROS, type Filtro } from "./filtros";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Printer, ScanLine } from "lucide-react";
+import { Cylinder, Plus, Printer, ScanLine } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -82,7 +82,7 @@ export function ListaTubos({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3 compu:flex compu:flex-wrap">
         <ButtonLink
           href="/escanear?censo=1"
           tamanio="M"
@@ -163,6 +163,8 @@ export function ListaTubos({
                   key={t.id}
                   href={`/tubos/${t.id}`}
                   titulo={<span className="codigo">{t.codigo}</span>}
+                  icono={<Cylinder strokeWidth={2.2} />}
+                  iconoTono={estadoVisible(t, hoy).tono}
                   bajada={
                     <>
                       {`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}

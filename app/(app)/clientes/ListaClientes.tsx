@@ -50,6 +50,8 @@ export function ListaClientes({
       key={c.id}
       href={href(c.id)}
       titulo={c.nombre}
+      icono={<span className="text-cuerpo-l font-bold">{iniciales(c.nombre)}</span>}
+      iconoTono={c.tubos > 0 ? "info" : "neutro"}
       bajada={
         <>
           {`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}
@@ -151,4 +153,10 @@ export function ListaClientes({
       )}
     </div>
   );
+}
+
+/** Rediseño 15/12: iniciales del cliente en el cuadrado de la fila ("Herrería López" → "HL"). */
+function iniciales(nombre: string): string {
+  const palabras = nombre.replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter((p) => p.length > 1 || /\d/.test(p));
+  return ((palabras[0]?.[0] ?? "") + (palabras[1]?.[0] ?? "")).toUpperCase() || "·";
 }
