@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { BellOff, Clock, Ellipsis, ShieldCheck } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
+import { Button, claseBoton } from "@/components/ui/Button";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
@@ -13,8 +13,7 @@ import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
 
 // Igual que las acciones de la página (pastillas, rediseño 15/12).
-const clase =
-  "inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover disabled:opacity-60 [&_svg]:size-5";
+const clase = claseBoton({ variante: "outline", tamanio: "S" });
 
 /**
  * Al entrar a Avisos, lo que se ve queda como visto en la base (por usuario): el globito del menú vuelve a 0

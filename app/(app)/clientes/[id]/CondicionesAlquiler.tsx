@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
@@ -72,10 +71,7 @@ export function CondicionesAlquiler({ cliente, texto }: Props) {
                 type="button"
                 aria-pressed={paga === v}
                 onClick={() => setPaga(v)}
-                className={cn(
-                  "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                  paga === v ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-                )}
+                className={claseOpcion(paga === v)}
               >
                 {v ? "Sí, paga alquiler" : "No, solo acarreo"}
               </button>

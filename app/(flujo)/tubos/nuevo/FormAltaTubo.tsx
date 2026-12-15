@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/cn";
 import { codigoDeError, detalleDeError, mensajeDeError, frase } from "@/lib/errores";
 import { esquemaAltaTubo, vencePrueba, type DatosAltaTubo } from "@/lib/esquemas-tubo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -107,10 +106,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
               type="button"
               aria-pressed={gasId === g.id}
               onClick={() => setValue("gasId", g.id, { shouldValidate: true })}
-              className={cn(
-                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                gasId === g.id ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-              )}
+              className={claseOpcion(gasId === g.id)}
             >
               {g.nombre}
             </button>
@@ -147,10 +143,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
               type="button"
               aria-pressed={estado === valor}
               onClick={() => setValue("estado", valor)}
-              className={cn(
-                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                estado === valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-              )}
+              className={claseOpcion(estado === valor)}
             >
               {texto}
             </button>

@@ -7,12 +7,11 @@ import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Contact } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ResumenErrores } from "@/components/ui/ResumenErrores";
 import { Selector } from "@/components/ui/Selector";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/cn";
 import { mensajeDeError, frase } from "@/lib/errores";
 import { leerPrecio } from "@/lib/dinero";
 import { esquemaCliente, formatearCuit, type DatosCliente } from "@/lib/esquemas-cliente";
@@ -261,10 +260,7 @@ export function FormCliente({
                     type="button"
                     aria-pressed={paga === v}
                     onClick={() => setValue("pagaAlquiler", v)}
-                    className={cn(
-                      "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                      paga === v ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-                    )}
+                    className={claseOpcion(paga === v)}
                   >
                     {v ? "Sí, paga alquiler" : "No, solo acarreo"}
                   </button>

@@ -347,7 +347,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           </div>
         )}
         {modoVisita && enCurso && items.length > 0 && (
-          <ButtonLink href={`/visita/${enCurso.id}/firma`} tamanio="L" ancho className="min-h-16" icono={<PenLine aria-hidden />}>
+          <ButtonLink href={`/visita/${enCurso.id}/firma`} tamanio="L" ancho icono={<PenLine aria-hidden />}>
             Terminar y firmar
           </ButtonLink>
         )}
@@ -480,7 +480,7 @@ function TarjetaTubo({
         </p>
       )}
       {sugerida && o ? (
-        <Button tamanio="L" ancho className="min-h-16" icono={o.icono} procesando={eligiendo === sugerida} disabled={procesando || (eligiendo !== null && eligiendo !== sugerida)} onClick={() => void ejecutar(sugerida)}>
+        <Button tamanio="L" ancho icono={o.icono} procesando={eligiendo === sugerida} disabled={procesando || (eligiendo !== null && eligiendo !== sugerida)} onClick={() => void ejecutar(sugerida)}>
           {o.titulo}
         </Button>
       ) : (
@@ -555,10 +555,10 @@ function TarjetaVisita({
             sublinea={dondeEsta(resultado.tubo.estado, resultado.tubo.clienteNombre, null)}
           />
           <div className="grid grid-cols-2 gap-2.5">
-            <Button variante="dark" tamanio="L" className="min-h-16" disabled={procesando} icono={<Truck aria-hidden />} onClick={() => onSumar(resultado.tubo, "entrega")}>
+            <Button variante="dark" tamanio="L" disabled={procesando} icono={<Truck aria-hidden />} onClick={() => onSumar(resultado.tubo, "entrega")}>
               Lo entrego
             </Button>
-            <Button variante="outline" tamanio="L" className="min-h-16" disabled={procesando} icono={<Undo2 aria-hidden />} onClick={() => onSumar(resultado.tubo, "retiro")}>
+            <Button variante="outline" tamanio="L" disabled={procesando} icono={<Undo2 aria-hidden />} onClick={() => onSumar(resultado.tubo, "retiro")}>
               Lo retiro
             </Button>
           </div>

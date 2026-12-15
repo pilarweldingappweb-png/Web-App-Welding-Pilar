@@ -12,7 +12,9 @@ const base =
   "disabled:opacity-55 aria-disabled:opacity-55 aria-disabled:pointer-events-none";
 
 const tamanios: Record<ButtonTamanio, string> = {
-  L: "min-h-15 px-6 py-3 text-boton-l rounded-boton-l [&_svg]:size-6 [&_svg]:shrink-0",
+  // Escala única (Ivana 15/12, "que sea coherente"): L 64 px = la acción principal de la pantalla,
+  // M 52 px = secundarias, S 48 px = dentro de filas y tarjetas. Nada de alturas sueltas.
+  L: "min-h-16 px-6 py-3 text-boton-l rounded-boton-l [&_svg]:size-6 [&_svg]:shrink-0",
   M: "min-h-13 px-5 py-2.5 text-boton-m rounded-boton-m [&_svg]:size-5.5 [&_svg]:shrink-0",
   S: "min-h-12 px-4 py-2 text-boton-s rounded-boton-s [&_svg]:size-5 [&_svg]:shrink-0",
 };
@@ -40,6 +42,20 @@ interface Comunes {
   iconoFinal?: ReactNode;
   className?: string;
   children: ReactNode;
+}
+
+/**
+ * Botón de opción (elegir uno entre varios: medio de pago, gas, "paga alquiler"): mismo alto y radio que el
+ * botón M; el elegido en azul marino.
+ */
+export function claseOpcion(elegida: boolean, className?: string): string {
+  return cn(
+    "min-h-13 rounded-boton-m border-[1.5px] px-3 py-2 text-boton-m font-semibold transition-colors duration-100",
+    elegida
+      ? "border-marca-oscuro bg-marca-oscuro text-blanco shadow-tarjeta"
+      : "border-borde-campo bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover",
+    className,
+  );
 }
 
 export function claseBoton({

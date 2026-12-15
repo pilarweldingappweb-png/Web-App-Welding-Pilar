@@ -1,5 +1,7 @@
 "use client";
 
+import { claseBoton } from "@/components/ui/Button";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Route } from "lucide-react";
@@ -47,7 +49,7 @@ export function SumarAlRecorrido({
       type="button"
       onClick={() => void sumar()}
       disabled={procesando}
-      className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover disabled:opacity-60"
+      className={claseBoton({ variante: "outline", tamanio: "S" })}
     >
       <Route aria-hidden className="size-5" />
       {procesando ? "Sumando…" : texto}

@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
-import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { esquemaTandaNueva, type DatosTandaNueva } from "@/lib/tandas";
@@ -68,10 +67,7 @@ export function FormTanda() {
               type="button"
               aria-pressed={tipo === valor}
               onClick={() => setValue("tipo", valor)}
-              className={cn(
-                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                tipo === valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-              )}
+              className={claseOpcion(tipo === valor)}
             >
               {texto}
             </button>

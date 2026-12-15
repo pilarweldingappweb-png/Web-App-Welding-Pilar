@@ -117,13 +117,13 @@ export function Listo({ remito, firmaUrl, urlPublica }: Props) {
             href={linkWhatsApp(telefono, texto)}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(claseBoton({ variante: "light", tamanio: "L", ancho: true }), "min-h-16")}
+            className={claseBoton({ variante: "light", tamanio: "L", ancho: true })}
           >
             <MessageCircle aria-hidden />
             <span>Mandar remito por WhatsApp</span>
           </a>
         ) : (
-          <Button variante="light" tamanio="L" ancho className="min-h-16" icono={<MessageCircle aria-hidden />} onClick={() => setCargarTel(true)}>
+          <Button variante="light" tamanio="L" ancho icono={<MessageCircle aria-hidden />} onClick={() => setCargarTel(true)}>
             Mandar remito por WhatsApp
           </Button>
         )}

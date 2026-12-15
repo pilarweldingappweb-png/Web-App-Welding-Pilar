@@ -143,7 +143,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
       <Button
         tamanio="L"
         ancho
-        className="min-h-16 aria-disabled:pointer-events-auto!"
+        className="aria-disabled:pointer-events-auto!"
         aria-disabled={!listo || undefined}
         icono={<Save aria-hidden />}
         procesando={guardando}

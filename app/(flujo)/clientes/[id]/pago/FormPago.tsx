@@ -6,14 +6,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FileUpload } from "@/components/ui/FileUpload";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { useToast } from "@/components/ui/Toast";
 import { subirArchivo } from "@/lib/archivos";
-import { cn } from "@/lib/cn";
 import { formatearDinero } from "@/lib/dinero";
 import { mensajeDeError, frase } from "@/lib/errores";
 import { MEDIOS, TEXTO_MEDIO, esquemaPago, leerMonto, type DatosPago } from "@/lib/esquemas-cuenta";
@@ -168,10 +167,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
                 type="button"
                 aria-pressed={medio === m.valor}
                 onClick={() => setValue("medio", m.valor, { shouldValidate: false, shouldDirty: true })}
-                className={cn(
-                  "min-h-16 rounded-boton-m border-[1.5px] px-3 text-boton-l font-bold",
-                  medio === m.valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-                )}
+                className={claseOpcion(medio === m.valor)}
               >
                 {m.texto}
               </button>
@@ -239,10 +235,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
                     type="button"
                     aria-pressed={facturaId === o.id}
                     onClick={() => setValue("facturaId", o.id)}
-                    className={cn(
-                      "min-h-14 rounded-boton-m border-[1.5px] px-4 text-left text-boton-s font-bold",
-                      facturaId === o.id ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-                    )}
+                    className={claseOpcion(facturaId === o.id, "text-left")}
                   >
                     {o.texto}
                   </button>

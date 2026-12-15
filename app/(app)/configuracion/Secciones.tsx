@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { ChevronDown } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertRow } from "@/components/ui/AlertRow";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { Card } from "@/components/ui/Card";
 import { FileUpload } from "@/components/ui/FileUpload";
@@ -181,7 +181,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
                   setConcepto(c);
                   setValue("concepto", c);
                 }}
-                className={cn("min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold", concepto === c ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover")}
+                className={claseOpcion(concepto === c)}
               >
                 {TEXTO_CONCEPTO[c]}
               </button>

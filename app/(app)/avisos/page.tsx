@@ -1,3 +1,4 @@
+import { claseBoton } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
@@ -21,8 +22,7 @@ export const metadata: Metadata = { title: "Avisos" };
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 // Rediseño 15/12: acciones como pastillas blancas con borde, en vez de links subrayados.
-const claseAccion =
-  "inline-flex min-h-12 items-center gap-1.5 rounded-full border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold text-marca-oscuro shadow-tarjeta hover:bg-hover [&_svg]:size-5";
+const claseAccion = claseBoton({ variante: "outline", tamanio: "S" });
 
 function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   const acciones = [];

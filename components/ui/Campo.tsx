@@ -47,7 +47,7 @@ export function Campo({ etiqueta, error, ayuda, className, type = "text", id, au
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-pressed={visible}
-            className="absolute top-1 right-1 bottom-1 flex items-center gap-1.5 rounded-boton-s px-3 text-boton-s font-bold text-tinta-media hover:bg-hover"
+            className="absolute top-1 right-1 bottom-1 flex items-center gap-1.5 rounded-boton-s bg-tarjeta px-3 text-boton-s font-bold text-tinta-media hover:bg-hover"
           >
             {visible ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
             {visible ? "Ocultar" : "Mostrar"}

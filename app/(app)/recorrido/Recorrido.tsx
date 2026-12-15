@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, ChevronDown, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button, claseBoton } from "@/components/ui/Button";
+import { Button, claseBoton, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -167,7 +167,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
               {proxima.prueba && <p className={cn("text-cuerpo font-bold", proxima.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}>{TEXTO_PRUEBA[proxima.prueba]}</p>}
             </div>
           </div>
-          <a href={linkComoLlegar(proxima)} target="_blank" rel="noopener noreferrer" className={cn(claseBoton({ tamanio: "L", ancho: true }), "min-h-16")}>
+          <a href={linkComoLlegar(proxima)} target="_blank" rel="noopener noreferrer" className={claseBoton({ tamanio: "L", ancho: true })}>
             <Navigation aria-hidden />
             <span>Cómo llegar</span>
           </a>
@@ -619,7 +619,7 @@ function TipoPedido({ valor, onCambiar }: { valor: "entrega" | "retiro"; onCambi
           type="button"
           aria-pressed={valor === v}
           onClick={() => onCambiar(v)}
-          className={cn("min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold", valor === v ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover")}
+          className={claseOpcion(valor === v)}
         >
           {v === "retiro" ? "Retirar vacíos" : "Llevar llenos"}
         </button>
