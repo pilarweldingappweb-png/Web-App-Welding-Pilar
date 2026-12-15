@@ -69,6 +69,32 @@ test.describe("benchmarking UX", () => {
     await expect(page.getByRole("heading", { name: "Revisá el pago" })).toBeVisible();
   });
 
+  test("3.3 · hojas: Volver y Escape las cierran; con algo escrito, preguntan", async ({ page }) => {
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    await page.goto("/escanear");
+    const abrir = () => page.getByRole("button", { name: /escribir el número grabado/i }).first().click();
+    const hoja = page.getByRole("dialog", { name: "Escribí el número grabado" });
+    await abrir();
+    await expect(hoja).toBeVisible();
+    await page.goBack();
+    await expect(hoja).toBeHidden();
+    await expect(page).toHaveURL(/\/escanear$/);
+    await abrir();
+    await page.keyboard.press("Escape");
+    await expect(hoja).toBeHidden();
+    // Con un número escrito, pregunta.
+    await abrir();
+    await hoja.getByRole("button", { name: "3", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(hoja.getByText("¿Cerrás sin guardar?")).toBeVisible();
+    await hoja.getByRole("button", { name: "Seguir cargando" }).click();
+    await expect(hoja).toBeVisible();
+    await hoja.getByRole("button", { name: "Cerrar", exact: true }).click();
+    await hoja.getByRole("button", { name: "Cerrar igual" }).click();
+    await expect(hoja).toBeHidden();
+    await expect(page).toHaveURL(/\/escanear$/);
+  });
+
   test("1.4 · todo lo que se toca mide 48 × 48 o más", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     const chicos: string[] = [];

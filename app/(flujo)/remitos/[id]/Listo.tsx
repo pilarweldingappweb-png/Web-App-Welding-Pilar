@@ -144,7 +144,7 @@ export function Listo({ remito, firmaUrl, urlPublica }: Props) {
         </LinkText>
       </div>
 
-      <BottomSheet abierto={cargarTel} onCerrar={() => setCargarTel(false)} titulo={`Cargá el teléfono de ${remito.cliente.nombre}`}>
+      <BottomSheet abierto={cargarTel} onCerrar={() => setCargarTel(false)} titulo={`Cargá el teléfono de ${remito.cliente.nombre}`} sinGuardar={telTexto.trim().length > 0}>
         <div className="flex flex-col gap-4 text-tinta">
           <p className="text-cuerpo text-tinta-media">Falta el teléfono. Cargalo y te abrimos WhatsApp con el remito.</p>
           {errorTel && (

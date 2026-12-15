@@ -97,7 +97,8 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await expect(page.getByText(/tubos? parados? ya est(á|án) en el recorrido de hoy/)).toBeVisible();
 
     // QA: "Posponer 7 días" saca el aviso del tubo parado.
-    await fila.getByRole("button", { name: "Posponer 7 días" }).click();
+    await fila.getByRole("button", { name: /^Más opciones/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Posponer 7 días" }).click();
     await expect(parados.getByRole("listitem").filter({ hasText: codigo })).toHaveCount(0);
   });
 

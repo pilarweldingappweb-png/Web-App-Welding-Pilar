@@ -349,7 +349,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
                 </li>
               ))}
             </ul>
-            <LinkText href={`/visita/${enCurso.id}`} className="self-start">
+            <LinkText href={`/visita/${enCurso.id}`} replace className="self-start">
               Ver la visita completa
             </LinkText>
           </div>
