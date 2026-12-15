@@ -273,7 +273,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
       {/* Celu */}
       <div data-inicio-celu className="flex flex-col gap-1.5 compu:hidden">
         {/* Rediseño 15/12: franja azul marino arriba (como Jobber) y "Escanear" montado sobre el borde. */}
-        <div className="superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] rounded-b-[1.75rem] bg-marca-oscuro px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 text-blanco">
+        <div className="superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] bg-marca-oscuro px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 text-blanco">
           <EncabezadoCelu
             oscuro
             accion={

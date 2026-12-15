@@ -7,8 +7,8 @@ import Image from "next/image";
 export default function LayoutAuth({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* Rediseño 15/12: franja con el logo centrado y el borde de abajo redondeado, como el Inicio. */}
-      <header className="superficie-oscura rounded-b-[2rem] bg-marca-oscuro pt-seguro text-blanco shadow-elevada">
+      {/* Rediseño 15/12: franja con el logo centrado, borde recto como el Inicio. */}
+      <header className="superficie-oscura bg-marca-oscuro pt-seguro text-blanco">
         <div className="mx-auto flex max-w-[30rem] items-center justify-center px-5 pt-6 pb-7 [@media(max-height:760px)]:pt-3 [@media(max-height:760px)]:pb-4">
           <Image
             src="/marca/logo-welding-pilar-fondo-oscuro.png"

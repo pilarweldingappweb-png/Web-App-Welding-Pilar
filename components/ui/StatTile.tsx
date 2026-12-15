@@ -14,16 +14,16 @@ type StatTileProps = {
   className?: string;
   /** Si está, el recuadro entero se puede tocar (por ejemplo, "Llenos" abre Tubos filtrado). */
   href?: string;
-  /** Rediseño 15/12: franja de color arriba según el estado que cuenta. */
+  /** Rediseño 15/12: punto de color junto a la etiqueta según el estado que cuenta. */
   tono?: "info" | "ok" | "alerta" | "retiro" | "marca";
 };
 
-const FRANJA = {
-  info: "border-t-info",
-  ok: "border-t-ok",
-  alerta: "border-t-alerta",
-  retiro: "border-t-retiro",
-  marca: "border-t-marca-oscuro",
+const PUNTO = {
+  info: "bg-info",
+  ok: "bg-ok",
+  alerta: "bg-alerta",
+  retiro: "bg-retiro",
+  marca: "bg-marca-oscuro",
 } as const;
 
 /** Cifra + etiqueta (§5.4). */
@@ -47,6 +47,7 @@ export function StatTile({
         oscuro ? "text-sobre-oscuro-suave" : "text-tinta-suave",
       )}
     >
+      {tono && <span aria-hidden className={cn("mr-1.5 inline-block size-2.5 rounded-full align-[0.05em]", PUNTO[tono])} />}
       {etiqueta}
     </span>
   );
@@ -54,7 +55,7 @@ export function StatTile({
     "flex min-w-0 flex-col gap-1 rounded-boton-m p-3",
     oscuro
       ? "superficie-oscura bg-marca-oscuro text-blanco"
-      : cn("border border-borde shadow-tarjeta bg-tarjeta text-tinta", tono && cn("border-t-4", FRANJA[tono])),
+      : "border border-borde shadow-tarjeta bg-tarjeta text-tinta",
     href && (oscuro ? "hover:brightness-110" : "hover:bg-hover"),
     className,
   );

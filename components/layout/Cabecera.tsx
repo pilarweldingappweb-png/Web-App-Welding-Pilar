@@ -25,7 +25,7 @@ export function Cabecera({ titulo, volver, accion, bajada, compuOculto = false, 
   return (
     <div
       className={cn(
-        "superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] flex flex-col rounded-b-[1.75rem] bg-marca-oscuro px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-5 text-blanco",
+        "superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] flex flex-col bg-marca-oscuro px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-5 text-blanco",
         "compu:contents compu:text-tinta",
         className,
       )}

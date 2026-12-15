@@ -52,7 +52,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
             width={600}
             height={164}
             priority
-            className="h-11 w-auto min-w-[10rem]"
+            className="h-12 w-auto min-w-[10rem]"
           />
         </Link>
         <nav aria-label="Menú principal" className="flex flex-wrap gap-1">
@@ -88,7 +88,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Pasá el lector o escribí el número"
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 bg-transparent text-cuerpo placeholder:text-tinta-suave focus-visible:outline-none"
+            className="h-12 min-w-0 flex-1 bg-transparent text-cuerpo placeholder:text-tinta-suave focus-visible:outline-none"
           />
           <button
             type="submit"
