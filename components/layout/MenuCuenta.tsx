@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { Banknote, Cylinder, FlaskConical, LogOut, Menu, Route, Settings } from "lucide-react";
 import { cerrarSesion } from "@/app/(auth)/acciones";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { LinkTextButton } from "@/components/ui/LinkText";
+import { ListRow } from "@/components/ui/ListRow";
+import { RowGroup } from "@/components/ui/StatusRow";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { COOKIE_DESBLOQUEO, MARCA_APERTURA } from "@/lib/clave";
 import { cn } from "@/lib/cn";
@@ -49,30 +51,29 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
         type="button"
         onClick={() => setAbierto(true)}
         className={cn(
-          "flex min-h-12 items-center gap-2 rounded-boton-s px-3 text-boton-s font-bold",
-          claro ? "bg-blanco/10 text-blanco hover:bg-blanco/20" : "border border-borde shadow-tarjeta bg-tarjeta text-tinta hover:bg-hover",
+          // Taller claro: cuadrado de 48 px con el ícono en el celu; en la compu, con la palabra.
+          "flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-boton-s px-3 text-boton-s font-bold",
+          claro ? "bg-blanco/10 text-blanco hover:bg-blanco/20" : "border border-divisor bg-tarjeta text-tinta hover:bg-hover",
           className,
         )}
       >
-        <Menu aria-hidden className="size-5.5" strokeWidth={2.4} />
-        Menú
+        <Menu aria-hidden className="size-6" strokeWidth={2.4} />
+        <span className="max-compu:sr-only">Menú</span>
       </button>
       <BottomSheet abierto={abierto} onCerrar={() => setAbierto(false)} titulo={`Hola, ${nombre}`}>
         <div className="flex flex-col gap-3">
           {esDuenio && (
-            <nav aria-label="Más pantallas" className="grid grid-cols-2 gap-3">
-              {PANTALLAS_DUENIO.map(({ href, texto, Icono }) => (
-                <ButtonLink key={href} href={href} replace variante="outline" tamanio="L" ancho icono={<Icono aria-hidden />} onClick={() => setAbierto(false)} className={href === "/configuracion" ? "col-span-2" : undefined}>
-                  {texto}
-                </ButtonLink>
-              ))}
+            <nav aria-label="Más pantallas">
+              <RowGroup>
+                {PANTALLAS_DUENIO.map(({ href, texto, Icono }) => (
+                  <ListRow key={href} href={href} titulo={texto} icono={<Icono />} iconoTono="neutro" replace onNavegar={() => setAbierto(false)} />
+                ))}
+              </RowGroup>
             </nav>
           )}
           {/* Separado y más chico que las secciones, para no tocarlo sin querer (QA 14/12). */}
-          <div className="mt-4 flex justify-center border-t border-divisor pt-4">
-            <Button
-              variante="outline"
-              tamanio="S"
+          <div className="mt-2 flex justify-center pt-2">
+            <LinkTextButton
               icono={<LogOut aria-hidden />}
               onClick={() => {
                 setAbierto(false);
@@ -80,7 +81,7 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
               }}
             >
               Cerrar sesión
-            </Button>
+            </LinkTextButton>
           </div>
         </div>
       </BottomSheet>

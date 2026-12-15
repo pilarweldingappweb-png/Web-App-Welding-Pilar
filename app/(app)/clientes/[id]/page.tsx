@@ -56,7 +56,7 @@ function Acciones({
         ? encodeURIComponent(direccion)
         : null;
   const clase =
-    "flex min-h-21 flex-1 flex-col items-center justify-center gap-1.5 rounded-boton-m border border-borde bg-tarjeta px-1 py-2 text-center text-secundario leading-tight font-semibold shadow-tarjeta hover:bg-hover [&_svg]:size-5";
+    "flex min-h-21 flex-1 flex-col items-center justify-center gap-1.5 rounded-boton-m border border-borde bg-tarjeta px-1 py-2 text-center text-secundario leading-tight font-semibold hover:bg-hover [&_svg]:size-5";
   // Ícono en un círculo celeste arriba del texto (QA 15/12: "WhatsApp" se salía del recuadro).
   const icono = "flex size-10 items-center justify-center rounded-full bg-info-bg text-marca";
   return (
@@ -236,7 +236,7 @@ async function Contenido({
       <Link
         href={`/clientes/${c.id}?ver=cuenta`}
         replace
-        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta px-4 py-2 hover:bg-hover"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-2 hover:bg-hover"
       >
         <span className="min-w-0 text-cuerpo">
           {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}
@@ -385,7 +385,7 @@ function mismoNombre(razon: string | null, nombre: string): boolean {
 function Encabezado({ nombre, detalle, extra = null }: { nombre: string; detalle: string | null; extra?: string | null }) {
   return (
     // Rediseño 15/12: tarjeta azul marino, como la ficha del tubo.
-    <div className="superficie-oscura flex items-center gap-4 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco shadow-elevada">
+    <div className="superficie-oscura flex items-center gap-4 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco">
       <span
         aria-hidden
         className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo-l font-bold text-blanco compu:size-16 compu:text-h2"

@@ -105,7 +105,7 @@ export function MandarAPrueba({ tuboId, codigo }: { tuboId: string; codigo: stri
           <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">Tanda</legend>
             {tandas.map((t) => (
-              <label key={t.id} className="flex min-h-12 items-center gap-3 rounded-boton-s border border-borde shadow-tarjeta px-3 has-[:checked]:border-tinta">
+              <label key={t.id} className="flex min-h-12 items-center gap-3 rounded-boton-s border border-divisor px-3 has-[:checked]:border-tinta">
                 <input type="radio" name="tanda" className="size-5" checked={elegida === t.id} onChange={() => setElegida(t.id)} />
                 <span className="text-cuerpo">{nombreTanda(t)}</span>
               </label>

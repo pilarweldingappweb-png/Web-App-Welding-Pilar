@@ -161,7 +161,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
     <Seccion id="cfg-precios" titulo="Precios" bajada="Un precio nuevo vale desde la fecha que pongas. Lo ya cobrado no cambia. No incluye el gas.">
       <div className="grid grid-cols-2 gap-2.5">
         {(["alquiler_mes", "acarreo"] as const).map((c) => (
-          <div key={c} className="rounded-boton-m border border-borde shadow-tarjeta p-3">
+          <div key={c} className="rounded-boton-m border border-divisor p-3">
             <p className="text-secundario text-tinta-media">{TEXTO_CONCEPTO[c]}</p>
             <p className="cifra text-h2">{vigente(c) ? formatearDinero(vigente(c)!.precio) : "Sin precio"}</p>
           </div>
@@ -197,7 +197,7 @@ export function SeccionPrecios({ precios, hoy }: { precios: Precio[]; hoy: strin
         </Button>
       </form>
       {/* Fila con flecha, como el resto de la app (no el triángulo del navegador; QA 14/12). */}
-      <details className="group rounded-boton-m border border-borde shadow-tarjeta">
+      <details className="group rounded-boton-m border border-divisor">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-cuerpo font-bold hover:bg-hover [&::-webkit-details-marker]:hidden">
           Precios anteriores
           <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />

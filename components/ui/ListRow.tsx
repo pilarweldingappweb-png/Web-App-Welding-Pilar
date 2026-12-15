@@ -26,6 +26,9 @@ type ListRowProps = {
   onClick?: () => void;
   /** Oculta el chevron aunque la fila sea navegable. */
   sinChevron?: boolean;
+  /** Con `href`: reemplaza la entrada del historial y avisa al navegar (cerrar el menú). */
+  replace?: boolean;
+  onNavegar?: () => void;
   className?: string;
 };
 
@@ -39,6 +42,8 @@ export function ListRow({
   href,
   onClick,
   sinChevron = false,
+  replace,
+  onNavegar,
   className,
 }: ListRowProps) {
   const navegable = Boolean(href || onClick);
@@ -84,7 +89,7 @@ export function ListRow({
   );
   if (href) {
     return (
-      <Link href={href} className={clase}>
+      <Link href={href} replace={replace} onClick={onNavegar} className={clase}>
         {contenido}
       </Link>
     );
@@ -104,7 +109,7 @@ export function ListGroup({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta",
+        "overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta",
         "divide-y divide-divisor",
         className,
       )}

@@ -45,14 +45,14 @@ export function BotonLetraGrande({ className, claro = false }: { className?: str
       aria-pressed={grande}
       aria-label="Letra grande"
       className={cn(
-        "flex h-12 min-w-14 items-center justify-center rounded-boton-s border-2 px-3 font-extrabold",
+        "flex h-12 min-w-12 items-center justify-center rounded-boton-s border px-3 font-extrabold",
         claro
           ? grande
             ? "border-blanco bg-blanco text-marca-oscuro"
             : "border-transparent bg-blanco/10 text-blanco hover:bg-blanco/20"
           : grande
-            ? "border-marca-oscuro bg-marca-oscuro text-blanco"
-            : "border-tinta bg-transparent text-tinta hover:bg-hover",
+            ? "border-tinta bg-tinta text-blanco"
+            : "border-divisor bg-tarjeta text-tinta hover:bg-hover",
         className,
       )}
     >

@@ -137,10 +137,10 @@ export function ListaTubos({
               aria-pressed={filtro === f.valor}
               onClick={() => setFiltro(f.valor)}
               className={cn(
-                "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-boton-s font-semibold whitespace-nowrap shadow-tarjeta transition-colors duration-100",
+                "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-chip border px-4 text-boton-s font-bold whitespace-nowrap transition-colors duration-100",
                 filtro === f.valor
-                  ? "border-marca-oscuro bg-marca-oscuro text-blanco"
-                  : "border-borde-campo/60 bg-tarjeta text-tinta hover:bg-hover",
+                  ? "border-tinta bg-tinta text-blanco"
+                  : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
               {f.texto}
@@ -220,7 +220,7 @@ function TablaTubos({
   const actual = tubos.find((t) => t.id === elegido) ?? tubos[0]!;
   return (
     <div className="hidden items-start gap-6 compu:flex">
-      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta">
         <table className="w-full text-left text-cuerpo">
           <thead className="text-secundario text-tinta-media">
             <tr>
@@ -287,7 +287,7 @@ function TablaTubos({
       </div>
       <aside
         aria-label={`Ficha de ${actual.codigo}`}
-        className="sticky top-6 flex w-80 shrink-0 flex-col gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-5"
+        className="sticky top-6 flex w-80 shrink-0 flex-col gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-5"
       >
         <p className="codigo text-h2 font-bold">{actual.codigo}</p>
         <p className="text-cuerpo text-tinta-media">

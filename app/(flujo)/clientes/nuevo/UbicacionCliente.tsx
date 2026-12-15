@@ -60,7 +60,7 @@ export function UbicacionCliente({ direccion, valor, onCambio }: { direccion: st
           setAviso(null);
           onCambio(u);
         }}
-        className="h-56 w-full overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-mapa"
+        className="h-56 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa"
       />
       <p role={aviso ? "alert" : undefined} className={aviso ? "text-secundario font-bold text-peligro-texto" : "text-secundario text-tinta-media"}>
         {aviso ?? (valor ? "Si el punto no está bien, tocá el mapa donde va." : "Todavía sin ubicación: buscá la dirección o tocá el mapa.")}

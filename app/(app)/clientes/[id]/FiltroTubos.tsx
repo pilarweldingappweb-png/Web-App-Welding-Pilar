@@ -33,7 +33,7 @@ export function FiltroTubos({ tubos, periodo, hoy, clienteId }: { tubos: Tubo[];
       ) : (
         <ul className="flex flex-col gap-2.5">
           {lista.map((t) => (
-            <li key={t.id} className="rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta hover:bg-hover">
+            <li key={t.id} className="rounded-tarjeta border border-divisor bg-tarjeta hover:bg-hover">
               {/* Toda la tarjeta abre la ficha del tubo; el chevron lo deja claro. */}
               <Link href={`/tubos/${t.id}?desde=${encodeURIComponent(`/clientes/${clienteId}`)}`} className="flex flex-col gap-2 p-4">
                 <span className="flex items-center justify-between gap-2">

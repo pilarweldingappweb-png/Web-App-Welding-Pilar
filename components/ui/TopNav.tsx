@@ -43,11 +43,11 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
   }
 
   return (
-    <header className="superficie-oscura bg-marca-oscuro text-blanco">
+    <header className="border-b border-divisor bg-tarjeta text-tinta">
       <div className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-6 gap-y-3 px-8 py-3.5">
         <Link href="/" className="shrink-0" aria-label="Welding Pilar, ir a Hoy">
           <Image
-            src="/marca/logo-welding-pilar-fondo-oscuro.png"
+            src="/marca/logo-welding-pilar-fondo-claro.png"
             alt="Welding Pilar"
             width={600}
             height={164}
@@ -65,7 +65,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
                 aria-current={esActivo ? "page" : undefined}
                 className={cn(
                   "flex min-h-12 items-center rounded-boton-s px-3.5 text-cuerpo font-bold",
-                  esActivo ? "bg-tarjeta text-tinta" : "text-blanco hover:bg-marca",
+                  esActivo ? "text-accion underline decoration-[3px] underline-offset-[10px]" : "text-tinta-media hover:bg-hover",
                 )}
               >
                 {texto}
@@ -76,7 +76,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
         <form
           role="search"
           onSubmit={buscar}
-          className="ml-auto flex min-w-0 flex-1 basis-80 items-center gap-2 rounded-boton-m bg-tarjeta p-1.5 pl-3.5 text-tinta focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accion-oscuro compu:max-w-[25rem]"
+          className="ml-auto flex min-w-0 flex-1 basis-80 items-center gap-2 rounded-boton-m border border-borde-campo bg-tarjeta p-1.5 pl-3.5 text-tinta focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accion compu:max-w-[25rem]"
         >
           <Barcode aria-hidden className="size-5.5 shrink-0 text-tinta-media" />
           <label htmlFor="buscar-tubo" className="sr-only">
@@ -92,7 +92,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
           />
           <button
             type="submit"
-            className="min-h-12 shrink-0 rounded-boton-s bg-accion px-4 text-boton-s font-bold text-blanco hover:bg-accion-hover"
+            className="min-h-12 shrink-0 rounded-boton-s bg-tinta px-4 text-boton-s font-bold text-blanco hover:bg-tinta-media"
           >
             Buscar
           </button>

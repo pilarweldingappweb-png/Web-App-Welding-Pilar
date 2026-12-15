@@ -13,62 +13,70 @@
   --color-current: currentColor;
   --color-blanco: #ffffff;
 
-  --color-papel: #f2f4f7;
-  --color-tarjeta: #ffffff;
-  --color-tinta: #101828;
-  --color-marca-oscuro: #0b2545;
-  --color-marca: #1667b7;
+  /* Paleta original (§5.1). "Taller claro", rediseño visual dic-2026: mismos colores, usados por rol. */
+  --color-papel: #f2ede3;
+  --color-tarjeta: #fffdf8;
+  --color-tinta: #1b1d1a;
+  --color-marca-oscuro: #0f3d66;
+  --color-marca: #0a6fb8;
   --color-chispa: #f8b030;
-  --color-tinta-suave: #526072;
-  --color-tinta-media: #344054;
-  --color-borde: #d6dce4;
-  /* Borde de campos y botones secundarios: 3,5:1 sobre blanco (WCAG 1.4.11), más liviano que la tinta */
-  --color-borde-campo: #7d8799;
-  --color-divisor: #e7ebf0;
-  --color-hover: #eef2f6;
-  --color-accion: #c4400b; /* auditoría 14/12: #c2410c daba 4,44:1 sobre papel; mismo tono, 4,58:1 */
-  --color-accion-hover: #a83709;
+  --color-tinta-suave: #5b5a52;
+  --color-tinta-media: #3d3c36;
+  --color-borde: #d9d1c1;
+  /* Borde de campos: 3,6:1 sobre tarjeta (WCAG 1.4.11) */
+  --color-borde-campo: #8f877a;
+  --color-divisor: #e6dfd0;
+  --color-hover: #efe8da;
+  --color-accion: #be400c; /* auditoría 14/12: #c2410c daba 4,44:1 sobre papel; mismo tono, 4,58:1 */
+  --color-accion-hover: #a8380a;
   --color-accion-sombra: #8a2e08;
   --color-accion-oscuro: #e8590c;
-  --color-ok: #067647;
-  --color-ok-bg: #dcfae6;
-  --color-ok-texto: #054f31;
-  --color-alerta: #b54708; /* auditoría 14/12: #b07a00 daba 2,94:1 sobre alerta-bg; mismo tono, 3,24:1 */
-  --color-alerta-bg: #fef0c7;
-  --color-alerta-texto: #7a2e0e;
-  --color-peligro: #c01f14;
-  --color-peligro-bg: #fee4e2;
-  --color-peligro-texto: #912018;
-  /* Error sobre el azul marino de la pantalla de entrar (rediseño 15/12) */
+  --color-ok: #2e6b45;
+  --color-ok-bg: #e3eee6;
+  --color-ok-texto: #1e4d31;
+  --color-alerta: #a87300; /* auditoría 14/12: #b07a00 daba 2,94:1 sobre alerta-bg; mismo tono, 3,24:1 */
+  --color-alerta-bg: #f6e3b4;
+  --color-alerta-texto: #4a3300;
+  --color-peligro: #b42318;
+  --color-peligro-bg: #fbe4e1;
+  --color-peligro-texto: #8f1c12;
+  /* Error sobre el azul marino (franja del login) */
   --color-peligro-claro: #fda29b;
-  --color-info: #175cd3;
-  --color-info-bg: #d1e9ff;
-  --color-info-texto: #194185;
-  --color-retiro: #5925dc;
-  --color-retiro-bg: #ebe9fe;
-  --color-mapa: #e4e8ee;
+  --color-info: #2c5a80;
+  --color-info-bg: #dde8f1;
+  --color-info-texto: #1f3f5c;
+  --color-retiro: #4b3f7a;
+  --color-retiro-bg: #e7e2f0;
+  --color-mapa: #e4ded0;
   /* §9 compu: fila seleccionada de la tabla de tubos */
-  --color-seleccion: #fde3d3;
+  --color-seleccion: #f6d5c3;
   /* Texto secundario sobre superficies oscuras (blanco al 78 %) */
-  --color-sobre-oscuro-suave: #c3cfdd;
+  --color-sobre-oscuro-suave: #c9d3dd;
   /* Velo detrás de BottomSheet y ConfirmDialog */
-  --color-velo: rgb(16 24 40 / 0.55);
+  --color-velo: rgb(27 29 26 / 0.55);
 
   /* §5.2 · Tipografía */
   --font-sans: var(--font-ui), system-ui, sans-serif;
   --font-mono: var(--font-mono-ui), ui-monospace, monospace;
 
-  --text-display: clamp(2.0625rem, 1.6rem + 2vw, 2.5rem);
-  --text-display--line-height: 1.05;
-  --text-h1-compu: clamp(2.5rem, 1.6rem + 1.4vw, 2.75rem);
-  --text-h1-compu--line-height: 1.05;
+  /* Escala "Taller claro" (dic-2026): títulos de 28 px que no se parten, montos grandes a la derecha. */
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.1;
+  --text-display-cliente: 1.625rem;
+  --text-display-cliente--line-height: 1.15;
+  --text-h1-compu: 2.25rem;
+  --text-h1-compu--line-height: 1.1;
   /* Código del tubo como título: achica en pantallas chicas en vez de cortarse ("P1131…"). */
-  --text-codigo-titulo: clamp(1.5rem, 0.55rem + 5.2vw, 2.75rem);
-  --text-codigo-titulo--line-height: 1.05;
-  --text-h2: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
+  --text-codigo-titulo: clamp(1.375rem, 0.9rem + 2.4vw, 1.75rem);
+  --text-codigo-titulo--line-height: 1.1;
+  --text-h2: 1.1875rem;
   --text-h2--line-height: 1.2;
-  --text-cifra: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
-  --text-cifra--line-height: 1.05;
+  --text-monto-hero: 2.5rem;
+  --text-monto-hero--line-height: 1.05;
+  --text-monto: 1.375rem;
+  --text-monto--line-height: 1.15;
+  --text-cifra: 1.5rem;
+  --text-cifra--line-height: 1.1;
   --text-cuerpo-l: 1.125rem;
   --text-cuerpo-l--line-height: 1.35;
   --text-cuerpo: 1.0625rem;
@@ -85,21 +93,24 @@
   --text-boton-s: 1rem;
   --text-boton-s--line-height: 1.2;
 
-  --tracking-titulo: -0.025em;
+  --tracking-titulo: -0.01em;
 
-  /* Radios */
-  --radius-tarjeta: 1rem;
-  --radius-boton-l: 0.875rem;
-  --radius-boton-m: 0.75rem;
-  --radius-boton-s: 0.625rem;
+  /* Radios: tarjetas 18, botones y filas 14–16, chips 10, campos 14 */
+  --radius-tarjeta: 1.125rem;
+  --radius-boton-l: 1rem;
+  --radius-boton-m: 0.875rem;
+  --radius-boton-s: 0.875rem;
+  --radius-campo: 0.875rem;
+  --radius-chip: 0.625rem;
   --radius-icono: 0.75rem;
 
-  /* Sombras suaves (rediseño 15/12, en la línea de Jobber y Mercado Pago) */
-  --shadow-accion: 0 1px 2px rgb(16 24 40 / 0.1), 0 6px 16px -4px rgb(196 64 11 / 0.45);
-  --shadow-accion-hundido: 0 1px 2px rgb(16 24 40 / 0.12);
-  --shadow-hoja: 0 -8px 24px rgb(16 24 40 / 0.12);
-  --shadow-tarjeta: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.08);
-  --shadow-elevada: 0 4px 8px -2px rgb(16 24 40 / 0.08), 0 12px 24px -6px rgb(16 24 40 / 0.12);
+  /* Sombras: la única es la sólida del botón primary (nada de sombras difusas). Tarjeta y elevada quedan
+     en "ninguna" para que el contenido sea plano con borde divisor. */
+  --shadow-accion: 0 0.25rem 0 var(--color-accion-sombra);
+  --shadow-accion-hundido: 0 0.125rem 0 var(--color-accion-sombra);
+  --shadow-hoja: 0 -1px 0 var(--color-divisor);
+  --shadow-tarjeta: 0 0 #0000;
+  --shadow-elevada: 0 0 #0000;
 
   /* Breakpoint de compu (§5.5) */
   --breakpoint-compu: 64rem;
@@ -204,7 +215,7 @@
   h1,
   h2,
   h3 {
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: var(--tracking-titulo);
     font-variant-numeric: tabular-nums;
     text-wrap: balance;

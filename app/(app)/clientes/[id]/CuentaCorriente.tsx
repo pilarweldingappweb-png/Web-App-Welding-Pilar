@@ -157,7 +157,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
             Actividad
           </h2>
           {/* Benchmarking UX 2.4 (Mercado Pago): por fecha, una fila por movimiento; tocándola, el detalle. */}
-          <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta" aria-label="Facturas y pagos">
+          <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta" aria-label="Facturas y pagos">
             {movimientos.map((m, i) => {
               const grupo = cuandoFue(m.fecha, hoy);
               const titulo = i === 0 || cuandoFue(movimientos[i - 1]!.fecha, hoy) !== grupo ? grupo : null;

@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Cobros" };
 function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   const acarreos = c.acarreos.length;
   return (
-    <div className="rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+    <div className="rounded-tarjeta border border-divisor bg-tarjeta">
     <details className="group">
       {/* Nombre e importe arriba; estado y "Ver detalle" abajo (QA 15/12: en el celu quedaba todo apretado). */}
       <summary className="flex min-h-16 cursor-pointer list-none flex-col gap-2.5 p-4 [&::-webkit-details-marker]:hidden">
@@ -139,7 +139,7 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
 
       {/* Compacto (QA 14/12): el total, una línea con el detalle y enseguida a quién cobrarle. */}
       {/* Rediseño 15/12: el total en una tarjeta azul marino, como el saldo en una app de banco. */}
-      <div className="superficie-oscura flex flex-col gap-1 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco shadow-elevada">
+      <div className="superficie-oscura flex flex-col gap-1 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco">
         <p className="text-secundario font-bold text-sobre-oscuro-suave">Total a cobrar</p>
         <Money monto={cobro.total} className="text-display" />
         <p className="text-cuerpo text-sobre-oscuro-suave">
@@ -188,7 +188,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
   return (
     <>
       {/* Benchmarking UX 2.3 (Jobber): tres filas con su número, que funcionan como pestañas. */}
-      <nav aria-label="Secciones de cobros" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+      <nav aria-label="Secciones de cobros" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
         {filas.map((f) => (
           <Link
             key={f.ver}

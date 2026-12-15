@@ -5,11 +5,13 @@ import { cn } from "@/lib/cn";
 
 export type AlertTono = "ok" | "alerta" | "peligro" | "oscura";
 
+// Taller claro (dic-2026): fila clara en tarjeta con franja de 4 px del color del estado (como StatusRow).
+// La variante "oscura" deja de ser un bloque azul: queda clara con franja azul marino.
 const estilos: Record<AlertTono, string> = {
-  ok: "bg-ok-bg text-ok-texto border-l-ok",
-  alerta: "bg-alerta-bg text-alerta-texto border-l-alerta",
-  peligro: "bg-peligro-bg text-peligro-texto border-l-peligro",
-  oscura: "superficie-oscura bg-marca-oscuro text-blanco border-l-accion",
+  ok: "border-l-ok [&_.icono]:text-ok [&_.titulo]:text-ok-texto",
+  alerta: "border-l-alerta [&_.icono]:text-alerta-texto [&_.titulo]:text-alerta-texto",
+  peligro: "border-l-peligro [&_.icono]:text-peligro [&_.titulo]:text-peligro-texto",
+  oscura: "border-l-marca-oscuro [&_.icono]:text-marca-oscuro [&_.titulo]:text-tinta",
 };
 
 const iconoPorDefecto: Record<AlertTono, ReactNode> = {
@@ -32,16 +34,16 @@ type AlertRowProps = {
 export function AlertRow({ tono, titulo, bajada, icono, href, className }: AlertRowProps) {
   const contenido = (
     <>
-      <span aria-hidden className="mt-0.5 shrink-0 [&_svg]:size-6">
+      <span aria-hidden className="icono mt-0.5 shrink-0 [&_svg]:size-6">
         {icono ?? iconoPorDefecto[tono]}
       </span>
       <span className="min-w-0">
-        <span className="block text-cuerpo font-bold">{titulo}</span>
+        <span className="titulo block text-cuerpo font-bold">{titulo}</span>
         {bajada && (
           <span
             className={cn(
               "block text-secundario",
-              tono === "oscura" ? "text-sobre-oscuro-suave" : "opacity-90",
+              "text-tinta-suave",
             )}
           >
             {bajada}
@@ -52,7 +54,7 @@ export function AlertRow({ tono, titulo, bajada, icono, href, className }: Alert
   );
   const clase = cn(
     // Rediseño 15/12: fondo de color suave y una barra a la izquierda, en vez de recuadro.
-    "flex items-start gap-3 rounded-boton-l border-l-4 px-4 py-3.5",
+    "flex min-h-16 items-start gap-3 rounded-boton-l border border-l-4 border-divisor bg-tarjeta px-4 py-3.5 text-tinta",
     estilos[tono],
     href && "transition-transform active:translate-y-0.5",
     className,

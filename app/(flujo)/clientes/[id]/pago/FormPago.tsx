@@ -206,7 +206,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
 
       {paso === 4 && (
         <div className="flex flex-col gap-4">
-          <dl className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+          <dl className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta">
             {(
               [
                 ["Importe", leerMonto(importe) !== null ? formatearDinero(leerMonto(importe)!) : importe, 1],

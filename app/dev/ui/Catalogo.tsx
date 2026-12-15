@@ -3,6 +3,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
+  Banknote,
+  CircleAlert,
+  Route,
+  TriangleAlert,
   ArrowRightToLine,
   Camera,
   Download,
@@ -17,6 +21,15 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
+import { ActionBar } from "@/components/ui/ActionBar";
+import { ClientAvatar } from "@/components/ui/ClientAvatar";
+import { ProgressSteps } from "@/components/ui/ProgressSteps";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { StatStrip } from "@/components/ui/StatStrip";
+import { StatusRow, RowGroup } from "@/components/ui/StatusRow";
+import { StatusText } from "@/components/ui/StatusText";
+import { StepChecklist } from "@/components/ui/StepChecklist";
+import { SummaryTabs } from "@/components/ui/SummaryTabs";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
 import {
@@ -106,7 +119,7 @@ const COLORES: Array<[string, string, string]> = [
   ["papel", "#F2EDE3", "bg-papel"],
   ["tarjeta", "#FFFDF8", "bg-tarjeta"],
   ["tinta", "#1B1D1A", "bg-tinta"],
-  ["marca-oscuro", "#0b2545", "bg-marca-oscuro"],
+  ["marca-oscuro", "#0F3D66", "bg-marca-oscuro"],
   ["marca", "#0A6FB8", "bg-marca"],
   ["chispa", "#F8B030", "bg-chispa"],
   ["tinta-suave", "#5B5A52", "bg-tinta-suave"],
@@ -114,13 +127,13 @@ const COLORES: Array<[string, string, string]> = [
   ["borde", "#D9D1C1", "bg-borde"],
   ["divisor", "#E6DFD0", "bg-divisor"],
   ["hover", "#EFE8DA", "bg-hover"],
-  ["accion", "#C2410C", "bg-accion"],
+  ["accion", "#BE400C", "bg-accion"],
   ["accion-hover", "#A8380A", "bg-accion-hover"],
   ["accion-sombra", "#8A2E08", "bg-accion-sombra"],
   ["accion-oscuro", "#E8590C", "bg-accion-oscuro"],
   ["ok", "#2E6B45", "bg-ok"],
   ["ok-bg", "#E3EEE6", "bg-ok-bg"],
-  ["alerta", "#B07A00", "bg-alerta"],
+  ["alerta", "#A87300", "bg-alerta"],
   ["alerta-bg", "#F6E3B4", "bg-alerta-bg"],
   ["peligro", "#B42318", "bg-peligro"],
   ["peligro-bg", "#FBE4E1", "bg-peligro-bg"],
@@ -177,7 +190,7 @@ export function Catalogo() {
           <a
             key={id}
             href={`#${id}`}
-            className="flex min-h-12 items-center rounded-full border border-borde shadow-tarjeta bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
+            className="flex min-h-12 items-center rounded-full border border-divisor bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
           >
             {texto}
           </a>
@@ -190,7 +203,7 @@ export function Catalogo() {
             {/* eslint-disable-next-line @next/next/no-img-element -- muestra estática de la marca */}
             <img src="/marca/logo-welding-pilar-fondo-oscuro.png" alt="Logo sobre fondo oscuro" className="h-14 w-auto" />
           </div>
-          <div className="flex min-h-28 items-center justify-center rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-5">
+          <div className="flex min-h-28 items-center justify-center rounded-tarjeta border border-divisor bg-tarjeta p-5">
             {/* eslint-disable-next-line @next/next/no-img-element -- muestra estática de la marca */}
             <img src="/marca/logo-welding-pilar-fondo-claro.png" alt="Logo sobre fondo claro" className="h-14 w-auto" />
           </div>
@@ -203,7 +216,7 @@ export function Catalogo() {
       <Seccion id="colores" titulo="Colores">
         <Grilla min="9rem">
           {COLORES.map(([nombre, hex, clase]) => (
-            <div key={nombre} className="overflow-hidden rounded-boton-m border border-borde shadow-tarjeta bg-tarjeta">
+            <div key={nombre} className="overflow-hidden rounded-boton-m border border-divisor bg-tarjeta">
               <div className={`h-14 ${clase}`} />
               <div className="px-3 py-2">
                 <p className="text-secundario font-bold">{nombre}</p>
@@ -219,7 +232,10 @@ export function Catalogo() {
           <p className="text-display font-extrabold tracking-titulo">Buen día, Rubén.</p>
           <p className="text-h1-compu font-extrabold tracking-titulo">Título de compu</p>
           <p className="text-h2 font-extrabold tracking-titulo">Título de sección</p>
-          <p className="cifra text-cifra">$139.160</p>
+          <p className="text-display-cliente font-extrabold tracking-titulo">Cervecería Sur</p>
+          <p className="cifra text-monto-hero">$139.160</p>
+          <p className="cifra text-monto">$29.120</p>
+          <p className="cifra text-cifra">12</p>
           <p className="text-cuerpo-l font-bold">Cuerpo grande: filas importantes</p>
           <p className="text-cuerpo">Cuerpo: texto común de la app, en castellano con voseo.</p>
           <p className="text-secundario text-tinta-suave">Secundario: bajadas y detalles.</p>
@@ -358,6 +374,68 @@ export function Catalogo() {
               </>
             }
           />
+        </div>
+      </Seccion>
+
+      <Seccion id="taller-claro" titulo="Taller claro">
+        <Sub>ScreenHeader</Sub>
+        <ScreenHeader volver={{ href: "#taller-claro", texto: "Clientes" }} accion={<LinkText href="#taller-claro">Editar</LinkText>} titulo="Cuenta corriente" />
+        <Sub>StatusRow y RowGroup</Sub>
+        <RowGroup>
+          <StatusRow tono="peligro" icono={<CircleAlert />} titulo="1 prueba vencida" bajada="P1088765WP · no se puede entregar" href="#taller-claro" />
+          <StatusRow tono="marca" icono={<Route />} titulo="Recorrido: 3 paradas" bajada="1 hecha · próxima: GLO Industrial" href="#taller-claro" />
+          <StatusRow tono="alerta" icono={<TriangleAlert />} titulo="1 prueba por vencer" bajada="P1140210WP · en 17 días" href="#taller-claro" />
+          <StatusRow tono="ok" icono={<Banknote />} titulo="Para facturar" bajada="2 clientes · diciembre" extra={<Money monto={29120} tamanio="fila" />} href="#taller-claro" />
+        </RowGroup>
+        <Sub>StatusText</Sub>
+        <div className="flex flex-col gap-1">
+          <StatusText tono="ok">Pagada</StatusText>
+          <StatusText tono="alerta">Prueba vence en 17 días</StatusText>
+          <StatusText tono="peligro">Parcial · debe $20.000</StatusText>
+        </div>
+        <Sub>StatStrip</Sub>
+        <StatStrip
+          etiqueta="Tubos por lugar"
+          items={[
+            { cifra: 4, etiqueta: "Clientes", href: "#taller-claro" },
+            { cifra: 3, etiqueta: "Llenos", href: "#taller-claro" },
+            { cifra: 2, etiqueta: "Vacíos", href: "#taller-claro" },
+            { cifra: 2, etiqueta: "Afuera", href: "#taller-claro" },
+            { cifra: 1, etiqueta: "Camión", href: "#taller-claro" },
+          ]}
+        />
+        <Sub>SummaryTabs</Sub>
+        <SummaryTabs
+          etiqueta="Resumen de cobros"
+          activo="deben"
+          items={[
+            { valor: "deben", titulo: "Te deben", bajada: "3 clientes", monto: <Money monto={139160} />, href: "#taller-claro" },
+            { valor: "facturar", titulo: "Para facturar", monto: <Money monto={29120} />, href: "#taller-claro" },
+            { valor: "confirmar", titulo: "A confirmar", monto: "1", href: "#taller-claro" },
+          ]}
+        />
+        <Sub>ProgressSteps y StepChecklist</Sub>
+        <ProgressSteps paso={2} total={4} />
+        <StepChecklist
+          etiqueta="Para cerrar la entrega"
+          pasos={[
+            { id: "t", titulo: "Tubos (2)", listo: true, accion: <span className="text-secundario font-bold text-ok-texto">Listo</span> },
+            { id: "f", titulo: "Firma", listo: false, activo: true },
+            { id: "n", titulo: "Nombre de quien recibe", listo: false },
+          ]}
+        />
+        <Sub>ClientAvatar</Sub>
+        <div className="flex items-center gap-3">
+          <ClientAvatar nombre="Cervecería Sur" />
+          <ClientAvatar nombre="GLO Industrial" chico />
+        </div>
+        <Sub>ActionBar (en la compu, en su lugar)</Sub>
+        <div className="relative">
+          <ActionBar nota="Falta: firma y nombre" className="static! mx-0! mb-0! rounded-tarjeta border">
+            <Button tamanio="L" ancho disabled>
+              Guardar remito
+            </Button>
+          </ActionBar>
         </div>
       </Seccion>
 

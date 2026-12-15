@@ -36,7 +36,7 @@ export function SearchInput({ etiqueta, className, ...resto }: SearchInputProps)
         aria-label={etiqueta}
         autoComplete="off"
         className={cn(
-          "h-14 w-full rounded-boton-m border-[1.5px] border-borde-campo bg-tarjeta shadow-tarjeta focus:border-marca pr-4 pl-13",
+          "h-14 w-full rounded-boton-m border-[1.5px] border-borde-campo bg-tarjeta focus:border-marca pr-4 pl-13",
           "text-cuerpo-l text-tinta placeholder:text-tinta-suave",
         )}
         {...resto}

@@ -55,7 +55,7 @@ export function StatTile({
     "flex min-w-0 flex-col gap-1 rounded-boton-m p-3",
     oscuro
       ? "superficie-oscura bg-marca-oscuro text-blanco"
-      : "border border-borde shadow-tarjeta bg-tarjeta text-tinta",
+      : "border border-divisor bg-tarjeta text-tinta",
     href && (oscuro ? "hover:brightness-110" : "hover:bg-hover"),
     className,
   );

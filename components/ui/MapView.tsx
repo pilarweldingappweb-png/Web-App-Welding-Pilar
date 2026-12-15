@@ -46,7 +46,7 @@ class LimiteMapa extends Component<{ children: ReactNode; onReintentar: () => vo
             this.setState({ fallo: false });
             this.props.onReintentar();
           }}
-          className="flex min-h-12 items-center gap-2 rounded-boton-s border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold shadow-tarjeta hover:bg-hover"
+          className="flex min-h-12 items-center gap-2 rounded-boton-s border border-borde-campo bg-tarjeta px-4 text-boton-s font-semibold hover:bg-hover"
         >
           <RotateCw aria-hidden className="size-5" />
           Reintentar

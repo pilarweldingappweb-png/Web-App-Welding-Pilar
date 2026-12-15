@@ -269,7 +269,7 @@ export function FormCliente({
             </fieldset>
           )}
           {/* Lo que no hace falta para empezar va plegado (QA 14/12): el formulario queda corto. */}
-          <details open={masDatosAbierto} className="group rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+          <details open={masDatosAbierto} className="group rounded-tarjeta border border-divisor bg-tarjeta">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-cuerpo-l font-bold [&::-webkit-details-marker]:hidden">
               Más datos (opcional)
               <ChevronDown aria-hidden className="size-6 shrink-0 transition-transform group-open:rotate-180" />

@@ -60,3 +60,8 @@ supabase/.temp
 
 # Planillas con datos reales de clientes (CUIT): nunca a git.
 /clientes-welding-*.csv
+
+# Capturas antes/después: muestran clientes reales, no van al repo público
+docs/qa/visual-antes/
+docs/qa/visual-despues/
+public/taller-claro.zip

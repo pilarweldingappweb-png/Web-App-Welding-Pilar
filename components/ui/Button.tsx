@@ -7,7 +7,7 @@ export type ButtonVariante = "primary" | "dark" | "outline" | "light" | "peligro
 export type ButtonTamanio = "L" | "M" | "S";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 font-semibold text-center select-none " +
+  "inline-flex items-center justify-center gap-2.5 font-bold text-center select-none " +
   "transition-[transform,box-shadow,background-color] duration-100 " +
   "disabled:opacity-55 aria-disabled:opacity-55 aria-disabled:pointer-events-none";
 
@@ -20,14 +20,14 @@ const tamanios: Record<ButtonTamanio, string> = {
 };
 
 const variantes: Record<ButtonVariante, string> = {
+  // "Taller claro" (dic-2026): una sola acción naranja por pantalla; el resto en contorno o link.
   primary:
     "bg-accion text-blanco shadow-accion hover:bg-accion-hover " +
     "active:translate-y-0.5 active:shadow-accion-hundido",
-  dark: "bg-marca-oscuro text-blanco shadow-tarjeta hover:bg-tinta-media active:translate-y-0.5",
-  // Rediseño 15/12: botón secundario blanco con borde gris y sombra suave (sobre fondo oscuro, translúcido: globals.css).
+  dark: "bg-tinta text-blanco hover:bg-tinta-media active:translate-y-0.5",
   outline:
-    "boton-secundario border border-borde-campo bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover active:translate-y-0.5",
-  light: "bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover active:translate-y-0.5",
+    "boton-secundario border-2 border-tinta bg-tarjeta text-tinta hover:bg-hover active:translate-y-0.5",
+  light: "border border-divisor bg-tarjeta text-tinta hover:bg-hover active:translate-y-0.5",
   /** Solo para confirmar acciones destructivas dentro de ConfirmDialog (§11). */
   peligro: "bg-peligro text-blanco hover:bg-peligro-texto active:translate-y-0.5",
 };
@@ -46,14 +46,12 @@ interface Comunes {
 
 /**
  * Botón de opción (elegir uno entre varios: medio de pago, gas, "paga alquiler"): mismo alto y radio que el
- * botón M; el elegido en azul marino.
+ * botón M; el elegido en tinta (el azul marino queda para el bloque destacado de la pantalla).
  */
 export function claseOpcion(elegida: boolean, className?: string): string {
   return cn(
-    "min-h-13 rounded-boton-m border-[1.5px] px-3 py-2 text-boton-m font-semibold transition-colors duration-100",
-    elegida
-      ? "border-marca-oscuro bg-marca-oscuro text-blanco shadow-tarjeta"
-      : "border-borde-campo bg-tarjeta text-tinta shadow-tarjeta hover:bg-hover",
+    "min-h-13 rounded-boton-m border-2 px-3 py-2 text-boton-m font-bold transition-colors duration-100",
+    elegida ? "border-tinta bg-tinta text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
     className,
   );
 }
@@ -92,6 +90,7 @@ export function Button({
       type={type}
       disabled={disabled || procesando}
       aria-busy={procesando || undefined}
+      data-variant={variante ?? "primary"}
       className={claseBoton({ variante, tamanio, ancho, className })}
       {...resto}
     >
@@ -116,7 +115,7 @@ export function ButtonLink({
   ...resto
 }: ButtonLinkProps) {
   return (
-    <Link className={claseBoton({ variante, tamanio, ancho, className })} {...resto}>
+    <Link data-variant={variante ?? "primary"} className={claseBoton({ variante, tamanio, ancho, className })} {...resto}>
       {icono}
       <span>{children}</span>
       {iconoFinal}

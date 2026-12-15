@@ -392,7 +392,7 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
           </p>
 
           {desconocidas.length > 0 && (
-            <section aria-labelledby="columnas-desconocidas" className="flex flex-col gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
+            <section aria-labelledby="columnas-desconocidas" className="flex flex-col gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-4">
               <h2 id="columnas-desconocidas" className="text-h3">
                 Columnas que no reconocimos
               </h2>
@@ -413,7 +413,7 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
             </section>
           )}
 
-          <ul aria-label="Vista previa" className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+          <ul aria-label="Vista previa" className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta">
             {filas.map((f, i) => (
               <FilaVista
                 key={i}
@@ -519,7 +519,7 @@ function FilaVista({
           </p>
         ))}
         {fila.estado === "existe" && fila.completar && (
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-boton-s border border-borde shadow-tarjeta px-3 py-2">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-boton-s border border-divisor px-3 py-2">
             <input type="checkbox" checked={completar} onChange={onAlternarCompletar} className="size-6 shrink-0 accent-tinta" />
             <span className="text-cuerpo">
               <span className="font-bold">Completar los datos que faltan:</span> {fila.faltan.join(", ")}

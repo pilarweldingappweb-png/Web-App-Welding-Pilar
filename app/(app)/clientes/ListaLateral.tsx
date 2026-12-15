@@ -39,7 +39,7 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
         {(buscar.trim() || filtro !== "todos") && ` de ${clientes.length}`}
       </p>
       {filtro === "faltan" && filtrados.length > 0 && <CompletarDatos clientes={filtrados} compacto />}
-      <ul className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+      <ul className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-tarjeta border border-divisor bg-tarjeta">
         {grupos.map((g) => (
           <li key={g.letra}>
             {conLetras && (

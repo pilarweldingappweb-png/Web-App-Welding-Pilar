@@ -55,10 +55,10 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
         aria-label={conContador ? `${texto}: ${avisos > 99 ? "99+" : avisos} ${avisos === 1 ? "nuevo" : "nuevos"}` : undefined}
         className={cn(
           "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-minimo font-bold",
-          esActivo ? "text-marca-oscuro" : "text-tinta-suave",
+          esActivo ? "text-accion" : "text-tinta-media font-normal",
         )}
       >
-        <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full", esActivo && "bg-info-bg")}>
+        <span className="relative flex h-8 w-14 items-center justify-center">
           <Icono aria-hidden className="size-7" strokeWidth={2.2} />
           {conContador && (
             <span

@@ -28,7 +28,7 @@ export async function PagosAConfirmar() {
   return (
     <ul className="flex flex-col gap-3" aria-label="Pagos a confirmar">
       {pagos.map((p) => (
-        <li key={p.id} className="flex flex-col gap-2.5 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
+        <li key={p.id} className="flex flex-col gap-2.5 rounded-tarjeta border border-divisor bg-tarjeta p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-cuerpo-l font-bold">{p.clientes?.nombre}</span>
             <Money monto={Number(p.importe)} className="text-h2" />

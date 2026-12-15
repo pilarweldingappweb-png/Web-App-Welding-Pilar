@@ -39,7 +39,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={etiqueta}
-      className={cn("flex flex-wrap gap-1 rounded-boton-m bg-divisor p-1", className)}
+      className={cn("flex flex-wrap gap-1 rounded-boton-m bg-hover p-1", className)}
     >
       {opciones.map((opcion, i) => {
         const activa = opcion.valor === valor;
@@ -60,7 +60,7 @@ export function SegmentedTabs<T extends string>({
               // Mismo estilo que las secciones de arriba (claro con sombra): antes negro, y dos selectores
               // seguidos se veían distintos (QA 14/12).
               "min-h-12 flex-1 basis-32 rounded-boton-s px-3 py-2 text-boton-s font-bold",
-              activa ? "bg-tarjeta text-marca-oscuro shadow-tarjeta" : "text-tinta-media hover:bg-tarjeta/60",
+              activa ? "border border-divisor bg-tarjeta text-tinta" : "font-normal text-tinta-media hover:bg-tarjeta/60",
             )}
           >
             {opcion.texto}

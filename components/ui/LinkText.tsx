@@ -4,13 +4,13 @@ import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const claseLink =
-  // Rediseño 15/12: subrayado fino y más suave (se marca al pasar el mouse); los links en el azul de la marca.
-  "inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline decoration-[1.5px] decoration-current/45 " +
-  "underline-offset-[5px] hover:decoration-current [&_svg]:size-5 [&_svg]:shrink-0";
+  // Taller claro: texto subrayado en tinta, 17 px 700 (Editar, Ver todos, Bajar a Excel).
+  "inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline decoration-2 " +
+  "underline-offset-[5px] [&_svg]:size-5 [&_svg]:shrink-0";
 
 type Tono = "tinta" | "accion" | "peligro" | "claro";
 const tonos: Record<Tono, string> = {
-  tinta: "text-marca",
+  tinta: "text-tinta",
   accion: "text-accion",
   peligro: "text-peligro",
   claro: "text-blanco",
@@ -66,7 +66,7 @@ export function BackLink({ texto = "Volver", className, ...resto }: BackLinkProp
   return (
     <Link
       className={cn(
-        "inline-flex min-h-12 w-fit items-center gap-1 self-start rounded-full border border-borde bg-tarjeta pr-4 pl-2.5 text-cuerpo font-semibold text-tinta shadow-tarjeta hover:bg-hover",
+        "-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 self-start pr-3 text-cuerpo-l font-bold text-tinta",
         className,
       )}
       {...resto}

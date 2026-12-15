@@ -30,7 +30,7 @@ export function SonidoEscaner() {
           oyentes.forEach((o) => o());
           mostrar(prendido ? "Sonido del escáner apagado" : "Sonido del escáner prendido");
         }}
-        className="flex min-h-16 items-center gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta px-4 py-2 text-left hover:bg-hover"
+        className="flex min-h-16 items-center gap-3 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-2 text-left hover:bg-hover"
       >
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-info-bg text-info [&_svg]:size-5">
           {prendido ? <Volume2 /> : <VolumeX />}

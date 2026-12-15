@@ -139,10 +139,10 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
       </div>
       {!p.hecha && total > 1 && (
         <span className="flex justify-end gap-2">
-          <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border border-borde shadow-tarjeta disabled:opacity-40">
+          <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border border-divisor disabled:opacity-40">
             <ArrowUp aria-hidden className="size-5" />
           </button>
-          <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={i === total - 1 || guardando} onClick={() => void mover(p.id, 1)} className="flex size-12 items-center justify-center rounded-boton-s border border-borde shadow-tarjeta disabled:opacity-40">
+          <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={i === total - 1 || guardando} onClick={() => void mover(p.id, 1)} className="flex size-12 items-center justify-center rounded-boton-s border border-divisor disabled:opacity-40">
             <ArrowDown aria-hidden className="size-5" />
           </button>
         </span>
@@ -154,7 +154,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
     <div className="flex flex-col gap-4">
       {proxima ? (
         // Próxima parada (Circuit): qué hacer y cómo llegar, sin buscar en la lista.
-        <section aria-labelledby="proxima" className="flex flex-col gap-3 rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta p-4">
+        <section aria-labelledby="proxima" className="flex flex-col gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-4">
           <p id="proxima" className="text-cuerpo font-bold text-tinta-media">
             Próxima parada · {lista.indexOf(proxima) + 1} de {lista.length}
           </p>
@@ -199,7 +199,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
           ) : (
             <>
               {pendientes.length > 0 && (
-                <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta" aria-label="Paradas que faltan" aria-busy={guardando}>
+                <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta" aria-label="Paradas que faltan" aria-busy={guardando}>
                   {pendientes.map((p, i) => fila(p, i, pendientes.length))}
                   {refrescando && agregando && (
                     <li className="flex items-center gap-3 px-3 py-3 text-cuerpo text-tinta-media" aria-live="polite">
@@ -210,7 +210,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
                 </ol>
               )}
               {hechas.length > 0 && (
-                <details className="group rounded-tarjeta border border-borde shadow-tarjeta bg-tarjeta">
+                <details className="group rounded-tarjeta border border-divisor bg-tarjeta">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-cuerpo-l font-bold">
                     Hechas ({hechas.length})
                     <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
@@ -231,7 +231,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
             verTodos
             lineaRecorrido
             onRuta={setRuta}
-            className="h-[55dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-borde shadow-tarjeta bg-mapa compu:h-[32rem]"
+            className="h-[55dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[32rem]"
           />
           {ruta !== null && (
             <p aria-live="polite" className={cn("text-cuerpo", typeof ruta === "object" ? "font-bold" : "text-tinta-media")}>
