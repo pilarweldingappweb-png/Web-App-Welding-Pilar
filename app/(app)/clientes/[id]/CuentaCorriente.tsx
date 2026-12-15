@@ -1,10 +1,11 @@
 import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
 import { hoyAr } from "@/lib/fechas";
-import { Banknote, ChevronDown, FileText, MessageCircle, Plus, Receipt } from "lucide-react";
+import { Banknote, ChevronDown, FileText, MessageCircle, Receipt } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { StatusBadge, type Estado } from "@/components/ui/StatusBadge";
+import { type Estado } from "@/components/ui/StatusBadge";
+import { StatusText } from "@/components/ui/StatusText";
 import { Money } from "@/components/ui/Texto";
 import { cn } from "@/lib/cn";
 import { armarCuenta, type FacturaCuenta, type PagoCuenta } from "@/lib/cuenta";
@@ -105,10 +106,11 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-1.5">
         <p className="text-cuerpo text-tinta-media">{total > 0 ? "Te debe" : total < 0 ? "Tiene saldo a favor" : "Está al día"}</p>
-        <Money monto={Math.abs(total)} className={cn("text-display", total > 0 ? "text-peligro-texto" : "text-ok-texto")} />
+        {/* Taller claro: el saldo es el número de la pantalla (40 px). */}
+        <Money monto={Math.abs(total)} tamanio="hero" className={total > 0 ? "text-peligro-texto" : "text-ok-texto"} />
         {vencidaMasVieja && (
-          <p className="text-cuerpo font-bold text-peligro-texto">
-            La más vieja vencida: N° {vencidaMasVieja.numero}, venció el {dia(vencidaMasVieja.vencimiento!)} ({formatearDinero(vencidaMasVieja.saldo)} pendientes).
+          <p className="text-secundario text-tinta-media">
+            La más vieja vencida: N° {vencidaMasVieja.numero}, venció el {dia(vencidaMasVieja.vencimiento!)} ({formatearDinero(vencidaMasVieja.saldo)} pendientes)
           </p>
         )}
         {/* Como link dentro de la tarjeta de la deuda y no como un tercer botón grande: menos carga en el celu. */}
@@ -133,18 +135,21 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           </a>
         )}
         {delMes && (
-          <p className="border-t-[1.5px] border-divisor pt-2 text-cuerpo">
-            <span className="font-bold">Pendiente de facturar: {formatearDinero(delMes.total)}</span>
-            <span className="text-tinta-media"> ({nombreMes(mes).toLowerCase()}). Se suma a la deuda cuando cargues la factura.</span>
-          </p>
+          <div className="mt-1 flex flex-col gap-0.5 border-t border-divisor pt-3">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-cuerpo">
+              <span>Pendiente de facturar</span>
+              <Money monto={delMes.total} className="text-cuerpo-l" />
+            </p>
+            <p className="text-secundario text-tinta-suave">{nombreMes(mes)}: se suma a la deuda cuando cargues la factura.</p>
+          </div>
         )}
       </Card>
       {/* Si no entran en un renglón cada uno, van uno abajo del otro (nunca el texto partido). */}
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href={`/clientes/${cliente.id}/factura`} variante="outline" tamanio="M" className="flex-[1_1_13rem]" icono={<FileText aria-hidden />}>
+        <ButtonLink href={`/clientes/${cliente.id}/factura`} variante="outline" tamanio="L" className="flex-[1_1_10rem]">
           Cargar factura
         </ButtonLink>
-        <ButtonLink href={`/clientes/${cliente.id}/pago`} tamanio="M" className="flex-[1_1_13rem]" icono={<Plus aria-hidden />}>
+        <ButtonLink href={`/clientes/${cliente.id}/pago`} tamanio="L" className="flex-[1_1_10rem]">
           Cargar pago
         </ButtonLink>
       </div>
@@ -157,7 +162,8 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
             Actividad
           </h2>
           {/* Benchmarking UX 2.4 (Mercado Pago): por fecha, una fila por movimiento; tocándola, el detalle. */}
-          <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta" aria-label="Facturas y pagos">
+          {/* Taller claro: la fecha como título chico sobre el fondo y cada movimiento en su tarjeta. */}
+          <ol className="flex flex-col gap-2.5" aria-label="Facturas y pagos">
             {movimientos.map((m, i) => {
               const grupo = cuandoFue(m.fecha, hoy);
               const titulo = i === 0 || cuandoFue(movimientos[i - 1]!.fecha, hoy) !== grupo ? grupo : null;
@@ -166,21 +172,30 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
               const archivo = urls.get(esFactura ? m.factura.id : m.pago.id);
               return (
                 <li key={esFactura ? `f-${m.factura.id}` : `p-${m.pago.id}`} className="flex flex-col">
-                  {titulo && <p className="bg-hover px-4 py-1.5 text-secundario font-bold text-tinta-media">{titulo}</p>}
-                  <details className="group">
-                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-hover">
-                      <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5", esFactura ? "bg-hover text-tinta" : "bg-ok-bg text-ok-texto")}>
+                  {titulo && <p className="pt-1.5 pb-1 text-secundario font-bold text-tinta-suave">{titulo}</p>}
+                  <details className="group rounded-tarjeta border border-divisor bg-tarjeta">
+                    <summary className="flex min-h-18 cursor-pointer list-none items-center gap-3 rounded-tarjeta px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
+                          !esFactura ? "bg-ok-bg text-ok-texto" : chip?.tono === "peligro" ? "bg-peligro-bg text-peligro" : "bg-hover text-tinta-media",
+                        )}
+                      >
                         {esFactura ? <FileText /> : <Banknote />}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-cuerpo font-bold [overflow-wrap:anywhere]">{esFactura ? `Factura N° ${m.factura.numero}` : `Pago · ${TEXTO_MEDIO[m.pago.medio]}`}</span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-cuerpo font-bold [overflow-wrap:anywhere]">{esFactura ? "Factura" : TEXTO_MEDIO[m.pago.medio]}</span>
+                        {" "}
+                        <span className="text-secundario text-tinta-suave [overflow-wrap:anywhere]">{esFactura ? `N° ${m.factura.numero}` : "Pago"}</span>
                         {chip && (
-                          <StatusBadge estado={chip.tono} className="self-start">
+                          <StatusText tono={chip.tono} className="text-secundario">
                             {chip.texto}
-                          </StatusBadge>
+                            {esFactura && m.factura.estado === "parcial" ? ` · debe ${formatearDinero(m.factura.saldo)}` : ""}
+                          </StatusText>
                         )}
                       </span>
-                      <span className={cn("cifra shrink-0 text-cuerpo-l font-bold", !esFactura && "text-ok-texto", !esFactura && m.pago.estado === "anulado" && "line-through")}>
+                      <span className={cn("cifra shrink-0 text-monto", !esFactura && "text-ok-texto", !esFactura && m.pago.estado === "anulado" && "line-through")}>
                         {esFactura ? formatearDinero(m.factura.importe) : `−${formatearDinero(m.pago.importe)}`}
                       </span>
                       <ChevronDown aria-hidden className="size-5 shrink-0 text-tinta-suave transition-transform group-open:rotate-180 motion-reduce:transition-none" />

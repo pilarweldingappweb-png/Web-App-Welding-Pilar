@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { Banknote, MapPin, MessageCircle, Pencil, Phone } from "lucide-react";
+import { Banknote, CircleAlert, MessageCircle, Navigation, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { BackLink } from "@/components/ui/LinkText";
+import { BackLink, LinkText } from "@/components/ui/LinkText";
+import { ClientAvatar } from "@/components/ui/ClientAvatar";
+import { Money } from "@/components/ui/Texto";
+import { StatusText } from "@/components/ui/StatusText";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -24,24 +27,13 @@ import { FiltroTubos } from "./FiltroTubos";
 
 export const metadata: Metadata = { title: "Cliente" };
 
-function iniciales(nombre: string): string {
-  return nombre
-    .split(/\s+/)
-    .filter((p) => /^[\p{L}\d]/u.test(p))
-    .slice(0, 2)
-    .map((p) => p[0]!.toUpperCase())
-    .join("");
-}
-
 function Acciones({
   telefono,
   lat,
   lng,
   direccion,
   texto,
-  editar,
 }: {
-  editar?: string;
   telefono: string | null;
   lat: number | null;
   lng: number | null;
@@ -55,10 +47,10 @@ function Acciones({
       : direccion
         ? encodeURIComponent(direccion)
         : null;
+  // Taller claro: tres recuadros claros con el ícono arriba (QA 15/12: "WhatsApp" se salía del recuadro).
   const clase =
-    "flex min-h-21 flex-1 flex-col items-center justify-center gap-1.5 rounded-boton-m border border-borde bg-tarjeta px-1 py-2 text-center text-secundario leading-tight font-semibold hover:bg-hover [&_svg]:size-5";
-  // Ícono en un círculo celeste arriba del texto (QA 15/12: "WhatsApp" se salía del recuadro).
-  const icono = "flex size-10 items-center justify-center rounded-full bg-info-bg text-marca";
+    "flex min-h-19 flex-1 flex-col items-center justify-center gap-1.5 rounded-boton-l border border-divisor bg-tarjeta px-1 py-2 text-center text-cuerpo leading-tight font-bold hover:bg-hover [&_svg]:size-6";
+  const icono = "flex items-center justify-center text-tinta";
   return (
     // Se acomodan solas: con "Editar" son cuatro y a 320 px no entraban en una fila (QA 14/12).
     <div className="grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2.5">
@@ -69,7 +61,7 @@ function Acciones({
           rel="noopener noreferrer"
           className={clase}
         >
-          <span className={icono}>
+          <span className={cn(icono, "text-ok")}>
             <MessageCircle aria-hidden />
           </span>
           WhatsApp
@@ -91,18 +83,10 @@ function Acciones({
           className={clase}
         >
           <span className={icono}>
-            <MapPin aria-hidden />
+            <Navigation aria-hidden />
           </span>
           Cómo llegar
         </a>
-      )}
-      {editar && (
-        <Link href={editar} className={clase}>
-          <span className={icono}>
-            <Pencil aria-hidden />
-          </span>
-          Editar
-        </Link>
       )}
     </div>
   );
@@ -133,6 +117,7 @@ async function Contenido({
     if (!c?.nombre) notFound();
     return (
       <>
+        <BackLink href="/clientes" texto="Clientes" />
         <Encabezado nombre={c.nombre} detalle={c.direccion} />
         <Acciones
           telefono={c.telefono_e164}
@@ -227,26 +212,39 @@ async function Contenido({
 
   return (
     <>
+      <div className="flex min-h-12 items-center justify-between gap-3">
+        <BackLink href="/clientes" texto="Clientes" />
+        <LinkText href={`/clientes/${id}/editar`}>Editar</LinkText>
+      </div>
       <Encabezado
         nombre={c.nombre}
         detalle={[c.direccion, c.localidad].filter(Boolean).join(", ") || null}
         extra={[mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null}
       />
-      {/* Benchmarking UX 2.2 (Jobber): una línea con el alquiler y el saldo; tocándola, la cuenta corriente. */}
+      {/* Benchmarking UX 2.2 (Jobber): el saldo y el alquiler en una tarjeta; tocándola, la cuenta corriente. */}
       <Link
         href={`/clientes/${c.id}?ver=cuenta`}
         replace
-        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-2 hover:bg-hover"
+        className="flex flex-col gap-1.5 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-3.5 hover:bg-hover"
       >
-        <span className="min-w-0 text-cuerpo">
-          {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}
+        <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          {saldoCliente > 0 ? (
+            <StatusText tono="peligro" icono={<CircleAlert aria-hidden strokeWidth={2.4} />} className="text-cuerpo-l">
+              Te debe
+            </StatusText>
+          ) : saldoCliente < 0 ? (
+            <StatusText tono="info" className="text-cuerpo-l">Saldo a favor</StatusText>
+          ) : (
+            <StatusText tono="ok" className="text-cuerpo-l">Al día</StatusText>
+          )}
+          {saldoCliente !== 0 && <Money monto={Math.abs(saldoCliente)} tamanio="fila" className={saldoCliente > 0 ? "text-peligro-texto" : "text-info-texto"} />}
         </span>
-        <span className={cn("cifra shrink-0 text-cuerpo-l font-extrabold", saldoCliente > 0 ? "text-peligro-texto" : saldoCliente < 0 ? "text-info" : "text-ok-texto")}>
-          {saldoCliente > 0 ? `Te debe ${formatearDinero(saldoCliente)}` : saldoCliente < 0 ? `Saldo a favor ${formatearDinero(-saldoCliente)}` : "Al día"}
+        <span className="text-secundario text-tinta-suave">
+          {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}
+          {" · "}ver la cuenta corriente
         </span>
       </Link>
       <Acciones
-        editar={`/clientes/${id}/editar`}
         telefono={c.telefono_e164}
         lat={c.lat}
         lng={c.lng}
@@ -263,12 +261,13 @@ async function Contenido({
         const enRecorrido = p.paradas.some((x) => x.fecha === hoy && !x.hecha);
         const cuando = new Date(p.created_at);
         return (
-          <div key={p.id} className="flex flex-col gap-1 rounded-tarjeta bg-alerta-bg px-4 py-3.5 text-alerta-texto">
-            <p className="text-cuerpo font-bold">
+          <div key={p.id} className="relative flex flex-col gap-1 overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta py-3.5 pr-4 pl-5">
+            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-alerta" />
+            <p className="text-cuerpo font-bold text-alerta-texto">
               Pidió {p.tipo === "retiro" ? "retirar" : "llevar"} {p.cantidad === 1 ? "1 tubo" : `${p.cantidad} tubos`}{" "}
               {p.fecha === hoy ? "hoy" : `el ${fechaCorta(cuando)}`}, {hora(cuando)}
             </p>
-            {p.nota && <p className="text-secundario">{p.nota}</p>}
+            {p.nota && <p className="text-secundario text-tinta-media">{p.nota}</p>}
             {enRecorrido ? (
               <p className="text-secundario font-bold">Ya está en el recorrido de hoy.</p>
             ) : (
@@ -284,7 +283,7 @@ async function Contenido({
       >
         {(
           [
-            ["Tubos", `/clientes/${c.id}`, !verCuenta],
+            [`Tubos · ${filas.length}`, `/clientes/${c.id}`, !verCuenta],
             ["Cuenta corriente", `/clientes/${c.id}?ver=cuenta`, verCuenta],
           ] as const
         ).map(([texto, href, activo]) => (
@@ -295,7 +294,7 @@ async function Contenido({
             aria-current={activo ? "page" : undefined}
             className={cn(
               "flex min-h-12 items-center justify-center gap-2 rounded-boton-s px-3 text-boton-s font-bold",
-              activo ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
+              activo ? "border border-divisor bg-tarjeta text-tinta" : "font-normal text-tinta-media",
             )}
           >
             {texto}
@@ -384,19 +383,13 @@ function mismoNombre(razon: string | null, nombre: string): boolean {
 
 function Encabezado({ nombre, detalle, extra = null }: { nombre: string; detalle: string | null; extra?: string | null }) {
   return (
-    // Rediseño 15/12: tarjeta azul marino, como la ficha del tubo.
-    <div className="superficie-oscura flex items-center gap-4 rounded-tarjeta bg-marca-oscuro p-4.5 text-blanco">
-      <span
-        aria-hidden
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo-l font-bold text-blanco compu:size-16 compu:text-h2"
-      >
-        {iniciales(nombre)}
-      </span>
-      {/* ~30 px y sin el botón al lado: el nombre entra en un renglón (QA 14/12). "Editar" va con las acciones. */}
+    // Taller claro: avatar azul marino con las iniciales y el nombre en 26 px sobre el fondo, sin tarjeta.
+    <div className="flex items-center gap-4">
+      <ClientAvatar nombre={nombre} className="compu:size-16" />
       <div className="min-w-0">
-        <h1 className="text-[1.875rem] leading-tight font-extrabold tracking-[-0.02em] break-words">{nombre}</h1>
-        {detalle && <p className="text-cuerpo text-sobre-oscuro-suave">{detalle}</p>}
-        {extra && <p className="text-secundario text-sobre-oscuro-suave">{extra}</p>}
+        <h1 className="text-display-cliente break-words compu:text-h1-compu">{nombre}</h1>
+        {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
+        {extra && <p className="text-secundario text-tinta-suave">{extra}</p>}
       </div>
     </div>
   );
@@ -408,10 +401,10 @@ export default function PaginaCliente({
 }: PageProps<"/clientes/[id]">) {
   return (
     <>
-      <BackLink href="/clientes" texto="Clientes" />
       <Suspense
         fallback={
           <Card className="flex flex-col gap-3" aria-busy>
+            <BackLink href="/clientes" texto="Clientes" />
             <Skeleton className="h-16 w-64" />
             <SkeletonLista filas={4} />
           </Card>

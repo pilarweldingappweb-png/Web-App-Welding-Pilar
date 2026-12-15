@@ -109,8 +109,9 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     // 6.15: "Te deben" del inicio = suma de saldos.
     const { data: saldos } = await admin.from("v_cliente_saldo").select("saldo").gt("saldo", 0);
     const total = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
-    const texto = `Te deben ${formatearDinero(total)}`;
-    await expect(page.getByRole("main").getByText(texto).first()).toBeVisible();
+    // Taller claro: fila "Te deben" con el monto a la derecha.
+    const filaDeben = page.getByRole("main").getByRole("link").filter({ hasText: "Te deben" }).filter({ visible: true }).first();
+    await expect(filaDeben).toContainText(formatearDinero(total));
 
     await page.goto("/recorrido");
     await page.getByRole("button", { name: "Agregar parada" }).click();
