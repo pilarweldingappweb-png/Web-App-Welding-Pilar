@@ -11,7 +11,7 @@
 
 export const FORMATOS = ["code_128", "qr_code"] as const;
 
-export type TipoLector = "nativo" | "zxing";
+export type TipoLector = "nativo" | "zxing" | "mixto";
 export type Lector = { tipo: TipoLector; detectar: (imagen: ImageData) => Promise<string[]> };
 
 /** Para /escanear?debug=1. */
@@ -81,13 +81,34 @@ async function lectorZxing(): Promise<Lector> {
 
 let lectorCompartido: Promise<Lector> | null = null;
 
+/**
+ * Android (15/12): el lector nativo solo no leía las etiquetas reales. Se usa primero el nativo, que es
+ * rápido, y si no encuentra nada, zxing con sus ayudas (giros, nitidez), que se carga por detrás.
+ */
+function lectorMixto(nativo: Lector): Lector {
+  let zxing: Lector | null = null;
+  void lectorZxing()
+    .then((l) => {
+      zxing = l;
+      estado = { ...estado, tipo: "mixto" };
+    })
+    .catch((e: unknown) => {
+      estado = { ...estado, tipo: "nativo", wasm: "error", error: e instanceof Error ? e.message : String(e) };
+    });
+  return {
+    tipo: "mixto",
+    detectar: async (img) => {
+      const leidos = await nativo.detectar(img).catch(() => []);
+      if (leidos.length || !zxing) return leidos;
+      return zxing.detectar(img);
+    },
+  };
+}
+
 export function crearLector(): Promise<Lector> {
   lectorCompartido ??= (async () => {
     const nativo = await lectorNativo();
-    if (nativo) {
-      estado = { tipo: "nativo", wasm: "no hace falta", wasmMs: null, error: null };
-      return nativo;
-    }
+    if (nativo) return lectorMixto(nativo);
     try {
       return await lectorZxing();
     } catch (e) {

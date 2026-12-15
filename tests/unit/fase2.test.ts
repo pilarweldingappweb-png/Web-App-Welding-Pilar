@@ -9,6 +9,7 @@ describe("código del tubo (§1)", () => {
   it("normaliza y saca el número grabado si cumple el patrón", () => {
     expect(normalizarCodigo(" p1130291wp ")).toBe("P1130291WP");
     expect(numeroGrabadoDeCodigo("P1130291WP")).toBe("1130291");
+    expect(numeroGrabadoDeCodigo("1383626WP")).toBe("1383626");
     expect(numeroGrabadoDeCodigo("ABC123")).toBeNull();
     expect(esSoloNumeros("1130291")).toBe(true);
     expect(esSoloNumeros("P1130291WP")).toBe(false);

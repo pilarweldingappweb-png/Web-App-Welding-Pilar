@@ -26,7 +26,7 @@ export default defineConfig({
     timezoneId: "America/Argentina/Buenos_Aires",
     trace: "retain-on-failure",
   },
-  // §12.3: proyectos celu (390×844, táctil) y compu (1440×900).
+  // §12.3: proyectos celu (390×844, táctil), iphone (Safari, 390×844) y compu (1440×900).
   projects: [
     {
       name: "celu",
@@ -36,6 +36,16 @@ export default defineConfig({
         deviceScaleFactor: 2,
         isMobile: true,
         hasTouch: true,
+      },
+    },
+    {
+      // iPhone (15/12): Safari (WebKit) tiene sus propias fallas; el celu de Chrome no las muestra.
+      // Sin las pruebas de la cámara falsa, que solo existen en Chrome.
+      name: "iphone",
+      testIgnore: [/escaner-(zxing|avisos)/, /zz-safari/],
+      use: {
+        ...devices["iPhone 13"],
+        viewport: { width: 390, height: 844 },
       },
     },
     {

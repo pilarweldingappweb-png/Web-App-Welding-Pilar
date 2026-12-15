@@ -18,8 +18,8 @@ type Props = {
   diagnostico?: boolean;
 };
 
-type Capacidades = MediaTrackCapabilities & { torch?: boolean; zoom?: { min: number; max: number } };
-type Restriccion = MediaTrackConstraintSet & { torch?: boolean; zoom?: number };
+type Capacidades = MediaTrackCapabilities & { torch?: boolean; zoom?: { min: number; max: number }; focusMode?: string[] };
+type Restriccion = MediaTrackConstraintSet & { torch?: boolean; zoom?: number; focusMode?: string };
 type Zona = { x: number; y: number; w: number; h: number };
 
 /** ~5 análisis por segundo, uno por vez: en el iPhone cada uno tarda y no deben pisarse (QA 14/12). */
@@ -113,7 +113,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
     const lienzo = document.createElement("canvas");
     const ctx = lienzo.getContext("2d", { willReadFrequently: true });
     // Datos del diagnóstico: se juntan acá y se muestran dos veces por segundo.
-    const d = { tiempos: [] as number[], momentos: [] as number[], ultimoMs: null as number | null, zona: "—", ultimo: "nada todavía", error: null as string | null };
+    const d = { tiempos: [] as number[], momentos: [] as number[], ultimoMs: null as number | null, zona: "—", ultimo: "nada todavía", error: null as string | null, enfoque: "—" };
 
     function publicarDiagnostico() {
       const v = video.current;
@@ -121,9 +121,16 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
       const ahora = performance.now();
       d.momentos = d.momentos.filter((t) => ahora - t < 1000);
       setDiag({
-        detector: e.tipo === "nativo" ? "nativo (BarcodeDetector)" : e.tipo === "zxing" ? `zxing-wasm ${e.version ?? ""}` : "eligiendo…",
+        detector:
+          e.tipo === "mixto"
+            ? `nativo + zxing-wasm ${e.version ?? ""}`
+            : e.tipo === "nativo"
+              ? "nativo (BarcodeDetector)"
+              : e.tipo === "zxing"
+                ? `zxing-wasm ${e.version ?? ""}`
+                : "eligiendo…",
         wasm: e.wasm === "cargado" ? `cargado (${e.wasmMs} ms, /zxing/zxing_reader.wasm)` : e.wasm === "error" ? `ERROR: ${e.error ?? "sin detalle"}` : e.wasm,
-        video: v?.videoWidth ? `${v.videoWidth} × ${v.videoHeight} (pantalla ${Math.round(v.clientWidth)} × ${Math.round(v.clientHeight)}, dpr ${window.devicePixelRatio})` : "sin imagen todavía",
+        video: v?.videoWidth ? `${v.videoWidth} × ${v.videoHeight} (pantalla ${Math.round(v.clientWidth)} × ${Math.round(v.clientHeight)}, dpr ${window.devicePixelRatio}, enfoque: ${d.enfoque})` : "sin imagen todavía",
         porSegundo: d.momentos.length,
         ultimoMs: d.ultimoMs,
         promedioMs: d.tiempos.length ? Math.round(d.tiempos.reduce((a, b) => a + b, 0) / d.tiempos.length) : null,
@@ -162,7 +169,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
         // En la zona del marco, con zxing, se prueba también girada unos grados: la etiqueta pegada en el
         // hombro del tubo queda inclinada y curvada, y con barras tan bajas zxing solo la lee derecha
         // (QA 14/12). Tantos ángulos como entren en ~120 ms; el próximo análisis sigue desde donde quedó.
-        const girar = usarMarco && lector.tipo === "zxing";
+        const girar = usarMarco && lector.tipo !== "nativo";
         const t0 = performance.now();
         let probados = 0;
         let leido: string | null = null;
@@ -241,6 +248,12 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
       const track = flujo.getVideoTracks()[0] ?? null;
       pista.current = track;
       const cap = (track?.getCapabilities?.() ?? {}) as Capacidades;
+      // Enfoque automático continuo (15/12): en muchos Android, si no se pide, la cámara queda enfocada
+      // lejos y la etiqueta a un palmo sale borrosa.
+      if (track && cap.focusMode?.includes("continuous")) {
+        await track.applyConstraints({ advanced: [{ focusMode: "continuous" } as Restriccion] }).catch(() => undefined);
+      }
+      d.enfoque = cap.focusMode?.join(", ") || "no informa";
       setLinterna(cap.torch ? false : null);
       setZoom(cap.zoom && cap.zoom.max >= 1.5 ? { max: cap.zoom.max, activo: false } : null);
 

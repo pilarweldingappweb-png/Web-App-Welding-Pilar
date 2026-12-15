@@ -64,6 +64,8 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo, diagnostico 
     if (!codigo) return;
     setBuscando(true);
     setManual(false);
+    // iPhone: después de escribir con el teclado, la vista puede quedar corrida; esta pantalla no se mueve.
+    window.setTimeout(() => window.scrollTo(0, 0), 50);
     try {
       const { data, error } = await supabaseNavegador().rpc("buscar_tubo", { p_texto: codigo });
       if (error) throw error;
@@ -130,8 +132,10 @@ export function EscanearCliente({ esDuenio, visita, cliente, censo, diagnostico 
           </p>
         )}
         {!sinCamara && !resultado && segundos >= 4 && (
-          <p role="status" className="rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold">
-            Acercate a un palmo de la etiqueta
+          // 15/12: muchos iPhone no enfocan de muy cerca desde el navegador; a un palmo la etiqueta salía
+          // borrosa. Se pide que se vea nítida, a la distancia que haga falta.
+          <p role="status" className="max-w-80 rounded-tarjeta bg-tinta px-4 py-2 text-center text-cuerpo font-bold text-balance">
+            Si la etiqueta se ve borrosa, alejá un poco el celu
           </p>
         )}
       </div>

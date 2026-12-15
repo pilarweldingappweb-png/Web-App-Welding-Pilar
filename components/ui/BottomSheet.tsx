@@ -24,7 +24,13 @@ export function BottomSheet({ abierto, onCerrar, titulo, children, className }: 
     const dialogo = ref.current;
     if (!dialogo) return;
     if (abierto && !dialogo.open) dialogo.showModal();
-    if (!abierto && dialogo.open) dialogo.close();
+    if (!abierto && dialogo.open) {
+      // iPhone (15/12): si se cierra con el teclado abierto, Safari deja la pantalla corrida y los toques
+      // caen en otro lugar que los botones. Primero se baja el teclado.
+      const activo = document.activeElement;
+      if (activo instanceof HTMLElement && dialogo.contains(activo)) activo.blur();
+      dialogo.close();
+    }
   }, [abierto]);
 
   return (
