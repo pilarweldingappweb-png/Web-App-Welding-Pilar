@@ -468,7 +468,7 @@ function TarjetaTubo({
     <div className={CLASE_TARJETA}>
       <Encabezado
         icono={<Check strokeWidth={3} />}
-        tono="bg-ok text-blanco"
+        tono="bg-ok-bg text-ok"
         codigo={tubo.codigo}
         linea={dondeEsta(tubo.estado, tubo.clienteNombre, dias)}
         sublinea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`}
@@ -531,7 +531,7 @@ function TarjetaVisita({
         <div className={CLASE_TARJETA} role="status">
           <Encabezado
             icono={resultado.accion === "entrega" ? <Truck /> : <Undo2 />}
-            tono="bg-ok text-blanco"
+            tono="bg-ok-bg text-ok"
             codigo={resultado.tubo.codigo}
             linea={resultado.accion === "entrega" ? "Sumado: lo entregás" : "Sumado: lo retirás"}
             sublinea="Escaneá el que sigue"
@@ -643,7 +643,7 @@ function TarjetaSimple({
   // Modo censo: ya está cargado, no se duplica.
   return (
     <div className={CLASE_TARJETA}>
-      <Encabezado icono={<Check strokeWidth={3} />} tono="bg-ok text-blanco" codigo={tubo.codigo} linea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`} />
+      <Encabezado icono={<Check strokeWidth={3} />} tono="bg-ok-bg text-ok" codigo={tubo.codigo} linea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`} />
       <StatusBadge estado={ESTADOS_TUBO[tubo.estado].tono} className="self-start">
         {textoEstado(tubo.estado, tubo.clienteNombre)}
       </StatusBadge>

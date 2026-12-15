@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Save } from "lucide-react";
+import { ActionBar } from "@/components/ui/ActionBar";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -84,96 +85,136 @@ export function Firma({ visitaId, cliente, items }: Props) {
 
   const resumen = [entregas > 0 && `Entregás ${entregas}`, retiros > 0 && `Retirás ${retiros}`].filter(Boolean).join(" · ");
 
+  const faltan = [!firmado && "firma"].filter(Boolean).join(" y ");
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Lo que el cliente lee antes de firmar. */}
-      <section aria-labelledby="titulo-cierre" className="flex flex-col gap-2 rounded-tarjeta border border-divisor bg-tarjeta p-4">
-        <p className="text-cuerpo font-bold text-tinta-media">Cerrar la entrega</p>
-        <h1 id="titulo-cierre" className="text-display compu:text-h1-compu">
-          {cliente}
-        </h1>
-        <p className="text-h2">{resumen}</p>
+    <div className="flex flex-1 flex-col gap-4">
+      <h1 className="text-display compu:text-h1-compu">Cerrar la entrega</h1>
+      {/* Taller claro (03-cerrar-entrega): el único bloque azul marino de la pantalla es lo que firma el cliente. */}
+      <section aria-labelledby="titulo-cierre" className="superficie-oscura flex flex-col gap-3 rounded-tarjeta bg-marca-oscuro p-4 text-blanco">
+        <div>
+          <p className="text-cuerpo text-sobre-oscuro-suave">Lo que firma el cliente</p>
+          <h2 id="titulo-cierre" className="text-h2 [overflow-wrap:anywhere]">
+            {cliente}
+          </h2>
+        </div>
+        <p className="sr-only">{resumen}</p>
+        <div aria-hidden className="grid grid-cols-2 gap-2.5">
+          <span className="flex flex-col rounded-boton-m bg-blanco/10 px-3.5 py-2.5">
+            <span className="cifra text-cifra">{entregas}</span>
+            <span className="text-cuerpo">Entregás</span>
+          </span>
+          <span className="flex flex-col rounded-boton-m bg-blanco/10 px-3.5 py-2.5">
+            <span className="cifra text-cifra">{retiros}</span>
+            <span className="text-cuerpo">Retirás</span>
+          </span>
+        </div>
         <ul className="flex flex-col gap-1">
           {items.map((i) => (
-            <li key={i.tuboId} className="flex items-baseline justify-between gap-3 text-cuerpo">
-              <span>
-                <span className="codigo font-bold">{i.codigo}</span> <span className="text-tinta-media">· {i.gas}</span>
+            <li key={i.tuboId} className="flex flex-wrap items-baseline justify-between gap-x-3 text-cuerpo">
+              <span className="codigo font-bold">{i.codigo}</span>
+              <span className="text-sobre-oscuro-suave">
+                {i.gas} · {i.accion === "entrega" ? "Entregás" : "Retirás"}
               </span>
-              <span className={cn("shrink-0 font-bold", i.accion === "entrega" ? "text-info" : "text-retiro")}>{i.accion === "entrega" ? "Entregás" : "Retirás"}</span>
             </li>
           ))}
         </ul>
       </section>
-
-      <ol aria-label="Pasos para cerrar la entrega" className="flex flex-col gap-1">
-        <Paso hecho titulo={`Tubos (${items.length})`} href={`/visita/${visitaId}`} />
-        <Paso hecho={firmado} marcado={falta === "firma"} titulo="Firma" onTocar={() => zonaFirma.current?.focus()} />
-        <Paso hecho={nombre.trim().length > 0} opcional titulo="Nombre de quien recibe" onTocar={() => campoNombre.current?.focus()} />
-      </ol>
 
       {error && (
         <div role="alert">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
-      <div ref={zonaFirma} tabIndex={-1} className={cn("rounded-tarjeta outline-offset-4", falta === "firma" && "outline-2 outline-peligro")}>
-        {/* Con el celu girado, la firma ocupa la pantalla. */}
-        <SignaturePad
-          ref={pad}
-          claseLienzo="h-64 [@media(orientation:landscape)_and_(max-height:32rem)]:h-[80dvh]"
-          onCambio={(f) => {
-            setFirmado(f);
-            if (f && falta === "firma") {
-              setFalta(null);
-              setError(null);
-            }
-          }}
-        />
-      </div>
-      <Campo
-        ref={campoNombre}
-        etiqueta="Nombre de quien recibe (opcional)"
-        autoComplete="off"
-        autoCapitalize="words"
-        value={nombre}
-        onChange={(e) => {
-          setNombre(e.target.value);
-        }}
-      />
-      <Button
-        tamanio="L"
-        ancho
-        className="aria-disabled:pointer-events-auto!"
-        aria-disabled={!listo || undefined}
-        icono={<Save aria-hidden />}
-        procesando={guardando}
-        onClick={guardar}
-      >
-        {error === frase("sin_conexion") ? "Reintentar" : "Guardar remito"}
-      </Button>
+
+      <ol aria-label="Pasos para cerrar la entrega" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
+        <Paso hecho titulo={`Tubos (${items.length})`} href={`/visita/${visitaId}`} />
+        <Paso hecho={firmado} marcado={falta === "firma"} activo titulo="Firma" onTocar={() => zonaFirma.current?.focus()}>
+          <div ref={zonaFirma} tabIndex={-1} className={cn("rounded-tarjeta outline-offset-4", falta === "firma" && "outline-2 outline-peligro")}>
+            {/* Con el celu girado, la firma ocupa la pantalla. */}
+            <SignaturePad
+              ref={pad}
+              claseLienzo="h-56 bg-papel [@media(orientation:landscape)_and_(max-height:32rem)]:h-[80dvh]"
+              onCambio={(f) => {
+                setFirmado(f);
+                if (f && falta === "firma") {
+                  setFalta(null);
+                  setError(null);
+                }
+              }}
+            />
+          </div>
+        </Paso>
+        <Paso hecho={nombre.trim().length > 0} opcional titulo="Nombre de quien recibe" onTocar={() => campoNombre.current?.focus()}>
+          <Campo
+            ref={campoNombre}
+            etiqueta="Nombre de quien recibe (opcional)"
+            etiquetaOculta
+            placeholder="Por ejemplo: Juan"
+            autoComplete="off"
+            autoCapitalize="words"
+            value={nombre}
+            onChange={(e) => {
+              setNombre(e.target.value);
+            }}
+          />
+        </Paso>
+      </ol>
+
+      <ActionBar nota={listo ? undefined : `Falta: ${faltan}`}>
+        <Button
+          tamanio="L"
+          ancho
+          className="aria-disabled:pointer-events-auto!"
+          aria-disabled={!listo || undefined}
+          icono={<Save aria-hidden />}
+          procesando={guardando}
+          onClick={guardar}
+        >
+          {error === frase("sin_conexion") ? "Reintentar" : "Guardar remito"}
+        </Button>
+      </ActionBar>
     </div>
   );
 }
 
-function Paso({ hecho, marcado = false, opcional = false, titulo, href, onTocar }: { hecho: boolean; marcado?: boolean; opcional?: boolean; titulo: string; href?: string; onTocar?: () => void }) {
+function Paso({
+  hecho,
+  marcado = false,
+  opcional = false,
+  activo = false,
+  titulo,
+  href,
+  onTocar,
+  children,
+}: {
+  hecho: boolean;
+  marcado?: boolean;
+  opcional?: boolean;
+  activo?: boolean;
+  titulo: string;
+  href?: string;
+  onTocar?: () => void;
+  children?: ReactNode;
+}) {
   const contenido = (
     <>
       <span
         aria-hidden
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full border-2",
-          hecho ? "border-ok bg-ok text-blanco" : marcado ? "border-peligro text-peligro" : "border-borde text-tinta-suave",
+          "flex size-9 shrink-0 items-center justify-center rounded-full border-2",
+          hecho ? "border-ok bg-ok text-blanco" : marcado ? "border-peligro text-peligro" : activo ? "border-accion" : "border-borde text-tinta-suave",
         )}
       >
         {hecho ? <Check className="size-5" strokeWidth={3} /> : null}
       </span>
       <span className={cn("flex-1 text-cuerpo-l font-bold", marcado && "text-peligro-texto")}>{titulo}</span>
-      <span className="text-secundario text-tinta-media">{hecho ? "Listo" : opcional ? "Opcional" : "Falta"}</span>
+      <span className={cn("text-secundario", hecho ? "font-bold text-ok-texto" : "text-tinta-media")}>{hecho ? "Listo" : opcional ? "Opcional" : "Falta"}</span>
     </>
   );
-  const clase = "flex min-h-12 w-full items-center gap-3 rounded-boton-s px-2 text-left hover:bg-hover";
+  const clase = "flex min-h-14 w-full items-center gap-3 px-4 py-1 text-left hover:bg-hover";
   return (
-    <li>
+    <li className="flex flex-col">
       {href ? (
         <Link href={href} className={clase}>
           {contenido}
@@ -183,6 +224,7 @@ function Paso({ hecho, marcado = false, opcional = false, titulo, href, onTocar 
           {contenido}
         </button>
       )}
+      {children && <div className="px-4 pb-4">{children}</div>}
     </li>
   );
 }

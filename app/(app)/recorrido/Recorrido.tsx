@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, ChevronDown, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, claseBoton, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -108,7 +108,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
     // palabra por renglón (QA 14/12).
     <li key={p.id} className="flex flex-col gap-1 px-3 py-3">
       <div className="flex items-start gap-3">
-        <span className={cn("cifra mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-cuerpo font-extrabold", p.hecha ? "bg-hover text-tinta-media" : "bg-accion text-blanco")}>
+        <span className={cn("cifra mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-cuerpo font-extrabold", p.hecha ? "bg-ok-bg text-ok-texto" : "bg-hover text-tinta")}>
           {p.hecha ? <Check aria-hidden className="size-5" /> : lista.indexOf(p) + 1}
         </span>
         {/* Tocar la parada abre sus opciones: hecha, cambiar cantidad o quitarla. */}
@@ -154,8 +154,9 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
     <div className="flex flex-col gap-4">
       {proxima ? (
         // Próxima parada (Circuit): qué hacer y cómo llegar, sin buscar en la lista.
-        <section aria-labelledby="proxima" className="flex flex-col gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-4">
-          <p id="proxima" className="text-cuerpo font-bold text-tinta-media">
+        // Taller claro (04-recorrido): tarjeta con borde naranja de 2 px, chips de qué hacer y las dos acciones.
+        <section aria-labelledby="proxima" className="flex flex-col gap-3 rounded-tarjeta border-2 border-accion bg-tarjeta p-4">
+          <p id="proxima" className="text-cuerpo font-bold text-accion">
             Próxima parada · {lista.indexOf(proxima) + 1} de {lista.length}
           </p>
           <div className="flex items-start gap-3">
@@ -163,15 +164,27 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
             <div className="min-w-0">
               <p className="text-h2 [overflow-wrap:anywhere]">{proxima.nombre}</p>
               {proxima.direccion && <p className="text-cuerpo text-tinta-media">{proxima.direccion}</p>}
-              <p className="text-cuerpo-l font-bold">{proxima.pedido ? textoPedido(proxima.pedido) : "Sin pedido anotado"}</p>
-              {proxima.prueba && <p className={cn("text-cuerpo font-bold", proxima.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}>{TEXTO_PRUEBA[proxima.prueba]}</p>}
             </div>
           </div>
-          <a href={linkComoLlegar(proxima)} target="_blank" rel="noopener noreferrer" className={claseBoton({ tamanio: "L", ancho: true })}>
+          <p
+            className={cn(
+              "self-start rounded-chip px-3 py-2 text-cuerpo font-bold",
+              !proxima.pedido ? "bg-hover text-tinta-media" : proxima.pedido.tipo === "retiro" ? "bg-retiro-bg text-retiro" : "bg-ok-bg text-ok-texto",
+            )}
+          >
+            {proxima.pedido ? textoPedido(proxima.pedido) : "Sin pedido anotado"}
+          </p>
+          {proxima.prueba && (
+            <p className={cn("flex items-start gap-2 rounded-chip px-3 py-2 text-cuerpo", proxima.prueba === "vencida" ? "bg-peligro-bg text-peligro-texto" : "bg-alerta-bg text-alerta-texto")}>
+              <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+              {TEXTO_PRUEBA[proxima.prueba]}
+            </p>
+          )}
+          <a href={linkComoLlegar(proxima)} target="_blank" rel="noopener noreferrer" data-variant="primary" className={claseBoton({ tamanio: "L", ancho: true })}>
             <Navigation aria-hidden />
             <span>Cómo llegar</span>
           </a>
-          <Button variante="outline" tamanio="M" ancho icono={<Check aria-hidden />} procesando={marcando === proxima.id} onClick={() => void marcarHecha(proxima)}>
+          <Button variante="outline" tamanio="L" ancho icono={<Check aria-hidden />} procesando={marcando === proxima.id} onClick={() => void marcarHecha(proxima)}>
             Marcar como hecha
           </Button>
         </section>

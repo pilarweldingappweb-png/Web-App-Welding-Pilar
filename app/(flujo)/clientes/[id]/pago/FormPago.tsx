@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Info } from "lucide-react";
+import { ActionBar } from "@/components/ui/ActionBar";
 import { AlertRow } from "@/components/ui/AlertRow";
+import { ProgressSteps } from "@/components/ui/ProgressSteps";
+import { cn } from "@/lib/cn";
 import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -129,7 +133,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
     <form
       method="post"
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-1 flex-col gap-5"
       onSubmit={(e) => {
         // Enter en un paso que no es el último: sigue al próximo, no guarda.
         if (paso < 4) {
@@ -140,9 +144,9 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
         void handleSubmit(guardar)(e);
       }}
     >
-      <div className="flex flex-col gap-1">
-        <p className="text-secundario font-bold text-tinta-media">Paso {paso} de 4</p>
-        <h2 ref={titulo} tabIndex={-1} className="text-h2">
+      <div className="flex flex-col gap-3">
+        <ProgressSteps paso={paso} total={4} />
+        <h2 ref={titulo} tabIndex={-1} className="text-display">
           {TITULOS[paso - 1]}
         </h2>
       </div>
@@ -214,10 +218,10 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
                 ["Comprobante", comprobante ? comprobante.name : sinComprobante ? "No tiene" : "Sin comprobante", 3],
               ] as const
             ).map(([dt, dd, p]) => (
-              <div key={dt} className="flex items-center gap-3 px-4 py-2">
+              <div key={dt} className="flex min-h-18 items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <dt className="text-secundario text-tinta-media">{dt}</dt>
-                  <dd className="text-cuerpo-l font-bold [overflow-wrap:anywhere]">{dd}</dd>
+                  <dd className={cn("font-bold [overflow-wrap:anywhere]", p === 1 ? "cifra text-monto" : "text-cuerpo-l")}>{dd}</dd>
                 </div>
                 <LinkTextButton onClick={() => setPaso(p)} aria-label={`Cambiar ${dt.toLowerCase()}`}>
                   Cambiar
@@ -243,26 +247,36 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
               </div>
             </fieldset>
           )}
-          {!esDuenio && <AlertRow tono="alerta" titulo={`Lo confirma ${duenio ?? "el dueño"}.`} bajada="Hasta que lo confirme, no cambia lo que debe el cliente." />}
+          {!esDuenio && (
+            <p className="flex items-start gap-3 rounded-tarjeta bg-info-bg px-4 py-3.5 text-cuerpo text-info-texto">
+              <Info aria-hidden className="mt-0.5 size-5.5 shrink-0" />
+              <span>
+                Lo cargás vos: <strong>lo confirma {duenio ?? "el dueño"}</strong> y recién ahí se descuenta de lo que debe.
+              </span>
+            </p>
+          )}
         </div>
       )}
 
-      {paso < 4 ? (
-        (paso !== 3 || comprobante) && (
-          <Button type="submit" tamanio="L" ancho disabled={!listo}>
-            Seguir
-          </Button>
-        )
-      ) : (
-        <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-          {error === frase("sin_conexion") ? "Reintentar" : "Guardar pago"}
-        </Button>
-      )}
-      {paso > 1 && (
-        <LinkTextButton className="self-center" onClick={() => setPaso((p) => p - 1)}>
-          Volver al paso anterior
-        </LinkTextButton>
-      )}
+      {/* Taller claro: la acción del paso queda fija abajo (ActionBar). */}
+      <ActionBar>
+          {paso < 4 ? (
+            (paso !== 3 || comprobante) && (
+              <Button type="submit" tamanio="L" ancho disabled={!listo}>
+                Seguir
+              </Button>
+            )
+          ) : (
+            <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
+              {error === frase("sin_conexion") ? "Reintentar" : "Guardar pago"}
+            </Button>
+          )}
+          {paso > 1 && (
+            <LinkTextButton className="self-center" onClick={() => setPaso((p) => p - 1)}>
+              Volver al paso anterior
+            </LinkTextButton>
+          )}
+      </ActionBar>
       <ConfirmDialog
         abierto={aFavor !== null}
         titulo="El pago es más de lo que debe"
