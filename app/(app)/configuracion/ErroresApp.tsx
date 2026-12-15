@@ -41,7 +41,7 @@ export function ErroresApp({ errores }: { errores: ErrorApp[] }) {
                     · {e.ruta}
                   </span>
                   <details>
-                    <summary className="min-h-11 cursor-pointer py-2 text-cuerpo font-bold [overflow-wrap:anywhere]">{e.mensaje.split("\n")[0]!.slice(0, 160)}</summary>
+                    <summary className="min-h-12 cursor-pointer py-2 text-cuerpo font-bold [overflow-wrap:anywhere]">{e.mensaje.split("\n")[0]!.slice(0, 160)}</summary>
                     <pre className="codigo overflow-x-auto rounded-boton-s bg-hover p-3 text-minimo whitespace-pre-wrap [overflow-wrap:anywhere]">{e.stack ?? e.mensaje}</pre>
                   </details>
                 </li>

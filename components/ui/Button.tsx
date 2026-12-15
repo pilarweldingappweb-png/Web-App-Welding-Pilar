@@ -14,7 +14,7 @@ const base =
 const tamanios: Record<ButtonTamanio, string> = {
   L: "min-h-15 px-6 py-3 text-boton-l rounded-boton-l [&_svg]:size-6 [&_svg]:shrink-0",
   M: "min-h-13 px-5 py-2.5 text-boton-m rounded-boton-m [&_svg]:size-5.5 [&_svg]:shrink-0",
-  S: "min-h-11 px-4 py-2 text-boton-s rounded-boton-s [&_svg]:size-5 [&_svg]:shrink-0",
+  S: "min-h-12 px-4 py-2 text-boton-s rounded-boton-s [&_svg]:size-5 [&_svg]:shrink-0",
 };
 
 const variantes: Record<ButtonVariante, string> = {

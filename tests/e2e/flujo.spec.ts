@@ -18,7 +18,7 @@ const OXIGENO = "00000000-0000-4000-a000-000000000005";
 // Lejos de los clientes del seed: el sugerido es el de la prueba.
 const LUGAR = { latitude: -34.3001, longitude: -59.1001 };
 const sufijo = String(Date.now()).slice(-6);
-const NUMEROS = [`97${sufijo}1`, `97${sufijo}2`];
+const NUMEROS = [`97${sufijo}1`, `97${sufijo}2`, `97${sufijo}3`];
 const CODIGOS = NUMEROS.map((n) => `P${n}WP`);
 let clienteId = "";
 let clienteNombre = "";
@@ -71,7 +71,7 @@ test.afterAll(async () => {
 
 async function firmar(page: Page, nombre: string) {
   await page.getByRole("link", { name: "Terminar y firmar" }).click();
-  await expect(page.getByRole("heading", { name: "Firma de quien recibe" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Pasos para cerrar la entrega" })).toBeVisible();
   const lienzo = page.locator("canvas").first();
   const caja = await lienzo.boundingBox();
   if (!caja) throw new Error("Sin lienzo de firma");
@@ -89,18 +89,17 @@ test.describe("entrega y retiro", () => {
   test.skip(({ isMobile }) => !isMobile, "El flujo de calle se prueba en el celu");
   test.setTimeout(150_000);
 
-  test("2.5, 2.11, 3.1, 3.2, 3.5, 3.10, 3.14 y 3.15 · entrega de 2 tubos con firma, remito y WhatsApp", async ({ page, context }) => {
+  test("2.5, 2.11, 3.1, 3.2, 3.5, 3.10, 3.14, 3.15 y UX 1.1 · entrega de 3 tubos sin salir de la cámara, con firma, remito y WhatsApp", async ({ page, context }) => {
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ ...LUGAR, accuracy: 12 });
     await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
 
     await page.goto("/escanear");
     await escribirNumero(page, NUMEROS[0]!);
+    // Tarjeta sin salir de la cámara: código, dónde está y la acción sugerida.
     await expect(page.getByText(CODIGOS[0]!)).toBeVisible();
     await expect(page.getByText("Lleno, en tu galpón")).toBeVisible();
-    await page.getByRole("button", { name: "Seguir" }).click();
-
-    await expect(page.getByRole("heading", { name: "¿Qué hacés con este tubo?" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Otras opciones" })).toBeVisible();
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
 
     await expect(page.getByRole("heading", { name: "¿Dónde lo dejás?" })).toBeVisible();
@@ -108,17 +107,26 @@ test.describe("entrega y retiro", () => {
     await expect(page.getByText(/precisión 12 m/)).toBeVisible();
     await page.getByRole("button", { name: "Sí, es acá" }).click();
 
-    await expect(page.getByRole("heading", { name: clienteNombre })).toBeVisible();
-    await expect(page.getByText("1 entregado")).toBeVisible();
-    await page.getByRole("link", { name: /Otro tubo en este cliente/ }).click();
+    // Modo visita: la cámara sigue abierta con el contador arriba.
+    await expect(page).toHaveURL(/\/escanear\?visita=/);
+    const contador = page.locator("[data-contador-visita]");
+    await expect(contador).toContainText(clienteNombre);
+    await expect(contador).toContainText("1 tubo");
 
     await escribirNumero(page, NUMEROS[1]!);
-    await page.getByRole("button", { name: "Seguir" }).click();
-    await page.getByRole("button", { name: `Lo dejo en ${clienteNombre}` }).click();
-    await expect(page.getByText("2 entregados")).toBeVisible();
+    await expect(page.getByText("Sumado: lo entregás")).toBeVisible();
+    await expect(contador).toContainText("2 tubos");
+    // El mismo tubo otra vez: no se duplica.
+    await escribirNumero(page, NUMEROS[1]!);
+    await expect(page.getByText("Ya está en esta entrega")).toBeVisible();
+    await escribirNumero(page, NUMEROS[2]!);
+    await expect(contador).toContainText("3 tubos");
+    await contador.click();
+    await expect(page.getByRole("dialog").getByText("Entregás 3")).toBeVisible();
+    await page.keyboard.press("Escape");
 
     await firmar(page, "Juan Pérez");
-    await expect(page.getByText(`Los 2 tubos quedaron en ${clienteNombre}.`)).toBeVisible();
+    await expect(page.getByText(`Los 3 tubos quedaron en ${clienteNombre}.`)).toBeVisible();
     await expect(page.getByText("Juan Pérez")).toBeVisible();
     await expect(page.getByAltText(/Firma de Juan Pérez/)).toBeVisible();
 
@@ -165,11 +173,10 @@ test.describe("entrega y retiro", () => {
     await page.goto("/escanear");
     await escribirNumero(page, NUMEROS[0]!);
     await expect(page.getByText(`En ${clienteNombre}`)).toBeVisible();
-    await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
     await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
     await page.getByRole("button", { name: "Sí, es acá" }).click();
-    await expect(page.getByText("1 retirado")).toBeVisible();
+    await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
     await firmar(page, "Juan Pérez");
     await expect(page.getByText(`Retiraste el ${CODIGOS[0]} de ${clienteNombre}.`)).toBeVisible();
     const { data } = await admin().from("tubos").select("estado, cliente_id").eq("id", tubos[0]!).single();
@@ -181,8 +188,8 @@ test.describe("entrega y retiro", () => {
     await page.goto("/escanear?censo=1");
     const numero = `98${sufijo}`;
     await escribirNumero(page, numero);
-    await expect(page.getByText("Este tubo no está cargado.")).toBeVisible();
-    await page.getByRole("button", { name: "Dar de alta este tubo" }).click();
+    await expect(page.getByText("Este tubo no está cargado")).toBeVisible();
+    await page.getByRole("button", { name: "Darlo de alta" }).click();
     await expect(page.getByRole("heading", { name: "Tubo nuevo" })).toBeVisible();
     await expect(page.getByLabel("Número grabado en la chapita")).toHaveValue(numero);
     await page.getByRole("button", { name: "Oxígeno" }).click();
@@ -206,19 +213,19 @@ test.describe("entrega y retiro", () => {
     await page.goto("/escanear");
     await expect(page.getByRole("heading", { name: /La cámara no tiene permiso|No encontramos la cámara/ })).toBeVisible();
     await escribirNumero(page, numero);
-    await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
     await expect(page.getByText(/No pudimos tomar la ubicación/)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Sí, es acá" })).toHaveCount(0);
     await page.getByLabel("Buscar cliente por nombre o dirección").fill(clienteNombre);
     await page.getByRole("button", { name: new RegExp(clienteNombre) }).click();
-    await expect(page.getByText("1 entregado")).toBeVisible();
+    await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
 
-    await page.getByRole("link", { name: /Otro tubo en este cliente/ }).click();
+    // Está en este cliente: se suma como retiro solo.
     await escribirNumero(page, NUMEROS[1]!);
-    await page.getByRole("button", { name: "Seguir" }).click();
-    await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
-    await expect(page.getByText("1 entregado · 1 retirado")).toBeVisible();
+    await expect(page.getByText("Sumado: lo retirás")).toBeVisible();
+    await page.locator("[data-contador-visita]").click();
+    await expect(page.getByRole("dialog").getByText("Entregás 1 · Retirás 1")).toBeVisible();
+    await page.keyboard.press("Escape");
 
     // 3.6 · Borrar limpia la firma.
     await page.getByRole("link", { name: "Terminar y firmar" }).click();
@@ -228,9 +235,24 @@ test.describe("entrega y retiro", () => {
     await page.mouse.down();
     await page.mouse.move(caja.x + 200, caja.y + 80, { steps: 8 });
     await page.mouse.up();
-    await page.getByRole("button", { name: "Borrar" }).click();
-    await page.getByRole("button", { name: "Guardar remito" }).click();
+    await page.getByRole("button", { name: "Borrar y firmar de nuevo" }).click();
+    // UX 1.2 · sin firma ni nombre, "Guardar remito" queda desactivado y marca lo que falta.
+    const guardar = page.getByRole("button", { name: "Guardar remito" });
+    await expect(guardar).toHaveAttribute("aria-disabled", "true");
+    await guardar.dispatchEvent("click");
     await expect(page.getByText("Falta la firma de quien recibe.")).toBeVisible();
+    // El aviso corrió el lienzo para abajo: se vuelve a medir.
+    const caja2 = (await lienzo.boundingBox())!;
+    await page.mouse.move(caja2.x + 30, caja2.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(caja2.x + 200, caja2.y + 80, { steps: 8 });
+    await page.mouse.up();
+    await expect(guardar).toHaveAttribute("aria-disabled", "true");
+    await guardar.dispatchEvent("click");
+    await expect(page.getByText("Falta el nombre de quien recibe.")).toBeVisible();
+    await expect(page.getByLabel("Nombre de quien recibe")).toBeFocused();
+    await page.getByLabel("Nombre de quien recibe").fill("Ana");
+    await expect(guardar).not.toHaveAttribute("aria-disabled", "true");
     await page.goto(page.url().replace(/\/firma$/, ""));
     await firmar(page, "Ana Gómez");
     await expect(page.getByText(`Dejaste 1 y retiraste 1 en ${clienteNombre}.`)).toBeVisible();
@@ -261,7 +283,7 @@ test.describe("entrega y retiro", () => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto(`/tubos/${vencido.id}/accion`);
     await expect(page.getByText(/Prueba hidráulica vencida desde el/)).toBeVisible();
-    await expect(page.getByText("Con la prueba vencida no se puede entregar.")).toBeVisible();
+    await expect(page.getByText("No se puede entregar: mandalo a prueba hidráulica.")).toBeVisible();
     await expect(page.getByRole("button", { name: /Lo dejo/ })).toHaveCount(0);
     await admin().from("tubos").delete().eq("id", vencido.id);
   });

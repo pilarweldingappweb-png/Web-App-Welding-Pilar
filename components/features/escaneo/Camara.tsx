@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, LoaderCircle, ZoomIn } from "lucide-react";
 import { crearConfirmador, crearLector, enfocar, estadoLector, type Lector } from "@/lib/escaneo";
+import { confirmarLectura } from "@/lib/sonido";
 import { cn } from "@/lib/cn";
 
 export type EstadoCamara = "iniciando" | "leyendo" | "sin-permiso" | "sin-camara";
@@ -208,7 +209,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
         if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"}${nitida ? ", nítida" : ""}${angulo ? `, girada ${angulo}°` : ""})`;
         const aceptado = confirmar(leido);
         if (aceptado && !pausadaRef.current && !cancelado) {
-          navigator.vibrate?.(60);
+          confirmarLectura();
           onLeidoRef.current(aceptado);
         }
         duracion = performance.now() - t0;
@@ -328,7 +329,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
       </div>
       {!pausada && (
         <div className="pointer-events-none absolute inset-x-0 top-[calc(50%+4.5rem)] flex justify-center px-5">
-          <p role="status" aria-live="polite" className="flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold text-blanco">
+          <p role="status" aria-live="polite" className="flex min-h-12 items-center gap-2 rounded-full bg-tinta px-4 py-2 text-cuerpo font-bold text-blanco">
             {fase === "listo" ? (
               <>
                 <span aria-hidden className="size-3 animate-pulse rounded-full bg-accion" />
@@ -414,7 +415,7 @@ function PanelDiagnostico({ diag }: { diag: Diagnostico }) {
       <button
         type="button"
         onClick={() => void navigator.clipboard?.writeText(lineas.join("\n"))}
-        className="mt-2 min-h-11 rounded-full bg-blanco px-4 font-bold text-tinta"
+        className="mt-2 min-h-12 rounded-full bg-blanco px-4 font-bold text-tinta"
       >
         Copiar el diagnóstico
       </button>

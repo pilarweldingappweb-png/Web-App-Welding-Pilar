@@ -10,6 +10,7 @@ import { telefonoParaMostrar } from "@/lib/telefono";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { datosConfig } from "./datos";
 import { ErroresApp } from "./ErroresApp";
+import { SonidoEscaner } from "./SonidoEscaner";
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -53,6 +54,7 @@ async function Contenido() {
         <ListRow href="/configuracion/avisos" icono={<Bell />} iconoTono="info" titulo="Avisos" bajada="Cuándo te avisa la app" />
         <ListRow href="/configuracion/usuarios" icono={<Users />} iconoTono="info" titulo="Usuarios" bajada="Crear al empleado, cambiarle la contraseña o desactivarlo" />
       </ListGroup>
+      <SonidoEscaner />
       <ErroresApp errores={errores ?? []} />
     </>
   );

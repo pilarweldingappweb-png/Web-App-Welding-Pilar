@@ -44,7 +44,7 @@ export async function TeDeben() {
           <div className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
             <p className="text-cuerpo-l font-bold">No hay facturas impagas.</p>
             <p className="text-cuerpo">Para facturar este mes: {formatearDinero(aFacturar)}</p>
-            <Link href="/cobros" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+            <Link href="/cobros" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
               Ver lo de este mes
             </Link>
           </div>
@@ -56,7 +56,7 @@ export async function TeDeben() {
           {filas.map((f) => (
             <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Link href={`/clientes/${f.id}?ver=cuenta`} className="inline-flex min-h-11 items-center text-cuerpo-l font-bold underline-offset-4 hover:underline">
+                <Link href={`/clientes/${f.id}?ver=cuenta`} className="inline-flex min-h-12 items-center text-cuerpo-l font-bold underline-offset-4 hover:underline">
                   {f.nombre}
                 </Link>
                 <Money monto={f.saldo} className="text-h2 text-peligro-texto" />

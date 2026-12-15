@@ -1,0 +1,49 @@
+import { expect, test } from "./base";
+import { DUENIO, EMPLEADO, entrarYCrearClave } from "./ayuda";
+import { buscarTocablesChicos } from "./desbordes";
+import { TODAS } from "./rutas";
+
+/**
+ * Benchmarking UX (docs/qa/ux-antes → ux-despues): tamaños de toque, Inicio sin alertas repetidas y "Para hoy"
+ * a la vista en 375 × 667. Solo lee: no guarda nada.
+ */
+
+test.describe("benchmarking UX", () => {
+  test.skip(({ isMobile }) => !isMobile, "Se mide en el celu");
+  test.setTimeout(300_000);
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  test("1.3 · Inicio del dueño: «Para hoy» sin scroll y sin avisos repetidos", async ({ page }) => {
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    await page.goto("/");
+    const paraHoy = page.getByRole("region", { name: "Para hoy" }).filter({ visible: true });
+    await expect(paraHoy).toBeVisible();
+    const caja = (await paraHoy.boundingBox())!;
+    // Visible sin scroll, por encima del menú de abajo (88 px).
+    expect(caja.y + caja.height, "«Para hoy» entra en la pantalla").toBeLessThanOrEqual(667 - 88);
+    // Ninguna fila de "Para hoy" se repite en la pantalla.
+    const filas = await paraHoy.getByRole("listitem").allInnerTexts();
+    expect(new Set(filas).size).toBe(filas.length);
+    await expect(page.getByRole("heading", { name: "Para atender" }).filter({ visible: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Tus tubos/ })).toBeVisible();
+  });
+
+  test("1.3 · Inicio del empleado: Escanear, tus entregas y cargar un pago", async ({ page }) => {
+    await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Escanear/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Cargar un pago/ })).toBeVisible();
+  });
+
+  test("1.4 · todo lo que se toca mide 48 × 48 o más", async ({ page }) => {
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    const chicos: string[] = [];
+    for (const ruta of TODAS) {
+      await page.goto(ruta);
+      await page.waitForLoadState("networkidle").catch(() => undefined);
+      await expect(page.getByRole("status", { name: "Cargando" })).toHaveCount(0, { timeout: 20_000 }).catch(() => undefined);
+      for (const c of await buscarTocablesChicos(page)) chicos.push(`${ruta} · ${c}`);
+    }
+    expect(chicos, "áreas tocables de menos de 48 × 48 px").toEqual([]);
+  });
+});

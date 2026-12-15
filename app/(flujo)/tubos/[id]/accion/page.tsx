@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/ui/LinkText";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
-import { hoyAr } from "@/lib/fechas";
+import { fechaAr, hoyAr } from "@/lib/fechas";
 import { normalizarTelefono } from "@/lib/telefono";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
@@ -50,6 +50,12 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
   const plazos = plazosCrudo as { aviso?: number; entrega?: number } | null;
   const hoy = hoyAr();
   const diasPh = tubo.ph_vence ? diasEntreFechas(hoy, tubo.ph_vence) : null;
+  // Desde cuándo está donde está: el último movimiento (solo el dueño ve los movimientos, por RLS).
+  let dias: number | null = null;
+  if (sesion.rol === "duenio") {
+    const { data: ultimo } = await supabase.from("movimientos").select("ocurrido_en").eq("tubo_id", id).order("ocurrido_en", { ascending: false }).limit(1).maybeSingle();
+    if (ultimo?.ocurrido_en) dias = diasEntreFechas(fechaAr(new Date(ultimo.ocurrido_en)), hoy);
+  }
 
   return (
     <AccionesTubo
@@ -65,6 +71,7 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
         clienteNombre: tubo.cliente_nombre,
         phVence: tubo.ph_vence,
         phVencida: tubo.ph_vence !== null && tubo.ph_vence < hoyAr(),
+        dias,
       }}
       esDuenio={sesion.rol === "duenio"}
       visita={visita}

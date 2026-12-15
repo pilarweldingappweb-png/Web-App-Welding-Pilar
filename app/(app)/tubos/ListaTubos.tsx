@@ -252,7 +252,7 @@ function TablaTubos({
                     <button
                       type="button"
                       onClick={() => onElegir(t.id)}
-                      className="codigo min-h-11 text-left font-bold underline-offset-4 hover:underline"
+                      className="codigo min-h-12 text-left font-bold underline-offset-4 hover:underline"
                     >
                       {t.codigo}
                     </button>
