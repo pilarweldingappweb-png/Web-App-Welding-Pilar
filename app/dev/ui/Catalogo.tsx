@@ -106,7 +106,7 @@ const COLORES: Array<[string, string, string]> = [
   ["papel", "#F2EDE3", "bg-papel"],
   ["tarjeta", "#FFFDF8", "bg-tarjeta"],
   ["tinta", "#1B1D1A", "bg-tinta"],
-  ["marca-oscuro", "#0F3D66", "bg-marca-oscuro"],
+  ["marca-oscuro", "#0b2545", "bg-marca-oscuro"],
   ["marca", "#0A6FB8", "bg-marca"],
   ["chispa", "#F8B030", "bg-chispa"],
   ["tinta-suave", "#5B5A52", "bg-tinta-suave"],

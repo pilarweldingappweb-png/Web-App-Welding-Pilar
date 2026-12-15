@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -73,9 +73,15 @@ export function ListaClientes({
     <div className="flex flex-col gap-4">
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
-        <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" ancho icono={<Plus aria-hidden />}>
-          Cliente nuevo
-        </ButtonLink>
+        // "Cargar varios" al lado (antes en la franja de arriba: ocupaba un renglón más, Ivana 15/12).
+        <div className="grid grid-cols-2 gap-3">
+          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" ancho icono={<Plus aria-hidden />}>
+            Cliente nuevo
+          </ButtonLink>
+          <ButtonLink href="/clientes/importar" variante="outline" tamanio="M" ancho icono={<FileSpreadsheet aria-hidden />}>
+            Cargar varios
+          </ButtonLink>
+        </div>
       )}
       <SearchInput
         etiqueta={esDuenio ? "Buscar cliente por nombre, dirección o CUIT" : "Buscar cliente por nombre o dirección"}

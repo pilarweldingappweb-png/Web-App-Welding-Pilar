@@ -30,7 +30,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    theme_color: "#0F3D66",
+    theme_color: "#0b2545",
     background_color: "#F2EDE3",
     icons: [
       { src: "/marca/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },

@@ -2,8 +2,7 @@ import { Cabecera } from "@/components/layout/Cabecera";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { FileSpreadsheet, Store } from "lucide-react";
-import { LinkText } from "@/components/ui/LinkText";
+import { Store } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
@@ -27,13 +26,6 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
       <Cabecera
         titulo="Clientes"
         compuOculto
-        accion={
-          conCostado && (
-            <LinkText href="/clientes/importar" tono="claro" className="compu:hidden" icono={<FileSpreadsheet aria-hidden />}>
-              Cargar varios
-            </LinkText>
-          )
-        }
       />
       <div className={cn(conCostado && "compu:hidden")}>
         <ListaClientes clientes={datos.filas} esDuenio={datos.esDuenio} paraPago={paraPago} filtroInicial={filtroInicial} />

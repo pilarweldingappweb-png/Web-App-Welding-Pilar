@@ -25,33 +25,32 @@ export function Cabecera({ titulo, volver, accion, bajada, compuOculto = false, 
   return (
     <div
       className={cn(
-        "superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] flex flex-col bg-marca-oscuro px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-5 text-blanco",
+        "superficie-oscura -mx-5 -mt-[max(0.75rem,env(safe-area-inset-top))] flex flex-col bg-marca-oscuro px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 text-blanco",
         "compu:contents compu:text-tinta",
         className,
       )}
     >
-      {/* Arriba: volver a la izquierda y el menú a la derecha, en todas las pantallas (pedido de Ivana, 15/12:
-          ir a otra sección sin pasar por el Inicio). En la compu el menú está en la barra de arriba. */}
-      <div className="flex min-h-12 items-center justify-between gap-3 compu:hidden">
-        {volver ? (
+      {/* Una sola línea (pedido de Ivana, 15/12): volver, el título y el menú, para no ocupar espacio.
+          El menú está en todas las pantallas para ir a otra sección sin pasar por el Inicio; en la compu va en la barra de arriba. */}
+      <div className="flex min-h-12 items-center gap-1">
+        {volver && (
           <Link
             href={volver.href}
-            className="-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 pr-3 text-cuerpo font-bold text-sobre-oscuro-suave hover:text-blanco"
+            aria-label={`Volver a ${volver.texto}`}
+            title={`Volver a ${volver.texto}`}
+            className="-ml-3.5 flex size-12 shrink-0 items-center justify-center rounded-full text-blanco hover:bg-blanco/10 compu:hidden"
           >
-            <ChevronLeft aria-hidden className="size-6" strokeWidth={2.4} />
-            {volver.texto}
+            <ChevronLeft aria-hidden className="size-7" strokeWidth={2.4} />
           </Link>
-        ) : (
-          <span />
         )}
-        <Suspense fallback={null}>
-          <MenuSesion claro />
-        </Suspense>
+        <h1 className={cn("min-w-0 flex-1 text-display compu:text-h1-compu", compuOculto && "compu:sr-only")}>{titulo}</h1>
+        <div className="shrink-0 compu:hidden">
+          <Suspense fallback={null}>
+            <MenuSesion claro />
+          </Suspense>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h1 className={cn("text-display compu:text-h1-compu", compuOculto && "compu:sr-only")}>{titulo}</h1>
-        {accion}
-      </div>
+      {accion && <div className="mt-1 flex flex-wrap items-center gap-x-4">{accion}</div>}
       {bajada && <div className="mt-1 text-cuerpo text-sobre-oscuro-suave compu:text-tinta-media">{bajada}</div>}
     </div>
   );
