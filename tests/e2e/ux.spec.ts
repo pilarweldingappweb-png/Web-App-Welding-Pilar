@@ -13,6 +13,26 @@ test.describe("benchmarking UX", () => {
   test.setTimeout(300_000);
   test.use({ viewport: { width: 375, height: 667 } });
 
+  test("rediseño · el Menú se ve en cada pantalla (letra oscura sobre la hoja blanca)", async ({ page }) => {
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    for (const ruta of ["/", "/tubos", "/cobros", "/clientes", "/avisos"]) {
+      await page.goto(ruta);
+      await page.getByRole("button", { name: "Menú" }).filter({ visible: true }).click();
+      const hoja = page.getByRole("dialog");
+      const opcion = hoja.getByRole("link", { name: "Cobros" });
+      await expect(opcion, ruta).toBeVisible();
+      const colores = await opcion.evaluate((el) => {
+        const e = getComputedStyle(el);
+        return { letra: e.color, fondo: e.backgroundColor };
+      });
+      // Nada de blanco sobre blanco (QA 15/12: el estilo de la franja azul se metía en la hoja).
+      expect(colores.letra, `${ruta}: letra`).not.toBe("rgb(255, 255, 255)");
+      expect(colores.fondo, `${ruta}: fondo`).not.toMatch(/rgba\(255, 255, 255, 0\.0?8\)/);
+      await page.keyboard.press("Escape");
+      await expect(hoja).toBeHidden();
+    }
+  });
+
   test("1.3 · Inicio del dueño: «Para hoy» sin scroll y sin avisos repetidos", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/");

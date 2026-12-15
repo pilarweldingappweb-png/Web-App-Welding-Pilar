@@ -201,7 +201,7 @@
     outline: 3px solid var(--color-accion);
     outline-offset: 3px;
   }
-  .superficie-oscura :focus-visible {
+  .superficie-oscura :focus-visible:not(dialog *) {
     outline-color: var(--color-accion-oscuro);
   }
   button,
@@ -374,14 +374,15 @@
 /* Botón con borde y letra blanca sobre fondo oscuro (Listo, cerrar el día): al pasar el mouse
    el fondo crema de hover dejaba la letra blanca ilegible (auditoría QA 14/12). */
 /* Rediseño 15/12: botón secundario sobre fondo oscuro (Listo, cerrar el día): translúcido en vez de blanco. */
-.superficie-oscura .boton-secundario {
+/* Ojo: una hoja o diálogo abierto desde una franja oscura (el Menú) es blanco: ahí el botón va normal (QA 15/12). */
+.superficie-oscura .boton-secundario:not(dialog *) {
   background-color: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.35);
   color: var(--color-blanco);
   box-shadow: none;
 }
 @media (hover: hover) {
-  .superficie-oscura .boton-secundario:hover {
+  .superficie-oscura .boton-secundario:not(dialog *):hover {
     background-color: rgb(255 255 255 / 0.16);
   }
   .superficie-oscura .text-blanco.border-current:hover {
