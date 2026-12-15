@@ -297,3 +297,9 @@ El empleado solo registra entregas, retiros y remitos, y carga los pagos que rec
 Automáticas (tests/e2e): flujo.spec (entrega de 3 tubos en modo visita sin salir de la cámara, «Ya está en esta entrega», «Guardar remito» desactivado sin firma o sin nombre y foco al paso que falta), ux.spec («Para hoy» sin scroll a 375 × 667 y sin filas repetidas, pago en 4 pasos con «Cambiar», volver y salir a mitad, hojas con Volver/Escape/pregunta, todo lo tocable ≥ 48 × 48 en todas las rutas), cuenta.spec, avisos.spec, recorrido-completo.spec y pulido.spec adaptados. Capturas: docs/qa/ux-antes y docs/qa/ux-despues (`UX_SALIDA=… pnpm qa:ux`).
 
 A mano en el celu: escanear un tubo real con la visita abierta y oír el bip; apagarlo en Configuración → En este celu; firmar con el celu girado.
+
+## Taller claro (rediseño visual, dic-2026)
+
+Automáticas: `tests/e2e/visual.spec.ts` — de 320 a 1440 px (320, 375, 390, 1024, 1440) en las pantallas principales, la ficha, la cuenta corriente y el pago: sin scroll de costado, como mucho una acción naranja (`data-variant="primary"`) y un bloque azul marino, botones de 48 px o más, título de 2 renglones como mucho a 375 px; con letra grande, lo mismo a 390 px; el empleado no ve montos en Inicio, Clientes ni la ficha. Además pulido.spec (desbordes, axe, letra grande), ux.spec, dev-ui.spec (color del tema en papel).
+
+A mano: comparar cada pantalla con su referencia de `docs/diseno/taller-claro/` al sol, con el celu en una mano.

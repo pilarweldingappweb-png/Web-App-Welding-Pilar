@@ -202,10 +202,13 @@ Reglas:
 
 | Estilo | Tamaño / interlineado | Uso |
 | --- | --- | --- |
-| `display` | 33–40 px / 1.05 | Saludo, título de pantalla en celu ("Buen día, Rubén.", con el nombre de `profiles`) |
-| `h1-compu` | 40–44 px / 1.05 | Títulos en la compu |
-| `h2` | 19–22 px / 1.2 | Títulos de sección |
-| `cifra` | 24–34 px | Contadores, montos destacados |
+| `display` | 28 px / 1.1, 800 | Saludo, título de pantalla en celu ("Buen día, Rubén.", con el nombre de `profiles`). Nunca se parte una palabra |
+| `display-cliente` | 26 px / 1.15 | Nombre del cliente en su ficha |
+| `h1-compu` | 36 px / 1.1 | Títulos en la compu |
+| `h2` | 19 px / 1.2 | Títulos de sección |
+| `monto-hero` | 40 px | El saldo o el total de la pantalla (cuenta corriente) |
+| `monto` | 22 px | Montos a la derecha de una fila |
+| `cifra` | 24 px | Contadores (StatStrip) |
 | `cuerpo-l` | 18 px / 1.35 | Texto de filas importantes |
 | `cuerpo` | 16–17 px / 1.4 | Texto común |
 | `secundario` | 15 px / 1.35 | Bajadas, detalles |
@@ -274,6 +277,18 @@ Botón "Aa" en el encabezado del Inicio. Activa una escala de 1,15 en toda la ap
 ### 5.8 Íconos
 
 De trazo, 2–2,4 px, estilo Lucide (`lucide-react`), en tamaños de 20 a 28 px. **Sin emojis en la interfaz.**
+
+### 5.9 "Taller claro" (rediseño visual, dic-2026)
+
+Cambia cómo se ve, no qué hace. Referencias en `docs/diseno/taller-claro/` (00 a 08).
+
+- **Colores por rol:** naranja = la acción de la pantalla (**una sola**, marcada con `data-variant="primary"`); azul marino = **un solo bloque** destacado por pantalla (lo que firma el cliente, la franja de entrar, el avatar); el resto en papel, tarjeta y tinta. Nada de franjas azules arriba de cada pantalla.
+- **Estados:** franja izquierda de 4 px + ícono + palabra (`StatusRow`, `StatusText`). Nunca solo color.
+- **Superficies planas:** tarjetas con borde `divisor` de 1 px y radio 18; la única sombra es la sólida del botón naranja.
+- **Botones:** L 64 px (acción de la pantalla), M 52, S 48; secundario con borde de 2 px en tinta; opciones elegidas en tinta. Links de texto en tinta, subrayados.
+- **Encabezado:** «Volver» (48 px) arriba a la izquierda y el Menú (ícono de 48 px) a la derecha; debajo el título de 28 px. En la compu, barra clara con el ítem activo subrayado en naranja.
+- **Componentes nuevos:** `StatusRow` + `RowGroup`, `StatusText`, `StatStrip` (4–5 números tocables), `SummaryTabs` (tarjetas resumen como pestañas; la activa con borde naranja), `ActionBar` (acción fija abajo, con «Falta: …»), `ProgressSteps`, `StepChecklist`, `ClientAvatar` (iniciales sobre azul marino), `ScreenHeader`, `Money` con tamaños `hero` y `fila`.
+- **Patrones:** A Inicio (marca, saludo, Escanear, «Para hoy» en `StatusRow`, `StatStrip`); B listas; C fichas (avatar, resumen, tres accesos, pestañas); D flujos de calle (bloque azul de lo que se firma, pasos, `ActionBar`); E formularios en pasos (`ProgressSteps`, revisar con «Cambiar», `ActionBar`); F entrar y clave (franja azul con el logo, resto en papel, teclas de 72 px sobre tarjeta, puntos de 20 px).
 
 ---
 

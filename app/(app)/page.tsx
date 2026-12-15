@@ -214,7 +214,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
       />,
     );
     for (const p of pedidos ?? [])
-      filas.push(<FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} tono="retiro" titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")}`} bajada={`En ${p.clientes?.nombre ?? "un cliente"}`} />);
+      filas.push(<FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} tono="retiro" titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} bajada="Lo pidió por teléfono" />);
     if (phPorVencer > 0)
       filas.push(
         <FilaHoy
@@ -241,8 +241,15 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   // Se dibuja dos veces (celu y compu): cada una con su id, para que el título no se repita (WCAG 4.1.2).
   const paraHoy = (id: string, compu: boolean) => {
     const filas = filasHoy(compu);
-    // En el celu, como mucho 6 filas para que "Para hoy" entre sin scroll en 375 × 667: el resto, en Avisos.
-    const visibles = !compu && filas.length > 6 ? [...filas.slice(0, 5), <FilaHoy key="resto" href="/avisos" icono={<ChevronsRight />} titulo={`${filas.length - 5} cosas más para revisar`} />] : filas;
+    // En el celu, como mucho 4 filas (de 64 px, con bajada) para que "Para hoy" entre sin scroll en 375 × 667:
+    // el resto, en Avisos (Taller claro, 01-inicio).
+    // La fila de la plata (te deben / para facturar) es la última y siempre queda.
+    const plata = teDeben > 0 || aFacturar > 0 ? filas.slice(-1) : [];
+    const resto = plata.length ? filas.slice(0, -1) : filas;
+    const visibles =
+      !compu && filas.length > 4
+        ? [...resto.slice(0, 2), <FilaHoy key="resto" href="/avisos" icono={<ChevronsRight />} titulo={`${resto.length - 2} cosas más para revisar`} />, ...plata]
+        : filas;
     return (
       <section aria-labelledby={id} className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
@@ -365,7 +372,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         {(movs ?? []).length === 0 ? null : (
           <details className="group overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
             <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-4 text-cuerpo-l font-bold [&::-webkit-details-marker]:hidden">
-              Últimos movimientos
+              <h2 id="ultimos-celu" className="text-cuerpo-l">Últimos movimientos</h2>
               <ChevronDown aria-hidden className="size-6 shrink-0 text-tinta-media transition-transform group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
             <div className="border-t border-divisor">

@@ -100,7 +100,8 @@ test.describe("pulido", () => {
       return { cortados: cortados.map((e) => e.textContent), columnas: getComputedStyle(grilla).gridTemplateColumns.split(" ").length };
     });
     expect(chico.cortados).toEqual([]);
-    expect(chico.columnas).toBe(2);
+    // Taller claro: la fila de números pasa a 3 columnas (3 + 2) debajo de 360 px.
+    expect(chico.columnas).toBe(3);
     // Debajo de "Tus tubos", los últimos movimientos ("Para atender" solo si hay algo que "Para hoy" no dice).
     await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Últimos movimientos" })).toBeAttached();
 

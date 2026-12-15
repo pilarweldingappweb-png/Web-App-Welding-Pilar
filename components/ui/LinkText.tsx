@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 const claseLink =
   // Taller claro: texto subrayado en tinta, 17 px 700 (Editar, Ver todos, Bajar a Excel).
-  "inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline decoration-2 " +
+  "inline-flex min-h-12 min-w-12 items-center justify-center gap-2 text-cuerpo font-bold underline decoration-2 " +
   "underline-offset-[5px] [&_svg]:size-5 [&_svg]:shrink-0";
 
 type Tono = "tinta" | "accion" | "peligro" | "claro";

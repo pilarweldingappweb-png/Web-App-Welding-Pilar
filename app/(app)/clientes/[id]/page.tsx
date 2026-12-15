@@ -221,7 +221,9 @@ async function Contenido({
         detalle={[c.direccion, c.localidad].filter(Boolean).join(", ") || null}
         extra={[mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null}
       />
-      {/* Benchmarking UX 2.2 (Jobber): el saldo y el alquiler en una tarjeta; tocándola, la cuenta corriente. */}
+      {/* Benchmarking UX 2.2 (Jobber): el saldo y el alquiler en una tarjeta; tocándola, la cuenta corriente.
+          En la pestaña de la cuenta no va: ahí el saldo está en grande (07-cuenta). */}
+      {!verCuenta && (
       <Link
         href={`/clientes/${c.id}?ver=cuenta`}
         replace
@@ -244,6 +246,7 @@ async function Contenido({
           {" · "}ver la cuenta corriente
         </span>
       </Link>
+      )}
       <Acciones
         telefono={c.telefono_e164}
         lat={c.lat}

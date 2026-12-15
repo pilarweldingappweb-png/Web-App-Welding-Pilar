@@ -251,7 +251,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
             <p className="flex items-start gap-3 rounded-tarjeta bg-info-bg px-4 py-3.5 text-cuerpo text-info-texto">
               <Info aria-hidden className="mt-0.5 size-5.5 shrink-0" />
               <span>
-                Lo cargás vos: <strong>lo confirma {duenio ?? "el dueño"}</strong> y recién ahí se descuenta de lo que debe.
+                Lo cargás vos. <strong>Lo confirma {duenio ?? "el dueño"}</strong> y recién ahí se descuenta de lo que debe.
               </span>
             </p>
           )}
