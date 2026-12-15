@@ -38,7 +38,7 @@ export function FiltrosClientes({
             aria-pressed={filtro === f.valor}
             onClick={() => onCambiar(f.valor)}
             className={cn(
-              "inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-boton-s font-semibold whitespace-nowrap shadow-tarjeta transition-colors duration-100",
+              "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-boton-s font-semibold whitespace-nowrap shadow-tarjeta transition-colors duration-100",
               filtro === f.valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde-campo/60 bg-tarjeta text-tinta hover:bg-hover",
             )}
           >
