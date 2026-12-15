@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { useAvisoSinGuardar } from "@/components/ui/AvisoSinGuardar";
@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FileUpload } from "@/components/ui/FileUpload";
+import { LinkTextButton } from "@/components/ui/LinkText";
 import { useToast } from "@/components/ui/Toast";
 import { subirArchivo } from "@/lib/archivos";
 import { cn } from "@/lib/cn";
 import { formatearDinero } from "@/lib/dinero";
 import { mensajeDeError, frase } from "@/lib/errores";
-import { MEDIOS, esquemaPago, leerMonto, type DatosPago } from "@/lib/esquemas-cuenta";
+import { MEDIOS, TEXTO_MEDIO, esquemaPago, leerMonto, type DatosPago } from "@/lib/esquemas-cuenta";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 export type FacturaPendiente = { id: string; numero: string; fecha: string; saldo: number };
@@ -33,6 +34,8 @@ type Props = {
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
+const TITULOS = ["¿Cuánto te pagó?", "¿Cómo te pagó?", "¿Tenés el comprobante?", "Revisá el pago"];
+
 /** Cargar pago (§9.13). El del empleado queda a confirmar (§8.3). */
 export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: Props) {
   const router = useRouter();
@@ -49,15 +52,39 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
     register,
     handleSubmit,
     setValue,
+    trigger,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosPago>({
     resolver: zodResolver(esquemaPago),
     defaultValues: { importe: "", medio: "efectivo", fecha: hoy, chequeCobro: "", facturaId: "" },
   });
-  const { dialogo, liberar } = useAvisoSinGuardar((isDirty || comprobante !== null) && !isSubmitting);
+  const { dialogo, liberar } = useAvisoSinGuardar((isDirty || comprobante !== null) && !isSubmitting, "¿Salís sin guardar el pago?");
   const medio = useWatch({ control, name: "medio" });
   const facturaId = useWatch({ control, name: "facturaId" });
+  const importe = useWatch({ control, name: "importe" });
+  const fecha = useWatch({ control, name: "fecha" });
+  const chequeCobro = useWatch({ control, name: "chequeCobro" });
+  // Benchmarking UX 2.5 (GOV.UK): una pregunta por pantalla, en la misma ruta. Mismos datos y validaciones.
+  const [paso, setPaso] = useState(1);
+  const [sinComprobante, setSinComprobante] = useState(false);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    // Al cambiar de paso, el foco va al título (el lector de pantalla lo lee y el teclado arranca de ahí).
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      return;
+    }
+    titulo.current?.focus();
+  }, [paso]);
+
+  async function seguir() {
+    setError(null);
+    const campos: (keyof DatosPago)[] = paso === 1 ? ["importe"] : paso === 2 ? ["medio", "fecha", "chequeCobro"] : [];
+    if (campos.length && !(await trigger(campos))) return;
+    setPaso((p) => Math.min(p + 1, 4));
+  }
 
   async function enviar(d: DatosPago) {
     setError(null);
@@ -100,62 +127,149 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
   return (
     <>
     {dialogo}
-    <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
-      {!esDuenio && <AlertRow tono="alerta" titulo={`Lo confirma ${duenio ?? "el dueño"}.`} bajada="Hasta que lo confirme, no cambia lo que debe el cliente." />}
+    <form
+      method="post"
+      noValidate
+      className="flex flex-col gap-5"
+      onSubmit={(e) => {
+        // Enter en un paso que no es el último: sigue al próximo, no guarda.
+        if (paso < 4) {
+          e.preventDefault();
+          void seguir();
+          return;
+        }
+        void handleSubmit(guardar)(e);
+      }}
+    >
+      <div className="flex flex-col gap-1">
+        <p className="text-secundario font-bold text-tinta-media">Paso {paso} de 4</p>
+        <h2 ref={titulo} tabIndex={-1} className="text-h2">
+          {TITULOS[paso - 1]}
+        </h2>
+      </div>
       {error && (
         <div role="alert">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
-      <Campo etiqueta="Importe" inputMode="decimal" placeholder="60.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-cuerpo font-bold">¿Cómo pagó?</legend>
-        <div className="grid grid-cols-2 gap-2.5">
-          {MEDIOS.map((m) => (
-            <button
-              key={m.valor}
-              type="button"
-              aria-pressed={medio === m.valor}
-              onClick={() => setValue("medio", m.valor, { shouldValidate: false })}
-              className={cn(
-                "min-h-14 rounded-boton-m border-[1.5px] px-3 text-boton-s font-bold",
-                medio === m.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
-              )}
-            >
-              {m.texto}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid grid-cols-2 gap-3">
-        <Campo etiqueta="Fecha del pago" type="date" error={errors.fecha?.message} {...register("fecha")} />
-        {medio === "cheque" && <Campo etiqueta="Fecha de cobro del cheque" type="date" error={errors.chequeCobro?.message} {...register("chequeCobro")} />}
+
+      {/* Los pasos que no se ven quedan montados (ocultos) para no perder lo cargado. */}
+      <div hidden={paso !== 1}>
+        <Campo etiqueta="Importe" inputMode="decimal" placeholder="60.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
       </div>
-      <FileUpload etiqueta="Foto del comprobante (opcional)" modo="factura" onArchivo={setComprobante} />
-      {esDuenio && facturas.length > 0 && (
+
+      <div hidden={paso !== 2} className="flex flex-col gap-5">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-cuerpo font-bold">¿A qué factura?</legend>
-          <div className="flex flex-col gap-2">
-            {[{ id: "", texto: "Automático: a la más vieja" }, ...facturas.map((f) => ({ id: f.id, texto: `N° ${f.numero} del ${dia(f.fecha)} · debe ${formatearDinero(f.saldo)}` }))].map((o) => (
+          <legend className="sr-only">Medio de pago</legend>
+          <div className="grid grid-cols-2 gap-2.5">
+            {MEDIOS.map((m) => (
               <button
-                key={o.id || "auto"}
+                key={m.valor}
                 type="button"
-                aria-pressed={facturaId === o.id}
-                onClick={() => setValue("facturaId", o.id)}
+                aria-pressed={medio === m.valor}
+                onClick={() => setValue("medio", m.valor, { shouldValidate: false, shouldDirty: true })}
                 className={cn(
-                  "min-h-14 rounded-boton-m border-[1.5px] px-4 text-left text-boton-s font-bold",
-                  facturaId === o.id ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                  "min-h-16 rounded-boton-m border-[1.5px] px-3 text-boton-l font-bold",
+                  medio === m.valor ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
                 )}
               >
-                {o.texto}
+                {m.texto}
               </button>
             ))}
           </div>
         </fieldset>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
+          <Campo etiqueta="Fecha del pago" type="date" error={errors.fecha?.message} {...register("fecha")} />
+          {medio === "cheque" && <Campo etiqueta="Fecha de cobro del cheque" type="date" error={errors.chequeCobro?.message} {...register("chequeCobro")} />}
+        </div>
+      </div>
+
+      <div hidden={paso !== 3} className="flex flex-col gap-3">
+        <FileUpload
+          etiqueta="Foto o archivo del comprobante"
+          modo="factura"
+          onArchivo={(a) => {
+            setComprobante(a);
+            if (a) setSinComprobante(false);
+          }}
+        />
+        {!comprobante && (
+          <Button
+            variante="outline"
+            tamanio="M"
+            ancho
+            onClick={() => {
+              setSinComprobante(true);
+              setPaso(4);
+            }}
+          >
+            No tengo comprobante
+          </Button>
+        )}
+      </div>
+
+      {paso === 4 && (
+        <div className="flex flex-col gap-4">
+          <dl className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+            {(
+              [
+                ["Importe", leerMonto(importe) !== null ? formatearDinero(leerMonto(importe)!) : importe, 1],
+                ["Medio", `${TEXTO_MEDIO[medio]} · ${dia(fecha)}${medio === "cheque" && chequeCobro ? ` · se cobra el ${dia(chequeCobro)}` : ""}`, 2],
+                ["Comprobante", comprobante ? comprobante.name : sinComprobante ? "No tiene" : "Sin comprobante", 3],
+              ] as const
+            ).map(([dt, dd, p]) => (
+              <div key={dt} className="flex items-center gap-3 px-4 py-2">
+                <div className="min-w-0 flex-1">
+                  <dt className="text-secundario text-tinta-media">{dt}</dt>
+                  <dd className="text-cuerpo-l font-bold [overflow-wrap:anywhere]">{dd}</dd>
+                </div>
+                <LinkTextButton onClick={() => setPaso(p)} aria-label={`Cambiar ${dt.toLowerCase()}`}>
+                  Cambiar
+                </LinkTextButton>
+              </div>
+            ))}
+          </dl>
+          {esDuenio && facturas.length > 0 && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1.5 text-cuerpo font-bold">¿A qué factura?</legend>
+              <div className="flex flex-col gap-2">
+                {[{ id: "", texto: "Automático: a la más vieja" }, ...facturas.map((f) => ({ id: f.id, texto: `N° ${f.numero} del ${dia(f.fecha)} · debe ${formatearDinero(f.saldo)}` }))].map((o) => (
+                  <button
+                    key={o.id || "auto"}
+                    type="button"
+                    aria-pressed={facturaId === o.id}
+                    onClick={() => setValue("facturaId", o.id)}
+                    className={cn(
+                      "min-h-14 rounded-boton-m border-[1.5px] px-4 text-left text-boton-s font-bold",
+                      facturaId === o.id ? "border-tinta bg-tinta text-tarjeta" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+                    )}
+                  >
+                    {o.texto}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {!esDuenio && <AlertRow tono="alerta" titulo={`Lo confirma ${duenio ?? "el dueño"}.`} bajada="Hasta que lo confirme, no cambia lo que debe el cliente." />}
+        </div>
       )}
-      <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
-        {error === frase("sin_conexion") ? "Reintentar" : "Guardar pago"}
-      </Button>
+
+      {paso < 4 ? (
+        (paso !== 3 || comprobante) && (
+          <Button type="submit" tamanio="L" ancho disabled={!listo}>
+            Seguir
+          </Button>
+        )
+      ) : (
+        <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
+          {error === frase("sin_conexion") ? "Reintentar" : "Guardar pago"}
+        </Button>
+      )}
+      {paso > 1 && (
+        <LinkTextButton className="self-center" onClick={() => setPaso((p) => p - 1)}>
+          Volver al paso anterior
+        </LinkTextButton>
+      )}
       <ConfirmDialog
         abierto={aFavor !== null}
         titulo="El pago es más de lo que debe"

@@ -1,7 +1,7 @@
 import { expect, test } from "./base";
 import { DUENIO, EMPLEADO, entrarYCrearClave } from "./ayuda";
 import { buscarTocablesChicos } from "./desbordes";
-import { TODAS } from "./rutas";
+import { GLO, TODAS } from "./rutas";
 
 /**
  * Benchmarking UX (docs/qa/ux-antes → ux-despues): tamaños de toque, Inicio sin alertas repetidas y "Para hoy"
@@ -33,6 +33,40 @@ test.describe("benchmarking UX", () => {
     await page.goto("/");
     await expect(page.getByRole("link", { name: /Escanear/ }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Cargar un pago/ })).toBeVisible();
+  });
+
+  test("2.5 · pago en 4 pasos: Volver, Cambiar y salir a mitad pregunta (no guarda)", async ({ page }) => {
+    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+    await page.goto(`/clientes/${GLO}/pago`);
+    await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+    // Sin importe no avanza y dice cómo arreglarlo.
+    await page.getByRole("button", { name: "Seguir", exact: true }).click();
+    await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+    await page.getByLabel("Importe").fill("1.234");
+    await page.getByRole("button", { name: "Seguir", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "¿Cómo te pagó?" })).toBeFocused();
+    await page.getByRole("button", { name: "Volver al paso anterior" }).click();
+    await expect(page.getByLabel("Importe")).toHaveValue("1.234");
+    await page.getByRole("button", { name: "Seguir", exact: true }).click();
+    await page.getByRole("button", { name: "Transferencia", exact: true }).click();
+    await page.getByRole("button", { name: "Seguir", exact: true }).click();
+    await page.getByRole("button", { name: "No tengo comprobante" }).click();
+    await expect(page.getByRole("heading", { name: "Revisá el pago" })).toBeFocused();
+    await expect(page.getByText("$1.234")).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: "Transferencia" })).toBeVisible();
+    // "Cambiar" vuelve al paso y se sigue de nuevo.
+    await page.getByRole("button", { name: "Cambiar importe" }).click();
+    await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+    await page.getByLabel("Importe").fill("2.000");
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Seguir", exact: true }).click();
+    await page.getByRole("button", { name: "No tengo comprobante" }).click();
+    await expect(page.getByText("$2.000")).toBeVisible();
+    // Salir a mitad: pregunta.
+    await page.getByRole("link", { name: "Volver" }).first().click();
+    const dialogo = page.getByRole("alertdialog", { name: "¿Salís sin guardar el pago?" });
+    await expect(dialogo).toBeVisible();
+    await dialogo.getByRole("button", { name: "Seguir cargando" }).click();
+    await expect(page.getByRole("heading", { name: "Revisá el pago" })).toBeVisible();
   });
 
   test("1.4 · todo lo que se toca mide 48 × 48 o más", async ({ page }) => {

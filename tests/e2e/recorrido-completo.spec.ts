@@ -4,7 +4,7 @@ import { sumarDias } from "@/lib/hoja-de-vida";
 import { problemasDeIntegridad } from "../integridad";
 import { borrarTandasDelTest, idsDeTandas } from "../limpieza";
 import { clienteAdmin } from "../rls/ayuda";
-import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero } from "./ayuda";
+import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero, pagoEnPasos } from "./ayuda";
 
 /**
  * Recorrido completo con clicks (QA 14/12), como dueño y como empleado:
@@ -295,7 +295,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
 
     await page.goto(`/clientes/${clienteId}`);
     await page.getByRole("link", { name: "Cargar un pago" }).click();
-    await page.getByLabel("Importe").fill("5.000");
+    await pagoEnPasos(page, { importe: "5.000" });
     await page.getByRole("button", { name: "Guardar pago" }).click();
     const igual = page.getByRole("button", { name: "Guardar igual" });
     if (await igual.isVisible().catch(() => false)) await igual.click();
@@ -307,7 +307,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
   test("dueño · confirma el pago del empleado", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/cobros");
-    await page.getByRole("link", { name: /A confirmar/ }).click();
+    await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
     const pendiente = page.getByRole("list", { name: "Pagos a confirmar" }).getByRole("listitem").filter({ hasText: clienteNombre });
     await pendiente.getByRole("button", { name: "Confirmar" }).click();
     await expect(pendiente).toHaveCount(0);

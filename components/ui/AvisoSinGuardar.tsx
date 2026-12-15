@@ -11,7 +11,7 @@ import { Button } from "./Button";
  * Para atajar Volver se agrega una entrada repetida al historial mientras hay cambios; al guardar,
  * `liberar()` la saca antes de navegar, para que Volver no traiga de nuevo el formulario vacío.
  */
-export function useAvisoSinGuardar(sucio: boolean) {
+export function useAvisoSinGuardar(sucio: boolean, titulo = "¿Salís sin guardar?") {
   const router = useRouter();
   const [destino, setDestino] = useState<string | "atras" | null>(null);
   const sucioRef = useRef(sucio);
@@ -98,11 +98,11 @@ export function useAvisoSinGuardar(sucio: boolean) {
     else if (a) router.push(a);
   }
 
-  const dialogo = <DialogoSalir abierto={destino !== null} onQuedarse={() => setDestino(null)} onSalir={() => void salir()} />;
+  const dialogo = <DialogoSalir titulo={titulo} abierto={destino !== null} onQuedarse={() => setDestino(null)} onSalir={() => void salir()} />;
   return { dialogo, liberar };
 }
 
-function DialogoSalir({ abierto, onQuedarse, onSalir }: { abierto: boolean; onQuedarse: () => void; onSalir: () => void }) {
+function DialogoSalir({ titulo, abierto, onQuedarse, onSalir }: { titulo: string; abierto: boolean; onQuedarse: () => void; onSalir: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -122,7 +122,7 @@ function DialogoSalir({ abierto, onQuedarse, onSalir }: { abierto: boolean; onQu
     >
       <div className="flex flex-col gap-4 p-5">
         <h2 id={`${id}-titulo`} className="text-h2">
-          ¿Salís sin guardar?
+          {titulo}
         </h2>
         <p id={`${id}-mensaje`} className="text-cuerpo text-tinta-media">
           Lo que cargaste en esta pantalla se pierde.

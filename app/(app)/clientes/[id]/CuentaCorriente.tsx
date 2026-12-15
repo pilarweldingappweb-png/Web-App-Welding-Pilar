@@ -1,6 +1,6 @@
 import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
 import { hoyAr } from "@/lib/fechas";
-import { FileText, MessageCircle, Plus, Receipt } from "lucide-react";
+import { Banknote, ChevronDown, FileText, MessageCircle, Plus, Receipt } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -18,6 +18,14 @@ type Cliente = Awaited<ReturnType<typeof supabaseServidor>>;
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
+/** "Hoy", "Ayer" o la fecha: el título de cada grupo de la actividad. */
+function cuandoFue(fecha: string, hoy: string): string {
+  if (fecha === hoy) return "Hoy";
+  const ayer = new Date(`${hoy}T12:00:00Z`);
+  ayer.setUTCDate(ayer.getUTCDate() - 1);
+  return fecha === ayer.toISOString().slice(0, 10) ? "Ayer" : dia(fecha);
+}
+
 function estadoFactura(f: FacturaCuenta): { texto: string; tono: Estado } {
   if (f.vencida) return { texto: f.estado === "parcial" ? "Vencida · parcial" : "Vencida", tono: "peligro" };
   if (f.estado === "pagada") return { texto: "Pagada", tono: "ok" };
@@ -34,7 +42,8 @@ const ESTADO_PAGO: Record<PagoCuenta["estado"], { texto: string; tono: Estado } 
 
 /** Cuenta corriente del cliente (§9.11): saldo, facturas y pagos con el saldo después de cada uno. Solo dueño. */
 export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente; cliente: { id: string; nombre: string; telefono: string | null } }) {
-  const mes = mesPorDefecto(hoyAr());
+  const hoy = hoyAr();
+  const mes = mesPorDefecto(hoy);
   const [{ data: fs, error: e1 }, { data: ps, error: e2 }, { data: saldo }, { data: cobroCrudo }] = await Promise.all([
     supabase.from("v_factura_estado").select("*").eq("cliente_id", cliente.id),
     supabase.from("pagos").select("*").eq("cliente_id", cliente.id),
@@ -143,58 +152,61 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
       {movimientos.length === 0 ? (
         <EmptyState icono={<Receipt />} titulo="Todavía no hay facturas ni pagos" />
       ) : (
-        <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Facturas y pagos">
-          {movimientos.map((m) =>
-            m.tipo === "factura" ? (
-              <li key={`f-${m.factura.id}`} className="flex flex-col gap-1 p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-cuerpo-l font-bold">Factura N° {m.factura.numero}</span>
-                  <Money monto={m.factura.importe} className="text-cuerpo-l font-bold" />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-secundario text-tinta-media">
-                  <span>{dia(m.factura.fecha)}</span>
-                  {m.factura.vencimiento && <span>· vence {dia(m.factura.vencimiento)}</span>}
-                  <StatusBadge estado={estadoFactura(m.factura).tono}>{estadoFactura(m.factura).texto}</StatusBadge>
-                  {m.factura.estado === "parcial" && <span>debe {formatearDinero(m.factura.saldo)}</span>}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-secundario">
-                  {urls.get(m.factura.id) ? (
-                    <a href={urls.get(m.factura.id)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-bold underline">
-                      Ver factura
-                    </a>
-                  ) : (
-                    <span />
-                  )}
-                  <span className="text-tinta-media">Saldo: {formatearDinero(m.saldoDespues)}</span>
-                </div>
-              </li>
-            ) : (
-              <li key={`p-${m.pago.id}`} className="flex flex-col gap-1 p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-cuerpo-l font-bold">Pago · {TEXTO_MEDIO[m.pago.medio]}</span>
-                  <Money monto={-m.pago.importe} className={cn("text-cuerpo-l font-bold", m.pago.estado === "anulado" && "line-through")} />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-secundario text-tinta-media">
-                  <span>{dia(m.pago.fecha)}</span>
-                  {m.pago.medio === "cheque" && m.pago.chequeCobro && <span>· cheque, se cobra el {dia(m.pago.chequeCobro)}</span>}
-                  {ESTADO_PAGO[m.pago.estado] && <StatusBadge estado={ESTADO_PAGO[m.pago.estado]!.tono}>{ESTADO_PAGO[m.pago.estado]!.texto}</StatusBadge>}
-                  {m.pago.motivo && <span>· {m.pago.motivo}</span>}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-secundario">
-                  <span className="flex flex-wrap gap-4">
-                    {urls.get(m.pago.id) && (
-                      <a href={urls.get(m.pago.id)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-bold underline">
-                        Ver comprobante
-                      </a>
-                    )}
-                    {m.pago.estado === "confirmado" && <AnularPago pagoId={m.pago.id} importe={m.pago.importe} />}
-                  </span>
-                  <span className="text-tinta-media">Saldo: {formatearDinero(m.saldoDespues)}</span>
-                </div>
-              </li>
-            ),
-          )}
-        </ol>
+        <section aria-labelledby="actividad" className="flex flex-col gap-2">
+          <h2 id="actividad" className="text-h2">
+            Actividad
+          </h2>
+          {/* Benchmarking UX 2.4 (Mercado Pago): por fecha, una fila por movimiento; tocándola, el detalle. */}
+          <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Facturas y pagos">
+            {movimientos.map((m, i) => {
+              const grupo = cuandoFue(m.fecha, hoy);
+              const titulo = i === 0 || cuandoFue(movimientos[i - 1]!.fecha, hoy) !== grupo ? grupo : null;
+              const esFactura = m.tipo === "factura";
+              const chip = esFactura ? estadoFactura(m.factura) : ESTADO_PAGO[m.pago.estado];
+              const archivo = urls.get(esFactura ? m.factura.id : m.pago.id);
+              return (
+                <li key={esFactura ? `f-${m.factura.id}` : `p-${m.pago.id}`} className="flex flex-col">
+                  {titulo && <p className="bg-hover px-4 py-1.5 text-secundario font-bold text-tinta-media">{titulo}</p>}
+                  <details className="group">
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-hover">
+                      <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5", esFactura ? "bg-hover text-tinta" : "bg-ok-bg text-ok-texto")}>
+                        {esFactura ? <FileText /> : <Banknote />}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="text-cuerpo font-bold [overflow-wrap:anywhere]">{esFactura ? `Factura N° ${m.factura.numero}` : `Pago · ${TEXTO_MEDIO[m.pago.medio]}`}</span>
+                        {chip && (
+                          <StatusBadge estado={chip.tono} className="self-start">
+                            {chip.texto}
+                          </StatusBadge>
+                        )}
+                      </span>
+                      <span className={cn("cifra shrink-0 text-cuerpo-l font-bold", !esFactura && "text-ok-texto", !esFactura && m.pago.estado === "anulado" && "line-through")}>
+                        {esFactura ? formatearDinero(m.factura.importe) : `−${formatearDinero(m.pago.importe)}`}
+                      </span>
+                      <ChevronDown aria-hidden className="size-5 shrink-0 text-tinta-suave transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                    </summary>
+                    <div className="flex flex-col gap-1 px-4 pb-3 pl-17 text-secundario text-tinta-media">
+                      <span>
+                        {esFactura
+                          ? [`Del ${dia(m.factura.fecha)}`, m.factura.vencimiento && `vence ${dia(m.factura.vencimiento)}`, m.factura.estado === "parcial" && `debe ${formatearDinero(m.factura.saldo)}`].filter(Boolean).join(" · ")
+                          : [`Del ${dia(m.pago.fecha)}`, m.pago.medio === "cheque" && m.pago.chequeCobro && `cheque, se cobra el ${dia(m.pago.chequeCobro)}`, m.pago.motivo].filter(Boolean).join(" · ")}
+                      </span>
+                      <span>Saldo: {formatearDinero(m.saldoDespues)}</span>
+                      <span className="flex flex-wrap gap-4">
+                        {archivo && (
+                          <a href={archivo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-bold text-tinta underline">
+                            {esFactura ? "Ver factura" : "Ver comprobante"}
+                          </a>
+                        )}
+                        {!esFactura && m.pago.estado === "confirmado" && <AnularPago pagoId={m.pago.id} importe={m.pago.importe} />}
+                      </span>
+                    </div>
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       )}
     </div>
   );

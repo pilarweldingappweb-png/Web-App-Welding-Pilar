@@ -43,3 +43,22 @@ export async function escribirNumero(page: Page, numero: string) {
   for (const d of numero) await hoja.getByRole("button", { name: d, exact: true }).click();
   await hoja.getByRole("button", { name: "Buscar tubo" }).click();
 }
+
+/** Cargar pago en 4 pasos (benchmarking UX 2.5): monto, medio, comprobante y revisar. Deja la pantalla en "Revisá el pago". */
+export async function pagoEnPasos(
+  page: Page,
+  d: { importe: string; medio?: string; cheque?: string; archivo?: { name: string; mimeType: string; buffer: Buffer } },
+) {
+  await page.getByLabel("Importe").fill(d.importe);
+  await page.getByRole("button", { name: "Seguir", exact: true }).click();
+  if (d.medio) await page.getByRole("button", { name: d.medio, exact: true }).click();
+  if (d.cheque) await page.getByLabel("Fecha de cobro del cheque").fill(d.cheque);
+  await page.getByRole("button", { name: "Seguir", exact: true }).click();
+  if (d.archivo) {
+    await page.locator('input[capture="environment"]').setInputFiles(d.archivo);
+    await page.getByRole("button", { name: "Seguir", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "No tengo comprobante" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Revisá el pago" })).toBeVisible();
+}

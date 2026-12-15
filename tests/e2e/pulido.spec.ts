@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
-import { DUENIO, entrarYCrearClave } from "./ayuda";
+import { DUENIO, entrarYCrearClave, pagoEnPasos } from "./ayuda";
 import { PANTALLAS, TODAS } from "./rutas";
 
 /** Pulido (Fase 8): desbordes de 1440 a 320 px (9.5), accesibilidad con axe, letra grande (9.15) e Inicio sin scroll. */
@@ -60,7 +60,7 @@ test.describe("pulido", () => {
     }
   });
 
-  test("Inicio del dueño entra completo sobre el menú, con la barra del navegador visible (390 × 664 y 375 × 667)", async ({ page, isMobile }) => {
+  test("Inicio del dueño: «Para hoy» entra sobre el menú, con la barra del navegador visible (390 × 664 y 375 × 667)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await expect(page.getByRole("heading", { name: "Tus tubos", exact: false })).toBeVisible();
@@ -71,14 +71,15 @@ test.describe("pulido", () => {
         // El saludo cambia con la hora: se mide siempre con el más largo, para que el test no dependa de cuándo corre.
         const saludo = document.querySelector("[data-inicio-celu] h1")!;
         saludo.textContent = saludo.textContent!.replace(/^(Buen día|Buenas tardes|Buenas noches)/, "Buenas noches");
-        const ultimo = document.querySelector("[data-inicio-ultimo]")!.getBoundingClientRect();
+        // Benchmarking UX 1.3: lo que tiene que entrar sin scroll es «Para hoy»; "Tus tubos" puede quedar abajo.
+        const ultimo = document.querySelector("[data-inicio-celu] [aria-labelledby='para-hoy-celu']")!.getBoundingClientRect();
         // El menú de abajo (el de la compu está oculto en el celu).
         const nav = Array.from(document.querySelectorAll('nav[aria-label="Menú principal"]')).find((n) => n.getBoundingClientRect().height > 0)!;
         const menu = nav.getBoundingClientRect();
         const escanear = nav.querySelector('a[href="/escanear"]')!.getBoundingClientRect();
         return { ultimo: ultimo.bottom, menu: menu.top, escanear: escanear.top };
       });
-      // El último elemento (las tarjetas de "Tus tubos") queda arriba del menú y del botón central que sobresale.
+      // «Para hoy» queda arriba del menú y del botón central que sobresale.
       expect(m.ultimo, `${v.width}×${v.height}: tapado por el menú`).toBeLessThanOrEqual(m.menu);
       expect(m.ultimo, `${v.width}×${v.height}: tapado por el botón Escanear`).toBeLessThanOrEqual(m.escanear);
     }
@@ -107,7 +108,7 @@ test.describe("pulido", () => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await expect(page.locator("[data-inicio-celu]")).toBeVisible();
     await expect(page.locator("[data-inicio-celu]").getByRole("heading", { name: "Para hoy" })).toBeVisible();
-    await expect(page.locator("[data-inicio-celu]").getByRole("link", { name: /Mi camión/ })).toBeVisible();
+    await expect(page.locator("[data-inicio-celu]").getByRole("link", { name: /Camión/ })).toBeVisible();
     await expect(page.locator("[data-inicio-celu] table")).toHaveCount(0);
   });
 
@@ -180,13 +181,13 @@ test.describe("pulido", () => {
     try {
       await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
       await page.goto(`/clientes/${cliente!.id}/pago`);
-      await page.getByLabel("Importe").fill("4321");
+      await pagoEnPasos(page, { importe: "4321" });
       await context.setOffline(true);
       // El cliente no debe nada: primero pide confirmar el saldo a favor.
       await page.getByRole("button", { name: "Guardar pago" }).click();
       await page.getByRole("button", { name: "Guardar igual" }).click();
       await expect(page.getByRole("alert").filter({ hasText: "Sin conexión" })).toBeVisible({ timeout: 8_000 });
-      await expect(page.getByLabel("Importe")).toHaveValue("4321");
+      await expect(page.getByText("$4.321")).toBeVisible();
       await context.setOffline(false);
       await page.getByRole("button", { name: "Reintentar" }).click();
       await page.getByRole("button", { name: "Guardar igual" }).click();

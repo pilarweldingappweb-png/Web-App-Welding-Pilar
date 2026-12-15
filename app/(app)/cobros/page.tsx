@@ -40,8 +40,12 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
         <span className="flex items-center gap-3">
           <StatusBadge estado={c.facturado ? "ok" : "neutro"}>{c.facturado ? "Facturado" : "Sin factura"}</StatusBadge>
           <Money monto={c.total} className="text-h2" />
-          {/* La flecha dice que se despliega (QA 14/12). */}
-          <ChevronDown aria-hidden className="size-6 shrink-0 text-tinta-media transition-transform group-open:rotate-180" />
+          {/* "Ver detalle" y la flecha dicen que se despliega (QA 14/12). */}
+          <span className="flex items-center gap-1 text-secundario font-bold text-tinta-media">
+            <span className="group-open:hidden">Ver detalle</span>
+            <span className="hidden group-open:inline">Ocultar</span>
+            <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </span>
         </span>
       </summary>
       <div className="flex flex-col gap-4 border-t border-divisor p-4">
@@ -113,18 +117,18 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
   return (
     <>
       <nav aria-label="Elegir mes" className="flex items-center justify-between gap-2">
-        <Link href={`/cobros?mes=${textoMes(anterior)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} aria-label={`Ver ${nombreMes(anterior)}`}>
+        <Link href={`/cobros?mes=${textoMes(anterior)}`} className={claseBoton({ variante: "outline", tamanio: "S" })} aria-label={`Ver ${nombreMes(anterior)}`}>
           <ChevronLeft aria-hidden />
         </Link>
-        <h2 className="text-center text-h2" aria-live="polite">
+        <h2 className="text-center text-cuerpo-l font-bold" aria-live="polite">
           {nombreMes(mes)}
         </h2>
         {haySiguiente ? (
-          <Link href={`/cobros?mes=${textoMes(siguiente)}`} className={claseBoton({ variante: "outline", tamanio: "M" })} aria-label={`Ver ${nombreMes(siguiente)}`}>
+          <Link href={`/cobros?mes=${textoMes(siguiente)}`} className={claseBoton({ variante: "outline", tamanio: "S" })} aria-label={`Ver ${nombreMes(siguiente)}`}>
             <ChevronRight aria-hidden />
           </Link>
         ) : (
-          <span aria-hidden className={cn(claseBoton({ variante: "outline", tamanio: "M" }), "invisible")}>
+          <span aria-hidden className={cn(claseBoton({ variante: "outline", tamanio: "S" }), "invisible")}>
             <ChevronRight />
           </span>
         )}
@@ -137,7 +141,7 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
         <p className="text-cuerpo text-tinta-media">
           Acarreos {formatearDinero(cobro.total_acarreo)} · Alquiler {formatearDinero(cobro.total_alquiler)} · Facturados {cobro.clientes_facturados} de {cobro.clientes.length}
         </p>
-        <p className="text-secundario text-tinta-suave">
+        <p className="text-secundario text-tinta-media">
           No incluye el gas.{enCurso ? " El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
         </p>
       </div>
@@ -160,42 +164,41 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
   );
 }
 
-const PESTANIAS = [
-  // Cortas, para que entren en un renglón (QA 14/12).
-  { ver: "mes", texto: "Este mes" },
-  { ver: "deben", texto: "Te deben" },
-  { ver: "confirmar", texto: "A confirmar" },
-] as const;
-
 async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">["searchParams"] }) {
   const sp = await searchParams;
   const ver = sp.ver === "deben" || sp.ver === "confirmar" ? sp.ver : "mes";
   const supabase = await supabaseServidor();
-  const { count } = await supabase.from("pagos").select("id", { count: "exact", head: true }).eq("estado", "a_confirmar");
+  const mes = mesPorDefecto(hoyAr());
+  const [{ count }, { data: saldos }, { data: cobroCrudo }] = await Promise.all([
+    supabase.from("pagos").select("id", { count: "exact", head: true }).eq("estado", "a_confirmar"),
+    supabase.from("v_cliente_saldo").select("saldo").gt("saldo", 0),
+    supabase.rpc("cobro_mes", { p_anio: mes.anio, p_mes: mes.mes }),
+  ]);
+  const cobro = esquemaCobro.safeParse(cobroCrudo);
+  const teDeben = (saldos ?? []).reduce((a, x) => a + Number(x.saldo), 0);
+  const filas = [
+    { ver: "mes", texto: `${nombreMes(mes)}: a cobrar`, cifra: formatearDinero(cobro.success ? cobro.data.total : 0), tono: "" },
+    { ver: "deben", texto: "Te deben", cifra: formatearDinero(teDeben), tono: teDeben > 0 ? "text-peligro-texto" : "" },
+    { ver: "confirmar", texto: "Pagos a confirmar", cifra: String(count ?? 0), tono: count ? "text-alerta-texto" : "" },
+  ] as const;
   return (
     <>
-      <nav aria-label="Secciones de cobros" className="grid grid-cols-3 gap-1 rounded-boton-m bg-hover p-1">
-        {PESTANIAS.map((p) => (
+      {/* Benchmarking UX 2.3 (Jobber): tres filas con su número, que funcionan como pestañas. */}
+      <nav aria-label="Secciones de cobros" className="flex flex-col divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+        {filas.map((f) => (
           <Link
-            key={p.ver}
-            href={p.ver === "mes" ? "/cobros" : `/cobros?ver=${p.ver}`}
+            key={f.ver}
+            href={f.ver === "mes" ? "/cobros" : `/cobros?ver=${f.ver}`}
             replace
-            aria-current={ver === p.ver ? "page" : undefined}
+            aria-current={ver === f.ver ? "page" : undefined}
             className={cn(
-              "relative flex min-h-12 items-center justify-center rounded-boton-s px-2 text-center text-boton-s font-bold",
-              ver === p.ver ? "bg-tarjeta text-tinta shadow-sm" : "text-tinta-media",
+              "flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-hover",
+              ver === f.ver && "bg-hover shadow-[inset_4px_0_0_var(--color-tinta)]",
             )}
           >
-            {p.texto}
-            {/* La cantidad en un globito arriba, como en Avisos: con " · 3" la pestaña se partía en dos renglones. */}
-            {p.ver === "confirmar" && count ? (
-              <>
-                <span className="sr-only"> · {count}</span>
-                <span aria-hidden className="absolute -top-1.5 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-tarjeta bg-peligro px-1 text-minimo leading-none font-extrabold text-blanco">
-                  {count}
-                </span>
-              </>
-            ) : null}
+            <span className={cn("min-w-0 flex-1 text-cuerpo", ver === f.ver && "font-bold")}>{f.texto}</span>
+            <span className={cn("cifra shrink-0 text-cuerpo-l font-extrabold", f.tono)}>{f.cifra}</span>
+            <ChevronRight aria-hidden className="size-5 shrink-0 text-tinta-suave" />
           </Link>
         ))}
       </nav>

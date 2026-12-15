@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { StatTile } from "@/components/ui/StatTile";
 import { Money } from "@/components/ui/Texto";
 import { cn } from "@/lib/cn";
 import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
@@ -38,14 +37,14 @@ export async function TeDeben() {
 
   return (
     <>
-      <StatTile oscuro orden="arriba" cifra={formatearDinero(total)} etiqueta="Te deben en total" detalle={`${filas.length} ${filas.length === 1 ? "cliente" : "clientes"}`} />
+      {filas.length > 0 && <p className="text-cuerpo text-tinta-media">{`${filas.length} ${filas.length === 1 ? "cliente" : "clientes"} · ${formatearDinero(total)}`}</p>}
       {filas.length === 0 ? (
         aFacturar > 0 ? (
           <div className="flex flex-col gap-2 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
-            <p className="text-cuerpo-l font-bold">No hay facturas impagas.</p>
+            <p className="text-cuerpo-l font-bold">Nadie te debe: no hay facturas impagas.</p>
             <p className="text-cuerpo">Para facturar este mes: {formatearDinero(aFacturar)}</p>
             <Link href="/cobros" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
-              Ver lo de este mes
+              Ver lo que hay para facturar
             </Link>
           </div>
         ) : (

@@ -125,7 +125,7 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await expect(cantidad).toHaveAttribute("aria-invalid", "true");
     await cantidad.fill("1");
     await page.getByRole("button", { name: "Sumar al recorrido" }).click();
-    const paradas = page.getByRole("list", { name: "Paradas" });
+    const paradas = page.getByRole("list", { name: "Paradas que faltan" });
     await expect(paradas.getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Retirar 1");
 
     // 8.11: subir la última y que quede guardado.
@@ -136,7 +136,7 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await expect(paradas.getByRole("listitem").nth(antes - 2)).toContainText(sinUbicacion);
     await page.waitForTimeout(800);
     await page.reload();
-    await expect(page.getByRole("list", { name: "Paradas" }).getByRole("listitem").nth(antes - 2)).toContainText(sinUbicacion);
+    await expect(page.getByRole("list", { name: "Paradas que faltan" }).getByRole("listitem").nth(antes - 2)).toContainText(sinUbicacion);
 
     // 8.12: Google Maps con las paradas.
     const href = await page.getByRole("link", { name: "Arrancar con Google Maps" }).getAttribute("href");
@@ -154,11 +154,13 @@ test.describe("avisos, inicio, recorrido y mapa", () => {
     await page.goto("/recorrido");
     await page.getByRole("button", { name: new RegExp(`^Opciones de ${sinUbicacion}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Marcar como hecha" }).click();
-    await expect(page.getByRole("list", { name: "Paradas" }).getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Hecha");
+    // UX 2.1: las hechas quedan plegadas al final.
+    await page.getByText(/^Hechas \(\d+\)/).click();
+    await expect(page.getByRole("list", { name: "Paradas hechas" }).getByRole("listitem").filter({ hasText: sinUbicacion })).toContainText("Hecha");
     await page.getByRole("button", { name: new RegExp(`^Opciones de ${sinUbicacion}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Quitar del recorrido" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click();
-    await expect(page.getByRole("list", { name: "Paradas" }).getByText(sinUbicacion)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: new RegExp(`^Opciones de ${sinUbicacion}`) })).toHaveCount(0);
   });
 
   test("8.14–8.16 · mapa con puntos, tarjeta del cliente y sin ubicación", async ({ page, isMobile }) => {
