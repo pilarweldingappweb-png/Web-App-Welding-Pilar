@@ -1,5 +1,6 @@
 "use client";
 
+import { observarTamano } from "@/lib/observar-tamano";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import SignaturePadLib from "signature_pad";
 import { Eraser } from "lucide-react";
@@ -62,11 +63,10 @@ export function SignaturePad({ ref, onCambio, className, claseLienzo }: Signatur
       pad.fromData(datos);
     };
     ajustar();
-    const observador = new ResizeObserver(ajustar);
-    observador.observe(canvas);
+    const dejarDeObservar = observarTamano(canvas, ajustar);
 
     return () => {
-      observador.disconnect();
+      dejarDeObservar();
       pad.removeEventListener("endStroke", avisar);
       pad.off();
       padRef.current = null;

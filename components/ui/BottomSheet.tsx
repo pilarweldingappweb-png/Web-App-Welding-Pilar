@@ -1,5 +1,6 @@
 "use client";
 
+import { observarTamano } from "@/lib/observar-tamano";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -75,9 +76,7 @@ export function BottomSheet({ abierto, onCerrar, titulo, children, className, si
     if (!abierto || !d || !c) return;
     const medir = () => setLlena(c.scrollHeight > window.innerHeight * 0.9);
     medir();
-    const o = new ResizeObserver(medir);
-    o.observe(c);
-    return () => o.disconnect();
+    return observarTamano(c, medir);
   }, [abierto]);
 
   /** Cierre que pide la persona (X, Escape, velo): saca la entrada del historial si sigue siendo la de la hoja. */

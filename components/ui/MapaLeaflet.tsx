@@ -1,5 +1,6 @@
 "use client";
 
+import { observarTamano } from "@/lib/observar-tamano";
 import "leaflet/dist/leaflet.css";
 import { circle, control, divIcon, latLngBounds, layerGroup, map as crearMapa, marker, polyline, tileLayer, type LayerGroup, type Map as MapaL } from "leaflet";
 import { useEffect, useEffectEvent, useRef } from "react";
@@ -137,12 +138,11 @@ export default function MapaLeaflet({
     encuadrarAlCrear(mapa);
     mapa.on("click", (e) => tocarMapa(e.latlng.lat, e.latlng.lng));
     // Cambio de tamaño de la caja (girar el celu, compu ↔ celu): Leaflet no se entera solo.
-    const observador = new ResizeObserver(() => {
+    const dejarDeObservar = observarTamano(host, () => {
       if (mapaRef.current === mapa) mapa.invalidateSize({ animate: false });
     });
-    observador.observe(host);
     return () => {
-      observador.disconnect();
+      dejarDeObservar();
       mapaRef.current = null;
       capaRef.current = null;
       rutaRef.current = null;
