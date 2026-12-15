@@ -99,8 +99,11 @@ export function crearLector(): Promise<Lector> {
   return lectorCompartido;
 }
 
-/** Códigos de nuestras etiquetas: P + número + WP (P1110087WP). */
-const PATRON_TUBO = /^P\d{4,}WP$/i;
+/**
+ * Códigos de las etiquetas: número + WP, con o sin P adelante (P1110087WP, 1383626WP). Las etiquetas
+ * reales las imprime la empresa que carga el gas y no llevan la P (15/12).
+ */
+const PATRON_TUBO = /^P?\d{4,}WP$/i;
 
 /**
  * Acepta una lectura: si tiene el formato de nuestras etiquetas, con una sola alcanza (QA 14/12: en el
@@ -121,4 +124,29 @@ export function crearConfirmador(): (lectura: string | null) => string | null {
     anterior = lectura;
     return null;
   };
+}
+
+/**
+ * Da más nitidez a la imagen (filtro 3 × 3: centro 3, vecinos −0,5). Con las etiquetas reales, impresas
+ * chicas, gastadas y pegadas en la curva del tubo, zxing no leía la foto tal cual y sí con este filtro (15/12).
+ */
+export function enfocar(imagen: ImageData): ImageData {
+  const { width: an, height: al, data: src } = imagen;
+  const out = new Uint8ClampedArray(src.length);
+  for (let y = 0; y < al; y++) {
+    const arriba = (y > 0 ? y - 1 : y) * an;
+    const fila = y * an;
+    const abajo = (y < al - 1 ? y + 1 : y) * an;
+    for (let x = 0; x < an; x++) {
+      const izq = x > 0 ? x - 1 : x;
+      const der = x < an - 1 ? x + 1 : x;
+      const i = (fila + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const vecinos = (src[(arriba + x) * 4 + c] ?? 0) + (src[(abajo + x) * 4 + c] ?? 0) + (src[(fila + izq) * 4 + c] ?? 0) + (src[(fila + der) * 4 + c] ?? 0);
+        out[i + c] = 3 * (src[i + c] ?? 0) - 0.5 * vecinos;
+      }
+      out[i + 3] = 255;
+    }
+  }
+  return new ImageData(out, an, al);
 }

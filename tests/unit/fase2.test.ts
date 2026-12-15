@@ -84,13 +84,37 @@ describe("acciones según estado (§8.1, §9.5)", () => {
   });
 });
 
-import { crearConfirmador } from "@/lib/escaneo";
+import { crearConfirmador, enfocar } from "@/lib/escaneo";
 
 describe("escaneo (§10, QA 14/12)", () => {
   it("una etiqueta nuestra (P…WP) alcanza con una lectura", () => {
     const c = crearConfirmador();
     expect(c("P1110087WP")).toBe("P1110087WP");
     expect(c("p1131003wp")).toBe("p1131003wp");
+  });
+  it("las etiquetas reales sin P (1383626WP) también alcanzan con una lectura (15/12)", () => {
+    const c = crearConfirmador();
+    expect(c("1383626WP")).toBe("1383626WP");
+    expect(c("1908048WP")).toBe("1908048WP");
+  });
+  it("enfocar marca más el borde entre una barra negra y el blanco", () => {
+    if (typeof globalThis.ImageData === "undefined") {
+      class ImageDataNode {
+        constructor(
+          public data: Uint8ClampedArray,
+          public width: number,
+          public height: number,
+        ) {}
+      }
+      Object.assign(globalThis, { ImageData: ImageDataNode });
+    }
+    // Una fila de 4 píxeles: gris oscuro, gris oscuro, gris claro, gris claro.
+    const grises = [60, 60, 200, 200];
+    const data = new Uint8ClampedArray(grises.flatMap((g) => [g, g, g, 255]));
+    const r = enfocar(new ImageData(data, 4, 1));
+    expect(r.data[4]).toBeLessThan(60);
+    expect(r.data[8]).toBeGreaterThan(200);
+    expect(r.data[0]).toBe(60);
   });
   it("cualquier otra cosa tiene que repetirse dos veces seguidas", () => {
     const c = crearConfirmador();

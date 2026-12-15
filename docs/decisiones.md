@@ -441,3 +441,12 @@ Pedido del dueño: aprovechar mejor el espacio, que no se vea tan cargado y que 
   - "Registrar un movimiento" va antes del historial.
   - Se ven los últimos 6 movimientos y el resto queda en "Ver los N movimientos más viejos".
   - Los recuadros de vueltas y días promedio aparecen solo si hubo vueltas.
+
+## 2026-12-15 · Etiquetas reales: sin P y difíciles de leer
+
+Con fotos de tubos reales se vio que las etiquetas las imprime la empresa que carga el gas y que el código es Code 128 con el texto `1383626WP`: número + `WP`, **sin la `P` adelante** que suponía §1 (`P1130291WP`). Los números grabados en el tubo son otros (por ejemplo `PT20018AK`).
+
+- **Lector:** un código `número + WP`, con o sin `P`, se acepta con una sola lectura. Antes, sin la `P`, había que leerlo dos veces seguidas, y en etiquetas difíciles eso casi no pasaba.
+- **Búsqueda** (`buscar_tubo`, migración `20261222120000_codigo_sin_p`): escrito el número solo, con o sin `P` o `WP`, encuentra el tubo con cualquiera de los dos códigos.
+- **El número de la etiqueta ya no se toma como número grabado:** con la `P` sí se sigue usando para completar el alta; sin la `P`, el número grabado se escribe aparte.
+- **Etiquetas difíciles** (chicas, gastadas, rayadas, pegadas en la curva del tubo): la zona del marco se analiza rotando entre cuatro formas, agrandada ×1, ×1,25, ×1,5 y ×2, con y sin un filtro de nitidez 3 × 3. También se prueban giros de 3°. Con las fotos de prueba, ninguna forma sola leía las tres etiquetas; rotando entre las cuatro, sí. Probado con la cámara falsa de Chrome sin lector nativo, como en un iPhone, con las tres fotos: tardó entre 10 ms y 1 s.

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, LoaderCircle, ZoomIn } from "lucide-react";
-import { crearConfirmador, crearLector, estadoLector, type Lector } from "@/lib/escaneo";
+import { crearConfirmador, crearLector, enfocar, estadoLector, type Lector } from "@/lib/escaneo";
 import { cn } from "@/lib/cn";
 
 export type EstadoCamara = "iniciando" | "leyendo" | "sin-permiso" | "sin-camara";
@@ -25,11 +25,23 @@ type Zona = { x: number; y: number; w: number; h: number };
 /** ~5 análisis por segundo, uno por vez: en el iPhone cada uno tarda y no deben pisarse (QA 14/12). */
 const PERIODO_MS = 200;
 /** Giros que se prueban en la zona del marco (etiqueta inclinada en el hombro del tubo). */
-const ANGULOS = [0, -6, 6, -12, 12, -18, 18, -24, 24, -30, 30];
+const ANGULOS = [0, -3, 3, -6, 6, -12, 12, -18, 18, -24, 24, -30, 30];
 /** Tiempo para probar ángulos en cada análisis: el iPhone prueba menos por vez, pero los recorre igual. */
 const PRESUPUESTO_MS = 120;
 /** El cuadro completo se analiza reducido a este ancho. */
 const ANCHO_MAXIMO = 1280;
+/**
+ * Cómo se prepara la zona del marco, una forma por vuelta: agrandada y con más nitidez (ver `enfocar`).
+ * Con fotos de las etiquetas reales (15/12) ninguna forma sola leía todas; rotando entre estas, sí.
+ */
+const FORMAS_MARCO = [
+  { escala: 1.5, nitida: false },
+  { escala: 1.25, nitida: true },
+  { escala: 2, nitida: true },
+  { escala: 1, nitida: true },
+] as const;
+/** Tope de ancho de la zona del marco ya agrandada, para que cada análisis no tarde demasiado. */
+const ANCHO_MARCO_MAXIMO = 2000;
 
 export type Diagnostico = {
   detector: string;
@@ -95,6 +107,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
     let reloj = 0;
     let inicio = Date.now();
     let vuelta = 0;
+    let vueltaMarco = 0;
     let proximoAngulo = 0;
     const confirmar = crearConfirmador();
     const lienzo = document.createElement("canvas");
@@ -141,7 +154,9 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
         const usarMarco = zonaMarco !== null && vuelta % 2 === 0;
         vuelta++;
         const z: Zona = usarMarco ? zonaMarco : { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
-        const reduccion = Math.min(1, ANCHO_MAXIMO / z.w);
+        const forma = usarMarco ? FORMAS_MARCO[vueltaMarco++ % FORMAS_MARCO.length] : undefined;
+        const nitida = forma?.nitida ?? false;
+        const reduccion = forma ? Math.min(forma.escala, Math.max(1, ANCHO_MARCO_MAXIMO / z.w)) : Math.min(1, ANCHO_MAXIMO / z.w);
         const rw = Math.max(1, Math.round(z.w * reduccion));
         const rh = Math.max(1, Math.round(z.h * reduccion));
         // En la zona del marco, con zxing, se prueba también girada unos grados: la etiqueta pegada en el
@@ -171,7 +186,8 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
             ctx.drawImage(v, z.x, z.y, z.w, z.h, 0, 0, rw, rh);
           }
           // Copia de los píxeles: el lienzo se puede volver a dibujar mientras se analiza.
-          const imagen = ctx.getImageData(0, 0, ancho, alto);
+          const crudo = ctx.getImageData(0, 0, ancho, alto);
+          const imagen = nitida ? enfocar(crudo) : crudo;
           try {
             const leidos = await lector.detectar(imagen);
             leido = leidos[0]?.trim() || null;
@@ -182,7 +198,7 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
           }
           probados++;
         } while (girar && !leido && !cancelado && probados < ANGULOS.length && performance.now() - t0 < PRESUPUESTO_MS);
-        if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"}${angulo ? `, girada ${angulo}°` : ""})`;
+        if (leido) d.ultimo = `${leido} (${usarMarco ? "marco" : "cuadro completo"}${nitida ? ", nítida" : ""}${angulo ? `, girada ${angulo}°` : ""})`;
         const aceptado = confirmar(leido);
         if (aceptado && !pausadaRef.current && !cancelado) {
           navigator.vibrate?.(60);
