@@ -1,5 +1,3 @@
-// Generado con `pnpm db:tipos` (supabase gen types). No editar a mano.
-
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -9,7 +7,25 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: '17.1'
   }
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "auditoria": {
                   Row: {
@@ -229,14 +245,14 @@ isOneToOne: false
                   ]
                 },"movimientos": {
                   Row: {
-                    "cliente_id": string | null,"created_at": string,"id": string,"idempotency_key": string | null,"lat": number | null,"lng": number | null,"notas": string | null,"ocurrido_en": string,"precision_m": number | null,"tanda_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tubo_id": string,"usuario_id": string | null,"visita_id": string | null
+                    "cliente_anterior": string | null,"cliente_id": string | null,"created_at": string,"desde_anterior": string | null,"estado_anterior": Database["public"]['Enums']["estado_tubo"] | null,"id": string,"idempotency_key": string | null,"lat": number | null,"lng": number | null,"notas": string | null,"ocurrido_en": string,"precision_m": number | null,"tanda_id": string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tubo_id": string,"usuario_id": string | null,"visita_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cliente_id"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"lat"?: number | null,"lng"?: number | null,"notas"?: string | null,"ocurrido_en"?: string,"precision_m"?: number | null,"tanda_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tubo_id": string,"usuario_id"?: string | null,"visita_id"?: string | null
+                    "cliente_anterior"?: string | null,"cliente_id"?: string | null,"created_at"?: string,"desde_anterior"?: string | null,"estado_anterior"?: Database["public"]['Enums']["estado_tubo"] | null,"id"?: string,"idempotency_key"?: string | null,"lat"?: number | null,"lng"?: number | null,"notas"?: string | null,"ocurrido_en"?: string,"precision_m"?: number | null,"tanda_id"?: string | null,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tubo_id": string,"usuario_id"?: string | null,"visita_id"?: string | null
                   }
                   Update: {
-                    "cliente_id"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"lat"?: number | null,"lng"?: number | null,"notas"?: string | null,"ocurrido_en"?: string,"precision_m"?: number | null,"tanda_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"tubo_id"?: string,"usuario_id"?: string | null,"visita_id"?: string | null
+                    "cliente_anterior"?: string | null,"cliente_id"?: string | null,"created_at"?: string,"desde_anterior"?: string | null,"estado_anterior"?: Database["public"]['Enums']["estado_tubo"] | null,"id"?: string,"idempotency_key"?: string | null,"lat"?: number | null,"lng"?: number | null,"notas"?: string | null,"ocurrido_en"?: string,"precision_m"?: number | null,"tanda_id"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"tubo_id"?: string,"usuario_id"?: string | null,"visita_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -917,6 +933,9 @@ isOneToOne: false
 "precio_vigente":
 { Args: { "p_capacidad"?: string,"p_concepto": string,"p_dia": string,"p_gas"?: string }; Returns: number
                            },
+"quitar_de_visita":
+{ Args: { "p_tubo": string,"p_visita": string }; Returns: Json
+                           },
 "quitar_parada":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -1062,7 +1081,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "estado_pago": ["confirmado", "a_confirmar", "rechazado", "anulado"],"estado_tanda": ["armando", "afuera", "volvio"],"estado_tubo": ["galpon_lleno", "galpon_vacio", "cliente", "camion", "recarga", "prueba", "baja"],"medio_pago": ["efectivo", "transferencia", "cheque", "otro"],"rol_usuario": ["duenio", "empleado"],"tipo_movimiento": ["alta", "entrega", "retiro", "carga_camion", "descarga_camion", "envio_recarga", "vuelta_recarga", "envio_prueba", "vuelta_prueba", "baja", "ajuste"],"tipo_tanda": ["recarga", "prueba"]
           }

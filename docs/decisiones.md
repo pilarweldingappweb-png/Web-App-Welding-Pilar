@@ -471,3 +471,6 @@ Sin migraciones ni cambios de reglas: mismas funciones de la base, mismos datos 
 - **Avisos.** «Posponer 7 días» y «Ya lo sé» pasan a una hoja «Más». «Ver tubo» del empleado ya iba a «¿Qué hacés con este tubo?».
 - **Hojas.** Volver del celu y Escape las cierran (una entrada en el historial mientras están abiertas). Con algo escrito (número a mano, teléfono en Listo) preguntan «¿Cerrás sin guardar?». Si no entran en la pantalla del celu, la ocupan entera. Los links del menú reemplazan la entrada, así Volver no hay que tocarlo dos veces.
 - **Menú.** «Cerrar sesión» ya estaba separado, más chico y con confirmación.
+- **Quitar un tubo de la visita (pedido de Ivana, 15/12).** Migración `20261223120000_quitar_de_visita`: cada movimiento nuevo guarda cómo estaba el tubo antes (trigger) y `quitar_de_visita` deshace el último movimiento del tubo en la visita abierta (tubo como estaba, estadías arregladas, movimiento borrado y anotado en auditoría). No se puede si el tubo se movió después o si el movimiento es anterior a la migración. Botón «Quitar» en la lista del contador del escáner.
+- **Nombre de quien recibe: opcional (Ivana, 15/12).** «Guardar remito» se activa con la firma; el nombre figura como «(opcional)».
+- **Quedan para más adelante (Ivana, 15/12):** «Avisar que voy» y «No se pudo entregar».

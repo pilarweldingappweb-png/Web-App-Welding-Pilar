@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleAlert, Keyboard, PenLine, TriangleAlert, Truck, Undo2, X } from "lucide-react";
+import { Check, CircleAlert, Keyboard, LoaderCircle, PenLine, Trash2, TriangleAlert, Truck, Undo2, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
 import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
@@ -82,6 +82,26 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   const [items, setItems] = useState<ItemVisita[]>(enCurso?.items ?? []);
   const [verLista, setVerLista] = useState(false);
   const ultimo = useRef<{ codigo: string; momento: number } | null>(null);
+  const [quitando, setQuitando] = useState<string | null>(null);
+  const { mostrar } = useToast();
+
+  /** Quitar un tubo de la visita antes de firmar: el tubo vuelve a como estaba. */
+  async function quitar(i: ItemVisita) {
+    if (!enCurso) return;
+    setQuitando(i.tuboId);
+    try {
+      const { error } = await supabaseNavegador().rpc("quitar_de_visita", { p_visita: enCurso.id, p_tubo: i.tuboId });
+      if (error) throw error;
+      setItems((xs) => xs.filter((x) => x.tuboId !== i.tuboId));
+      setResultado(null);
+      ultimo.current = null;
+      mostrar(`Listo: el ${i.codigo} ya no está en esta entrega`);
+    } catch (e) {
+      mostrar(mensajeDeError(e));
+    } finally {
+      setQuitando(null);
+    }
+  }
   const modoVisita = enCurso !== null && !censo;
 
   // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, arranca de cero.
@@ -345,7 +365,19 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
                   <span className="min-w-0">
                     <span className="codigo font-bold">{i.codigo}</span> <span className="text-tinta-media">· {i.gas}</span>
                   </span>
-                  <StatusBadge estado={i.accion === "entrega" ? "info" : "neutro"}>{i.accion === "entrega" ? "Entregás" : "Retirás"}</StatusBadge>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <StatusBadge estado={i.accion === "entrega" ? "info" : "neutro"}>{i.accion === "entrega" ? "Entregás" : "Retirás"}</StatusBadge>
+                    <button
+                      type="button"
+                      aria-label={`Quitar ${i.codigo}`}
+                      disabled={quitando !== null}
+                      onClick={() => void quitar(i)}
+                      className="flex min-h-12 items-center gap-1 rounded-boton-s px-2 text-boton-s font-bold text-peligro-texto hover:bg-hover disabled:opacity-55"
+                    >
+                      {quitando === i.tuboId ? <LoaderCircle aria-hidden className="size-5 animate-spin motion-reduce:animate-none" /> : <Trash2 aria-hidden className="size-5" />}
+                      Quitar
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>

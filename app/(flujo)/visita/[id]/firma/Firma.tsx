@@ -36,13 +36,14 @@ export function Firma({ visitaId, cliente, items }: Props) {
   const [firmado, setFirmado] = useState(false);
   const [nombre, setNombre] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [falta, setFalta] = useState<"firma" | "nombre" | null>(null);
+  const [falta, setFalta] = useState<"firma" | null>(null);
   const [guardando, setGuardando] = useState(false);
   // La firma ya subida no se vuelve a subir en el reintento (salvo que la cambie).
   const firmaSubida = useRef<{ png: string; ruta: string } | null>(null);
   const entregas = items.filter((i) => i.accion === "entrega").length;
   const retiros = items.length - entregas;
-  const listo = firmado && nombre.trim().length > 0;
+  // El nombre es opcional (decisión 15/12): con la firma alcanza.
+  const listo = firmado;
 
   async function guardar() {
     setError(null);
@@ -51,12 +52,6 @@ export function Firma({ visitaId, cliente, items }: Props) {
       setFalta("firma");
       setError("Falta la firma de quien recibe.");
       zonaFirma.current?.focus();
-      return;
-    }
-    if (!nombre.trim()) {
-      setFalta("nombre");
-      setError("Falta el nombre de quien recibe.");
-      campoNombre.current?.focus();
       return;
     }
     setFalta(null);
@@ -73,7 +68,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
       const { data: remito, error: e2 } = await supabase.rpc("cerrar_visita", {
         p_visita: visitaId,
         p_firma_path: firmaSubida.current.ruta,
-        p_firmante: nombre.trim(),
+        p_firmante: nombre.trim() || undefined,
       });
       if (e2) throw e2;
       // El PDF se arma en el servidor (§8.7.3). Si falla, se vuelve a intentar al abrirlo.
@@ -113,7 +108,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
       <ol aria-label="Pasos para cerrar la entrega" className="flex flex-col gap-1">
         <Paso hecho titulo={`Tubos (${items.length})`} href={`/visita/${visitaId}`} />
         <Paso hecho={firmado} marcado={falta === "firma"} titulo="Firma" onTocar={() => zonaFirma.current?.focus()} />
-        <Paso hecho={nombre.trim().length > 0} marcado={falta === "nombre"} titulo="Nombre de quien recibe" onTocar={() => campoNombre.current?.focus()} />
+        <Paso hecho={nombre.trim().length > 0} opcional titulo="Nombre de quien recibe" onTocar={() => campoNombre.current?.focus()} />
       </ol>
 
       {error && (
@@ -137,17 +132,12 @@ export function Firma({ visitaId, cliente, items }: Props) {
       </div>
       <Campo
         ref={campoNombre}
-        etiqueta="Nombre de quien recibe"
+        etiqueta="Nombre de quien recibe (opcional)"
         autoComplete="off"
         autoCapitalize="words"
         value={nombre}
-        error={falta === "nombre" ? "Escribí el nombre de quien recibe los tubos." : undefined}
         onChange={(e) => {
           setNombre(e.target.value);
-          if (falta === "nombre") {
-            setFalta(null);
-            setError(null);
-          }
         }}
       />
       <Button
@@ -165,7 +155,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
   );
 }
 
-function Paso({ hecho, marcado = false, titulo, href, onTocar }: { hecho: boolean; marcado?: boolean; titulo: string; href?: string; onTocar?: () => void }) {
+function Paso({ hecho, marcado = false, opcional = false, titulo, href, onTocar }: { hecho: boolean; marcado?: boolean; opcional?: boolean; titulo: string; href?: string; onTocar?: () => void }) {
   const contenido = (
     <>
       <span
@@ -178,7 +168,7 @@ function Paso({ hecho, marcado = false, titulo, href, onTocar }: { hecho: boolea
         {hecho ? <Check className="size-5" strokeWidth={3} /> : null}
       </span>
       <span className={cn("flex-1 text-cuerpo-l font-bold", marcado && "text-peligro-texto")}>{titulo}</span>
-      <span className="text-secundario text-tinta-media">{hecho ? "Listo" : "Falta"}</span>
+      <span className="text-secundario text-tinta-media">{hecho ? "Listo" : opcional ? "Opcional" : "Falta"}</span>
     </>
   );
   const clase = "flex min-h-12 w-full items-center gap-3 rounded-boton-s px-2 text-left hover:bg-hover";

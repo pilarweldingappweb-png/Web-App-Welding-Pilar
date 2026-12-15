@@ -123,7 +123,14 @@ test.describe("entrega y retiro", () => {
     await expect(contador).toContainText("3 tubos");
     await contador.click();
     await expect(page.getByRole("dialog").getByText("Entregás 3")).toBeVisible();
+    // Quitar uno y volver a sumarlo: queda igual que antes.
+    await page.getByRole("dialog").getByRole("button", { name: `Quitar ${CODIGOS[2]}` }).click();
+    await expect(page.getByText(`Listo: el ${CODIGOS[2]} ya no está en esta entrega`)).toBeVisible();
+    await expect(contador).toContainText("2 tubos");
+    expect((await admin().from("tubos").select("estado").eq("id", tubos[2]!).single()).data?.estado).toBe("galpon_lleno");
     await page.keyboard.press("Escape");
+    await escribirNumero(page, NUMEROS[2]!);
+    await expect(contador).toContainText("3 tubos");
 
     await firmar(page, "Juan Pérez");
     await expect(page.getByText(`Los 3 tubos quedaron en ${clienteNombre}.`)).toBeVisible();
@@ -236,7 +243,7 @@ test.describe("entrega y retiro", () => {
     await page.mouse.move(caja.x + 200, caja.y + 80, { steps: 8 });
     await page.mouse.up();
     await page.getByRole("button", { name: "Borrar y firmar de nuevo" }).click();
-    // UX 1.2 · sin firma ni nombre, "Guardar remito" queda desactivado y marca lo que falta.
+    // UX 1.2 · sin firma, "Guardar remito" queda desactivado y marca lo que falta.
     const guardar = page.getByRole("button", { name: "Guardar remito" });
     await expect(guardar).toHaveAttribute("aria-disabled", "true");
     await guardar.dispatchEvent("click");
@@ -247,11 +254,7 @@ test.describe("entrega y retiro", () => {
     await page.mouse.down();
     await page.mouse.move(caja2.x + 200, caja2.y + 80, { steps: 8 });
     await page.mouse.up();
-    await expect(guardar).toHaveAttribute("aria-disabled", "true");
-    await guardar.dispatchEvent("click");
-    await expect(page.getByText("Falta el nombre de quien recibe.")).toBeVisible();
-    await expect(page.getByLabel("Nombre de quien recibe")).toBeFocused();
-    await page.getByLabel("Nombre de quien recibe").fill("Ana");
+    // El nombre es opcional: con la firma alcanza.
     await expect(guardar).not.toHaveAttribute("aria-disabled", "true");
     await page.goto(page.url().replace(/\/firma$/, ""));
     await firmar(page, "Ana Gómez");
