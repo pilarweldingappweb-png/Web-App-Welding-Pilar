@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
 
 // Lista de clientes con muchos clientes (decisiones 14/12): CUIT, filtros, los usados arriba, letras y completar datos.

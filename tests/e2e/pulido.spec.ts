@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
 import { PANTALLAS, TODAS } from "./rutas";

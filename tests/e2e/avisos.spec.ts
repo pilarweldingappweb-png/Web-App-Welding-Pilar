@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { formatearDinero } from "@/lib/dinero";
 import { hoyAr } from "@/lib/fechas";
 import { sumarDias } from "@/lib/hoja-de-vida";

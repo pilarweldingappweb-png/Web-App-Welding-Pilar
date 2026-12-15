@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import type { Json } from "@/lib/supabase/tipos";
 import { clienteAdmin } from "../rls/ayuda";
 import { conDigito, facturaArca, pdfEscaneado, pdfLista, renglonVentas } from "../archivos-importar";

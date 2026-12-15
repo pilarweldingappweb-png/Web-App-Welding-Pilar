@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "./base";
 import { camara, leer } from "./escaner-ayuda";
 
 /** QA 14/12: escáner del iPhone (zxing-wasm) con la etiqueta de costado. Ver `escaner-ayuda.ts`. */

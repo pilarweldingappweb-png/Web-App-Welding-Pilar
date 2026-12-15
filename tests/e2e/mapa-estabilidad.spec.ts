@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { hoyAr } from "@/lib/fechas";
 import { IDS, clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
@@ -95,6 +95,8 @@ test("el mapa aguanta entrar y salir 20 veces, pines, tarjeta, Volver/Adelante y
   // Con un cliente elegido, salir del mapa mientras se anima.
   await page.getByRole("list", { name: "Clientes con tubos" }).getByRole("button", { name: new RegExp(conMapa) }).click();
   await menu.getByRole("link", { name: "Hoy", exact: true }).click();
+  // Que termine de ir a Hoy antes de Volver (una persona no toca las dos cosas en el mismo instante).
+  await expect(page).toHaveURL(/\/$/);
   await page.goBack();
   await esperarMapa(page);
 

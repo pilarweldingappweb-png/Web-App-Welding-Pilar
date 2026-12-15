@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, EMPLEADO, entrarYCrearClave } from "./ayuda";
 import { TEXTOS_ERROR_NEXT, vigilarErrores } from "./errores";

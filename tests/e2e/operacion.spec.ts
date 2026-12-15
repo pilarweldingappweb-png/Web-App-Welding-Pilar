@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { randomUUID } from "node:crypto";
 import { clienteAdmin, clienteComo } from "../rls/ayuda";
 import { borrarTandasDelTest, idsDeTandas } from "../limpieza";

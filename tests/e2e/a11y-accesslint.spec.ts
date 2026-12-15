@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, EMPLEADO, entrar, entrarYCrearClave, escribirNumero } from "./ayuda";
 import { GLO, TUBO } from "./rutas";

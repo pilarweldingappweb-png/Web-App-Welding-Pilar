@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { DUENIO, EMPLEADO, entrarYCrearClave, teclear, variable } from "./ayuda";
 import { createClient } from "@supabase/supabase-js";
 

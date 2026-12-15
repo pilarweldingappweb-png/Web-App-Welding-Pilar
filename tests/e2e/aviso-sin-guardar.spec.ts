@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
 import { GLO } from "./rutas";

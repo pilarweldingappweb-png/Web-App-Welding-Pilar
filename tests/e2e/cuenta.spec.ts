@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, EMPLEADO, entrarYCrearClave } from "./ayuda";
 

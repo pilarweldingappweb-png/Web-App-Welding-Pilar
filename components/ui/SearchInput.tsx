@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+"use client";
+
+import { useEffect, useRef, type ComponentProps } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -9,6 +11,19 @@ type SearchInputProps = Omit<ComponentProps<"input">, "type"> & {
 
 /** Buscador de 56 px con ícono a la izquierda (§5.4). */
 export function SearchInput({ etiqueta, className, ...resto }: SearchInputProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  // iPhone (15/12): si se escribe antes de que la página termine de cargar, el texto queda en la caja pero
+  // la lista no se entera. Al terminar de cargar se avisa lo que ya estaba escrito.
+  useEffect(() => {
+    const caja = ref.current;
+    if (!caja || !resto.onChange || caja.value === String(resto.value ?? "")) return;
+    const escrito = caja.value;
+    caja.value = "";
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(caja, escrito);
+    caja.dispatchEvent(new Event("input", { bubbles: true }));
+    // Solo al montar: lo que se escriba después llega por onChange.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className={cn("relative", className)}>
       <Search
@@ -25,6 +40,7 @@ export function SearchInput({ etiqueta, className, ...resto }: SearchInputProps)
           "text-cuerpo-l text-tinta placeholder:text-tinta-suave",
         )}
         {...resto}
+        ref={ref}
       />
     </div>
   );

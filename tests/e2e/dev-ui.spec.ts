@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { ANCHOS, esperarSinDesbordes } from "./desbordes";
 
 test.describe("/dev/ui · catálogo de componentes", () => {
@@ -6,7 +6,7 @@ test.describe("/dev/ui · catálogo de componentes", () => {
     await page.goto("/dev/ui");
     await expect(page.getByRole("heading", { level: 1, name: "Componentes" })).toBeVisible();
 
-    if (info.project.name === "celu") {
+    if (info.project.name !== "compu") {
       await expect(page.getByRole("link", { name: "Escanear un tubo" })).toBeVisible();
       await expect(page.getByText("Welding Pilar", { exact: true })).toBeVisible();
     } else {
@@ -14,7 +14,8 @@ test.describe("/dev/ui · catálogo de componentes", () => {
       await expect(page.getByRole("search")).toBeVisible();
     }
     await esperarSinDesbordes(page, info.project.name);
-    await page.screenshot({ path: `test-results/capturas/dev-ui-${info.project.name}.png`, fullPage: true });
+    // WebKit no saca capturas de más de 32767 px de alto: en el iPhone, solo la pantalla.
+    await page.screenshot({ path: `test-results/capturas/dev-ui-${info.project.name}.png`, fullPage: info.project.name !== "iphone" });
   });
 
   for (const ancho of ANCHOS) {

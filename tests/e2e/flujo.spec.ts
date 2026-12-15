@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/tipos";
 import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero, variable } from "./ayuda";

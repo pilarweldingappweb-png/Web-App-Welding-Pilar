@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "./base";
 import { camaraCurvada, leer } from "./escaner-ayuda";
 
 /**

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave, teclear } from "./ayuda";
 
@@ -61,8 +61,9 @@ async function compartir(page: Page, archivos: { nombre: string; tipo: string; t
   }, archivos);
 }
 
-test("6.16 · sin sesión: compartir dos archivos, entrar y cargarlos de a uno", async ({ page, isMobile }) => {
+test("6.16 · sin sesión: compartir dos archivos, entrar y cargarlos de a uno", async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile, "Compartir hacia la app es del celu (Android)");
+  test.skip(browserName === "webkit", "El iPhone no deja compartir archivos hacia una app web: solo Android");
   await page.goto("/login");
   await esperarServiceWorker(page);
   await compartir(page, [
@@ -107,8 +108,10 @@ test("6.16 · sin sesión: compartir dos archivos, entrar y cargarlos de a uno",
   await expect(page.getByText("No hay facturas para cargar")).toBeVisible();
 });
 
-test("6.16 · con sesión: compartir un PDF lo carga y vuelve a la cuenta del cliente", async ({ page, isMobile }) => {
+test("6.16 · con sesión: compartir un PDF lo carga y vuelve a la cuenta del cliente", async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile, "Compartir hacia la app es del celu (Android)");
+  test.skip(browserName === "webkit", "El iPhone no deja compartir archivos hacia una app web: solo Android");
+  test.skip(browserName === "webkit", "El iPhone no deja compartir archivos hacia una app web: solo Android");
   await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
   await esperarServiceWorker(page);
   await compartir(page, [{ nombre: "factura-0001-00000502.pdf", tipo: "application/pdf", texto: PDF }]);

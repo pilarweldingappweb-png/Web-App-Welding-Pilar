@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { hoyAr } from "@/lib/fechas";
 import { sumarDias } from "@/lib/hoja-de-vida";
 import { problemasDeIntegridad } from "../integridad";
