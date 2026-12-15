@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./base";
 import { clienteAdmin } from "../rls/ayuda";
-import { DUENIO, EMPLEADO, entrarYCrearClave } from "./ayuda";
+import { DUENIO, EMPLEADO, entrarYCrearClave, pagoEnPasos } from "./ayuda";
 
 /** Pruebas 6.1–6.12 y 6.14 del plan: facturas, pagos, cuenta corriente, deudores y pagos a confirmar. */
 
@@ -45,10 +45,9 @@ async function cargarFactura(page: Page, d: { numero: string; fecha: string; ven
   await page.getByLabel("Importe").fill(d.importe);
 }
 
-async function cargarPago(page: Page, d: { importe: string; medio: string }) {
+async function cargarPago(page: Page, d: { importe: string; medio: string; archivo?: { name: string; mimeType: string; buffer: Buffer } }) {
   await page.goto(`/clientes/${clienteId}/pago`);
-  await page.getByLabel("Importe").fill(d.importe);
-  await page.getByRole("button", { name: d.medio, exact: true }).click();
+  await pagoEnPasos(page, d);
 }
 
 const cuenta = (page: Page) => page.getByRole("list", { name: "Facturas y pagos" });
@@ -73,6 +72,8 @@ test.describe("cuenta corriente", () => {
     await page.getByRole("button", { name: "Guardar factura" }).click();
     await expect(page).toHaveURL(/ver=cuenta/);
     await expect(factura(page, "0001-00000101")).toContainText("Vencida");
+    // UX 2.4: tocando la fila se ve el detalle.
+    await factura(page, "0001-00000101").locator("summary").click();
     await expect(factura(page, "0001-00000101").getByRole("link", { name: "Ver factura" })).toBeVisible();
 
     // 6.2: F2 con foto.
@@ -89,8 +90,7 @@ test.describe("cuenta corriente", () => {
     await expect(page.getByText("Ya existe la factura N° 0001-00000102 de este cliente.")).toBeVisible();
 
     // 6.5: pago de $60.000 por transferencia con comprobante.
-    await cargarPago(page, { importe: "60.000", medio: "Transferencia" });
-    await page.locator('input[capture="environment"]').setInputFiles({ name: "comp.png", mimeType: "image/png", buffer: PNG });
+    await cargarPago(page, { importe: "60.000", medio: "Transferencia", archivo: { name: "comp.png", mimeType: "image/png", buffer: PNG } });
     await page.getByRole("button", { name: "Guardar pago" }).click();
     await expect(page).toHaveURL(/ver=cuenta/);
     await expect(factura(page, "0001-00000101")).toContainText("Pagada");
@@ -117,6 +117,7 @@ test.describe("cuenta corriente", () => {
 
     // 6.10: borrar el pago de $60.000 con motivo → se recalcula.
     const pago60 = cuenta(page).getByRole("listitem").filter({ hasText: "Transferencia" });
+    await pago60.locator("summary").click();
     await pago60.getByRole("button", { name: "Borrar pago" }).click();
     await page.getByRole("alertdialog").getByRole("textbox").fill("Transferencia rebotada");
     await page.getByRole("alertdialog").getByRole("button", { name: "Borrar pago" }).click();
@@ -138,10 +139,8 @@ test.describe("cuenta corriente", () => {
     await entrarYCrearClave(celu, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
     await celu.goto(`/clientes/${clienteId}`);
     await celu.getByRole("link", { name: "Cargar un pago" }).click();
+    await pagoEnPasos(celu, { importe: "10.000", medio: "Cheque", cheque: "2027-01-15" });
     await expect(celu.getByText(/Lo confirma/).first()).toBeVisible();
-    await celu.getByLabel("Importe").fill("10.000");
-    await celu.getByRole("button", { name: "Cheque", exact: true }).click();
-    await celu.getByLabel("Fecha de cobro del cheque").fill("2027-01-15");
     await celu.getByRole("button", { name: "Guardar pago" }).click();
     await expect(celu).toHaveURL(new RegExp(`/clientes/${clienteId}$`));
     await ctx.close();
@@ -152,7 +151,7 @@ test.describe("cuenta corriente", () => {
     await expect(fila).toContainText(/\d+ días de atraso/);
     await expect(fila).toContainText("$55.000");
 
-    await page.getByRole("link", { name: /A confirmar/ }).click();
+    await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
     const pendiente = page.getByRole("list", { name: "Pagos a confirmar" }).getByRole("listitem").filter({ hasText: nombre });
     await expect(pendiente).toContainText("Cheque");
     await expect(pendiente).toContainText("se cobra el 15/01/2027");

@@ -209,19 +209,19 @@ test("AccessLint · visita, firma y Listo", async ({ page, context, isMobile }) 
   await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
   await page.goto("/escanear");
   await escribirNumero(page, NUMERO);
-  await page.getByRole("button", { name: "Seguir" }).click();
   await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
   await expect(page.getByRole("heading", { name: "¿Dónde lo dejás?" })).toBeVisible();
   await page.getByRole("button", { name: "Sí, es acá" }).click();
-  await expect(page.getByText("1 entregado")).toBeVisible();
-  const visita = page.url();
+  await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
+  await auditar(page, "Escanear en modo visita", "dueño");
+  const visita = `/visita/${new URL(page.url()).searchParams.get("visita")}`;
   for (const m of medidasDe(isMobile)) {
     await page.setViewportSize({ width: m.width, height: m.height });
     await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     await page.goto(visita);
     await auditar(page, "Visita", "dueño");
     await page.goto(`${visita}/firma`);
-    await expect(page.getByRole("heading", { name: "Firma de quien recibe" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Pasos para cerrar la entrega" })).toBeVisible();
     await auditar(page, "Firma", "dueño");
   }
   const lienzo = page.locator("canvas").first();

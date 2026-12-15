@@ -53,7 +53,7 @@ export function EntradaManual({
   }, [abierta, conLetras]);
 
   return (
-    <BottomSheet abierto={abierta} onCerrar={onCerrar} titulo="Escribí el número grabado">
+    <BottomSheet abierto={abierta} onCerrar={onCerrar} titulo="Escribí el número grabado" sinGuardar={numero.length > 0}>
       <div className="flex flex-col gap-4 text-tinta">
         <p className="text-cuerpo text-tinta-media">Está en la chapita del metal, por ejemplo 1130291.</p>
         {conLetras ? (

@@ -177,7 +177,7 @@ export function Catalogo() {
           <a
             key={id}
             href={`#${id}`}
-            className="flex min-h-11 items-center rounded-full border-[1.5px] border-borde bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
+            className="flex min-h-12 items-center rounded-full border-[1.5px] border-borde bg-tarjeta px-3.5 text-secundario font-bold hover:bg-hover"
           >
             {texto}
           </a>

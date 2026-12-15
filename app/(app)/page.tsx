@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
-import { Banknote, ChevronRight, ChevronsRight, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert, Truck } from "lucide-react";
+import { Banknote, ChevronRight, ChevronsRight, CircleCheck, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
@@ -108,6 +108,28 @@ function ListaAvisos({ avisos }: { avisos: ReturnType<typeof leerAvisos> }) {
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
+type Mov = { id: string; tipo: keyof typeof TEXTO_MOVIMIENTO; ocurrido_en: string; tubos: { codigo: string } | null; clientes: { nombre: string } | null };
+
+function ListaMovimientos({ movs }: { movs: Mov[] }) {
+  return (
+    <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+      {movs.map((m) => (
+        <li key={m.id} className="flex items-baseline gap-3 px-4 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-cuerpo">
+              <span className="codigo font-bold">{m.tubos?.codigo}</span> · {TEXTO_MOVIMIENTO[m.tipo]}
+            </span>
+            {(m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]) && <span className="block text-secundario text-tinta-media">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]}</span>}
+          </span>
+          <span className="cifra shrink-0 text-secundario text-tinta-media">
+            {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const supabase = await supabaseServidor();
   const hoy = hoyAr();
@@ -136,63 +158,72 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
   const hechas = (paradas ?? []).filter((p) => p.hecha).length;
   const totalParadas = (paradas ?? []).length;
   const lista = leerAvisos(avisos ?? []);
-  const phPorVencer = lista.filter((a) => a.tipo === "ph_por_vencer" || a.tipo === "ph_vencida").length;
+  const deTipo = (t: string) => lista.filter((a) => a.tipo === t).length;
+  const phVencidas = deTipo("ph_vencida");
+  const phPorVencer = deTipo("ph_por_vencer");
+  const pagosAConfirmar = deTipo("pago_a_confirmar");
   // Un parado de un cliente que ya está en el recorrido de hoy ya está atendido: no suma.
   const parados = lista.filter((a) => a.tipo === "parado" && !a.enRecorrido).length;
   const teDeben = (saldos ?? []).reduce((a, s) => a + Number(s.saldo), 0);
-  // Lo urgente primero; los parados de clientes que ya están en el recorrido no se repiten acá.
-  const paraAtender = ORDEN_AVISOS.flatMap((tipo) => lista.filter((a) => a.tipo === tipo && !a.enRecorrido));
-  // En el celu, "Para atender" muestra solo lo que "Para hoy" no dice ya (pruebas y parados: QA 14/12).
-  const paraAtenderCelu = paraAtender.filter((a) => a.tipo !== "ph_por_vencer" && a.tipo !== "ph_vencida" && a.tipo !== "parado");
+  // Benchmarking UX (Jobber): "Para hoy" es la única lista del Inicio. Lo que no tiene fila propia
+  // (deudas vencidas, faltantes del camión, tandas, sin movimiento) va como "N avisos más" en el celu y en la
+  // columna "Para atender" de la compu, que ya no repite nada de "Para hoy".
+  const EN_PARA_HOY = ["ph_vencida", "ph_por_vencer", "pago_a_confirmar", "parado"];
+  const paraAtender = ORDEN_AVISOS.flatMap((tipo) => (EN_PARA_HOY.includes(tipo) ? [] : lista.filter((a) => a.tipo === tipo && !a.enRecorrido)));
   const sinTelefono = !cfg?.telefono;
   const ahora = new Date();
 
-  // Primero los retiros pedidos (prueba 8.9), después pruebas y tubos parados.
-  const medio: ReactNode[] = [
-    ...(pedidos ?? []).map((p) => (
-      <FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />
-    )),
-    ...(phPorVencer > 0 ? [<FilaHoy key="ph" href="/avisos?ver=prueba" icono={<TriangleAlert />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por hacer`} />] : []),
-    ...(parados > 0 ? [<FilaHoy key="parados" href="/avisos?ver=parado" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />] : []),
-  ];
+  // Ordenado por urgencia: prueba vencida, pagos a confirmar, recorrido (y retiros pedidos), prueba por vencer,
+  // tubos parados, plata.
+  const filasHoy = (compu: boolean): ReactNode[] => {
+    const filas: ReactNode[] = [];
+    if (phVencidas > 0) filas.push(<FilaHoy key="vencida" href="/avisos?ver=prueba" icono={<TriangleAlert />} tono="peligro" titulo={`${plural(phVencidas, "prueba vencida", "pruebas vencidas")}`} />);
+    if (pagosAConfirmar > 0) filas.push(<FilaHoy key="pagos" href="/cobros?ver=confirmar" icono={<Banknote />} tono="alerta" titulo={`${plural(pagosAConfirmar, "pago", "pagos")} a confirmar`} />);
+    filas.push(
+      <FilaHoy
+        key="recorrido"
+        href="/recorrido"
+        icono={<Route />}
+        titulo={totalParadas ? `Recorrido de hoy: ${plural(totalParadas, "parada", "paradas")} · ${hechas} ${hechas === 1 ? "hecha" : "hechas"}` : "Armar el recorrido de hoy"}
+      />,
+    );
+    for (const p of pedidos ?? [])
+      filas.push(<FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} />);
+    if (phPorVencer > 0) filas.push(<FilaHoy key="porvencer" href="/avisos?ver=prueba" icono={<Clock />} tono="alerta" titulo={`${plural(phPorVencer, "prueba", "pruebas")} por vencer`} />);
+    if (parados > 0) filas.push(<FilaHoy key="parados" href="/avisos?ver=parado" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} />);
+    if (!compu && paraAtender.length > 0) filas.push(<FilaHoy key="mas" href="/avisos" icono={<ChevronsRight />} titulo={plural(paraAtender.length, "aviso más", "avisos más")} />);
+    if (teDeben > 0) filas.push(<FilaHoy key="deben" href="/cobros?ver=deben" icono={<Banknote />} tono="peligro" titulo={`Te deben ${formatearDinero(teDeben)}`} />);
+    else if (aFacturar > 0) filas.push(<FilaHoy key="facturar" href="/cobros" icono={<Banknote />} titulo={`A facturar: ${formatearDinero(aFacturar)}`} />);
+    return filas;
+  };
+  // Nada urgente: solo el recorrido por armar o hecho.
+  const todoEnOrden = phVencidas + pagosAConfirmar + phPorVencer + parados + (pedidos ?? []).length + paraAtender.length === 0 && teDeben === 0 && aFacturar === 0;
 
   // Se dibuja dos veces (celu y compu): cada una con su id, para que el título no se repita (WCAG 4.1.2).
-  const paraHoy = (id: string) => (
-    <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      {/* En el celu la fecha va en este renglón (Tarea 4): un renglón menos y el Inicio entra sin scroll. */}
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id={id} className="text-h2">
-          Para hoy
-        </h2>
-        <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
-      </div>
-      <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
-        <FilaHoy
-          href="/recorrido"
-          icono={<Route />}
-          titulo={totalParadas ? `Recorrido de hoy: ${hechas} de ${totalParadas} ${totalParadas === 1 ? "hecha" : "hechas"}` : "Armar el recorrido de hoy"}
-        />
-        {/* Como mucho 4 filas, para que el Inicio entre sin scroll con la barra del navegador (Tarea 4): el recorrido,
-            lo que te deben y en el medio dos; si hay más, la segunda pasa a "N cosas más para revisar" (lleva a Avisos). */}
-        {medio.length > 2 ? (
-          <>
-            {medio[0]}
-            <FilaHoy href="/avisos" icono={<ChevronsRight />} titulo={`${medio.length - 1} cosas más para revisar`} />
-          </>
-        ) : (
-          medio
-        )}
-        {teDeben > 0 ? (
-          <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} tono="peligro" titulo={`Te deben ${formatearDinero(teDeben)}`} />
-        ) : aFacturar > 0 ? (
-          // Sin deudas cargadas pero con alquiler o acarreo sin facturar: "Nadie te debe" engañaba.
-          <FilaHoy href="/cobros" icono={<Banknote />} titulo={`A facturar: ${formatearDinero(aFacturar)}`} />
-        ) : (
-          <FilaHoy href="/cobros?ver=deben" icono={<Banknote />} titulo="Nadie te debe" />
-        )}
-      </ul>
-    </section>
-  );
+  const paraHoy = (id: string, compu: boolean) => {
+    const filas = filasHoy(compu);
+    // En el celu, como mucho 6 filas para que "Para hoy" entre sin scroll en 375 × 667: el resto, en Avisos.
+    const visibles = !compu && filas.length > 6 ? [...filas.slice(0, 5), <FilaHoy key="resto" href="/avisos" icono={<ChevronsRight />} titulo={`${filas.length - 5} cosas más para revisar`} />] : filas;
+    return (
+      <section aria-labelledby={id} className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id={id} className="text-h2">
+            Para hoy
+          </h2>
+          <p className="min-w-0 truncate text-secundario text-tinta-media compu:hidden">{fechaLarga(ahora)}</p>
+        </div>
+        <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+          {todoEnOrden && (
+            <li className="flex min-h-12 items-center gap-3 px-4 py-2 text-ok-texto">
+              <CircleCheck aria-hidden className="size-6 shrink-0" />
+              <span className="text-cuerpo font-bold">Todo en orden por hoy</span>
+            </li>
+          )}
+          {visibles}
+        </ul>
+      </section>
+    );
+  };
 
   const total = (tubos ?? []).length;
   // Tiles más bajos en el celu (Tarea 4): misma letra, menos aire.
@@ -205,10 +236,10 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         "grid gap-2.5",
         // En fila de a cuatro con etiquetas cortas, para que "Tus tubos" entre arriba del menú (QA 14/12: en 2 × 2
         // quedaba tapado). En celus de menos de 360 px o con letra grande en uno chico, 2 × 2.
-        compu ? "grid-cols-5" : "grid-cols-4 max-[22.5rem]:grid-cols-2 [html[data-letra=grande]_&]:max-[25rem]:grid-cols-2",
+        compu ? "grid-cols-6" : "grid-cols-5 max-[26.875rem]:grid-cols-2",
       )}
     >
-      <StatTile href="/tubos?filtro=cliente" cifra={cuenta("cliente")} etiqueta={compu ? "En clientes" : "Clientes"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=cliente" cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile
         href="/tubos?filtro=galpon_lleno"
         cifra={
@@ -233,6 +264,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
       />
       <StatTile href="/tubos?filtro=galpon_vacio" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=fuera" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/camion" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
@@ -258,34 +290,14 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           </h1>
         </div>
         <BotonEscanear />
-        {paraHoy("para-hoy-celu")}
+        {paraHoy("para-hoy-celu", false)}
         <section data-inicio-ultimo aria-labelledby="tus-tubos" className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="tus-tubos" className="text-h2">
-              Tus tubos: {total}
-            </h2>
-            <Link href="/camion" className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-cuerpo font-bold underline underline-offset-4">
-              <Truck aria-hidden className="size-5" />
-              {enCamion > 0 ? `Mi camión: ${enCamion}` : "Mi camión"}
-            </Link>
-          </div>
+          <h2 id="tus-tubos" className="text-h2">
+            Tus tubos: {total}
+          </h2>
           {tiles(false)}
         </section>
-        {/* Debajo de "Tus tubos", lo mismo que en la compu: en los celus altos ya no queda la pantalla vacía. */}
         {sinTelefono && <AvisoTelefono />}
-        {paraAtenderCelu.length > 0 && (
-          <section aria-labelledby="para-atender-celu" className="mt-4 flex flex-col gap-2">
-            <h2 id="para-atender-celu" className="text-h2">
-              Para atender
-            </h2>
-            <ListaAvisos avisos={paraAtenderCelu.slice(0, 3)} />
-            {paraAtenderCelu.length > 3 && (
-              <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
-                Ver todos los avisos
-              </Link>
-            )}
-          </section>
-        )}
         <section aria-labelledby="ultimos-celu" className="mt-4 flex flex-col gap-2">
           <h2 id="ultimos-celu" className="text-h2">
             Últimos movimientos
@@ -293,23 +305,17 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           {(movs ?? []).length === 0 ? (
             <p className="text-cuerpo text-tinta-media">Todavía no hay movimientos.</p>
           ) : (
-            <ul className="divide-y divide-divisor overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
-              {(movs ?? []).slice(0, 5).map((m) => (
-                <li key={m.id} className="flex items-baseline gap-3 px-4 py-2.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-cuerpo">
-                      <span className="codigo font-bold">{m.tubos?.codigo}</span> · {TEXTO_MOVIMIENTO[m.tipo]}
-                    </span>
-                    {(m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]) && (
-                      <span className="block text-secundario text-tinta-media">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]}</span>
-                    )}
-                  </span>
-                  <span className="cifra shrink-0 text-secundario text-tinta-media">
-                    {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ListaMovimientos movs={(movs ?? []).slice(0, 3)} />
+              {(movs ?? []).length > 3 && (
+                <details className="group flex flex-col gap-2">
+                  <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 self-start text-cuerpo font-bold underline underline-offset-4 group-open:hidden">
+                    Ver todos
+                  </summary>
+                  <ListaMovimientos movs={(movs ?? []).slice(3)} />
+                </details>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -337,7 +343,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 </h2>
                 {sinTelefono && <AvisoTelefono />}
                 {paraAtender.length === 0 ? (
-                  <AlertRow tono="ok" titulo="Todo en orden" />
+                  <AlertRow tono="ok" titulo="Nada más para atender" />
                 ) : (
                   <ListaAvisos avisos={paraAtender.slice(0, 6)} />
                 )}
@@ -375,7 +381,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           }
           costado={
             <>
-              {paraHoy("para-hoy")}
+              {paraHoy("para-hoy", true)}
               <section aria-labelledby="recorrido-hoy" className="flex flex-col gap-2">
                 <h2 id="recorrido-hoy" className="text-h2">
                   Recorrido de hoy

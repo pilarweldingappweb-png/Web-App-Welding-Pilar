@@ -9,6 +9,7 @@ import { ChevronDown, Contact } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
+import { ResumenErrores } from "@/components/ui/ResumenErrores";
 import { Selector } from "@/components/ui/Selector";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
@@ -79,7 +80,7 @@ export function FormCliente({
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitting, isDirty, submitCount },
   } = useForm<DatosCliente>({
     resolver: zodResolver(esquemaCliente),
     defaultValues: {
@@ -226,6 +227,10 @@ export function FormCliente({
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
+      <ResumenErrores
+        intento={submitCount}
+        errores={Object.entries(errors).flatMap(([campo, e]) => (e?.message ? [{ campo, texto: String(e.message) }] : []))}
+      />
       {contactos && !cliente && (
         <Button type="button" variante="outline" tamanio="M" ancho icono={<Contact aria-hidden />} onClick={() => void elegirContacto()}>
           Elegir de mis contactos

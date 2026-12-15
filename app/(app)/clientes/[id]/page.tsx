@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { Banknote, MapPin, MessageCircle, Pencil, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
-import { StatTile } from "@/components/ui/StatTile";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BackLink } from "@/components/ui/LinkText";
@@ -220,10 +219,22 @@ async function Contenido({
     <>
       <Encabezado
         nombre={c.nombre}
-        detalle={
-          [mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, [c.direccion, c.localidad].filter(Boolean).join(", "), c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null
-        }
+        detalle={[c.direccion, c.localidad].filter(Boolean).join(", ") || null}
+        extra={[mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null}
       />
+      {/* Benchmarking UX 2.2 (Jobber): una línea con el alquiler y el saldo; tocándola, la cuenta corriente. */}
+      <Link
+        href={`/clientes/${c.id}?ver=cuenta`}
+        replace
+        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta px-4 py-2 hover:bg-hover"
+      >
+        <span className="min-w-0 text-cuerpo">
+          {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}
+        </span>
+        <span className={cn("cifra shrink-0 text-cuerpo-l font-extrabold", saldoCliente > 0 ? "text-peligro-texto" : saldoCliente < 0 ? "text-info" : "text-ok-texto")}>
+          {saldoCliente > 0 ? `Te debe ${formatearDinero(saldoCliente)}` : saldoCliente < 0 ? `Saldo a favor ${formatearDinero(-saldoCliente)}` : "Al día"}
+        </span>
+      </Link>
       <Acciones
         editar={`/clientes/${id}/editar`}
         telefono={c.telefono_e164}
@@ -237,18 +248,6 @@ async function Contenido({
           Teléfono {telefonoParaMostrar(c.telefono_e164)}
         </p>
       )}
-
-      <div className="hidden grid-cols-4 gap-3 compu:grid">
-        <StatTile orden="arriba" cifra={filas.length} etiqueta="Tubos" />
-        <StatTile orden="arriba" cifra={c.paga_alquiler ? "Sí" : "No"} etiqueta="Paga alquiler" />
-        <StatTile orden="arriba" cifra={mesesEsteMes} etiqueta="Meses de alquiler este mes" />
-        <StatTile
-          oscuro={saldoCliente > 0}
-          orden="arriba"
-          cifra={formatearDinero(Math.abs(saldoCliente))}
-          etiqueta={saldoCliente > 0 ? "Te debe" : saldoCliente < 0 ? "Saldo a favor" : "Saldo"}
-        />
-      </div>
 
       {(pedidos ?? []).map((p) => {
         const enRecorrido = p.paradas.some((x) => x.fecha === hoy && !x.hecha);
@@ -373,7 +372,7 @@ function mismoNombre(razon: string | null, nombre: string): boolean {
   return !razon || limpio(razon) === limpio(nombre);
 }
 
-function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | null }) {
+function Encabezado({ nombre, detalle, extra = null }: { nombre: string; detalle: string | null; extra?: string | null }) {
   return (
     <div className="flex items-center gap-4">
       <span
@@ -386,6 +385,7 @@ function Encabezado({ nombre, detalle }: { nombre: string; detalle: string | nul
       <div className="min-w-0">
         <h1 className="text-[1.875rem] leading-tight font-extrabold tracking-[-0.02em] break-words">{nombre}</h1>
         {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
+        {extra && <p className="text-secundario text-tinta-media">{extra}</p>}
       </div>
     </div>
   );

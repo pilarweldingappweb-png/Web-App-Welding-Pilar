@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, Undo2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, claseBoton } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -11,11 +11,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LeyendaMapa, MarcaMapa, TEXTO_ALQUILER, TEXTO_PRUEBA } from "@/components/ui/MarcaMapa";
 import { MapView, type MapViewProps, type PuntoMapa } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
 import { PILAR } from "@/lib/geo";
-import { linkGoogleMaps, moverParada, type ParadaRecorrido } from "@/lib/recorrido";
+import { linkComoLlegar, linkGoogleMaps, moverParada, type ParadaRecorrido } from "@/lib/recorrido";
 import { textoRuta } from "@/lib/ruta-auto";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
@@ -55,15 +56,40 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
   }
   const porId = new Map(paradas.map((p) => [p.id, p]));
   const lista = orden.flatMap((id) => (porId.get(id) ? [porId.get(id)!] : []));
+  const pendientes = lista.filter((p) => !p.hecha);
+  const hechas = lista.filter((p) => p.hecha);
+  const proxima = pendientes[0] ?? null;
+  // En el celu, la lista primero (benchmarking UX 2.1, Circuit); en la compu, lista a la izquierda y mapa a la derecha.
+  const [vista, setVista] = useState<"lista" | "mapa">("lista");
+  const [marcando, setMarcando] = useState<string | null>(null);
   const google = linkGoogleMaps(lista);
   const conUbicacion = lista.filter((p) => p.lat != null && p.lng != null);
   const puntos: PuntoMapa[] = lista.flatMap((p, i) =>
     p.lat != null && p.lng != null ? [{ id: p.id, lat: p.lat, lng: p.lng, forma: p.pagaAlquiler ? ("cuadrado" as const) : ("circulo" as const), prueba: p.prueba, numero: i + 1, hecha: p.hecha, etiqueta: `${i + 1}. ${p.nombre}` }] : [],
   );
 
+  async function marcarHecha(p: ParadaRecorrido) {
+    setMarcando(p.id);
+    try {
+      const { error } = await supabaseNavegador().rpc("marcar_parada", { p_id: p.id, p_hecha: true });
+      if (error) throw error;
+      refrescar("Listo: parada hecha");
+    } catch (e) {
+      mostrar(mensajeDeError(e));
+    } finally {
+      setMarcando(null);
+    }
+  }
+
   async function mover(id: string, dir: -1 | 1) {
-    const nuevo = moverParada(orden, id, dir);
-    if (nuevo === orden) return;
+    // Se ordenan las pendientes; las hechas quedan al final.
+    const ids = moverParada(
+      pendientes.map((p) => p.id),
+      id,
+      dir,
+    );
+    const nuevo = [...ids, ...hechas.map((p) => p.id)];
+    if (nuevo.join() === orden.join()) return;
     setOrden(nuevo);
     setGuardando(true);
     try {
@@ -77,87 +103,151 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
     }
   }
 
+  const fila = (p: ParadaRecorrido, i: number, total: number) => (
+    // Subir y Bajar van abajo, a la derecha: al costado le sacaban tanto ancho al nombre que quedaba una
+    // palabra por renglón (QA 14/12).
+    <li key={p.id} className="flex flex-col gap-1 px-3 py-3">
+      <div className="flex items-start gap-3">
+        <span className={cn("cifra mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-cuerpo font-extrabold", p.hecha ? "bg-hover text-tinta-media" : "bg-accion text-blanco")}>
+          {p.hecha ? <Check aria-hidden className="size-5" /> : lista.indexOf(p) + 1}
+        </span>
+        {/* Tocar la parada abre sus opciones: hecha, cambiar cantidad o quitarla. */}
+        <button type="button" onClick={() => setOpciones(p)} className="flex min-h-12 min-w-0 flex-1 items-center gap-1 rounded-boton-s text-left hover:bg-hover">
+          {/* El nombre del botón contiene lo que se ve (WCAG 2.5.3); "Opciones de" queda para el lector. */}
+          <span className="sr-only">Opciones de </span>
+          <span className="min-w-0 flex-1">
+            <span className={cn("flex items-start gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
+              <MarcaMapa forma={p.pagaAlquiler ? "cuadrado" : "circulo"} prueba={p.prueba} className="mt-0.5" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{p.nombre}</span>
+            </span>
+            {!p.hecha && (
+              <span className="block text-secundario text-tinta-media">
+                {TEXTO_ALQUILER[p.pagaAlquiler ? "cuadrado" : "circulo"]}
+                {p.prueba && <span className={cn("font-bold", p.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}> · {TEXTO_PRUEBA[p.prueba]}</span>}
+              </span>
+            )}
+            {/* Qué hay que hacer en la parada, con las mismas palabras que "Agregar parada". */}
+            <span className={cn("block text-cuerpo", p.hecha ? "text-tinta-media" : p.pedido ? "font-bold" : "text-tinta-media")}>
+              {p.hecha ? "Hecha" : p.pedido ? textoPedido(p.pedido) : "Sin pedido: tocá para anotarlo"}
+            </span>
+            {(p.direccion || p.lat == null) && !p.hecha && (
+              <span className="block text-secundario text-tinta-media">{[p.direccion, p.lat == null ? "sin ubicación" : null].filter(Boolean).join(" · ")}</span>
+            )}
+          </span>
+          <EllipsisVertical aria-hidden className="size-5 shrink-0 self-center text-tinta-suave" />
+        </button>
+      </div>
+      {!p.hecha && total > 1 && (
+        <span className="flex justify-end gap-2">
+          <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
+            <ArrowUp aria-hidden className="size-5" />
+          </button>
+          <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={i === total - 1 || guardando} onClick={() => void mover(p.id, 1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
+            <ArrowDown aria-hidden className="size-5" />
+          </button>
+        </span>
+      )}
+    </li>
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      <MapView
-        centro={conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
-        zoom={13}
-        puntos={puntos}
-        verTodos
-        lineaRecorrido
-        onRuta={setRuta}
-        className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-mapa compu:h-96"
-      />
-      {ruta !== null && (
-        <p aria-live="polite" className={cn("text-cuerpo", typeof ruta === "object" ? "font-bold" : "text-tinta-media")}>
-          {ruta === "cargando"
-            ? "Calculando el camino por las calles…"
-            : ruta === "sin_ruta"
-              ? "No se pudo calcular el camino por las calles: la línea punteada une las paradas en orden."
-              : `En auto, siguiendo este orden: ${textoRuta(ruta.metros, ruta.segundos)} sin contar el tránsito.`}
-        </p>
-      )}
-      <LeyendaMapa />
-
-      {lista.length === 0 ? (
-        <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." />
+      {proxima ? (
+        // Próxima parada (Circuit): qué hacer y cómo llegar, sin buscar en la lista.
+        <section aria-labelledby="proxima" className="flex flex-col gap-3 rounded-tarjeta border-[1.5px] border-borde bg-tarjeta p-4">
+          <p id="proxima" className="text-cuerpo font-bold text-tinta-media">
+            Próxima parada · {lista.indexOf(proxima) + 1} de {lista.length}
+          </p>
+          <div className="flex items-start gap-3">
+            <span className="cifra flex size-11 shrink-0 items-center justify-center rounded-full bg-accion text-h2 font-extrabold text-blanco">{lista.indexOf(proxima) + 1}</span>
+            <div className="min-w-0">
+              <p className="text-h2 [overflow-wrap:anywhere]">{proxima.nombre}</p>
+              {proxima.direccion && <p className="text-cuerpo text-tinta-media">{proxima.direccion}</p>}
+              <p className="text-cuerpo-l font-bold">{proxima.pedido ? textoPedido(proxima.pedido) : "Sin pedido anotado"}</p>
+              {proxima.prueba && <p className={cn("text-cuerpo font-bold", proxima.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}>{TEXTO_PRUEBA[proxima.prueba]}</p>}
+            </div>
+          </div>
+          <a href={linkComoLlegar(proxima)} target="_blank" rel="noopener noreferrer" className={cn(claseBoton({ tamanio: "L", ancho: true }), "min-h-16")}>
+            <Navigation aria-hidden />
+            <span>Cómo llegar</span>
+          </a>
+          <Button variante="outline" tamanio="M" ancho icono={<Check aria-hidden />} procesando={marcando === proxima.id} onClick={() => void marcarHecha(proxima)}>
+            Marcar como hecha
+          </Button>
+        </section>
       ) : (
-        <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Paradas" aria-busy={guardando}>
-          {lista.map((p, i) => (
-            // Subir y Bajar van abajo, a la derecha: al costado le sacaban tanto ancho al nombre que quedaba una
-            // palabra por renglón (QA 14/12). Con una sola parada no hay nada que ordenar.
-            <li key={p.id} className="flex flex-col gap-1 px-3 py-3">
-              <div className="flex items-start gap-3">
-              <span className="cifra mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-accion text-cuerpo font-extrabold text-blanco">{i + 1}</span>
-              {/* Tocar la parada abre sus opciones: hecha, cambiar cantidad o quitarla. */}
-              <button type="button" onClick={() => setOpciones(p)} className="flex min-w-0 flex-1 items-center gap-1 rounded-boton-s text-left hover:bg-hover">
-              {/* El nombre del botón contiene lo que se ve (WCAG 2.5.3); "Opciones de" queda para el lector. */}
-              <span className="sr-only">Opciones de </span>
-              <span className="min-w-0 flex-1">
-                <span className={cn("flex items-start gap-x-2 text-cuerpo-l font-bold", p.hecha && "line-through")}>
-                  <MarcaMapa forma={p.pagaAlquiler ? "cuadrado" : "circulo"} prueba={p.prueba} className="mt-0.5" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{p.nombre}</span>
-                </span>
-                <span className="block text-secundario text-tinta-media">
-                  {TEXTO_ALQUILER[p.pagaAlquiler ? "cuadrado" : "circulo"]}
-                  {p.prueba && <span className={cn("font-bold", p.prueba === "vencida" ? "text-peligro-texto" : "text-alerta-texto")}> · {TEXTO_PRUEBA[p.prueba]}</span>}
-                </span>
-                {/* Qué hay que hacer en la parada, con las mismas palabras que "Agregar parada". */}
-                <span className={cn("block text-cuerpo", p.hecha ? "text-tinta-media" : p.pedido ? "font-bold" : "text-tinta-media")}>
-                  {p.hecha ? "Hecha" : p.pedido ? textoPedido(p.pedido) : "Sin pedido: tocá para anotarlo"}
-                </span>
-                {(p.direccion || p.lat == null) && !p.hecha && (
-                  <span className="block text-secundario text-tinta-media">
-                    {[p.direccion, p.lat == null ? "sin ubicación" : null].filter(Boolean).join(" · ")}
-                  </span>
-                )}
-              </span>
-              <EllipsisVertical aria-hidden className="size-5 shrink-0 self-center text-tinta-suave" />
-              </button>
-              </div>
-              {lista.length > 1 && (
-              <span className="flex justify-end gap-2">
-                <button type="button" aria-label={`Subir ${p.nombre}`} disabled={i === 0 || guardando} onClick={() => void mover(p.id, -1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
-                  <ArrowUp aria-hidden className="size-5" />
-                </button>
-                <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={i === lista.length - 1 || guardando} onClick={() => void mover(p.id, 1)} className="flex size-12 items-center justify-center rounded-boton-s border-[1.5px] border-borde disabled:opacity-40">
-                  <ArrowDown aria-hidden className="size-5" />
-                </button>
-              </span>
-              )}
-            </li>
-          ))}
-          {refrescando && agregando && (
-            <li className="flex items-center gap-3 px-3 py-3 text-cuerpo text-tinta-media" aria-live="polite">
-              <LoaderCircle aria-hidden className="size-6 shrink-0 animate-spin motion-reduce:animate-none" />
-              Agregando {agregando}…
-            </li>
-          )}
-        </ol>
+        lista.length > 0 && <EmptyState titulo="Hiciste todas las paradas" bajada="Si hace falta, agregá otra." />
       )}
 
-      {google && (
-        <a href={google} target="_blank" rel="noopener noreferrer" className={claseBoton({ tamanio: "L", ancho: true })}>
+      {lista.length > 0 && (
+        <SegmentedTabs
+          etiqueta="Ver el recorrido como"
+          className="compu:hidden"
+          opciones={[
+            { valor: "lista", texto: "Lista" },
+            { valor: "mapa", texto: "Mapa" },
+          ]}
+          valor={vista}
+          onCambio={setVista}
+        />
+      )}
+
+      <div className="flex flex-col gap-4 compu:grid compu:grid-cols-2 compu:items-start">
+        <div className={cn("flex flex-col gap-4", vista === "mapa" && lista.length > 0 && "max-compu:hidden")}>
+          {lista.length === 0 ? (
+            <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." />
+          ) : (
+            <>
+              {pendientes.length > 0 && (
+                <ol className="flex flex-col divide-y divide-divisor rounded-tarjeta border-[1.5px] border-borde bg-tarjeta" aria-label="Paradas que faltan" aria-busy={guardando}>
+                  {pendientes.map((p, i) => fila(p, i, pendientes.length))}
+                  {refrescando && agregando && (
+                    <li className="flex items-center gap-3 px-3 py-3 text-cuerpo text-tinta-media" aria-live="polite">
+                      <LoaderCircle aria-hidden className="size-6 shrink-0 animate-spin motion-reduce:animate-none" />
+                      Agregando {agregando}…
+                    </li>
+                  )}
+                </ol>
+              )}
+              {hechas.length > 0 && (
+                <details className="group rounded-tarjeta border-[1.5px] border-borde bg-tarjeta">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-cuerpo-l font-bold">
+                    Hechas ({hechas.length})
+                    <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                  </summary>
+                  <ol className="flex flex-col divide-y divide-divisor border-t border-divisor" aria-label="Paradas hechas">
+                    {hechas.map((p, i) => fila(p, i, hechas.length))}
+                  </ol>
+                </details>
+              )}
+            </>
+          )}
+        </div>
+        <div className={cn("flex flex-col gap-2", vista === "lista" && lista.length > 0 && "max-compu:hidden")}>
+          <MapView
+            centro={conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
+            zoom={13}
+            puntos={puntos}
+            verTodos
+            lineaRecorrido
+            onRuta={setRuta}
+            className="h-[55dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border-[1.5px] border-borde bg-mapa compu:h-[32rem]"
+          />
+          {ruta !== null && (
+            <p aria-live="polite" className={cn("text-cuerpo", typeof ruta === "object" ? "font-bold" : "text-tinta-media")}>
+              {ruta === "cargando"
+                ? "Calculando el camino por las calles…"
+                : ruta === "sin_ruta"
+                  ? "No se pudo calcular el camino por las calles: la línea punteada une las paradas en orden."
+                  : `En auto, siguiendo este orden: ${textoRuta(ruta.metros, ruta.segundos)} sin contar el tránsito.`}
+            </p>
+          )}
+          <LeyendaMapa />
+        </div>
+      </div>
+
+      {google && pendientes.length > 1 && (
+        <a href={google} target="_blank" rel="noopener noreferrer" className={claseBoton({ variante: "outline", tamanio: "L", ancho: true })}>
           <Navigation aria-hidden />
           <span>Arrancar con Google Maps</span>
         </a>

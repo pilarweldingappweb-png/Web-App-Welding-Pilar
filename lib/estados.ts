@@ -45,3 +45,23 @@ export function accionesPosibles(estado: EstadoTubo, esDuenio: boolean): AccionT
   const permitidas: AccionTubo[] = esDuenio ? todas[estado] : todas[estado].filter((a) => ["entrega", "retiro", "carga_camion", "descarga_camion"].includes(a));
   return permitidas;
 }
+
+const DONDE: Record<EstadoTubo, string> = {
+  galpon_lleno: "Lleno, en tu galpón",
+  galpon_vacio: "Vacío, en tu galpón",
+  cliente: "En un cliente",
+  camion: "Arriba del camión",
+  recarga: "Afuera, en recarga",
+  prueba: "Afuera, en prueba hidráulica",
+  baja: "Dado de baja",
+};
+
+/**
+ * Benchmarking UX (Sortly): dónde está el tubo y desde cuándo, en una línea. «Lleno, en tu galpón hace 9 días»,
+ * «En Cervecería Sur hace 43 días». Sin fecha (el empleado no ve los movimientos), solo dónde.
+ */
+export function dondeEsta(estado: EstadoTubo, cliente: string | null, dias: number | null): string {
+  const donde = estado === "cliente" && cliente ? `En ${cliente}` : DONDE[estado];
+  if (dias === null || estado === "baja") return donde;
+  return `${donde} ${dias <= 0 ? "desde hoy" : dias === 1 ? "desde ayer" : `hace ${dias} días`}`;
+}

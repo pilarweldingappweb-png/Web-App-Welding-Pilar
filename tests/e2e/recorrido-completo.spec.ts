@@ -4,7 +4,7 @@ import { sumarDias } from "@/lib/hoja-de-vida";
 import { problemasDeIntegridad } from "../integridad";
 import { borrarTandasDelTest, idsDeTandas } from "../limpieza";
 import { clienteAdmin } from "../rls/ayuda";
-import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero } from "./ayuda";
+import { DUENIO, EMPLEADO, entrarYCrearClave, escribirNumero, pagoEnPasos } from "./ayuda";
 
 /**
  * Recorrido completo con clicks (QA 14/12), como dueño y como empleado:
@@ -114,7 +114,7 @@ test.afterAll(async () => {
 
 async function firmar(page: Page, nombre: string) {
   await page.getByRole("link", { name: "Terminar y firmar" }).click();
-  await expect(page.getByRole("heading", { name: "Firma de quien recibe" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Pasos para cerrar la entrega" })).toBeVisible();
   const caja = await page.locator("canvas").first().boundingBox();
   if (!caja) throw new Error("Sin lienzo de firma");
   await page.mouse.move(caja.x + 30, caja.y + 40);
@@ -157,23 +157,21 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await page.goto("/escanear");
     await escribirNumero(page, numero(1));
     await expect(page.getByText(codigo(1))).toBeVisible();
-    await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
     await expect(page.getByRole("heading", { name: "¿Dónde lo dejás?" })).toBeVisible();
     await expect(page.getByText(clienteNombre).first()).toBeVisible();
     await siEsAca(page);
-    await expect(page.getByText("1 entregado")).toBeVisible();
+    await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
     await firmar(page, "QA Entrega");
     expect(await estado(1)).toBe("cliente");
 
     await page.goto("/escanear");
     await escribirNumero(page, numero(1));
     await expect(page.getByText(`En ${clienteNombre}`)).toBeVisible();
-    await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
     await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
     await siEsAca(page);
-    await expect(page.getByText("1 retirado")).toBeVisible();
+    await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
     await firmar(page, "QA Retiro");
     expect(["galpon_vacio", "camion"]).toContain(await estado(1));
   });
@@ -276,7 +274,6 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
     await page.goto("/escanear");
     await escribirNumero(page, numero(2));
-    await page.getByRole("button", { name: "Seguir" }).click();
     await page.getByRole("button", { name: /Lo dejo en un cliente/ }).click();
     await page.getByRole("link", { name: "Cliente nuevo" }).click();
     await expect(page).toHaveURL(/\/visita\/cliente\/nuevo/);
@@ -288,7 +285,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await page.getByRole("button", { name: "Guardar cliente" }).click();
     await expect(page).toHaveURL(/\/visita\/cliente\?.*cliente=/);
     await siEsAca(page);
-    await expect(page.getByText("1 entregado")).toBeVisible();
+    await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
     await firmar(page, "QA Empleado");
     expect(await estado(2)).toBe("cliente");
     const { data: rapido } = await admin.from("clientes").select("telefono_e164, lat").eq("nombre", `${MARCA} Rápido`).single();
@@ -298,7 +295,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
 
     await page.goto(`/clientes/${clienteId}`);
     await page.getByRole("link", { name: "Cargar un pago" }).click();
-    await page.getByLabel("Importe").fill("5.000");
+    await pagoEnPasos(page, { importe: "5.000" });
     await page.getByRole("button", { name: "Guardar pago" }).click();
     const igual = page.getByRole("button", { name: "Guardar igual" });
     if (await igual.isVisible().catch(() => false)) await igual.click();
@@ -310,7 +307,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
   test("dueño · confirma el pago del empleado", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/cobros");
-    await page.getByRole("link", { name: /A confirmar/ }).click();
+    await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
     const pendiente = page.getByRole("list", { name: "Pagos a confirmar" }).getByRole("listitem").filter({ hasText: clienteNombre });
     await pendiente.getByRole("button", { name: "Confirmar" }).click();
     await expect(pendiente).toHaveCount(0);

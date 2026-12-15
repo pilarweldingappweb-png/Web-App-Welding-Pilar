@@ -17,13 +17,15 @@ type SignaturePadProps = {
   /** Avisa cuando pasa de vacío a firmado y viceversa. */
   onCambio?: (firmado: boolean) => void;
   className?: string;
+  /** Clases del lienzo (alto). Por defecto, 224 px. */
+  claseLienzo?: string;
 };
 
 /**
  * Firma en pantalla con `signature_pad` (§5.4 y §8.7).
  * Se redimensiona sin perder el trazo, para no borrar la firma si gira el celu.
  */
-export function SignaturePad({ ref, onCambio, className }: SignaturePadProps) {
+export function SignaturePad({ ref, onCambio, className, claseLienzo }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const padRef = useRef<SignaturePadLib | null>(null);
   const [firmado, setFirmado] = useState(false);
@@ -88,7 +90,7 @@ export function SignaturePad({ ref, onCambio, className }: SignaturePadProps) {
         <canvas
           ref={canvasRef}
           aria-label="Espacio para firmar con el dedo"
-          className="block h-56 w-full touch-none"
+          className={cn("block h-56 w-full touch-none", claseLienzo)}
         />
         {!firmado && (
           <span className="pointer-events-none absolute inset-x-0 bottom-6 mx-6 border-t-[1.5px] border-dashed border-borde pt-1.5 text-center text-minimo text-tinta-suave">
@@ -98,7 +100,7 @@ export function SignaturePad({ ref, onCambio, className }: SignaturePadProps) {
       </div>
       <div className="flex justify-end">
         <LinkTextButton icono={<Eraser aria-hidden />} onClick={borrar} disabled={!firmado}>
-          Borrar
+          Borrar y firmar de nuevo
         </LinkTextButton>
       </div>
     </div>

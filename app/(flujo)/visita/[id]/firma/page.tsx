@@ -7,7 +7,7 @@ import { supabaseServidor } from "@/lib/supabase/servidor";
 import { esquemaVisita } from "@/lib/visita";
 import { Firma } from "./Firma";
 
-export const metadata: Metadata = { title: "Firma" };
+export const metadata: Metadata = { title: "Cerrar la entrega" };
 
 async function Contenido({ params }: { params: PageProps<"/visita/[id]/firma">["params"] }) {
   const { id } = await params;
@@ -18,7 +18,13 @@ async function Contenido({ params }: { params: PageProps<"/visita/[id]/firma">["
   const visita = esquemaVisita.parse(data);
   if (!visita.abierta && visita.remito_id) redirect(`/remitos/${visita.remito_id}`);
   if (visita.items.length === 0) redirect(`/visita/${id}`);
-  return <Firma visitaId={id} cliente={visita.cliente.nombre} cantidad={visita.items.length} />;
+  return (
+    <Firma
+      visitaId={id}
+      cliente={visita.cliente.nombre}
+      items={visita.items.map((i) => ({ tuboId: i.tubo_id, codigo: i.codigo, gas: i.capacidad ? `${i.gas} · ${i.capacidad}` : i.gas, accion: i.accion }))}
+    />
+  );
 }
 
 export default function PaginaFirma({ params }: PageProps<"/visita/[id]/firma">) {

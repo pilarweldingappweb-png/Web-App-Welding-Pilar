@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellOff, Clock, ShieldCheck } from "lucide-react";
+import { BellOff, Clock, Ellipsis, ShieldCheck } from "lucide-react";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
@@ -120,6 +122,7 @@ export function PosponerAviso({ tuboId, codigo }: { tuboId: string; codigo: stri
   const { mostrar } = useToast();
   const [procesando, setProcesando] = useState<"7" | "ya" | null>(null);
   const [hecho, setHecho] = useState<"7" | "ya" | null>(null);
+  const [mas, setMas] = useState(false);
   const ocupado = procesando ?? (refrescando ? hecho : null);
 
   async function posponer(dias: number | null) {
@@ -128,6 +131,7 @@ export function PosponerAviso({ tuboId, codigo }: { tuboId: string; codigo: stri
       const { error } = await supabaseNavegador().rpc("posponer_aviso", { p_tubo: tuboId, p_dias: dias ?? undefined });
       if (error) throw error;
       setHecho(dias ? "7" : "ya");
+      setMas(false);
       mostrar(dias ? `Listo: el ${codigo} vuelve a avisar en ${dias} días` : `Listo: el ${codigo} no avisa más mientras siga ahí`);
       refrescar();
     } catch (e) {
@@ -139,14 +143,22 @@ export function PosponerAviso({ tuboId, codigo }: { tuboId: string; codigo: stri
 
   return (
     <>
-      <button type="button" className={clase} disabled={ocupado !== null} onClick={() => void posponer(7)}>
-        <Clock aria-hidden className="size-5" />
-        {ocupado === "7" ? "Posponiendo…" : "Posponer 7 días"}
+      {/* Benchmarking UX 3.2: lo que no es el próximo paso va en "Más", para que quede una acción principal. */}
+      <button type="button" className={clase} aria-haspopup="dialog" aria-label={`Más opciones del ${codigo}`} onClick={() => setMas(true)}>
+        <Ellipsis aria-hidden className="size-5" />
+        Más
       </button>
-      <button type="button" className={clase} disabled={ocupado !== null} onClick={() => void posponer(null)}>
-        <BellOff aria-hidden className="size-5" />
-        {ocupado === "ya" ? "Guardando…" : "Ya lo sé"}
-      </button>
+      <BottomSheet abierto={mas} onCerrar={() => setMas(false)} titulo={`Aviso del ${codigo}`}>
+        <div className="flex flex-col gap-3">
+          <Button variante="outline" tamanio="M" ancho icono={<Clock aria-hidden />} procesando={ocupado === "7"} disabled={ocupado !== null} onClick={() => void posponer(7)}>
+            Posponer 7 días
+          </Button>
+          <Button variante="outline" tamanio="M" ancho icono={<BellOff aria-hidden />} procesando={ocupado === "ya"} disabled={ocupado !== null} onClick={() => void posponer(null)}>
+            Ya lo sé
+          </Button>
+          <p className="text-secundario text-tinta-media">«Ya lo sé»: no avisa más mientras el tubo siga en ese cliente.</p>
+        </div>
+      </BottomSheet>
     </>
   );
 }

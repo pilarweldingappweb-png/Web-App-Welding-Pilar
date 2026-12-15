@@ -18,6 +18,11 @@ function lugar(p: ParadaRecorrido): string {
   return p.direccion ? `${p.direccion}, Pilar, Buenos Aires` : p.nombre;
 }
 
+/** "Cómo llegar" a una parada: Google Maps con el destino, manejando. */
+export function linkComoLlegar(p: ParadaRecorrido): string {
+  return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", destination: lugar(p), travelmode: "driving" })}`;
+}
+
 /**
  * "Arrancar con Google Maps" (§9.16, prueba 8.12): las paradas que faltan, en el orden elegido.
  * La última es el destino y las demás van como waypoints.

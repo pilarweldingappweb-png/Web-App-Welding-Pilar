@@ -519,7 +519,7 @@ function FilaVista({
           </p>
         ))}
         {fila.estado === "existe" && fila.completar && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-boton-s border-[1.5px] border-borde px-3 py-2">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-boton-s border-[1.5px] border-borde px-3 py-2">
             <input type="checkbox" checked={completar} onChange={onAlternarCompletar} className="size-6 shrink-0 accent-tinta" />
             <span className="text-cuerpo">
               <span className="font-bold">Completar los datos que faltan:</span> {fila.faltan.join(", ")}

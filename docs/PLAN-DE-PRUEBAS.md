@@ -291,3 +291,9 @@ El empleado solo registra entregas, retiros y remitos, y carga los pagos que rec
 - [ ] **10.13** Instalar el ícono en su celular y dejar abierta la sesión.
 - [ ] **10.14** Capacitación: el dueño hace solo una entrega completa, carga una factura y un pago, y encuentra un tubo.
 - [ ] **10.15** Dejarle por escrito: usuario, cómo recuperar la clave y el WhatsApp para consultas.
+
+## Benchmarking UX (rama ux-benchmarking, 15/12)
+
+Automáticas (tests/e2e): flujo.spec (entrega de 3 tubos en modo visita sin salir de la cámara, «Ya está en esta entrega», «Guardar remito» desactivado sin firma o sin nombre y foco al paso que falta), ux.spec («Para hoy» sin scroll a 375 × 667 y sin filas repetidas, pago en 4 pasos con «Cambiar», volver y salir a mitad, hojas con Volver/Escape/pregunta, todo lo tocable ≥ 48 × 48 en todas las rutas), cuenta.spec, avisos.spec, recorrido-completo.spec y pulido.spec adaptados. Capturas: docs/qa/ux-antes y docs/qa/ux-despues (`UX_SALIDA=… pnpm qa:ux`).
+
+A mano en el celu: escanear un tubo real con la visita abierta y oír el bip; apagarlo en Configuración → En este celu; firmar con el celu girado.

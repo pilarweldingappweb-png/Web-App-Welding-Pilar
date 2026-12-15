@@ -124,7 +124,7 @@ async function Contenido({ ver }: { ver: string | null }) {
   const umbrales = { parado: cfg?.umbral_parado_dias ?? 60, sinMovimiento: cfg?.umbral_sin_movimiento_dias ?? 120 };
 
   const verTodos = seccion && todos.length > avisos.length && (
-    <Link href="/avisos" className="inline-flex min-h-11 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+    <Link href="/avisos" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
       Ver todos los avisos ({todos.length})
     </Link>
   );

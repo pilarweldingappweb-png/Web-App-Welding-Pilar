@@ -117,13 +117,13 @@ export function Listo({ remito, firmaUrl, urlPublica }: Props) {
             href={linkWhatsApp(telefono, texto)}
             target="_blank"
             rel="noopener noreferrer"
-            className={claseBoton({ variante: "light", tamanio: "L", ancho: true })}
+            className={cn(claseBoton({ variante: "light", tamanio: "L", ancho: true }), "min-h-16")}
           >
             <MessageCircle aria-hidden />
             <span>Mandar remito por WhatsApp</span>
           </a>
         ) : (
-          <Button variante="light" tamanio="L" ancho icono={<MessageCircle aria-hidden />} onClick={() => setCargarTel(true)}>
+          <Button variante="light" tamanio="L" ancho className="min-h-16" icono={<MessageCircle aria-hidden />} onClick={() => setCargarTel(true)}>
             Mandar remito por WhatsApp
           </Button>
         )}
@@ -144,7 +144,7 @@ export function Listo({ remito, firmaUrl, urlPublica }: Props) {
         </LinkText>
       </div>
 
-      <BottomSheet abierto={cargarTel} onCerrar={() => setCargarTel(false)} titulo={`Cargá el teléfono de ${remito.cliente.nombre}`}>
+      <BottomSheet abierto={cargarTel} onCerrar={() => setCargarTel(false)} titulo={`Cargá el teléfono de ${remito.cliente.nombre}`} sinGuardar={telTexto.trim().length > 0}>
         <div className="flex flex-col gap-4 text-tinta">
           <p className="text-cuerpo text-tinta-media">Falta el teléfono. Cargalo y te abrimos WhatsApp con el remito.</p>
           {errorTel && (

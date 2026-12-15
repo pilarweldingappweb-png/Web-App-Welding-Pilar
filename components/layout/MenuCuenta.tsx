@@ -62,7 +62,7 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
           {esDuenio && (
             <nav aria-label="Más pantallas" className="grid grid-cols-2 gap-3">
               {PANTALLAS_DUENIO.map(({ href, texto, Icono }) => (
-                <ButtonLink key={href} href={href} variante="outline" tamanio="L" ancho icono={<Icono aria-hidden />} onClick={() => setAbierto(false)} className={href === "/configuracion" ? "col-span-2" : undefined}>
+                <ButtonLink key={href} href={href} replace variante="outline" tamanio="L" ancho icono={<Icono aria-hidden />} onClick={() => setAbierto(false)} className={href === "/configuracion" ? "col-span-2" : undefined}>
                   {texto}
                 </ButtonLink>
               ))}

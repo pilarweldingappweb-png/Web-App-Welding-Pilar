@@ -2,7 +2,7 @@ import { expect, test, type Page } from "./base";
 import { DUENIO, entrarYCrearClave } from "./ayuda";
 
 /**
- * 15/12 (iPhone): escribir el número a mano y después «Escanear otro» o «Dar de alta este tubo».
+ * 15/12 (iPhone): escribir el número a mano y después «Escanear otro» o «Darlo de alta».
  * El código es el de las etiquetas reales: 1383626WP, sin la P. No se guarda nada.
  */
 const NUMERO = "9383626";
@@ -13,7 +13,7 @@ async function abrirManual(page: Page) {
 }
 
 async function verNoCargado(page: Page, codigo: string) {
-  const tarjeta = page.getByText("Este tubo no está cargado.");
+  const tarjeta = page.getByText("Este tubo no está cargado");
   await expect(tarjeta).toBeVisible();
   await expect(page.getByText(codigo, { exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -33,7 +33,7 @@ test("número a mano: escanear otro, con letras y dar de alta", async ({ page, i
 
   // «Escanear otro» vuelve a la cámara.
   await page.getByRole("button", { name: "Escanear otro" }).click();
-  await expect(page.getByText("Este tubo no está cargado.")).toHaveCount(0);
+  await expect(page.getByText("Este tubo no está cargado")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /escribir el número grabado/i }).first()).toBeVisible();
 
   // Con letras, como dice la etiqueta, con el teclado del celu y Enter.
@@ -44,8 +44,8 @@ test("número a mano: escanear otro, con letras y dar de alta", async ({ page, i
   await campo.press("Enter");
   await verNoCargado(page, `${NUMERO}WP`);
 
-  // «Dar de alta este tubo» abre el alta con el código y el número grabado ya puestos.
-  await page.getByRole("button", { name: "Dar de alta este tubo" }).click();
+  // «Darlo de alta» abre el alta con el código y el número grabado ya puestos.
+  await page.getByRole("button", { name: "Darlo de alta" }).click();
   await expect(page).toHaveURL(new RegExp(`/tubos/nuevo\\?codigo=${NUMERO}WP`));
   await expect(page.getByLabel(/Número grabado/).first()).toHaveValue(NUMERO);
 });

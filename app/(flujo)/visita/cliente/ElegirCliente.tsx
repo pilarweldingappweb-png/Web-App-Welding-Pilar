@@ -132,7 +132,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
             : undefined,
         );
       }
-      router.replace(`/visita/${visita}`);
+      router.replace(`/escanear?visita=${visita}`);
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {
@@ -199,7 +199,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
               <p className="text-secundario text-tinta-media">
                 {principal.tubos === 1 ? "Tiene 1 tubo tuyo ahora" : `Tiene ${principal.tubos} tubos tuyos ahora`}
               </p>
-              <Button tamanio="L" ancho icono={<Check aria-hidden />} procesando={eligiendo === principal.id} disabled={ocupado} onClick={() => elegir(principal.id)}>
+              <Button tamanio="L" ancho className="min-h-16" icono={<Check aria-hidden />} procesando={eligiendo === principal.id} disabled={ocupado} onClick={() => elegir(principal.id)}>
                 Sí, es acá
               </Button>
               {sugeridos[1] && (
