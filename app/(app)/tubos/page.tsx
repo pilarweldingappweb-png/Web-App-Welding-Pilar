@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Plus } from "lucide-react";
 import { Cabecera } from "@/components/layout/Cabecera";
+import { ButtonLink } from "@/components/ui/Button";
 import { Suspense } from "react";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { redirect } from "next/navigation";
@@ -8,6 +10,7 @@ import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { esFiltro } from "./filtros";
 import { ListaTubos, type FilaTubo } from "./ListaTubos";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Tubos" };
 
@@ -34,7 +37,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos">["
     phVence: t.ph_vence,
     capacidad: t.capacidad,
     gas: t.tipos_gas?.nombre ?? "",
-    cliente: t.clientes?.nombre ?? null,
+    cliente: t.clientes?.nombre ? nombreParaMostrar(t.clientes.nombre) : null,
   }));
   return (
     <ListaTubos
@@ -51,7 +54,16 @@ export default function PaginaTubos({ searchParams }: PageProps<"/tubos">) {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <Cabecera titulo="Tubos" volver={{ href: "/", texto: "Hoy" }} />
+      {/* Un solo botón: escanear un tubo ya cargado es el botón naranja del menú (celu) o el buscador de arriba (compu). */}
+      <Cabecera
+        titulo="Tubos"
+        volver={{ href: "/", texto: "Hoy" }}
+        accion={
+          <ButtonLink href="/tubos/nuevo" tamanio="M" className="flex-auto whitespace-nowrap compu:flex-none" icono={<Plus aria-hidden />}>
+            Agregar tubos
+          </ButtonLink>
+        }
+      />
       <Suspense fallback={<SkeletonLista filas={6} />}>
         <Contenido searchParams={searchParams} />
       </Suspense>

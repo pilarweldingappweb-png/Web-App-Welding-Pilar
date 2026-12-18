@@ -9,6 +9,8 @@ import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio } from "@/lib/whatsapp";
 import { TablaDeudores } from "./TablaDeudores";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
+import { ButtonLink } from "@/components/ui/Button";
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
@@ -31,7 +33,7 @@ export async function TeDeben() {
     .flatMap((s) => {
       if (!s.cliente_id || !s.nombre) return [];
       const vieja = (pendientes ?? []).find((f) => f.cliente_id === s.cliente_id);
-      return [{ id: s.cliente_id, nombre: s.nombre, saldo: Number(s.saldo), atraso: s.dias_atraso ?? 0, vieja, telefono: telefonos.get(s.cliente_id) ?? null }];
+      return [{ id: s.cliente_id, nombre: nombreParaMostrar(s.nombre), saldo: Number(s.saldo), atraso: s.dias_atraso ?? 0, vieja, telefono: telefonos.get(s.cliente_id) ?? null }];
     })
     .sort((a, b) => b.atraso - a.atraso || b.saldo - a.saldo);
   const total = filas.reduce((a, f) => a + f.saldo, 0);
@@ -62,7 +64,7 @@ export async function TeDeben() {
             </Link>
           </div>
         ) : (
-          <EmptyState titulo="No hay facturas impagas" bajada="Todas las facturas están pagadas." />
+          <EmptyState titulo="No hay facturas impagas" bajada="Todas las facturas están pagadas." accion={<ButtonLink href="/cobros" variante="outline" tamanio="M">Ver lo que hay para facturar</ButtonLink>} />
         )
       ) : (
         <>

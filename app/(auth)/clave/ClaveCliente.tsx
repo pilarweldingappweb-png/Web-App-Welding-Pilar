@@ -63,7 +63,7 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
     try {
       await cerrarSesion();
     } finally {
-      router.replace("/login?motivo=intentos");
+      window.location.replace("/login?motivo=intentos");
     }
   }
 
@@ -126,7 +126,7 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
     try {
       await cerrarSesion();
     } finally {
-      router.replace("/login");
+      window.location.replace("/login");
     }
   }
 
@@ -135,7 +135,7 @@ export function ClaveCliente({ usuarioId, nombre, volver }: Props) {
     try {
       await cerrarSesion();
     } finally {
-      router.replace("/login?motivo=olvido");
+      window.location.replace("/login?motivo=olvido");
     }
   }
 

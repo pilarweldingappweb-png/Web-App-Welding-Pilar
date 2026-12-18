@@ -62,7 +62,8 @@ export function StatTile({
   const contenido = (
     <>
       {orden === "arriba" && textoEtiqueta}
-      <span className={cn("cifra block text-cifra", !oscuro && "text-marca-oscuro")}>{cifra}</span>
+      {/* Compu: cifras de 36–40 px (rediseño 18/12), sin pasarse del recuadro en pantallas más chicas. */}
+      <span className={cn("cifra block text-cifra compu:text-[clamp(1.75rem,2.7vw,2.5rem)]", !oscuro && "text-marca-oscuro")}>{cifra}</span>
       {orden === "abajo" && textoEtiqueta}
       {detalle && (
         <span
@@ -78,7 +79,7 @@ export function StatTile({
   );
   if (href) {
     return (
-      <Link href={href} className={clases}>
+      <Link href={href} className={cn(clases, "tarjeta-tocable")}>
         {contenido}
       </Link>
     );

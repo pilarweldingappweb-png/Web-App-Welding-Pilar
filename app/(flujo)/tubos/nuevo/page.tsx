@@ -19,7 +19,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos/nue
 export default function PaginaAgregarTubos({ searchParams }: PageProps<"/tubos/nuevo">) {
   // Compu: más ancha que el resto del flujo (40rem), para los datos a la izquierda y los códigos a la derecha.
   return (
-    <div className="flex flex-col gap-4 compu:w-[min(60rem,calc(100vw-4rem))] compu:self-center">
+    <div className="flujo-ancho flex flex-col gap-4 compu:max-w-[60rem]">
       <BackLink href="/tubos" texto="Tubos" />
       <h1 className="text-display compu:text-h1-compu">Agregar tubos</h1>
       <Suspense fallback={<SkeletonLista filas={5} />}>

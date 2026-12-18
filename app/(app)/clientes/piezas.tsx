@@ -39,7 +39,7 @@ export function FiltrosClientes({
             onClick={() => onCambiar(f.valor)}
             className={cn(
               "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-chip border px-4 text-boton-s font-bold whitespace-nowrap transition-colors duration-100",
-              filtro === f.valor ? "border-tinta bg-tinta text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+              filtro === f.valor ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
             )}
           >
             {f.texto}

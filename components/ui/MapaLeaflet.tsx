@@ -249,7 +249,8 @@ export default function MapaLeaflet({
   }, [centro.lat, centro.lng, zoom, verTodos, seleccionado]);
 
   return (
-    <div className="relative size-full">
+    // Leaflet usa z-index de hasta 1000 en sus capas: aislado, nunca tapa la barra de abajo ni el botón de escanear.
+    <div className="relative isolate z-0 size-full">
       <div ref={caja} className="absolute inset-0" />
       {verTodos && !estatico && (
         <button

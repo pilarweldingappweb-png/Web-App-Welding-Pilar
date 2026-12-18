@@ -7,7 +7,8 @@ export type ButtonVariante = "primary" | "dark" | "outline" | "light" | "peligro
 export type ButtonTamanio = "L" | "M" | "S";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 font-bold text-center select-none " +
+  // Las palabras de un botón nunca se parten ni llevan guion ("Car-gar"): si no entra, baja la palabra entera.
+  "inline-flex items-center justify-center gap-2.5 font-bold text-center select-none hyphens-none break-normal " +
   "transition-[transform,box-shadow,background-color] duration-100 " +
   "disabled:opacity-55 aria-disabled:opacity-55 aria-disabled:pointer-events-none";
 
@@ -24,9 +25,11 @@ const variantes: Record<ButtonVariante, string> = {
   primary:
     "bg-accion text-blanco shadow-accion hover:bg-accion-hover " +
     "active:translate-y-0.5 active:shadow-accion-hundido",
-  dark: "bg-tinta text-blanco hover:bg-tinta-media active:translate-y-0.5",
+  // Rediseño 18/12: sin botones negros. "dark" es el azul de la marca (acción fuerte que no es la principal).
+  dark: "bg-marca-oscuro text-blanco hover:bg-marca-oscuro-hover active:translate-y-0.5",
+  // Secundario: blanco con borde y texto azul.
   outline:
-    "boton-secundario border-2 border-tinta bg-tarjeta text-tinta hover:bg-hover active:translate-y-0.5",
+    "boton-secundario border-2 border-marca-oscuro bg-tarjeta text-marca-oscuro hover:bg-marca-claro active:translate-y-0.5",
   light: "border border-divisor bg-tarjeta text-tinta hover:bg-hover active:translate-y-0.5",
   /** Solo para confirmar acciones destructivas dentro de ConfirmDialog (§11). */
   peligro: "bg-peligro text-blanco hover:bg-peligro-texto active:translate-y-0.5",
@@ -51,7 +54,7 @@ interface Comunes {
 export function claseOpcion(elegida: boolean, className?: string): string {
   return cn(
     "min-h-13 rounded-boton-m border-2 px-3 py-2 text-boton-m font-bold transition-colors duration-100",
-    elegida ? "border-tinta bg-tinta text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
+    elegida ? "border-marca-oscuro bg-marca-oscuro text-blanco" : "border-borde bg-tarjeta text-tinta hover:bg-hover",
     className,
   );
 }

@@ -3,6 +3,8 @@ import { Money } from "@/components/ui/Texto";
 import { TEXTO_MEDIO } from "@/lib/esquemas-cuenta";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { AccionesPagoPendiente } from "./AccionesPagoPendiente";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
+import { ButtonLink } from "@/components/ui/Button";
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
@@ -24,13 +26,13 @@ export async function PagosAConfirmar() {
         if (data) urls.set(p.id, data.signedUrl);
       }),
   );
-  if (!pagos?.length) return <EmptyState titulo="No hay pagos para confirmar" bajada="Cuando el empleado cargue uno, aparece acá." />;
+  if (!pagos?.length) return <EmptyState titulo="No hay pagos para confirmar" bajada="Cuando el empleado cargue uno, aparece acá." accion={<ButtonLink href="/cobros?ver=deben" variante="outline" tamanio="M">Ver lo que te deben</ButtonLink>} />;
   return (
     <ul className="flex flex-col gap-3" aria-label="Pagos a confirmar">
       {pagos.map((p) => (
         <li key={p.id} className="flex flex-col gap-2.5 rounded-tarjeta border border-divisor bg-tarjeta p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-cuerpo-l font-bold">{p.clientes?.nombre}</span>
+            <span className="text-cuerpo-l font-bold">{nombreParaMostrar(p.clientes?.nombre ?? "")}</span>
             <Money monto={Number(p.importe)} className="text-h2" />
           </div>
           <p className="text-secundario text-tinta-media">

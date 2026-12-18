@@ -51,8 +51,8 @@ const DONDE: Record<EstadoTubo, string> = {
   galpon_vacio: "Vacío, en tu galpón",
   cliente: "En un cliente",
   camion: "Arriba del camión",
-  recarga: "Afuera, en recarga",
-  prueba: "Afuera, en prueba hidráulica",
+  recarga: "En recarga",
+  prueba: "En prueba hidráulica",
   baja: "Dado de baja",
 };
 

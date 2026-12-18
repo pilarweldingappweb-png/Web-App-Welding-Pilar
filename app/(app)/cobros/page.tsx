@@ -9,7 +9,7 @@ import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatusText } from "@/components/ui/StatusText";
 import { SummaryTabs } from "@/components/ui/SummaryTabs";
 import { Money } from "@/components/ui/Texto";
-import { claseBoton } from "@/components/ui/Button";
+import { claseBoton, ButtonLink } from "@/components/ui/Button";
 import { diaMes, esquemaCobro, leerMes, mesPorDefecto, nombreMes, sumarMeses, textoMes, type ClienteCobro } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
 import { hoyAr } from "@/lib/fechas";
@@ -17,6 +17,7 @@ import { supabaseServidor } from "@/lib/supabase/servidor";
 import { cn } from "@/lib/cn";
 import { PagosAConfirmar } from "./PagosAConfirmar";
 import { TeDeben } from "./TeDeben";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Cobros" };
 
@@ -31,7 +32,7 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
       <summary className="flex min-h-16 cursor-pointer list-none flex-col gap-2.5 p-4 [&::-webkit-details-marker]:hidden">
         <span className="flex items-start justify-between gap-3">
           <span className="min-w-0">
-            <span className="block text-cuerpo-l font-bold [overflow-wrap:anywhere]">{c.nombre}</span>
+            <span className="block text-cuerpo-l font-bold [overflow-wrap:anywhere]">{nombreParaMostrar(c.nombre)}</span>
             <span className="block text-secundario text-tinta-media">
               {acarreos > 0 ? `${acarreos} ${acarreos === 1 ? "entregado" : "entregados"} × acarreo` : "Sin entregas"}
               {" · "}
@@ -147,7 +148,7 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
       </p>
 
       {cobro.clientes.length === 0 ? (
-        <EmptyState titulo="Nada para cobrar este mes" bajada="No hubo entregas ni meses de alquiler cumplidos." />
+        <EmptyState titulo="Nada para cobrar este mes" bajada="No hubo entregas ni meses de alquiler cumplidos." accion={<ButtonLink href="/cobros?ver=deben" variante="outline" tamanio="M">Ver lo que te deben</ButtonLink>} />
       ) : (
         <div className="flex flex-col gap-3">
           {cobro.clientes.map((c) => (

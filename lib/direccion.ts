@@ -62,3 +62,8 @@ export async function ubicacionDesdeDireccion(direccion: string): Promise<{ lat:
     return null;
   }
 }
+
+/** Caja de Argentina continental: una ubicación de cliente fuera de esto es un error de GPS o de mapa. */
+export function dentroDeArgentina(lat: number, lng: number): boolean {
+  return lat >= -55.1 && lat <= -21.7 && lng >= -73.6 && lng <= -53.6;
+}

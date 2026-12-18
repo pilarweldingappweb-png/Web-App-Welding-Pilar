@@ -1,4 +1,4 @@
-import { claseBoton } from "@/components/ui/Button";
+import { claseBoton, ButtonLink } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
@@ -139,7 +139,7 @@ async function Contenido({ ver }: { ver: string | null }) {
     return (
       <>
         {vistos}
-        <EmptyState icono={<CircleCheck />} titulo="Todo en orden" bajada="No hay nada que atender." />
+        <EmptyState icono={<CircleCheck />} titulo="Todo en orden" bajada="No hay nada que atender." accion={<ButtonLink href="/" variante="outline" tamanio="M">Volver a Hoy</ButtonLink>} />
         {verTodos}
       </>
     );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Banknote, Cylinder, FlaskConical, LogOut, Menu, Route, Settings } from "lucide-react";
 import { cerrarSesion } from "@/app/(auth)/acciones";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -28,7 +27,6 @@ const PANTALLAS_DUENIO = [
  * En el celu se abre desde el encabezado; en la compu, desde la barra de arriba.
  */
 export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props) {
-  const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
@@ -40,8 +38,8 @@ export function MenuCuenta({ nombre, esDuenio, claro = false, className }: Props
     try {
       await cerrarSesion();
     } finally {
-      router.replace("/login?motivo=salir");
-      router.refresh();
+      // Navegación completa: no queda en memoria (ni en pantallas ocultas) nada del usuario ni de Hoy (rediseño 18/12).
+      window.location.replace("/login?motivo=salir");
     }
   }
 

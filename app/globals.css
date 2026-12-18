@@ -18,6 +18,9 @@
   --color-tarjeta: #fffdf8;
   --color-tinta: #1b1d1a;
   --color-marca-oscuro: #0f3d66;
+  /* Rediseño 18/12: el azul de la marca reemplaza al negro en botones, chips y opciones elegidas. */
+  --color-marca-oscuro-hover: #0b2f50;
+  --color-marca-claro: #e8f0f8;
   --color-marca: #0a6fb8;
   --color-chispa: #f8b030;
   --color-tinta-suave: #5b5a52;
@@ -49,7 +52,7 @@
   --color-retiro-bg: #e7e2f0;
   --color-mapa: #e4ded0;
   /* §9 compu: fila seleccionada de la tabla de tubos */
-  --color-seleccion: #f6d5c3;
+  --color-seleccion: #e8f0f8; /* rediseño 18/12: azul muy claro (antes salmón #f6d5c3) */
   /* Texto secundario sobre superficies oscuras (blanco al 78 %) */
   --color-sobre-oscuro-suave: #c9d3dd;
   /* Velo detrás de BottomSheet y ConfirmDialog */
@@ -418,5 +421,20 @@
   }
   .superficie-oscura .text-blanco.border-current:hover {
     background-color: rgb(255 255 255 / 0.14);
+  }
+}
+
+/* Rediseño 18/12: una tarjeta que se toca se nota con el mouse (sombra suave + borde más marcado). */
+@utility tarjeta-tocable {
+  cursor: pointer;
+  transition: box-shadow 120ms, border-color 120ms;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-borde-campo);
+      box-shadow: 0 0.25rem 0.75rem rgb(27 29 26 / 0.1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }

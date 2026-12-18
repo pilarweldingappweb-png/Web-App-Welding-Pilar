@@ -24,6 +24,7 @@ import { SumarAlRecorrido } from "../../avisos/SumarAlRecorrido";
 import { CondicionesAlquiler } from "./CondicionesAlquiler";
 import { CuentaCorriente } from "./CuentaCorriente";
 import { FiltroTubos } from "./FiltroTubos";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Cliente" };
 
@@ -118,7 +119,7 @@ async function Contenido({
     return (
       <>
         <BackLink href="/clientes" texto="Clientes" />
-        <Encabezado nombre={c.nombre} detalle={c.direccion} />
+        <Encabezado nombre={nombreParaMostrar(c.nombre)} detalle={c.direccion} />
         <Acciones
           telefono={c.telefono_e164}
           lat={c.lat}
@@ -217,7 +218,7 @@ async function Contenido({
         <LinkText href={`/clientes/${id}/editar`}>Editar</LinkText>
       </div>
       <Encabezado
-        nombre={c.nombre}
+        nombre={nombreParaMostrar(c.nombre)}
         detalle={[c.direccion, c.localidad].filter(Boolean).join(", ") || null}
         extra={[mismoNombre(c.razon_social, c.nombre) ? null : c.razon_social, c.cuit ? `CUIT ${c.cuit}` : null, c.condicion_iva, c.email].filter(Boolean).join(" · ") || null}
       />
@@ -332,7 +333,7 @@ async function Contenido({
             }
           />
           {filas.length === 0 ? (
-            <EmptyState titulo="No tiene tubos tuyos ahora" />
+            <EmptyState titulo="No tiene tubos tuyos ahora" bajada="Para dejarle uno, escaneá el tubo y elegí Entregar." accion={<ButtonLink href="/escanear" variante="outline" tamanio="M">Escanear un tubo</ButtonLink>} />
           ) : c.paga_alquiler ? (
             <FiltroTubos
               tubos={filas.map((f) => ({

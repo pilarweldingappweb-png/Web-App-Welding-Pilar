@@ -25,6 +25,10 @@ import { formatearDinero } from "@/lib/dinero";
 import { fechaLarga, hora, hoyAr, ZONA_AR } from "@/lib/fechas";
 import { LUGAR_MOVIMIENTO, TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor, type Sesion } from "@/lib/supabase/servidor";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
+
+/** Nombre del cliente para mostrar (formato título, sin tocar el dato). */
+const nm = <T extends string | null | undefined>(n: T): T => (n ? (nombreParaMostrar(n) as T) : n);
 
 export const metadata: Metadata = { title: "Hoy" };
 
@@ -126,7 +130,7 @@ function ListaMovimientos({ movs }: { movs: Mov[] }) {
             <span className="block text-cuerpo">
               <span className="codigo font-bold">{m.tubos?.codigo}</span> · {TEXTO_MOVIMIENTO[m.tipo]}
             </span>
-            {(m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]) && <span className="block text-secundario text-tinta-media">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo]}</span>}
+            {(nm(m.clientes?.nombre) ?? LUGAR_MOVIMIENTO[m.tipo]) && <span className="block text-secundario text-tinta-media">{nm(m.clientes?.nombre) ?? LUGAR_MOVIMIENTO[m.tipo]}</span>}
           </span>
           <span className="cifra shrink-0 text-secundario text-tinta-media">
             {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
@@ -205,13 +209,13 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         titulo={totalParadas ? `Recorrido: ${plural(totalParadas, "parada", "paradas")}` : "Armar el recorrido de hoy"}
         bajada={
           totalParadas
-            ? `${hechas} ${hechas === 1 ? "hecha" : "hechas"}${proxima ? ` · próxima: ${proxima.clientes?.nombre ?? proxima.destino ?? ""}` : ""}`
+            ? `${hechas} ${hechas === 1 ? "hecha" : "hechas"}${proxima ? ` · próxima: ${nm(proxima.clientes?.nombre) ?? proxima.destino ?? ""}` : ""}`
             : undefined
         }
       />,
     );
     for (const p of pedidos ?? [])
-      filas.push(<FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} tono="retiro" titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${p.clientes?.nombre ?? "un cliente"}`} bajada="Lo pidió por teléfono" />);
+      filas.push(<FilaHoy key={p.id} href={`/clientes/${p.cliente_id}`} icono={<PackageOpen />} tono="retiro" titulo={`Retirar ${plural(p.cantidad, "tubo", "tubos")} en ${nm(p.clientes?.nombre) ?? "un cliente"}`} bajada="Lo pidió por teléfono" />);
     if (phPorVencer > 0)
       filas.push(
         <FilaHoy
@@ -304,7 +308,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         className={compu ? undefined : bajo}
       />
       <StatTile href="/tubos?filtro=galpon_vacio" tono="alerta" cifra={conteo.vacios} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/tubos?filtro=fuera" tono="retiro" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=fuera" tono="retiro" cifra={recargaYPrueba} etiqueta="Recarga y prueba" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=camion" tono="marca" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
@@ -360,7 +364,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 ) : undefined,
               },
               { cifra: conteo.vacios, etiqueta: "Vacíos", href: "/tubos?filtro=galpon_vacio" },
-              { cifra: recargaYPrueba, etiqueta: "Afuera", href: "/tubos?filtro=fuera" },
+              { cifra: recargaYPrueba, etiqueta: "Recarga y prueba", href: "/tubos?filtro=fuera" },
               { cifra: enCamion, etiqueta: "Camión", href: "/tubos?filtro=camion" },
             ]}
           />
@@ -424,12 +428,12 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     <tbody className="divide-y divide-divisor">
                       {(movs ?? []).map((m) => (
                         <tr key={m.id}>
-                          <td className="cifra px-4 py-3 whitespace-nowrap">
+                          <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                             {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
                           </td>
                           <td className="codigo px-4 py-3 font-bold">{m.tubos?.codigo}</td>
                           <td className="px-4 py-3">{TEXTO_MOVIMIENTO[m.tipo]}</td>
-                          <td className="px-4 py-3">{m.clientes?.nombre ?? LUGAR_MOVIMIENTO[m.tipo] ?? "—"}</td>
+                          <td className="px-4 py-3">{nm(m.clientes?.nombre) ?? LUGAR_MOVIMIENTO[m.tipo] ?? "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -452,7 +456,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     {(paradas ?? []).map((p, i) => (
                       <li key={p.id} className={cn("flex gap-2 text-cuerpo", p.hecha && "text-tinta-suave line-through")}>
                         <span className="cifra font-bold">{i + 1}.</span>
-                        {p.clientes?.nombre ?? p.destino}
+                        {nm(p.clientes?.nombre) ?? p.destino}
                       </li>
                     ))}
                   </ol>
@@ -501,7 +505,7 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
           Tus entregas de hoy
         </h2>
         {(paradas ?? []).length === 0 ? (
-          <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." />
+          <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." accion={<ButtonLink href="/escanear" variante="outline" tamanio="M">Escanear un tubo</ButtonLink>} />
         ) : (
           <ol className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
             {(paradas ?? []).map((p, i) => {

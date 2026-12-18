@@ -7,6 +7,7 @@ import { hoyAr } from "@/lib/fechas";
 import type { ParadaRecorrido } from "@/lib/recorrido";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { Recorrido } from "./Recorrido";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Recorrido de hoy" };
 
@@ -39,7 +40,7 @@ async function Contenido() {
     orden: p.orden,
     hecha: p.hecha,
     clienteId: p.cliente_id,
-    nombre: p.clientes?.nombre ?? p.destino ?? "Parada",
+    nombre: p.clientes?.nombre ? nombreParaMostrar(p.clientes.nombre) : (p.destino ?? "Parada"),
     direccion: p.clientes?.direccion ?? null,
     lat: p.clientes?.lat ?? null,
     lng: p.clientes?.lng ?? null,
@@ -51,7 +52,7 @@ async function Contenido() {
     <Recorrido
       paradas={lista}
       llenos={llenos ?? 0}
-      clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: c.nombre, direccion: c.direccion, tubos: c.tubos[0]?.count ?? 0 }))}
+      clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: nombreParaMostrar(c.nombre), direccion: c.direccion, tubos: c.tubos[0]?.count ?? 0 }))}
     />
   );
 }

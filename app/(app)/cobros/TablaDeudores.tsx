@@ -87,7 +87,7 @@ export function TablaDeudores({ filas }: { filas: FilaDeudor[] }) {
               <td className="px-4 py-2 whitespace-nowrap">
                 {f.desde ? (
                   <>
-                    <span className="cifra">{dia(f.desde)}</span>
+                    <span className="tabular-nums">{dia(f.desde)}</span>
                     {f.factura && <span className="text-tinta-media"> · N° {f.factura}</span>}
                   </>
                 ) : (

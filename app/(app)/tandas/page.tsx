@@ -116,7 +116,7 @@ async function Contenido() {
   return (
     <>
       {abiertas.length === 0 ? (
-        <EmptyState titulo="No hay tandas afuera" bajada="Cuando mandes tubos a recargar o a prueba, aparecen acá." />
+        <EmptyState titulo="No hay tandas afuera" bajada="Cuando mandes tubos a recargar o a prueba, aparecen acá." accion={<ButtonLink href="/tubos?filtro=galpon_vacio" variante="outline" tamanio="M">Ver los vacíos</ButtonLink>} />
       ) : (
         abiertas.map((t) => <TarjetaTanda key={t.id} tanda={t} hoy={hoy} />)
       )}

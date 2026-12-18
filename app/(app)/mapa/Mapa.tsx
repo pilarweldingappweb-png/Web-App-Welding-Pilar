@@ -206,7 +206,7 @@ export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMa
                     aria-pressed={elegido === c.id}
                     className={cn(
                       "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-hover",
-                      elegido === c.id && "bg-seleccion shadow-[inset_0.25rem_0_0_var(--color-accion)] hover:bg-seleccion",
+                      elegido === c.id && "bg-seleccion shadow-[inset_0.25rem_0_0_var(--color-marca-oscuro)] hover:bg-seleccion",
                     )}
                   >
                     <MarcaMapa forma={f} prueba={c.prueba} />

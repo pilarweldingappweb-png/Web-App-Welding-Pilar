@@ -3,15 +3,16 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { destinoSeguro } from "@/lib/acceso";
 import { frase } from "@/lib/errores";
-import { FormLogin } from "./FormLogin";
+import { FormLogin, type AvisoLogin } from "./FormLogin";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-const AVISOS: Record<string, string> = {
-  desactivado: frase("desactivado"),
-  intentos: "Pusiste mal la clave 5 veces. Entrá con tu mail o usuario y contraseña, y creá una clave nueva.",
-  olvido: "Entrá con tu mail o usuario y contraseña. Después creás una clave nueva.",
-  salir: "Cerraste la sesión.",
+const AVISOS: Record<string, AvisoLogin> = {
+  desactivado: { texto: frase("desactivado"), tono: "alerta" },
+  intentos: { texto: "Pusiste mal la clave 5 veces. Entrá con tu mail o usuario y contraseña, y creá una clave nueva.", tono: "alerta" },
+  olvido: { texto: "Entrá con tu mail o usuario y contraseña. Después creás una clave nueva.", tono: "info" },
+  // No es un problema: aviso neutro, sin el triángulo de advertencia.
+  salir: { texto: "Cerraste la sesión.", tono: "info" },
 };
 
 async function Contenido({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {

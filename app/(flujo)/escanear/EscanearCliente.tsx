@@ -23,6 +23,7 @@ import { fechaAr, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { obtenerPosicion } from "@/lib/ubicacion";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 type ItemVisita = { tuboId: string; codigo: string; gas: string; accion: "entrega" | "retiro" };
 
@@ -171,7 +172,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           capacidad: t.capacidad,
           estado: t.estado,
           clienteId: t.cliente_id,
-          clienteNombre: t.cliente_nombre,
+          clienteNombre: t.cliente_nombre ? nombreParaMostrar(t.cliente_nombre) : t.cliente_nombre,
           phVence: t.ph_vence,
         };
         if (modoVisita && enCurso) {

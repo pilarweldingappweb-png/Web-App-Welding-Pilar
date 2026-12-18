@@ -51,7 +51,7 @@ export function BotonLetraGrande({ className, claro = false }: { className?: str
             ? "border-blanco bg-blanco text-marca-oscuro"
             : "border-transparent bg-blanco/10 text-blanco hover:bg-blanco/20"
           : grande
-            ? "border-tinta bg-tinta text-blanco"
+            ? "border-marca-oscuro bg-marca-oscuro text-blanco"
             : "border-divisor bg-tarjeta text-tinta hover:bg-hover",
         className,
       )}

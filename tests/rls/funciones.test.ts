@@ -225,6 +225,14 @@ describe("cuenta corriente: FIFO (§8.3)", () => {
     expect(data).toEqual({ saldo: -5000, saldo_a_favor: 5000 });
   });
 
+  it("la ubicación de un cliente fuera de Argentina no se guarda (quedó una en Brasil, 18/12)", async () => {
+    const cliente = await crearCliente("Ubicación");
+    await duenio.from("clientes").update({ lat: -34.46, lng: -58.91 }).eq("id", cliente);
+    await duenio.from("clientes").update({ lat: -27.74, lng: -48.51 }).eq("id", cliente);
+    const { data } = await duenio.from("clientes").select("lat, lng").eq("id", cliente).single();
+    expect(data).toEqual({ lat: -34.46, lng: -58.91 });
+  });
+
   it("F-09 · el pago y la factura guardan una nota de hasta 300 letras", async () => {
     const cliente = await crearCliente("Con nota");
     const f = await duenio.from("facturas").insert({ cliente_id: cliente, numero: "N1", fecha: "2026-12-01", importe: 1000, notas: "Incluye acarreo" }).select("notas").single();

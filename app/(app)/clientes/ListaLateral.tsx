@@ -9,6 +9,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { cn } from "@/lib/cn";
 import { agruparPorLetra, coincide, cumpleFiltro, esFiltroCliente, type FilaCliente, type FiltroCliente } from "./lista";
 import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 /** Lista de clientes al costado, en la compu, con el elegido resaltado, filtros y separadores por letra. */
 export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
@@ -55,9 +56,9 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
                     <Link
                       href={`/clientes/${c.id}`}
                       aria-current={activo ? "page" : undefined}
-                      className={cn("flex min-h-14 flex-col justify-center gap-0.5 px-4 py-2.5", activo ? "bg-seleccion" : "hover:bg-hover")}
+                      className={cn("flex min-h-14 flex-col justify-center gap-0.5 px-4 py-2.5", activo ? "bg-seleccion shadow-[inset_0.25rem_0_0_var(--color-marca-oscuro)]" : "hover:bg-hover")}
                     >
-                      <span className="text-cuerpo font-bold">{c.nombre}</span>
+                      <span className="text-cuerpo font-bold">{nombreParaMostrar(c.nombre)}</span>
                       <span className="text-secundario text-tinta-media">{c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}</span>
                       <CartelesCliente c={c} />
                     </Link>

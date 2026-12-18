@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { Mapa, type ClienteMapa } from "./Mapa";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Mapa" };
 
@@ -34,7 +35,7 @@ async function Contenido() {
       .filter((c) => cuenta.has(c.id))
       .map((c) => ({
         id: c.id,
-        nombre: c.nombre,
+        nombre: nombreParaMostrar(c.nombre),
         direccion: c.direccion,
         lat: c.lat,
         lng: c.lng,
@@ -47,7 +48,7 @@ async function Contenido() {
     if (error) throw error;
     clientes = (data ?? []).flatMap((c) =>
       c.id && c.nombre && (c.tubos?.length ?? 0) > 0
-        ? [{ id: c.id, nombre: c.nombre, direccion: c.direccion, lat: c.lat, lng: c.lng, tubos: c.tubos?.length ?? 0, pagaAlquiler: null, prueba: null }]
+        ? [{ id: c.id, nombre: nombreParaMostrar(c.nombre), direccion: c.direccion, lat: c.lat, lng: c.lng, tubos: c.tubos?.length ?? 0, pagaAlquiler: null, prueba: null }]
         : [],
     );
   }

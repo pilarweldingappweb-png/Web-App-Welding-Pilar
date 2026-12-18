@@ -400,7 +400,7 @@ export function Catalogo() {
             { cifra: 4, etiqueta: "Clientes", href: "#taller-claro" },
             { cifra: 3, etiqueta: "Llenos", href: "#taller-claro" },
             { cifra: 2, etiqueta: "Vacíos", href: "#taller-claro" },
-            { cifra: 2, etiqueta: "Afuera", href: "#taller-claro" },
+            { cifra: 2, etiqueta: "Recarga y prueba", href: "#taller-claro" },
             { cifra: 1, etiqueta: "Camión", href: "#taller-claro" },
           ]}
         />

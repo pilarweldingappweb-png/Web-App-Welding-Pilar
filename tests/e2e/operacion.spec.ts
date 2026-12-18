@@ -125,7 +125,7 @@ test.describe("operación", () => {
     await expect(tarjeta.getByRole("link", { name: /Llegó/ })).toHaveCount(0);
     await tarjeta.getByRole("button", { name: "Salió la tanda" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Salió", exact: true }).click();
-    await expect(tarjeta.getByText("Afuera", { exact: true })).toBeVisible();
+    await expect(tarjeta.getByText("En recarga y prueba", { exact: true })).toBeVisible();
     await expect(tarjeta.getByRole("link", { name: "Sumar tubos" })).toHaveCount(0);
     await tarjeta.getByRole("link", { name: "Llegó: escanear al recibir" }).click();
     await escribirNumero(page, n(2));

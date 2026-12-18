@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FILTROS, esFiltro, type Filtro } from "./filtros";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, ArrowUpDown, Cylinder, Plus, Printer } from "lucide-react";
-import { ButtonLink } from "@/components/ui/Button";
+import { ArrowDown, ArrowUp, ArrowUpDown, Cylinder, Printer } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -95,12 +95,6 @@ export function ListaTubos({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Un solo botón: escanear un tubo ya cargado es el botón naranja del menú (celu) o el buscador de arriba (compu). */}
-      <div className="flex">
-        <ButtonLink href="/tubos/nuevo" tamanio="M" className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none" icono={<Plus aria-hidden />}>
-          Agregar tubos
-        </ButtonLink>
-      </div>
       <form
         role="search"
         onSubmit={(e) => {
@@ -138,7 +132,7 @@ export function ListaTubos({
               className={cn(
                 "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-chip border px-4 text-boton-s font-bold whitespace-nowrap transition-colors duration-100",
                 filtro === f.valor
-                  ? "border-tinta bg-tinta text-blanco"
+                  ? "border-marca-oscuro bg-marca-oscuro text-blanco"
                   : "border-borde bg-tarjeta text-tinta hover:bg-hover",
               )}
             >
@@ -153,6 +147,18 @@ export function ListaTubos({
         <EmptyState
           titulo="No hay tubos con ese filtro"
           bajada={buscar ? `Nada coincide con «${buscar}».` : undefined}
+          accion={
+            <Button
+              variante="outline"
+              tamanio="M"
+              onClick={() => {
+                setBuscar("");
+                elegirFiltro("todos");
+              }}
+            >
+              Ver todos los tubos
+            </Button>
+          }
         />
       ) : (
         <>
@@ -300,7 +306,7 @@ function TablaTubos({
                     if ((e.target as HTMLElement).closest("a")) return;
                     onElegir(t.id);
                   }}
-                  className={cn("cursor-pointer", sel ? "bg-seleccion" : "hover:bg-hover")}
+                  className={cn("cursor-pointer", sel ? "bg-seleccion shadow-[inset_0.25rem_0_0_var(--color-marca-oscuro)]" : "hover:bg-hover")}
                 >
                   <td className="px-4 py-2">
                     {/* Link a la hoja de vida: con clic medio o Ctrl se abre en otra pestaña; el clic común elige la fila. */}
@@ -324,11 +330,12 @@ function TablaTubos({
                     {/* Una sola columna de estado (antes "Dónde está" y "Estado" repetían lo mismo y la tabla no entraba). */}
                     <EstadoLinea estado={estadoVisible(t, hoy).tono}>{estadoVisible(t, hoy).texto}</EstadoLinea>
                   </td>
-                  <td className="cifra px-4 py-2 whitespace-nowrap">
+                  <td className="px-4 py-2 whitespace-nowrap tabular-nums">
                     {dia(fechaAr(t.desde))}
                   </td>
                   <td className="cifra px-4 py-2 text-right">{dias}</td>
-                  <td className="cifra px-4 py-2 whitespace-nowrap">
+                  {/* Prueba vencida en rojo (rediseño 18/12). */}
+                  <td className={cn("px-4 py-2 whitespace-nowrap tabular-nums", t.phVence && t.phVence < hoy && "font-bold text-peligro-texto")}>
                     {t.phVence ? dia(t.phVence) : "—"}
                   </td>
                 </tr>
@@ -350,9 +357,9 @@ function TablaTubos({
         <StatusBadge estado={estadoVisible(actual, hoy).tono}>{estadoVisible(actual, hoy).texto}</StatusBadge>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-cuerpo">
           <dt className="text-tinta-media">Desde</dt>
-          <dd className="cifra">{dia(fechaAr(actual.desde))}</dd>
+          <dd className="tabular-nums">{dia(fechaAr(actual.desde))}</dd>
           <dt className="text-tinta-media">Prueba hasta</dt>
-          <dd className="cifra">
+          <dd className={cn("tabular-nums", actual.phVence && actual.phVence < hoy && "font-bold text-peligro-texto")}>
             {actual.phVence ? dia(actual.phVence) : "Sin dato"}
           </dd>
         </dl>

@@ -12,7 +12,7 @@ import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { MapView } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { direccionDesdeGps } from "@/lib/direccion";
+import { dentroDeArgentina, direccionDesdeGps } from "@/lib/direccion";
 import { mensajeDeError } from "@/lib/errores";
 import { PILAR, sugerirClientes } from "@/lib/geo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -125,7 +125,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
       // Cliente sin dirección (el "cliente rápido"): se completa con la de esta entrega, sin esperar.
       // La ubicación ya la guarda la base en la primera entrega (registrar_movimiento).
       const elegido = porId.get(clienteId);
-      if (esDuenio && accion === "entrega" && posicion && elegido && !elegido.direccion) {
+      if (esDuenio && accion === "entrega" && posicion && dentroDeArgentina(posicion.lat, posicion.lng) && elegido && !elegido.direccion) {
         void direccionDesdeGps(posicion.lat, posicion.lng).then((direccion) =>
           direccion
             ? supabase.from("clientes").update({ direccion }).eq("id", clienteId).is("direccion", null).then(() => undefined, () => undefined)

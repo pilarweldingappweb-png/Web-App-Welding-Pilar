@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { esquemaVisita } from "@/lib/visita";
 import { EscanearCliente } from "./EscanearCliente";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Escanear" };
 
@@ -31,7 +32,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
       ? {
           id: v.data.id,
           clienteId: v.data.cliente.id,
-          clienteNombre: v.data.cliente.nombre,
+          clienteNombre: nombreParaMostrar(v.data.cliente.nombre),
           items: v.data.items.map((i) => ({ tuboId: i.tubo_id, codigo: i.codigo, gas: i.gas, accion: i.accion })),
         }
       : null;
@@ -42,7 +43,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
       enCurso={enCurso}
       visita={visitaId}
       cliente={clienteId}
-      clienteNombre={cli?.nombre ?? null}
+      clienteNombre={cli?.nombre ? nombreParaMostrar(cli.nombre) : null}
       censo={params.censo === "1" && sesion.rol === "duenio"}
       diagnostico={params.debug === "1" && sesion.rol === "duenio"}
     />

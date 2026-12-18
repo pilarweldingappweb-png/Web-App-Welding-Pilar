@@ -63,7 +63,7 @@ class LimiteMapa extends Component<{ children: ReactNode; onReintentar: () => vo
 export function MapView(props: MapViewProps) {
   const [intento, setIntento] = useState(0);
   return (
-    <div className={cn("relative", props.className ?? "h-64 w-full overflow-hidden rounded-tarjeta bg-mapa")}>
+    <div className={cn("relative isolate z-0", props.className ?? "h-64 w-full overflow-hidden rounded-tarjeta bg-mapa")}>
       <LimiteMapa onReintentar={() => setIntento((n) => n + 1)}>
         <MapaLeaflet key={intento} {...props} />
       </LimiteMapa>

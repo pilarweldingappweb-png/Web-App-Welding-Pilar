@@ -4,11 +4,14 @@ import { useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MapView } from "@/components/ui/MapView";
-import { ubicacionDesdeDireccion } from "@/lib/direccion";
+import { dentroDeArgentina, ubicacionDesdeDireccion } from "@/lib/direccion";
 import { PILAR } from "@/lib/geo";
 import { obtenerPosicion } from "@/lib/ubicacion";
 
 export type Ubicacion = { lat: number; lng: number } | null;
+
+// Un cliente quedó en Brasil por el GPS (18/12): fuera de Argentina no se guarda.
+const FUERA = "Ese punto queda fuera de Argentina. Tocá el mapa donde está el cliente.";
 
 /**
  * Pin del cliente en el mapa: se busca la dirección escrita, se toma la del celu ("Estoy en el cliente")
@@ -36,7 +39,8 @@ export function UbicacionCliente({ direccion, valor, onCambio }: { direccion: st
     setBuscando("gps");
     const p = await obtenerPosicion();
     setBuscando(null);
-    if (p) onCambio({ lat: p.lat, lng: p.lng });
+    if (p && !dentroDeArgentina(p.lat, p.lng)) setAviso(FUERA);
+    else if (p) onCambio({ lat: p.lat, lng: p.lng });
     else setAviso("No pudimos saber dónde estás. Tocá el mapa donde está el cliente.");
   }
 
@@ -57,6 +61,7 @@ export function UbicacionCliente({ direccion, valor, onCambio }: { direccion: st
         puntos={valor ? [{ id: "cliente", lat: valor.lat, lng: valor.lng, forma: "neutro", etiqueta: "Ubicación del cliente" }] : []}
         seleccionado={valor ? "cliente" : null}
         onMapa={(u) => {
+          if (!dentroDeArgentina(u.lat, u.lng)) return setAviso(FUERA);
           setAviso(null);
           onCambio(u);
         }}

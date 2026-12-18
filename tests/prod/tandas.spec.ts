@@ -14,7 +14,7 @@ test("F6 · tanda a recarga de punta a punta", async ({ page, problemas }, info)
   await expect(tarjeta.getByText("Armando, por salir")).toBeVisible();
   await tarjeta.getByRole("button", { name: "Salió la tanda" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Salió", exact: true }).click();
-  await expect(tarjeta.getByText("Afuera", { exact: true })).toBeVisible();
+  await expect(tarjeta.getByText("En recarga y prueba", { exact: true })).toBeVisible();
   expect((await estadoTubo(n))?.estado).toBe("recarga");
   await tarjeta.getByRole("link", { name: "Llegó: escanear al recibir" }).click();
   await escribirNumero(page, numero(n));

@@ -19,6 +19,10 @@ import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO, alquilerEstadia, estadisticasTubo, linkMapa, pasoRonda } from "@/lib/hoja-de-vida";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { AccionesHoja } from "./AccionesHoja";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
+
+/** Nombre del cliente para mostrar (formato título, sin tocar el dato). */
+const nm = <T extends string | null | undefined>(n: T): T => (n ? (nombreParaMostrar(n) as T) : n);
 
 export const metadata: Metadata = { title: "Hoja de vida" };
 
@@ -82,7 +86,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       return {
         id: m.id,
         cuando: m.ocurrido_en,
-        titulo: `${TEXTO_MOVIMIENTO[m.tipo]}${m.clientes?.nombre ? (m.tipo === "retiro" ? ` de ${m.clientes.nombre}` : m.tipo === "baja" ? "" : ` en ${m.clientes.nombre}`) : ""}`,
+        titulo: `${TEXTO_MOVIMIENTO[m.tipo]}${nm(m.clientes?.nombre) ? (m.tipo === "retiro" ? ` de ${nm(m.clientes?.nombre)}` : m.tipo === "baja" ? "" : ` en ${nm(m.clientes?.nombre)}`) : ""}`,
         detalle: partes.join(" · "),
         accion:
           m.lat != null && m.lng != null ? (
@@ -114,8 +118,8 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
           <h1 className="codigo text-codigo-titulo [overflow-wrap:anywhere]">{tubo.codigo}</h1>
           <p className="text-cuerpo text-sobre-oscuro-suave">{detalleTubo}</p>
           {tubo.numero_grabado && <p className="text-secundario text-sobre-oscuro-suave">N° grabado {tubo.numero_grabado}</p>}
-          <StatusBadge estado={estadoVisible({ estado: tubo.estado, cliente: tubo.clientes?.nombre, phVence: tubo.ph_vence }, hoy).tono} solido className="self-start">
-            {estadoVisible({ estado: tubo.estado, cliente: tubo.clientes?.nombre, phVence: tubo.ph_vence }, hoy).texto}
+          <StatusBadge estado={estadoVisible({ estado: tubo.estado, cliente: nm(tubo.clientes?.nombre), phVence: tubo.ph_vence }, hoy).tono} solido className="self-start">
+            {estadoVisible({ estado: tubo.estado, cliente: nm(tubo.clientes?.nombre), phVence: tubo.ph_vence }, hoy).texto}
           </StatusBadge>
         </div>
       </CardDark>
@@ -126,7 +130,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         {tubo.estado === "cliente" && abierta && alquiler ? (
           <>
             <p className="text-cuerpo-l">
-              En <strong>{tubo.clientes?.nombre}</strong> desde el {fechaCorta(dia(abierta.desde))} ({alquiler.dias} {alquiler.dias === 1 ? "día" : "días"}).
+              En <strong>{nm(tubo.clientes?.nombre)}</strong> desde el {fechaCorta(dia(abierta.desde))} ({alquiler.dias} {alquiler.dias === 1 ? "día" : "días"}).
             </p>
             {tubo.clientes?.paga_alquiler ? (
               <p className="text-cuerpo text-tinta-media">

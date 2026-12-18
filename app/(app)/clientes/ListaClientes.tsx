@@ -9,6 +9,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { cn } from "@/lib/cn";
 import { agruparPorLetra, coincide, cumpleFiltro, usadosPrimero, type FilaCliente, type FiltroCliente } from "./lista";
 import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 /** A partir de cuántos clientes en la lista aparecen las letras para saltar. */
 const CON_LETRAS = 15;
@@ -49,7 +50,7 @@ export function ListaClientes({
     <ListRow
       key={c.id}
       href={href(c.id)}
-      titulo={c.nombre}
+      titulo={nombreParaMostrar(c.nombre)}
       icono={<span className="text-cuerpo-l font-bold">{iniciales(c.nombre)}</span>}
       iconoTono={c.tubos > 0 ? "info" : "neutro"}
       bajada={

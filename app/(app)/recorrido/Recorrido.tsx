@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, ChevronDown, EllipsisVertical, LoaderCircle, Navigation, Plus, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button, claseBoton, claseOpcion } from "@/components/ui/Button";
+import { Button, claseBoton, claseOpcion, ButtonLink } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -208,7 +208,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
       <div className="flex flex-col gap-4 compu:grid compu:grid-cols-2 compu:items-start">
         <div className={cn("flex flex-col gap-4", vista === "mapa" && lista.length > 0 && "max-compu:hidden")}>
           {lista.length === 0 ? (
-            <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." />
+            <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." accion={<ButtonLink href="/avisos" variante="outline" tamanio="M">Ver avisos</ButtonLink>} />
           ) : (
             <>
               {pendientes.length > 0 && (
