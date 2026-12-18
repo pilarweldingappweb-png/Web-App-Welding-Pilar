@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
-import { Banknote, ChevronDown, ChevronRight, ChevronsRight, CircleAlert, CircleCheck, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert } from "lucide-react";
+import { Banknote, Bell, ChevronDown, ChevronRight, CircleAlert, Hourglass, CircleCheck, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { BotonLetraGrande } from "@/components/layout/LetraGrande";
@@ -102,7 +102,7 @@ function ListaAvisos({ avisos }: { avisos: ReturnType<typeof leerAvisos> }) {
           <li key={i}>
             <Link href="/avisos" className="flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-hover">
               <span aria-hidden className={cn("shrink-0 [&_svg]:size-6", tono === "peligro" ? "text-peligro-texto" : tono === "alerta" ? "text-alerta-texto" : "text-tinta-media")}>
-                {tono === "peligro" ? <TriangleAlert /> : tono === "alerta" ? <Clock /> : <ChevronsRight />}
+                {tono === "peligro" ? <TriangleAlert /> : tono === "alerta" ? <Clock /> : <Hourglass />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className={cn("block text-cuerpo font-bold", tono === "peligro" && "text-peligro-texto")}>{t.titulo}</span>
@@ -119,7 +119,7 @@ function ListaAvisos({ avisos }: { avisos: ReturnType<typeof leerAvisos> }) {
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-type Mov = { id: string; tipo: keyof typeof TEXTO_MOVIMIENTO; ocurrido_en: string; tubos: { codigo: string } | null; clientes: { nombre: string } | null };
+type Mov = { id: string; tipo: keyof typeof TEXTO_MOVIMIENTO; ocurrido_en: string; tubo_id: string; tubos: { codigo: string } | null; clientes: { nombre: string } | null };
 
 function ListaMovimientos({ movs }: { movs: Mov[] }) {
   return (
@@ -151,7 +151,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     supabase.from("pedidos").select("id, cliente_id, cantidad, clientes(nombre)").eq("tipo", "retiro").eq("hecho", false),
     supabase.from("v_avisos").select("*"),
     supabase.from("v_cliente_saldo").select("saldo").gt("saldo", 0),
-    supabase.from("movimientos").select("id, tipo, ocurrido_en, tubos(codigo), clientes(nombre)").order("ocurrido_en", { ascending: false }).limit(8),
+    supabase.from("movimientos").select("id, tipo, ocurrido_en, tubo_id, tubos(codigo), clientes(nombre)").order("ocurrido_en", { ascending: false }).limit(8),
     supabase.rpc("cobro_mes", { p_anio: mesCobro.anio, p_mes: mesCobro.mes }),
     supabase.from("negocio_config").select("telefono").eq("id", 1).maybeSingle(),
   ]);
@@ -228,7 +228,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         />,
       );
     if (parados > 0) filas.push(<FilaHoy key="parados" href="/avisos?ver=parado" icono={<Clock />} tono="alerta" titulo={plural(parados, "tubo parado", "tubos parados")} bajada="En clientes, sin moverse" />);
-    if (!compu && paraAtender.length > 0) filas.push(<FilaHoy key="mas" href="/avisos" icono={<ChevronsRight />} titulo={plural(paraAtender.length, "aviso más", "avisos más")} />);
+    if (!compu && paraAtender.length > 0) filas.push(<FilaHoy key="mas" href="/avisos" icono={<Bell />} titulo={plural(paraAtender.length, "aviso más", "avisos más")} />);
     if (teDeben > 0)
       filas.push(
         <FilaHoy key="deben" href="/cobros?ver=deben" icono={<Banknote />} tono="peligro" titulo="Te deben" bajada={plural(deudores, "cliente", "clientes")} extra={<Money monto={teDeben} tamanio="fila" />} />,
@@ -249,7 +249,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     const resto = plata.length ? filas.slice(0, -1) : filas;
     const visibles =
       !compu && filas.length > 4
-        ? [...resto.slice(0, 2), <FilaHoy key="resto" href="/avisos" icono={<ChevronsRight />} titulo={`${resto.length - 2} cosas más para revisar`} />, ...plata]
+        ? [...resto.slice(0, 2), <FilaHoy key="resto" href="/avisos" icono={<Bell />} titulo={`${resto.length - 2} cosas más para revisar`} />, ...plata]
         : filas;
     return (
       <section aria-labelledby={id} className="flex flex-col gap-2">
@@ -427,11 +427,16 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     </thead>
                     <tbody className="divide-y divide-divisor">
                       {(movs ?? []).map((m) => (
-                        <tr key={m.id}>
+                        // Fila que se toca: abre el tubo (el link del código cubre toda la fila).
+                        <tr key={m.id} className="relative cursor-pointer hover:bg-hover">
                           <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                             {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
                           </td>
-                          <td className="codigo px-4 py-3 font-bold">{m.tubos?.codigo}</td>
+                          <td className="codigo px-4 py-3 font-bold">
+                            <Link href={`/tubos/${m.tubo_id}`} className="after:absolute after:inset-0 hover:underline">
+                              {m.tubos?.codigo}
+                            </Link>
+                          </td>
                           <td className="px-4 py-3">{TEXTO_MOVIMIENTO[m.tipo]}</td>
                           <td className="px-4 py-3">{nm(m.clientes?.nombre) ?? LUGAR_MOVIMIENTO[m.tipo] ?? "—"}</td>
                         </tr>
@@ -450,7 +455,12 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                   Recorrido de hoy
                 </h2>
                 {(paradas ?? []).length === 0 ? (
-                  <p className="text-cuerpo text-tinta-media">Sin paradas todavía.</p>
+                  <div className="flex flex-col items-start gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-4">
+                    <p className="text-cuerpo text-tinta-media">Todavía no hay paradas para hoy.</p>
+                    <ButtonLink href="/recorrido" variante="outline" tamanio="M" icono={<Route aria-hidden />}>
+                      Armar recorrido
+                    </ButtonLink>
+                  </div>
                 ) : (
                   <ol className="flex flex-col gap-1.5">
                     {(paradas ?? []).map((p, i) => (
@@ -461,9 +471,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                     ))}
                   </ol>
                 )}
-                <LinkText href="/recorrido" className="self-start">
-                  Ver el recorrido
-                </LinkText>
+                {(paradas ?? []).length > 0 && (
+                  <LinkText href="/recorrido" className="self-start">
+                    Ver el recorrido
+                  </LinkText>
+                )}
               </section>
             </>
           }

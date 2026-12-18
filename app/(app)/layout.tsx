@@ -12,7 +12,7 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
     <AppShell
       menu={
         <Suspense fallback={null}>
-          <MenuSesion />
+          <MenuSesion desplegable />
         </Suspense>
       }
     >

@@ -3,16 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useAvisosNuevos } from "@/components/layout/useAvisosNuevos";
 import { Barcode } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+// Rediseño 18/12: Recorrido y Avisos (con globito) también en la barra; Tandas y Configuración, en el menú de la cuenta.
 const LINKS = [
   { href: "/", texto: "Hoy" },
   { href: "/tubos", texto: "Tubos" },
   { href: "/clientes", texto: "Clientes" },
   { href: "/mapa", texto: "Mapa" },
+  { href: "/recorrido", texto: "Recorrido" },
   { href: "/cobros", texto: "Cobros" },
+  { href: "/avisos", texto: "Avisos" },
 ] as const;
 
 function activo(pathname: string, href: string): boolean {
@@ -34,6 +38,16 @@ function TopNavConRuta({ accion }: { accion?: ReactNode }) {
 function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNode }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
+  // El contador de avisos se pide solo en la compu (en el celu lo pide el menú de abajo).
+  const [esCompu, setEsCompu] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 64rem)");
+    const ver = () => setEsCompu(m.matches);
+    ver();
+    m.addEventListener("change", ver);
+    return () => m.removeEventListener("change", ver);
+  }, []);
+  const { nuevos } = useAvisosNuevos(pathname, esCompu);
 
   function buscar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,15 +78,23 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
                 href={href}
                 aria-current={esActivo ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 items-center rounded-boton-s px-3.5 text-cuerpo font-bold",
+                  "flex min-h-12 items-center gap-1.5 rounded-boton-s px-3 text-cuerpo font-bold",
                   esActivo ? "text-accion underline decoration-[3px] underline-offset-[10px]" : "text-tinta-media hover:bg-hover",
                 )}
               >
                 {texto}
+                {href === "/avisos" && nuevos > 0 && (
+                  <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-peligro px-1.5 text-minimo font-bold text-blanco no-underline">
+                    {nuevos > 99 ? "99+" : nuevos}
+                    <span className="sr-only">{nuevos === 1 ? " aviso nuevo" : " avisos nuevos"}</span>
+                  </span>
+                )}
               </Link>
             );
           })}
         </nav>
+        {/* Un solo buscador por pantalla: en Tubos manda el de la lista (que también acepta el lector). */}
+        {pathname !== "/tubos" && (
         <form
           role="search"
           onSubmit={buscar}
@@ -86,7 +108,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
             id="buscar-tubo"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Código o número grabado"
+            placeholder="Código del tubo"
             autoComplete="off"
             className="h-12 min-w-0 flex-1 bg-transparent text-cuerpo placeholder:text-tinta-suave focus-visible:outline-none"
           />
@@ -97,7 +119,8 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
             Buscar
           </button>
         </form>
-        {accion}
+        )}
+        <div className={cn(pathname === "/tubos" && "ml-auto")}>{accion}</div>
       </div>
     </header>
   );

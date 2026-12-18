@@ -19,7 +19,8 @@ export function SonidoEscaner() {
   return (
     <section aria-labelledby="este-celu" className="flex flex-col gap-2">
       <h2 id="este-celu" className="text-h2">
-        En este celu
+        <span className="compu:hidden">En este celu</span>
+        <span className="hidden compu:inline">En esta computadora</span>
       </h2>
       <button
         type="button"

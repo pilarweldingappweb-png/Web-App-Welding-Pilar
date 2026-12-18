@@ -14,7 +14,9 @@ import { cn } from "@/lib/cn";
 import { normalizarCodigo, numeroGrabadoDeCodigo } from "@/lib/codigo";
 import { estadoVisible, type EstadoTubo } from "@/lib/estados";
 import { fechaAr } from "@/lib/fechas";
-import { diasEntreFechas } from "@/lib/hoja-de-vida";
+import { diasEntreFechas, TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 export type FilaTubo = {
   id: string;
@@ -363,7 +365,12 @@ function TablaTubos({
             {actual.phVence ? dia(actual.phVence) : "Sin dato"}
           </dd>
         </dl>
-        <ButtonLink href={`/tubos/${actual.id}`} variante="dark" tamanio="M">
+        <UltimoMovimiento tuboId={actual.id} />
+        {/* Acciones del tubo elegido (rediseño 18/12). "Mandar a prueba" está entre las opciones de Registrar movimiento. */}
+        <ButtonLink href={`/tubos/${actual.id}/accion`} variante="dark" tamanio="M">
+          Registrar movimiento
+        </ButtonLink>
+        <ButtonLink href={`/tubos/${actual.id}`} variante="outline" tamanio="M">
           Ver hoja de vida
         </ButtonLink>
         <Link
@@ -375,6 +382,52 @@ function TablaTubos({
           Imprimir etiqueta
         </Link>
       </aside>
+    </div>
+  );
+}
+
+/** Último movimiento del tubo elegido en la ficha de la compu: se pide al elegirlo. */
+function UltimoMovimiento({ tuboId }: { tuboId: string }) {
+  const [mov, setMov] = useState<{ id: string; texto: string; cuando: string } | null | undefined>(undefined);
+  useEffect(() => {
+    let vigente = true;
+    void supabaseNavegador()
+      .from("movimientos")
+      .select("tipo, ocurrido_en, clientes(nombre)")
+      .eq("tubo_id", tuboId)
+      .order("ocurrido_en", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (!vigente) return;
+        const m = data?.[0];
+        setMov(
+          m
+            ? {
+                id: tuboId,
+                texto: `${TEXTO_MOVIMIENTO[m.tipo]}${m.clientes?.nombre ? ` · ${nombreParaMostrar(m.clientes.nombre)}` : ""}`,
+                cuando: new Date(m.ocurrido_en).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+              }
+            : null,
+        );
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [tuboId]);
+  const actual = mov && mov.id === tuboId ? mov : mov === null ? null : undefined;
+  return (
+    <div className="rounded-boton-m bg-hover px-3 py-2.5 text-cuerpo">
+      <p className="text-secundario text-tinta-media">Último movimiento</p>
+      {actual === undefined ? (
+        <p className="text-tinta-suave">Buscando…</p>
+      ) : actual === null ? (
+        <p>Sin movimientos todavía</p>
+      ) : (
+        <>
+          <p className="font-bold">{actual.texto}</p>
+          <p className="text-secundario text-tinta-media tabular-nums">{actual.cuando}</p>
+        </>
+      )}
     </div>
   );
 }

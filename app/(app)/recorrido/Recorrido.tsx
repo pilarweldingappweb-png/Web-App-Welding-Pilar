@@ -24,6 +24,17 @@ type ClienteOpcion = { id: string; nombre: string; direccion: string | null; tub
 
 const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
+const EVENTO_AGREGAR = "recorrido:agregar-parada";
+
+/** Botón principal del encabezado del Recorrido: abre "Agregar parada". */
+export function BotonAgregarParada() {
+  return (
+    <Button tamanio="M" icono={<Plus aria-hidden />} className="flex-auto whitespace-nowrap compu:flex-none" onClick={() => window.dispatchEvent(new Event(EVENTO_AGREGAR))}>
+      Agregar parada
+    </Button>
+  );
+}
+
 /** Recorrido de hoy (§9.16): mapa con paradas numeradas, orden, Google Maps y "Agregar parada". */
 export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorrido[]; clientes: ClienteOpcion[]; llenos: number }) {
   const router = useRouter();
@@ -46,6 +57,12 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
   const [guardando, setGuardando] = useState(false);
   const [ruta, setRuta] = useState<Parameters<NonNullable<MapViewProps["onRuta"]>>[0]>(null);
   const [agregar, setAgregar] = useState(false);
+  // El botón "Agregar parada" está en el encabezado (rediseño 18/12): avisa con un evento.
+  useEffect(() => {
+    const abrir = () => setAgregar(true);
+    window.addEventListener(EVENTO_AGREGAR, abrir);
+    return () => window.removeEventListener(EVENTO_AGREGAR, abrir);
+  }, []);
   const [opciones, setOpciones] = useState<ParadaRecorrido | null>(null);
   const tubosDe = new Map(clientes.map((c) => [c.id, c.tubos]));
   // Si cambian las paradas (se agregó una), se toma el orden nuevo del servidor.
@@ -265,9 +282,6 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
           <span>Arrancar con Google Maps</span>
         </a>
       )}
-      <Button variante="outline" tamanio="M" ancho icono={<Plus aria-hidden />} onClick={() => setAgregar(true)}>
-        Agregar parada
-      </Button>
       <OpcionesParada
         parada={opciones}
         tubos={opciones?.clienteId ? (tubosDe.get(opciones.clienteId) ?? 0) : 0}

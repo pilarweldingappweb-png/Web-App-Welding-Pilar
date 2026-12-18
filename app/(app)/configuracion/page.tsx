@@ -14,12 +14,16 @@ import { SonidoEscaner } from "./SonidoEscaner";
 
 export const metadata: Metadata = { title: "Configuración" };
 
-async function Contenido() {
+/** "Errores de la app" es para soporte (rediseño 18/12): solo con `?soporte=1`. */
+async function Errores() {
   const supabase = await supabaseServidor();
-  const [{ cfg, precios, gases }, { data: errores }] = await Promise.all([
-    datosConfig(),
-    supabase.from("errores_app").select("id, created_at, ruta, mensaje, stack").order("created_at", { ascending: false }).limit(20),
-  ]);
+  const { data: errores } = await supabase.from("errores_app").select("id, created_at, ruta, mensaje, stack").order("created_at", { ascending: false }).limit(20);
+  return <ErroresApp errores={errores ?? []} />;
+}
+
+async function Contenido({ searchParams }: { searchParams: PageProps<"/configuracion">["searchParams"] }) {
+  const [{ cfg, precios, gases }, sp] = await Promise.all([datosConfig(), searchParams]);
+  const soporte = sp.soporte === "1";
   const hoy = hoyAr();
   const vigente = (c: "alquiler_mes" | "acarreo") => precios.find((p) => p.concepto === c && p.desde <= hoy)?.precio;
   const alquiler = vigente("alquiler_mes");
@@ -27,7 +31,8 @@ async function Contenido() {
   const activos = gases.filter((g) => g.activo).length;
   return (
     <>
-      <ListGroup>
+      {/* En la compu las secciones están en el menú de la izquierda. */}
+      <ListGroup className="compu:hidden">
         <ListRow
           href="/configuracion/negocio"
           icono={<Building2 />}
@@ -55,20 +60,20 @@ async function Contenido() {
         <ListRow href="/configuracion/usuarios" icono={<Users />} iconoTono="info" titulo="Usuarios" bajada="Crear al empleado, cambiarle la contraseña o desactivarlo" />
       </ListGroup>
       <SonidoEscaner />
-      <ErroresApp errores={errores ?? []} />
+      {soporte && <Errores />}
     </>
   );
 }
 
 /** Configuración del dueño (§9.19): una lista de secciones; cada una abre su pantalla (QA 14/12). */
-export default function PaginaConfiguracion() {
+export default function PaginaConfiguracion({ searchParams }: PageProps<"/configuracion">) {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <Cabecera titulo="Configuración" volver={{ href: "/", texto: "Hoy" }} />
-      <div className="flex max-w-[40rem] flex-col gap-4">
+      <Cabecera titulo="Configuración" volver={{ href: "/", texto: "Hoy" }} compuOculto />
+      <div className="flex flex-col gap-4">
         <Suspense fallback={<SkeletonLista filas={6} />}>
-          <Contenido />
+          <Contenido searchParams={searchParams} />
         </Suspense>
       </div>
     </>

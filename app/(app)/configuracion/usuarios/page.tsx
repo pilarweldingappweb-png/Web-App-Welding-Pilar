@@ -22,7 +22,7 @@ async function Lista() {
 export default function PaginaUsuarios() {
   return (
     <>
-      <BackLink href="/configuracion" texto="Configuración" />
+      <BackLink href="/configuracion" texto="Configuración" className="compu:hidden" />
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display compu:text-h1-compu">Usuarios</h1>
         <p className="text-cuerpo text-tinta-media">
@@ -30,7 +30,7 @@ export default function PaginaUsuarios() {
         </p>
       </div>
       {/* Mismo ancho que las demás secciones de Configuración. */}
-      <div className="flex max-w-[40rem] flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <Suspense fallback={<SkeletonLista />}>
           <Lista />
         </Suspense>

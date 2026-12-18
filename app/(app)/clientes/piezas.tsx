@@ -14,11 +14,14 @@ export function FiltrosClientes({
   filtro,
   onCambiar,
   envolver = false,
+  enUnaFila = false,
 }: {
   clientes: FilaCliente[];
   filtro: FiltroCliente;
   onCambiar: (f: FiltroCliente) => void;
   envolver?: boolean;
+  /** Compu (rediseño 18/12): todos en una fila que se desliza de costado. */
+  enUnaFila?: boolean;
 }) {
   return (
     <div
@@ -26,7 +29,7 @@ export function FiltrosClientes({
       aria-label="Filtrar clientes"
       className={cn(
         "flex gap-2",
-        envolver ? "flex-wrap" : "-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] compu:mx-0 compu:flex-wrap compu:overflow-visible compu:px-0",
+        enUnaFila ? "overflow-x-auto pb-1 [scrollbar-width:thin] [&>*]:shrink-0" : envolver ? "flex-wrap" : "-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] compu:mx-0 compu:flex-wrap compu:overflow-visible compu:px-0",
       )}
     >
       {FILTROS_CLIENTE.map((f) => {

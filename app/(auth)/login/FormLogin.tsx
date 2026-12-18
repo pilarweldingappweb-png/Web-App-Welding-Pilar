@@ -81,11 +81,9 @@ export function FormLogin({ aviso, volver }: { aviso?: AvisoLogin; volver: strin
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         Entrar
       </Button>
-      <p className="text-secundario text-tinta-media">
-        ¿Te olvidaste la contraseña? Si sos empleado, pedile una nueva al dueño.
-      </p>
-      <Link href="/recuperar" className="inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
-        Soy el dueño y me olvidé la contraseña
+      {/* Un solo link (rediseño 18/12): la pantalla explica qué hacer siendo dueño o empleado. */}
+      <Link href="/recuperar" className="inline-flex min-h-12 items-center self-center text-cuerpo font-bold underline underline-offset-4 hover:decoration-2">
+        ¿Olvidaste tu contraseña?
       </Link>
     </form>
   );

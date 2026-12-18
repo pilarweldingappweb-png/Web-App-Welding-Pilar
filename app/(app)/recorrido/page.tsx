@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { hoyAr } from "@/lib/fechas";
 import type { ParadaRecorrido } from "@/lib/recorrido";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
-import { Recorrido } from "./Recorrido";
+import { BotonAgregarParada, Recorrido } from "./Recorrido";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 export const metadata: Metadata = { title: "Recorrido de hoy" };
@@ -61,7 +61,7 @@ export default function PaginaRecorrido() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <Cabecera titulo="Recorrido de hoy" volver={{ href: "/", texto: "Hoy" }} />
+      <Cabecera titulo="Recorrido de hoy" volver={{ href: "/", texto: "Hoy" }} accion={<BotonAgregarParada />} />
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <Contenido />
       </Suspense>

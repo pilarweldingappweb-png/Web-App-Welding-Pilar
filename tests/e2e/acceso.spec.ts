@@ -67,7 +67,7 @@ test.describe("acceso", () => {
 
   test("1.6 · cerrar sesión desde el menú", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
-    await page.getByRole("button", { name: "Menú" }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: /^(Menú|Cuenta de .+)$/ }).filter({ visible: true }).click();
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/login/);

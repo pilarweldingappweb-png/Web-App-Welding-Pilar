@@ -112,7 +112,18 @@ function ResumenMapa({ clientes, sinTubos }: { clientes: ClienteMapa[]; sinTubos
   return <p className="text-secundario text-tinta-media">{partes.join(" ")}</p>;
 }
 
-export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMapa[]; esDuenio: boolean; sinTubos?: number }) {
+export function Mapa({
+  clientes,
+  esDuenio,
+  sinTubos = 0,
+  grises = [],
+}: {
+  clientes: ClienteMapa[];
+  esDuenio: boolean;
+  sinTubos?: number;
+  /** Clientes ubicados, en gris, cuando ninguno tiene tubos. */
+  grises?: { id: string; nombre: string; lat: number; lng: number }[];
+}) {
   const [elegido, setElegido] = useState<string | null>(null);
   const lista = useRef<HTMLUListElement>(null);
   const caja = useRef<HTMLDivElement>(null);
@@ -161,7 +172,29 @@ export function Mapa({ clientes, esDuenio, sinTubos = 0 }: { clientes: ClienteMa
   // Desde la lista: el efecto de arriba sube hasta el mapa y la tarjeta.
   const desdeFila = (id: string) => setElegido(id);
 
-  if (clientes.length === 0) return <EmptyState titulo="Ningún cliente tiene tubos ahora" />;
+  if (clientes.length === 0)
+    return (
+      <div className="flex flex-col gap-4 compu:flex-row compu:items-start">
+        <MapView
+          centro={grises[0] ? { lat: grises[0].lat, lng: grises[0].lng } : PILAR}
+          zoom={13}
+          puntos={grises.map((g) => ({ id: g.id, lat: g.lat, lng: g.lng, forma: "neutro", hecha: true, etiqueta: g.nombre }))}
+          verTodos={grises.length > 0}
+          className="h-[40dvh] min-h-60 w-full min-w-0 overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[36rem] compu:flex-1"
+        />
+        <div className="compu:w-96">
+          <EmptyState
+            titulo="Ningún cliente tiene tubos ahora"
+            bajada={grises.length > 0 ? "En gris, los clientes que tienen ubicación." : undefined}
+            accion={
+              <ButtonLink href="/escanear" variante="outline" tamanio="M">
+                Escanear un tubo
+              </ButtonLink>
+            }
+          />
+        </div>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-4 compu:flex-row compu:items-start">

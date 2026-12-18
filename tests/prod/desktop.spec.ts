@@ -44,7 +44,7 @@ test("lector USB desde Hoy: escribe el código y Enter abre el tubo", async ({ p
 
 test("lector USB en el buscador de arriba", async ({ page }) => {
   await ir(page, "/clientes");
-  await page.getByPlaceholder("Código o número grabado").click();
+  await page.getByPlaceholder("Código del tubo").click();
   await page.keyboard.type(numero(4), { delay: 8 });
   await page.keyboard.press("Enter");
   await page.waitForTimeout(2500);

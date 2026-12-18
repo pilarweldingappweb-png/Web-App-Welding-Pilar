@@ -15,6 +15,8 @@ async function Contenido() {
   const supabase = await supabaseServidor();
   let clientes: ClienteMapa[];
   let sinTubos = 0;
+  // Si nadie tiene tubos, el mapa igual se muestra con los clientes ubicados en gris (rediseño 18/12).
+  let grises: { id: string; nombre: string; lat: number; lng: number }[] = [];
   if (sesion.rol === "duenio") {
     const [{ data: cs, error }, { data: tubos }, { data: avisos }] = await Promise.all([
       supabase.from("clientes").select("id, nombre, direccion, lat, lng, paga_alquiler").eq("activo", true).order("nombre"),
@@ -31,6 +33,8 @@ async function Contenido() {
       if (a.tipo === "ph_vencida" || !prueba.has(a.cliente_id)) prueba.set(a.cliente_id, a.tipo === "ph_vencida" ? "vencida" : "por_vencer");
     }
     sinTubos = (cs ?? []).filter((c) => !cuenta.has(c.id)).length;
+    if (cuenta.size === 0)
+      grises = (cs ?? []).flatMap((c) => (c.lat != null && c.lng != null ? [{ id: c.id, nombre: nombreParaMostrar(c.nombre), lat: c.lat, lng: c.lng }] : []));
     clientes = (cs ?? [])
       .filter((c) => cuenta.has(c.id))
       .map((c) => ({
@@ -52,7 +56,7 @@ async function Contenido() {
         : [],
     );
   }
-  return <Mapa clientes={clientes} esDuenio={sesion.rol === "duenio"} sinTubos={sinTubos} />;
+  return <Mapa clientes={clientes} esDuenio={sesion.rol === "duenio"} sinTubos={sinTubos} grises={grises} />;
 }
 
 export default function PaginaMapa() {

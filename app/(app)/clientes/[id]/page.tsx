@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { Banknote, CircleAlert, MessageCircle, Navigation, Phone } from "lucide-react";
+import { Banknote, CircleAlert, MapPinOff, MessageCircle, Navigation, Pencil, Phone } from "lucide-react";
+import { AlertRow } from "@/components/ui/AlertRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { BackLink, LinkText } from "@/components/ui/LinkText";
+import { BackLink } from "@/components/ui/LinkText";
 import { ClientAvatar } from "@/components/ui/ClientAvatar";
 import { Money } from "@/components/ui/Texto";
 import { StatusText } from "@/components/ui/StatusText";
@@ -213,9 +214,12 @@ async function Contenido({
 
   return (
     <>
+      {/* En la compu la lista está al costado: sin "‹ Clientes" (rediseño 18/12). */}
       <div className="flex min-h-12 items-center justify-between gap-3">
-        <BackLink href="/clientes" texto="Clientes" />
-        <LinkText href={`/clientes/${id}/editar`}>Editar</LinkText>
+        <BackLink href="/clientes" texto="Clientes" className="compu:hidden" />
+        <ButtonLink href={`/clientes/${id}/editar`} variante="outline" tamanio="S" icono={<Pencil aria-hidden />} className="ml-auto">
+          Editar
+        </ButtonLink>
       </div>
       <Encabezado
         nombre={nombreParaMostrar(c.nombre)}
@@ -259,6 +263,15 @@ async function Contenido({
         <p className="text-secundario text-tinta-media">
           Teléfono {telefonoParaMostrar(c.telefono_e164)}
         </p>
+      )}
+      {(!c.telefono_e164 || c.lat === null) && (
+        <AlertRow
+          tono="alerta"
+          icono={c.telefono_e164 ? <MapPinOff /> : <Phone />}
+          titulo={!c.telefono_e164 && c.lat === null ? "Le falta el teléfono y la ubicación" : !c.telefono_e164 ? "Le falta el teléfono" : "Le falta la ubicación"}
+          bajada={!c.telefono_e164 ? "Cargalo para mandarle el remito y los avisos por WhatsApp. Tocá para completar." : "Cargala para verlo en el mapa y en el recorrido. Tocá para completar."}
+          href={`/clientes/${id}/editar`}
+        />
       )}
 
       {(pedidos ?? []).map((p) => {

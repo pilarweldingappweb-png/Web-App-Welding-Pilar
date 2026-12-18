@@ -1,5 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
+import { Suspense } from "react";
 import { BloqueoClave } from "@/components/layout/BloqueoClave";
+import { MenuSesion } from "@/components/layout/MenuSesion";
 
 /**
  * Pantallas de flujo (escanear, elegir acción y cliente, firmar, listo): sin menú inferior,
@@ -7,7 +9,15 @@ import { BloqueoClave } from "@/components/layout/BloqueoClave";
  */
 export default function LayoutFlujo({ children }: LayoutProps<"/">) {
   return (
-    <AppShell flujo>
+    // La barra de la compu es la misma en todas las pantallas, también en los flujos (rediseño 18/12).
+    <AppShell
+      flujo
+      menu={
+        <Suspense fallback={null}>
+          <MenuSesion desplegable />
+        </Suspense>
+      }
+    >
       <BloqueoClave />
       {children}
     </AppShell>

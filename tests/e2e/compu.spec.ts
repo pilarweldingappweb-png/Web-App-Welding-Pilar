@@ -60,7 +60,7 @@ test.describe("compu y configuración", () => {
     await page.getByLabel("Buscar tubo, cliente o gas").fill(`P97${sufijo}`);
     const tabla = page.getByRole("table");
     await expect(tabla.getByRole("row")).toHaveCount(3);
-    await tabla.getByRole("button", { name: codigos[1] }).click();
+    await tabla.getByRole("link", { name: codigos[1] }).click();
     await expect(page.getByRole("complementary", { name: `Ficha de ${codigos[1]}` })).toBeVisible();
     await expect(tabla.getByRole("row", { selected: true })).toContainText(codigos[1]);
     await expect(page.getByRole("button", { name: /^Llenos · \d+$/ })).toBeVisible();
@@ -69,7 +69,8 @@ test.describe("compu y configuración", () => {
   test("9.4 · clientes: lista al costado y detalle sin recargar", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/clientes");
-    await expect(page.getByText("Elegí un cliente de la lista")).toBeVisible();
+    // Rediseño 18/12: en la compu se abre solo el primer cliente de la lista.
+    await page.waitForURL(/\/clientes\/[0-9a-f-]{36}/);
     const lista = page.getByRole("complementary", { name: "Lista de clientes" });
     await lista.getByLabel("Buscar cliente").fill(`compu`);
     await page.evaluate(() => ((window as unknown as { sinRecargar: boolean }).sinRecargar = true));
@@ -116,7 +117,7 @@ test.describe("compu y configuración", () => {
 
   test("me olvidé la contraseña: el empleado no recibe mails", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("link", { name: "Soy el dueño y me olvidé la contraseña" }).click();
+    await page.getByRole("link", { name: "¿Olvidaste tu contraseña?" }).click();
     await page.getByLabel("Tu mail").fill(`cesar@usuarios.weldingpilar.com.ar`);
     await page.getByRole("button", { name: "Mandarme el link" }).click();
     await expect(page.getByText("Los empleados no reciben mails: pedile una contraseña nueva al dueño.")).toBeVisible();

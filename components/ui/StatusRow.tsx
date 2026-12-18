@@ -63,11 +63,14 @@ export function StatusRow({ tono, titulo, bajada, icono, extra, href, onClick, t
           {icono}
         </span>
       )}
-      <span className="min-w-0 flex-1">
-        <span className={cn("block text-cuerpo font-bold", tituloTono ? TITULO[tono] : "text-tinta")}>{titulo}</span>
-        {bajada && <span className="block text-secundario text-tinta-suave">{bajada}</span>}
+      {/* Si el monto no entra al lado del texto (columna angosta), baja debajo en vez de cortarse (rediseño 18/12). */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+        <span className="min-w-[min(100%,8rem)] flex-1">
+          <span className={cn("block text-cuerpo font-bold", tituloTono ? TITULO[tono] : "text-tinta")}>{titulo}</span>
+          {bajada && <span className="block text-secundario text-tinta-suave">{bajada}</span>}
+        </span>
+        {extra && <span className="shrink-0 whitespace-nowrap">{extra}</span>}
       </span>
-      {extra && <span className="shrink-0 text-right">{extra}</span>}
       {navegable && <ChevronRight aria-hidden className="size-6 shrink-0 text-tinta-media" strokeWidth={2.2} />}
     </>
   );

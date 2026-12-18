@@ -34,13 +34,13 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
         </div>
       </div>
       <SearchInput etiqueta="Buscar cliente en la lista (nombre, dirección o CUIT)" placeholder="Nombre, dirección o CUIT" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-      <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} envolver />
+      <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} enUnaFila />
       <p aria-live="polite" className={cn("text-secundario text-tinta-media", !buscar.trim() && filtro === "todos" && "sr-only")}>
         {filtrados.length === 1 ? "1 cliente" : `${filtrados.length} clientes`}
         {(buscar.trim() || filtro !== "todos") && ` de ${clientes.length}`}
       </p>
       {filtro === "faltan" && filtrados.length > 0 && <CompletarDatos clientes={filtrados} compacto />}
-      <ul className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-tarjeta border border-divisor bg-tarjeta">
+      <ul className="flex flex-col overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
         {grupos.map((g) => (
           <li key={g.letra}>
             {conLetras && (

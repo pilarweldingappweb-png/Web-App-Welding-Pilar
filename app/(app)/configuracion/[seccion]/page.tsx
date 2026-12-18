@@ -44,7 +44,7 @@ async function Seccion({ params }: { params: PageProps<"/configuracion/[seccion]
   return (
     <>
       <Cabecera titulo={SECCIONES[seccion]} />
-      <div className="max-w-[40rem]">
+      <div>
         <Contenido seccion={seccion} />
       </div>
     </>
@@ -55,7 +55,7 @@ async function Seccion({ params }: { params: PageProps<"/configuracion/[seccion]
 export default function PaginaSeccion({ params }: PageProps<"/configuracion/[seccion]">) {
   return (
     <>
-      <BackLink href="/configuracion" texto="Configuración" />
+      <BackLink href="/configuracion" texto="Configuración" className="compu:hidden" />
       <Suspense fallback={<SkeletonLista filas={3} />}>
         <Seccion params={params} />
       </Suspense>

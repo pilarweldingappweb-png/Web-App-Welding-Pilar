@@ -74,13 +74,19 @@ export function ListaClientes({
     <div className="flex flex-col gap-4">
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
-        // "Cargar varios" al lado (antes en la franja de arriba: ocupaba un renglón más, Ivana 15/12).
-        // Uno al lado del otro; si no entran (320 px con letra grande), uno debajo del otro sin partir "Cargar".
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
-          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" ancho icono={<Plus aria-hidden />}>
-            Cliente nuevo
+        // "+ Nuevo" y "Cargar varios" en una fila, sin partir palabras (rediseño 18/12). Con letra grande a 320 px
+        // bajan de renglón enteros; por debajo de 360 px "Cargar varios" pierde el ícono para entrar.
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" aria-label="Cliente nuevo" tamanio="M" className="flex-auto px-4 whitespace-nowrap" icono={<Plus aria-hidden />}>
+            Nuevo
           </ButtonLink>
-          <ButtonLink href="/clientes/importar" variante="outline" tamanio="M" ancho icono={<FileSpreadsheet aria-hidden />}>
+          <ButtonLink
+            href="/clientes/importar"
+            variante="outline"
+            tamanio="M"
+            className="flex-auto px-4 whitespace-nowrap max-[22.4rem]:[&_svg]:hidden"
+            icono={<FileSpreadsheet aria-hidden />}
+          >
             Cargar varios
           </ButtonLink>
         </div>
