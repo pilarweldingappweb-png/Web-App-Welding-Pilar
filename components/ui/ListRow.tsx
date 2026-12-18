@@ -84,7 +84,7 @@ export function ListRow({
   );
   const clase = cn(
     "@container flex min-h-16 w-full flex-wrap items-center gap-x-3.5 gap-y-1.5 px-4 py-3 text-left",
-    navegable && "hover:bg-hover",
+    navegable && "hover:bg-hover active:bg-hover",
     className,
   );
   if (href) {

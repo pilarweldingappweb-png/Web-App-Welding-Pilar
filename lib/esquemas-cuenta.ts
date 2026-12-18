@@ -8,11 +8,15 @@ export function leerMonto(texto: string): number | null {
   return n > 0 ? n : null;
 }
 
+/** Tope de un pago o una factura: más que esto es casi seguro un cero de más (QA 18/12, F-05). */
+export const IMPORTE_MAXIMO = 100_000_000;
+
 const monto = z
   .string()
   .trim()
   .min(1, "Poné el importe.")
-  .refine((v) => leerMonto(v) !== null, "Poné un importe mayor a cero, por ejemplo 50.000.");
+  .refine((v) => leerMonto(v) !== null, "Poné un importe mayor a cero, por ejemplo 50.000.")
+  .refine((v) => (leerMonto(v) ?? 0) <= IMPORTE_MAXIMO, "Revisá el importe: es más de cien millones. Fijate que no sobre un cero.");
 
 const fecha = (mensaje: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, mensaje);
 

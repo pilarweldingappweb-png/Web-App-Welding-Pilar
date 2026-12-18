@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 const claseLink =
   // Taller claro: texto subrayado en tinta, 17 px 700 (Editar, Ver todos, Bajar a Excel).
   "inline-flex min-h-12 min-w-12 items-center justify-center gap-2 text-cuerpo font-bold underline decoration-2 " +
-  "underline-offset-[5px] [&_svg]:size-5 [&_svg]:shrink-0";
+  "underline-offset-[5px] hover:decoration-4 active:opacity-70 [&_svg]:size-5 [&_svg]:shrink-0";
 
 type Tono = "tinta" | "accion" | "peligro" | "claro";
 const tonos: Record<Tono, string> = {
@@ -66,7 +66,7 @@ export function BackLink({ texto = "Volver", className, ...resto }: BackLinkProp
   return (
     <Link
       className={cn(
-        "-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 self-start pr-3 text-cuerpo-l font-bold text-tinta",
+        "-ml-1 inline-flex min-h-12 w-fit items-center gap-1.5 self-start pr-3 text-cuerpo-l font-bold text-tinta decoration-2 underline-offset-[5px] hover:underline active:opacity-70",
         className,
       )}
       {...resto}

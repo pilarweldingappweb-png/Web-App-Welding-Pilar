@@ -60,7 +60,7 @@ export function SegmentedTabs<T extends string>({
               // Mismo estilo que las secciones de arriba (claro con sombra): antes negro, y dos selectores
               // seguidos se veían distintos (QA 14/12).
               "min-h-12 flex-1 basis-32 rounded-boton-s px-3 py-2 text-boton-s font-bold",
-              activa ? "border border-divisor bg-tarjeta text-tinta" : "font-normal text-tinta-media hover:bg-tarjeta/60",
+              activa ? "border border-divisor bg-tarjeta text-tinta" : "font-normal text-tinta-media hover:bg-tarjeta/60 active:bg-tarjeta/60",
             )}
           >
             {opcion.texto}

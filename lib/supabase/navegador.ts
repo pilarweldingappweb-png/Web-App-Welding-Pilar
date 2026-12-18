@@ -2,6 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./tipos";
+import { marcarSinSesion } from "@/lib/sesion-perdida";
 import { clavePublicaSupabase, urlSupabase } from "./entorno";
 
 let cliente: ReturnType<typeof createBrowserClient<Database>> | undefined;
@@ -19,6 +20,12 @@ export const fetchConCorte: typeof fetch = (entrada, opciones) => {
   }
   // Subir una foto o un PDF con poca señal puede tardar más: ahí no se corta.
   const url = typeof entrada === "string" ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
+  if (url.includes("/rest/v1/")) {
+    // Sin token del usuario, supabase-js manda la clave pública (o nada) como Authorization.
+    const cabeceras = new Headers(opciones?.headers ?? (entrada instanceof Request ? entrada.headers : undefined));
+    const auth = cabeceras.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+    marcarSinSesion(!auth || auth === cabeceras.get("apikey") || auth === clavePublicaSupabase());
+  }
   if (url.includes("/storage/v1/")) return fetch(entrada, opciones);
   const corte = AbortSignal.timeout(ESPERA_MAXIMA_MS);
   const signal = opciones?.signal ? AbortSignal.any([opciones.signal, corte]) : corte;

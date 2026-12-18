@@ -21,6 +21,8 @@ function colorToken(nombre: string): string {
 
 const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const TOQUE_MINIMO = 44;
+
 function icono(p: PuntoMapa, elegido: boolean) {
   if (p.forma === "yo")
     return divIcon({
@@ -30,16 +32,18 @@ function icono(p: PuntoMapa, elegido: boolean) {
       iconAnchor: [10, 10],
     });
   const conNumero = p.numero !== undefined;
-  const lado = conNumero ? (elegido ? 42 : 34) : elegido ? 38 : 26;
+  // El dibujo sigue chico (26 a 42 px), pero el área para tocar es de 44 px como mínimo (QA 18/12, F-04).
+  const lado = Math.max(TOQUE_MINIMO, conNumero ? (elegido ? 42 : 34) : elegido ? 38 : 26);
+  const pin = htmlPin({
+    forma: p.forma,
+    prueba: p.prueba ?? null,
+    elegido,
+    numero: p.numero,
+    hecha: p.hecha,
+  });
   return divIcon({
     className: "",
-    html: htmlPin({
-      forma: p.forma,
-      prueba: p.prueba ?? null,
-      elegido,
-      numero: p.numero,
-      hecha: p.hecha,
-    }),
+    html: `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${pin}</span>`,
     iconSize: [lado, lado],
     iconAnchor: [lado / 2, lado / 2],
   });

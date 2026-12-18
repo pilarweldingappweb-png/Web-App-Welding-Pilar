@@ -3,6 +3,8 @@
  * Los códigos de negocio los levanta la base con `raise exception '<codigo>'`.
  */
 
+import { ultimoPedidoSinSesion } from "./sesion-perdida";
+
 const FRASES: Record<string, string> = {
   // Base de datos (supabase/migrations)
   sin_permiso: "No tenés permiso para hacer esto. Si hace falta, pedíselo al dueño.",
@@ -60,7 +62,7 @@ export function codigoDeError(error: unknown): string {
 
   if (mensaje in FRASES) return mensaje;
   if (codigo === "23505") return "duplicado";
-  if (codigo === "42501") return "sin_permiso";
+  if (codigo === "42501") return ultimoPedidoSinSesion() ? "sesion_vencida" : "sin_permiso";
   if (codigo === "PGRST301" || codigo === "PGRST303") return "sesion_vencida";
   if (codigo === "invalid_credentials") return "credenciales";
   if (codigo === "user_banned") return "desactivado";

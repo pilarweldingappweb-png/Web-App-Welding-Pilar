@@ -161,4 +161,10 @@ describe("cuenta corriente: formularios (§9.12, §9.13)", () => {
     const r = esquemaPago.safeParse({ importe: "10.000", medio: "cheque", fecha: "2026-12-12", chequeCobro: "", facturaId: "" });
     expect(r.success).toBe(false);
   });
+  it("frena un importe con ceros de más (QA 18/12, F-05)", () => {
+    const pago = (importe: string) => esquemaPago.safeParse({ importe, medio: "efectivo", fecha: "2026-12-12", chequeCobro: "", facturaId: "" });
+    expect(pago("99.999.999.999").success).toBe(false);
+    expect(pago("1.000.000.000").success).toBe(false);
+    expect(pago("100.000.000").success).toBe(true);
+  });
 });

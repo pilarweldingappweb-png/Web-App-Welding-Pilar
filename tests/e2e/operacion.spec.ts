@@ -113,7 +113,7 @@ test.describe("operación", () => {
     await page.getByRole("button", { name: "Armar y escanear los tubos" }).click();
     await expect(page.getByRole("heading", { name: /A recarga: escaneá cada tubo/ })).toBeVisible();
     await escribirNumero(page, n(2));
-    await expect(page.getByText(`${codigo(2)} en la tanda`)).toBeVisible();
+    await expect(page.getByText(`${codigo(2)} en la tanda`, { exact: true })).toBeVisible();
     await escribirNumero(page, n(3));
     await expect(page.getByText("2 en la tanda")).toBeVisible();
     await page.getByRole("button", { name: "Listo, terminé" }).click();
@@ -129,7 +129,7 @@ test.describe("operación", () => {
     await expect(tarjeta.getByRole("link", { name: "Sumar tubos" })).toHaveCount(0);
     await tarjeta.getByRole("link", { name: "Llegó: escanear al recibir" }).click();
     await escribirNumero(page, n(2));
-    await expect(page.getByText(`${codigo(2)} volvió`)).toBeVisible();
+    await expect(page.getByText(`${codigo(2)} volvió`, { exact: true })).toBeVisible();
     await expect(page.getByText("Volvieron 1 de 2")).toBeVisible();
     await page.getByRole("button", { name: "Listo, terminé" }).click();
     await expect(page.getByLabel(/A recarga del/).filter({ hasText: `Gases ${sufijo}` }).getByText(`Falta volver el ${codigo(3)}`)).toBeVisible();
@@ -145,7 +145,7 @@ test.describe("operación", () => {
     await page.goto("/camion");
     await page.getByRole("link", { name: "Cargar tubos al camión" }).click();
     await escribirNumero(page, n(4));
-    await expect(page.getByText(`${codigo(4)} arriba`)).toBeVisible();
+    await expect(page.getByText(`${codigo(4)} arriba`, { exact: true })).toBeVisible();
     await escribirNumero(page, n(5));
     await expect(page.getByText("2 cargados")).toBeVisible();
     await page.getByRole("button", { name: "Listo, terminé de cargar" }).click();
@@ -155,7 +155,7 @@ test.describe("operación", () => {
     await expect(page.getByText(codigo(5)).first()).toBeVisible();
     await page.getByRole("link", { name: "Cerrar el día" }).click();
     await escribirNumero(page, n(4));
-    await expect(page.getByText(`${codigo(4)} en el galpón`)).toBeVisible();
+    await expect(page.getByText(`${codigo(4)} en el galpón`, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Terminar y cerrar el día" }).click();
     await page.getByRole("button", { name: "Cerrar igual" }).click();
     await expect(page.getByRole("heading", { name: /Falta/ })).toBeVisible();

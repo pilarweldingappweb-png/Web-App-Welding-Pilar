@@ -73,7 +73,7 @@ export function StatusRow({ tono, titulo, bajada, icono, extra, href, onClick, t
   );
   const clase = cn(
     "relative flex min-h-16 w-full items-center gap-3.5 bg-tarjeta py-3 pr-4 pl-5 text-left",
-    navegable && "hover:bg-hover",
+    navegable && "hover:bg-hover active:bg-hover",
     className,
   );
   if (href)

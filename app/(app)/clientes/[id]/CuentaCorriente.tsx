@@ -173,8 +173,8 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
               return (
                 <li key={esFactura ? `f-${m.factura.id}` : `p-${m.pago.id}`} className="flex flex-col">
                   {titulo && <p className="pt-1.5 pb-1 text-secundario font-bold text-tinta-suave">{titulo}</p>}
-                  <details className="group rounded-tarjeta border border-divisor bg-tarjeta">
-                    <summary className="flex min-h-18 cursor-pointer list-none items-center gap-3 rounded-tarjeta px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
+                  <details className="group @container rounded-tarjeta border border-divisor bg-tarjeta">
+                    <summary className="flex min-h-18 cursor-pointer list-none items-center gap-3 rounded-tarjeta px-4 py-3 hover:bg-hover active:bg-hover [&::-webkit-details-marker]:hidden">
                       <span
                         aria-hidden
                         className={cn(
@@ -184,7 +184,9 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                       >
                         {esFactura ? <FileText /> : <Banknote />}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
+                      {/* Angosto: el monto va debajo del texto, así no lo aprieta letra por letra (QA 18/12, F-01). */}
+                      <span className="flex min-w-0 flex-1 flex-col gap-1 @[30rem]:flex-row @[30rem]:items-center @[30rem]:gap-3">
+                        <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-cuerpo font-bold [overflow-wrap:anywhere]">{esFactura ? "Factura" : TEXTO_MEDIO[m.pago.medio]}</span>
                         {" "}
                         <span className="text-secundario text-tinta-suave [overflow-wrap:anywhere]">{esFactura ? `N° ${m.factura.numero}` : "Pago"}</span>
@@ -195,8 +197,9 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                           </StatusText>
                         )}
                       </span>
-                      <span className={cn("cifra shrink-0 text-monto", !esFactura && "text-ok-texto", !esFactura && m.pago.estado === "anulado" && "line-through")}>
+                      <span className={cn("cifra shrink-0 text-monto @[30rem]:text-right", !esFactura && "text-ok-texto", !esFactura && m.pago.estado === "anulado" && "line-through")}>
                         {esFactura ? formatearDinero(m.factura.importe) : `−${formatearDinero(m.pago.importe)}`}
+                      </span>
                       </span>
                       <ChevronDown aria-hidden className="size-5 shrink-0 text-tinta-suave transition-transform group-open:rotate-180 motion-reduce:transition-none" />
                     </summary>

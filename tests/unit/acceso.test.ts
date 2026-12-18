@@ -7,6 +7,7 @@ import {
   mailDeIngreso,
 } from "@/lib/acceso";
 import { codigoDeError, detalleDeError, mensajeDeError } from "@/lib/errores";
+import { marcarSinSesion } from "@/lib/sesion-perdida";
 
 describe("mailDeIngreso (§8.10)", () => {
   it("agrega el dominio de usuarios si no hay @", () => {
@@ -77,6 +78,10 @@ describe("errores (§11)", () => {
   it("traduce Postgres, Auth y red", () => {
     expect(codigoDeError({ code: "23505", message: "duplicate key value" })).toBe("duplicado");
     expect(codigoDeError({ code: "42501", message: "permission denied" })).toBe("sin_permiso");
+    // Sin sesión, el mismo rechazo es una sesión vencida (QA 18/12, F-02).
+    marcarSinSesion(true);
+    expect(codigoDeError({ code: "42501", message: "permission denied" })).toBe("sesion_vencida");
+    marcarSinSesion(false);
     expect(codigoDeError({ code: "invalid_credentials", message: "Invalid login credentials" })).toBe("credenciales");
     expect(codigoDeError({ code: "user_banned", message: "User is banned" })).toBe("desactivado");
     expect(codigoDeError(new TypeError("Failed to fetch"))).toBe("sin_conexion");

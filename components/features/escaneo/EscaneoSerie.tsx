@@ -45,6 +45,8 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
   const [procesando, setProcesando] = useState(false);
   const [manual, setManual] = useState(false);
   const ultimo = useRef<{ codigo: string; en: number } | null>(null);
+  // Si el tubo se escribió a mano, el teclado se vuelve a abrir para el siguiente (QA 18/12).
+  const porTeclado = useRef(false);
   const temporizador = useRef<number | null>(null);
   useAlMostrar(() => {
     setRespuesta(null);
@@ -66,6 +68,8 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
       try {
         const r = await onCodigo(codigo);
         setRespuesta(r);
+        if (porTeclado.current && r.tono === "ok") setManual(true);
+        porTeclado.current = false;
         if (r.tono === "ok") temporizador.current = window.setTimeout(() => setRespuesta(null), MOSTRAR_OK_MS);
       } finally {
         setProcesando(false);
@@ -165,7 +169,16 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
         </div>
       </div>
 
-      <EntradaManual abierta={manual} onCerrar={() => setManual(false)} onBuscar={(t) => void procesar(t, true)} buscando={procesando} />
+      <EntradaManual
+        abierta={manual}
+        onCerrar={() => setManual(false)}
+        onBuscar={(t) => {
+          porTeclado.current = true;
+          void procesar(t, true);
+        }}
+        buscando={procesando}
+        aviso={respuesta?.tono === "ok" ? `Listo: ${respuesta.titulo}` : null}
+      />
     </div>
   );
 }

@@ -79,6 +79,8 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   const [buscando, setBuscando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [manual, setManual] = useState(false);
+  // En la visita, si el tubo se escribió a mano, el teclado se vuelve a abrir para el siguiente (QA 18/12).
+  const porTeclado = useRef(false);
   const [items, setItems] = useState<ItemVisita[]>(enCurso?.items ?? []);
   const [verLista, setVerLista] = useState(false);
   const ultimo = useRef<{ codigo: string; momento: number } | null>(null);
@@ -132,6 +134,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
         }
         setItems((xs) => [...xs, { tuboId: tubo.id, codigo: tubo.codigo, gas: tubo.gas, accion }]);
         setResultado({ tipo: "sumado", tubo, accion });
+        if (porTeclado.current) setManual(true);
       } catch (e) {
         setResultado({ tipo: "error", mensaje: mensajeDeError(e) });
       } finally {
@@ -353,7 +356,19 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
         )}
       </div>
 
-      <EntradaManual abierta={manual} onCerrar={() => setManual(false)} onBuscar={(t) => void buscar(t, true)} buscando={buscando} />
+      <EntradaManual
+        abierta={manual}
+        onCerrar={() => {
+          porTeclado.current = false;
+          setManual(false);
+        }}
+        onBuscar={(t) => {
+          porTeclado.current = modoVisita;
+          void buscar(t, true);
+        }}
+        buscando={buscando}
+        aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? "lo entregás" : "lo retirás"}` : null}
+      />
 
       {modoVisita && enCurso && (
         <BottomSheet abierto={verLista} onCerrar={() => setVerLista(false)} titulo={`${enCurso.clienteNombre}: ${cuantos(items.length)}`}>
@@ -626,6 +641,7 @@ function TarjetaSimple({
           tono="bg-alerta-bg text-alerta-texto"
           codigo={resultado.codigo}
           linea={esDuenio ? "Este tubo no está cargado" : "Este tubo no está cargado. Avisale al dueño."}
+          sublinea={pareceDeProducto(resultado.codigo) ? "Ojo: parece el código de barras de un producto, no la etiqueta del tubo." : undefined}
         />
         {esDuenio && (
           <Button tamanio="L" ancho variante={variante} onClick={() => onAlta(resultado.codigo)}>
@@ -659,4 +675,9 @@ function TarjetaSimple({
       )}
     </div>
   );
+}
+
+/** Un EAN de 12 o 13 números (los de Argentina empiezan con 779) no es una etiqueta de tubo (QA 18/12, F-08). */
+function pareceDeProducto(codigo: string): boolean {
+  return /^\d{12,13}$/.test(codigo) || /^779\d{5,10}$/.test(codigo);
 }

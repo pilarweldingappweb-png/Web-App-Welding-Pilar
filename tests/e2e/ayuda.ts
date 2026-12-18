@@ -38,10 +38,17 @@ export async function entrarYCrearClave(page: Page, usuario: string, contrasena:
 
 /** Entrada manual del número grabado en Escanear o en el escaneo en serie. */
 export async function escribirNumero(page: Page, numero: string) {
-  await page.getByRole("button", { name: /escribir el número grabado/i }).first().click();
-  const hoja = page.getByRole("dialog");
+  const hoja = page.getByRole("dialog", { name: "Escribí el número grabado" });
+  // Después de un tubo escrito a mano, el teclado se vuelve a abrir solo para el siguiente.
+  await page.waitForTimeout(300);
+  if (!(await hoja.isVisible())) await page.getByRole("button", { name: /escribir el número grabado/i }).first().click();
   for (const d of numero) await hoja.getByRole("button", { name: d, exact: true }).click();
   await hoja.getByRole("button", { name: "Buscar tubo" }).click();
+  // Si salió bien en una serie o una visita, el teclado se vuelve a abrir con "Listo: …" para el siguiente.
+  // Los tests siguen con la pantalla de atrás (contador, "Listo, terminé"): se cierra.
+  await page.waitForTimeout(400);
+  await hoja.getByRole("status").first().waitFor({ timeout: 2500 }).catch(() => undefined);
+  if (await hoja.getByRole("status").first().isVisible()) await page.keyboard.press("Escape");
 }
 
 /** Cargar pago en 4 pasos (benchmarking UX 2.5): monto, medio, comprobante y revisar. Deja la pantalla en "Revisá el pago". */

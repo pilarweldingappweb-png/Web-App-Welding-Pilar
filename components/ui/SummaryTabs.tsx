@@ -22,7 +22,7 @@ export function SummaryTabs({ items, activo, etiqueta, className }: { items: Ite
             className={cn(
               "flex min-h-18 min-w-0 rounded-tarjeta bg-tarjeta px-4 py-3 text-left",
               i === 0 ? "col-span-2 flex-row flex-wrap items-center justify-between gap-x-3 compu:col-span-1" : "flex-col justify-center",
-              sel ? "border-2 border-accion" : "border border-divisor hover:bg-hover",
+              sel ? "border-2 border-accion" : "border border-divisor hover:bg-hover active:bg-hover",
             )}
           >
             <span className="min-w-0">

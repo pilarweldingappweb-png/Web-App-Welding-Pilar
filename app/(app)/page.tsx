@@ -15,6 +15,7 @@ import { LinkText } from "@/components/ui/LinkText";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
 import { StatStrip } from "@/components/ui/StatStrip";
+import { contarTubos } from "@/lib/conteo-tubos";
 import { StatusRow, type TonoFila } from "@/components/ui/StatusRow";
 import { Money } from "@/components/ui/Texto";
 import { leerAvisos, ORDEN_AVISOS, textoAviso, TONO_AVISO } from "@/lib/avisos";
@@ -150,14 +151,10 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     supabase.rpc("cobro_mes", { p_anio: mesCobro.anio, p_mes: mesCobro.mes }),
     supabase.from("negocio_config").select("telefono").eq("id", 1).maybeSingle(),
   ]);
-  const cuenta = (e: string) => (tubos ?? []).filter((t) => t.estado === e).length;
   // Un lleno con la prueba vencida sigue contando como lleno, y el recuadro aclara cuántos no se pueden
-  // entregar. "Recarga y prueba" son solo los que están afuera (QA 14/12: el mismo tubo no cuenta en dos lados).
-  const llenoVencido = (t: { estado: string; ph_vence: string | null }) => t.estado === "galpon_lleno" && t.ph_vence !== null && t.ph_vence < hoy;
-  const llenos = cuenta("galpon_lleno");
-  const llenosVencidos = (tubos ?? []).filter(llenoVencido).length;
-  const recargaYPrueba = cuenta("recarga") + cuenta("prueba");
-  const enCamion = cuenta("camion");
+  // entregar. "Afuera" son solo los que están en recarga o prueba (QA 14/12: el mismo tubo no cuenta en dos lados).
+  const conteo = contarTubos(tubos ?? [], hoy);
+  const { llenos, llenosVencidos, afuera: recargaYPrueba, camion: enCamion } = conteo;
   // Lo que falta facturar del mes (Cobros › Alquiler del mes): clientes con importe y sin factura cargada.
   const cobro = esquemaCobro.safeParse(cobroCrudo);
   const aFacturar = cobro.success ? cobro.data.clientes.filter((c) => !c.facturado).reduce((a, c) => a + c.total, 0) : 0;
@@ -269,7 +266,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     );
   };
 
-  const total = (tubos ?? []).length;
+  const { total } = conteo;
   // Tiles más bajos en el celu (Tarea 4): misma letra, menos aire.
   const bajo = "gap-0 px-2.5 py-1";
   // Todos los recuadros iguales: "Clientes" en oscuro parecía elegido (QA 13/12). En celus de menos de 360 px
@@ -283,7 +280,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         compu ? "grid-cols-6" : "grid-cols-5 max-[26.875rem]:grid-cols-2",
       )}
     >
-      <StatTile href="/tubos?filtro=cliente" tono="info" cifra={cuenta("cliente")} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=cliente" tono="info" cifra={conteo.clientes} etiqueta="En clientes" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile
         href="/tubos?filtro=galpon_lleno" tono="ok"
         cifra={
@@ -306,7 +303,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
         orden={compu ? "arriba" : "abajo"}
         className={compu ? undefined : bajo}
       />
-      <StatTile href="/tubos?filtro=galpon_vacio" tono="alerta" cifra={cuenta("galpon_vacio")} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=galpon_vacio" tono="alerta" cifra={conteo.vacios} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=fuera" tono="retiro" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/camion" tono="marca" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
@@ -349,7 +346,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
           <StatStrip
             etiqueta="Tus tubos por lugar"
             items={[
-              { cifra: cuenta("cliente"), etiqueta: "Clientes", href: "/tubos?filtro=cliente" },
+              { cifra: conteo.clientes, etiqueta: "Clientes", href: "/tubos?filtro=cliente" },
               {
                 cifra: llenos,
                 etiqueta: "Llenos",
@@ -362,7 +359,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                   </span>
                 ) : undefined,
               },
-              { cifra: cuenta("galpon_vacio"), etiqueta: "Vacíos", href: "/tubos?filtro=galpon_vacio" },
+              { cifra: conteo.vacios, etiqueta: "Vacíos", href: "/tubos?filtro=galpon_vacio" },
               { cifra: recargaYPrueba, etiqueta: "Afuera", href: "/tubos?filtro=fuera" },
               { cifra: enCamion, etiqueta: "Camión", href: "/camion" },
             ]}

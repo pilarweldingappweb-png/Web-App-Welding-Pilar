@@ -292,7 +292,7 @@ export function SeccionGases({ gases }: { gases: { id: string; nombre: string; a
               type="button"
               disabled={procesando !== null}
               onClick={() => void cambiar(g.id, !g.activo, g.nombre)}
-              className="min-h-12 px-2 text-cuerpo font-bold underline underline-offset-4 disabled:opacity-60"
+              className="min-h-12 px-2 text-cuerpo font-bold underline decoration-2 underline-offset-4 hover:decoration-4 active:opacity-70 disabled:opacity-60"
             >
               {g.activo ? "Ocultar" : "Volver a usar"}
             </button>

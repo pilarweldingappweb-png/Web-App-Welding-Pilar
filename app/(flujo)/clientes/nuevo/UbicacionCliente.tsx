@@ -66,7 +66,7 @@ export function UbicacionCliente({ direccion, valor, onCambio }: { direccion: st
         {aviso ?? (valor ? "Si el punto no está bien, tocá el mapa donde va." : "Todavía sin ubicación: buscá la dirección o tocá el mapa.")}
       </p>
       {valor && (
-        <button type="button" onClick={() => onCambio(null)} className="min-h-12 self-start text-cuerpo font-bold underline underline-offset-4">
+        <button type="button" onClick={() => onCambio(null)} className="min-h-12 self-start text-cuerpo font-bold underline decoration-2 underline-offset-4 hover:decoration-4 active:opacity-70">
           Sacar la ubicación
         </button>
       )}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { NumberKeypad } from "@/components/ui/NumberKeypad";
+import { StatusText } from "@/components/ui/StatusText";
 
 /** "No lee: escribir el número grabado" (§9.4): teclado de números, o el código completo si tiene letras. */
 export function EntradaManual({
@@ -13,11 +14,14 @@ export function EntradaManual({
   onCerrar,
   onBuscar,
   buscando,
+  aviso,
 }: {
   abierta: boolean;
   onCerrar: () => void;
   onBuscar: (texto: string) => void;
   buscando: boolean;
+  /** Lo que pasó con el tubo anterior, cuando el teclado se vuelve a abrir solo para el siguiente. */
+  aviso?: string | null;
 }) {
   const [numero, setNumero] = useState("");
   const [conLetras, setConLetras] = useState(false);
@@ -55,7 +59,13 @@ export function EntradaManual({
   return (
     <BottomSheet abierto={abierta} onCerrar={onCerrar} titulo="Escribí el número grabado" sinGuardar={numero.length > 0}>
       <div className="flex flex-col gap-4 text-tinta">
-        <p className="text-cuerpo text-tinta-media">Está en la chapita del metal, por ejemplo 1130291.</p>
+        {aviso ? (
+          <p role="status" className="text-cuerpo font-bold">
+            <StatusText tono="ok">{aviso}</StatusText>
+          </p>
+        ) : (
+          <p className="text-cuerpo text-tinta-media">Está en la chapita del metal, por ejemplo 1130291.</p>
+        )}
         {conLetras ? (
           <Campo
             etiqueta="Código del tubo"

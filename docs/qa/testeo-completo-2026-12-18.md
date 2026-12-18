@@ -136,3 +136,22 @@ Errores (F12), todos pasan:
 Base al terminar, igual que al empezar: **107 clientes**, 1 tubo, 4 movimientos, 2 facturas, 3 pagos, 2 visitas, 1 remito, 1 día de camión, 0 paradas y 0 tandas.
 
 Ese tubo (1908048WP), las facturas N° 111111111 y N° 1 (de $600.000 cada una) y los pagos **no son del testeo**: los cargó a mano un usuario el 15 y el 16/12. Parecen pruebas hechas en la base de producción. Además, el día del camión del 15/12 quedó abierto, por eso Camión dice "Quedó abierto un día anterior". No se tocaron.
+
+---
+
+## 7. Arreglos aplicados (18/12, a pedido de Ivana)
+
+| # | Hallazgo | Qué se hizo |
+|---|---|---|
+| 1 | F-01 | El monto va debajo del texto en tarjetas angostas; en compu sigue al costado |
+| 2 | F-02 | "Se cerró tu sesión. Entrá de nuevo con tu mail o usuario." cuando el pedido salió sin sesión |
+| 3 | F-03 | `active:` en `ListRow`, `StatusRow`, `SegmentedTabs`, `SummaryTabs`, `StatTile`, `StatStrip` y la tarjeta de cada movimiento |
+| 4 | F-04 | Pines con área de 44 px y el mismo dibujo |
+| 5 | F-05 | Tope de $100.000.000 en pago y factura |
+| 6 | §3 F1 | Teclado del número grabado que se vuelve a abrir con "Listo: …" en series y visitas |
+| 7 | §3 F6 | Censo con gas, prueba y datos del tubo anterior |
+| 8 | §3 F4 | **No se cambió**: el diálogo de "Salió la tanda" pide el día de salida (pedido del 13/12) |
+| 9 | F-06 | **Falso positivo**: Cliente nuevo ya avisa al salir; Playwright no dispara ese aviso al recargar |
+| 10 | F-07, F-08, F-09 | Hover en links, "Volver", logo, "Ocultar", "Sacar la ubicación" y "Más datos"; aviso de código de producto; el registro ya no guarda errores del ServiceWorker ni de `/dev/ui` (se borraron 52 de pruebas, 1 del ServiceWorker y 9 de un error del mapa ya arreglado el 15/12) |
+
+Datos: los cargados a mano el 15 y 16/12 se borraron con resguardo. La base quedó en 107 clientes y nada más.

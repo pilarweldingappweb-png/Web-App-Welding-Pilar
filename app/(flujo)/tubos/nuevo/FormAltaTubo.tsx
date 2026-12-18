@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
@@ -13,6 +14,16 @@ import { esquemaAltaTubo, vencePrueba, type DatosAltaTubo } from "@/lib/esquemas
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 type Props = { gases: { id: string; nombre: string }[]; codigoInicial: string; numeroInicial: string; censo: boolean };
+
+const CLAVE_ANTERIOR = "censo-tubo-anterior";
+const esquemaAnterior = z.object({
+  gasId: z.string().min(1),
+  capacidad: z.string(),
+  material: z.string(),
+  anio: z.string(),
+  phUltima: z.string(),
+  estado: esquemaAltaTubo.shape.estado,
+});
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -45,6 +56,26 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
       estado: "galpon_lleno",
     },
   });
+  // Censo: los tubos suelen venir en tanda del mismo gas y la misma prueba. Se arranca con los datos del anterior (QA 18/12).
+  const [comoElAnterior, setComoElAnterior] = useState(false);
+  useEffect(() => {
+    if (!censo) return;
+    try {
+      const anterior = esquemaAnterior.safeParse(JSON.parse(sessionStorage.getItem(CLAVE_ANTERIOR) ?? "null"));
+      if (!anterior.success || !gases.some((g) => g.id === anterior.data.gasId)) return;
+      const a = anterior.data;
+      setValue("gasId", a.gasId);
+      setValue("capacidad", a.capacidad);
+      setValue("material", a.material);
+      setValue("anio", a.anio);
+      setValue("phUltima", a.phUltima);
+      setValue("estado", a.estado);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setComoElAnterior(true);
+    } catch {
+      // Sin datos guardados: se arranca vacío.
+    }
+  }, [censo, gases, setValue]);
   const gasId = useWatch({ control, name: "gasId" });
   const estado = useWatch({ control, name: "estado" });
   const vence = vencePrueba(useWatch({ control, name: "phUltima" }));
@@ -72,6 +103,10 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
         throw e;
       }
       setClave(crypto.randomUUID());
+      if (censo) {
+        const { gasId: g, capacidad, material, anio, phUltima, estado: e2 } = d;
+        sessionStorage.setItem(CLAVE_ANTERIOR, JSON.stringify({ gasId: g, capacidad, material, anio, phUltima, estado: e2 }));
+      }
       const venceTexto = vence ? ` La prueba vence en ${MESES[vence.getUTCMonth()]} de ${vence.getUTCFullYear()}.` : "";
       mostrar(`Listo: ${d.codigo.toUpperCase()} cargado.${venceTexto}`);
       router.replace(censo ? "/escanear?censo=1" : `/tubos/${String(id)}/accion`);
@@ -82,6 +117,7 @@ export function FormAltaTubo({ gases, codigoInicial, numeroInicial, censo }: Pro
 
   return (
     <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
+      {comoElAnterior && <p className="text-secundario text-tinta-media">Gas, prueba y datos como el tubo anterior. Cambiá lo que no sea igual.</p>}
       {error && (
         <div role="alert">
           <AlertRow tono="peligro" titulo={error} />

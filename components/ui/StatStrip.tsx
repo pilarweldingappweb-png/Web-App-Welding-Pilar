@@ -33,7 +33,7 @@ export function StatStrip({ items, etiqueta, className }: { items: ItemStat[]; e
         return (
           <li key={it.etiqueta} className="min-w-0">
             {it.href ? (
-              <Link href={it.href} className={cn(clase, "hover:bg-hover")}>
+              <Link href={it.href} className={cn(clase, "hover:bg-hover active:bg-hover")}>
                 {dentro}
               </Link>
             ) : (

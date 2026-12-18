@@ -56,7 +56,7 @@ export function StatTile({
     oscuro
       ? "superficie-oscura bg-marca-oscuro text-blanco"
       : "border border-divisor bg-tarjeta text-tinta",
-    href && (oscuro ? "hover:brightness-110" : "hover:bg-hover"),
+    href && (oscuro ? "hover:brightness-110 active:brightness-110" : "hover:bg-hover active:bg-hover"),
     className,
   );
   const contenido = (

@@ -10,8 +10,8 @@ const TOPE_POR_PAGINA = 15;
 let enviados = 0;
 const vistos = new Set<string>();
 
-/** Errores del navegador que no son de la app y no rompen nada. */
-const IGNORAR = [/ResizeObserver loop/i, /^Script error\.?$/i];
+/** Errores del navegador que no son de la app y no rompen nada (QA 18/12, F-09: el ServiceWorker no se registra con un certificado de prueba o en modo privado). */
+const IGNORAR = [/ResizeObserver loop/i, /^Script error\.?$/i, /Failed to register a ServiceWorker/i];
 
 /** Saca lo que puede ser personal: mails, teléfonos, CUIT, filas que Postgres copia en el mensaje y tokens. */
 export function limpiarTexto(texto: string): string {
@@ -41,7 +41,8 @@ export function describirError(error: unknown): { mensaje: string; stack: string
 /** Guarda el error en `errores_app`. Nunca tira: si no hay sesión o no hay red, no pasa nada. */
 export function reportarError(error: unknown, origen: string): void {
   try {
-    if (typeof window === "undefined") return;
+    // El catálogo de componentes (/dev/ui) rompe a propósito para probar la pantalla de error: no se guarda.
+    if (typeof window === "undefined" || window.location.pathname.startsWith("/dev/")) return;
     const { mensaje, stack } = describirError(error);
     if (IGNORAR.some((r) => r.test(mensaje))) return;
     const ruta = limpiarTexto(`${window.location.pathname} · ${origen}`).slice(0, 512);

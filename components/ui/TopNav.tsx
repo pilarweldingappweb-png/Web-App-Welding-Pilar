@@ -45,7 +45,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
   return (
     <header className="border-b border-divisor bg-tarjeta text-tinta">
       <div className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-6 gap-y-3 px-8 py-3.5">
-        <Link href="/" className="shrink-0" aria-label="Welding Pilar, ir a Hoy">
+        <Link href="/" className="shrink-0 rounded-boton-s hover:opacity-80 active:opacity-70" aria-label="Welding Pilar, ir a Hoy">
           <Image
             src="/marca/logo-welding-pilar-fondo-claro.png"
             alt="Welding Pilar"
@@ -92,7 +92,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
           />
           <button
             type="submit"
-            className="min-h-12 shrink-0 rounded-boton-s bg-tinta px-4 text-boton-s font-bold text-blanco hover:bg-tinta-media"
+            className="min-h-12 shrink-0 rounded-boton-s bg-tinta px-4 text-boton-s font-bold text-blanco hover:bg-tinta-media active:translate-y-0.5"
           >
             Buscar
           </button>
