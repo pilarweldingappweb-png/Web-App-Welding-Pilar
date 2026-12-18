@@ -74,7 +74,8 @@ export function ListaClientes({
       {paraPago && <p className="text-cuerpo-l font-bold">¿De qué cliente es el pago?</p>}
       {esDuenio && !paraPago && (
         // "Cargar varios" al lado (antes en la franja de arriba: ocupaba un renglón más, Ivana 15/12).
-        <div className="grid grid-cols-2 gap-3">
+        // Uno al lado del otro; si no entran (320 px con letra grande), uno debajo del otro sin partir "Cargar".
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
           <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="M" ancho icono={<Plus aria-hidden />}>
             Cliente nuevo
           </ButtonLink>

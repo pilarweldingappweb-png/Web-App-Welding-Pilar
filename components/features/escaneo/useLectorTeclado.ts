@@ -2,12 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
+const MS_LECTOR = 60;
+
 /**
  * Lector de códigos USB o Bluetooth (y teclado físico): el lector "escribe" el código y manda Enter.
  * Junta las teclas mientras no haya un campo de texto con foco y, con Enter, entrega el código.
  */
-export function useLectorTeclado(onCodigo: (codigo: string) => void, activo: boolean) {
+export function useLectorTeclado(onCodigo: (codigo: string) => void, activo: boolean, { soloRapido = false }: { soloRapido?: boolean } = {}) {
   const buffer = useRef("");
+  const ultima = useRef(0);
   const callback = useRef(onCodigo);
   useEffect(() => {
     callback.current = onCodigo;
@@ -19,6 +22,10 @@ export function useLectorTeclado(onCodigo: (codigo: string) => void, activo: boo
       const destino = e.target as HTMLElement | null;
       if (destino && (destino.tagName === "INPUT" || destino.tagName === "TEXTAREA" || destino.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Solo el lector (teclas a menos de 60 ms): alguien escribiendo a mano no dispara nada.
+      const ahora = e.timeStamp;
+      if (soloRapido && ahora - ultima.current > MS_LECTOR) buffer.current = "";
+      ultima.current = ahora;
       if (e.key === "Enter") {
         const codigo = buffer.current.trim();
         buffer.current = "";
@@ -39,5 +46,5 @@ export function useLectorTeclado(onCodigo: (codigo: string) => void, activo: boo
       window.removeEventListener("keydown", tecla);
       buffer.current = "";
     };
-  }, [activo]);
+  }, [activo, soloRapido]);
 }

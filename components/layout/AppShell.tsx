@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { TopNav } from "@/components/ui/TopNav";
 import { BottomNavAvisos } from "./BottomNavAvisos";
+import { LectorGlobal } from "./LectorGlobal";
 import { PrecargarLector } from "@/components/features/escaneo/PrecargarLector";
 import { cn } from "@/lib/cn";
 
@@ -25,6 +26,7 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
   return (
     <div className="flex min-h-dvh flex-col">
       <PrecargarLector />
+      {!flujo && <LectorGlobal />}
       {/* Con el teclado (compu), el primer Tab permite saltar el menú (WCAG 2.4.1). Invisible hasta tener el foco. */}
       <a
         href="#contenido"
