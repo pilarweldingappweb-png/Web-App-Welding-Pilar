@@ -174,7 +174,8 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
 
       {/* Con 0 vueltas los dos recuadros decían "0" y "—": no aportaban y empujaban todo para abajo. */}
       {vueltas > 0 && (
-        <div className="grid grid-cols-2 gap-3">
+        // Uno debajo del otro si no entran (320 px con letra grande partía "promedio", QA 18/12 F-05).
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
           <StatTile orden="arriba" cifra={vueltas} etiqueta={`Vueltas en ${hoy.slice(0, 4)}`} />
           <StatTile orden="arriba" cifra={promedioDias ?? "—"} etiqueta="Días promedio por cliente" />
         </div>

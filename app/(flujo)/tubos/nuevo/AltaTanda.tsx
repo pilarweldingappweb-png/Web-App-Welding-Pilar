@@ -224,8 +224,9 @@ export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicia
           <Button type="button" variante="outline" tamanio="M" icono={<ScanLine aria-hidden />} onClick={() => setCamara(true)}>
             Escanear etiqueta
           </Button>
-          <form onSubmit={(e) => void confirmarCampo(e)} className="flex items-end gap-2.5">
-            <div className="min-w-0 flex-1">
+          {/* Si no entran juntos (320 px, letra grande), el campo ocupa el renglón y "Agregar" va debajo. */}
+          <form onSubmit={(e) => void confirmarCampo(e)} className="flex flex-wrap items-end gap-2.5">
+            <div className="min-w-0 flex-[4_1_12rem]">
               <Campo
                 ref={campo}
                 etiqueta="O escribí el número grabado o el código"
@@ -239,7 +240,7 @@ export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicia
                 className="[&_input]:codigo"
               />
             </div>
-            <Button type="submit" variante="dark" tamanio="M" procesando={revisando} className="mb-0 shrink-0">
+            <Button type="submit" variante="dark" tamanio="M" procesando={revisando} className="grow basis-28">
               Agregar
             </Button>
           </form>

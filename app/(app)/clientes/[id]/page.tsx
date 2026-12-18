@@ -390,7 +390,7 @@ function Encabezado({ nombre, detalle, extra = null }: { nombre: string; detalle
     <div className="flex items-center gap-4">
       <ClientAvatar nombre={nombre} className="compu:size-16" />
       <div className="min-w-0">
-        <h1 className="text-display-cliente break-words compu:text-h1-compu">{nombre}</h1>
+        <h1 className="text-display-cliente break-words hyphens-auto compu:text-h1-compu">{nombre}</h1>
         {detalle && <p className="text-cuerpo text-tinta-media">{detalle}</p>}
         {extra && <p className="text-secundario text-tinta-suave">{extra}</p>}
       </div>

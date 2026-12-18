@@ -211,9 +211,6 @@
     line-height: var(--text-cuerpo--line-height);
     min-height: 100dvh;
     overflow-wrap: break-word;
-    /* Una palabra que no entra en el renglón se separa en sílabas, con guion (QA 18/12: a 320 px se partía en
-       cualquier letra: "RESPONSABILID/AD", "prome/dio"). */
-    hyphens: auto;
   }
   h1,
   h2,

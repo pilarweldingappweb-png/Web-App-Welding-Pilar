@@ -61,7 +61,9 @@ export function ListRow({
         </span>
       )}
       <span className="min-w-0 flex-1 basis-0">
-        <span className="block text-cuerpo-l font-bold">{titulo}</span>
+        {/* Un nombre con una palabra que no entra ("RESPONSABILIDAD" a 320 px) se separa en sílabas con guion,
+            no en cualquier letra (QA 18/12, F-04). */}
+        <span className="block text-cuerpo-l font-bold hyphens-auto">{titulo}</span>
         {bajada && <span className="block text-secundario text-tinta-suave">{bajada}</span>}
       </span>
       {/* Como mucho 45 % del ancho: un cartel largo ("En Metalúrgica y Tornería…") baja de renglón y nunca aplasta el título.
