@@ -68,3 +68,8 @@ public/taller-claro.zip
 
 # Foto de etiqueta real de la QA (no se sube)
 public/gas2.jpeg
+
+# Suite contra producción (tests/prod): sesiones, contraseña del empleado QA-TEST y resultados
+/.qa-prod/
+/test-results-prod/
+/playwright-report-prod/

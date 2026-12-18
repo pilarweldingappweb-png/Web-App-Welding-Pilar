@@ -27,3 +27,35 @@ export function vencePrueba(phUltima: string): Date | null {
   const [a, m, d] = phUltima.split("-").map(Number) as [number, number, number];
   return new Date(Date.UTC(a + 5, m - 1, d, 12));
 }
+
+/** CO₂ y acetileno se miden en kilos; el resto de los gases, en metros cúbicos. */
+export function unidadDeGas(nombreGas: string | undefined): "kg" | "m³" {
+  return nombreGas && /co₂|co2|acetileno/i.test(nombreGas) ? "kg" : "m³";
+}
+
+/** Datos que comparte una tanda de tubos nuevos (alta de varios a la vez, 18/12). */
+export const esquemaDatosTanda = z.object({
+  gasId: z.uuid("Elegí el gas."),
+  capacidad: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{1,4}([.,]\d{1,2})?$/.test(v), "Poné solo el número, por ejemplo 6."),
+  material: esquemaAltaTubo.shape.material,
+  anio: esquemaAltaTubo.shape.anio,
+  phUltima: esquemaAltaTubo.shape.phUltima,
+  estado: esquemaAltaTubo.shape.estado,
+});
+export type DatosTanda = z.infer<typeof esquemaDatosTanda>;
+
+/**
+ * Lo escaneado o escrito, como se guarda: solo números = número grabado y la etiqueta es número + WP (como las
+ * que imprime la cargadora, 15/12); con letras = el código tal cual (y el número, si es número + WP).
+ * Devuelve null si tiene caracteres que no van en una etiqueta.
+ */
+export function codigoParaAlta(texto: string): { codigo: string; numero: string | null } | null {
+  const t = texto.replace(/\s+/g, "").toUpperCase();
+  if (!/^[A-Z0-9-]{3,40}$/.test(t)) return null;
+  if (/^\d+$/.test(t)) return t.length > 20 ? null : { codigo: `${t}WP`, numero: t };
+  const m = /^P?(\d+)WP$/.exec(t);
+  return { codigo: t, numero: m?.[1] ?? null };
+}

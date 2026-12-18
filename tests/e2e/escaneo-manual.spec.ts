@@ -44,8 +44,8 @@ test("número a mano: escanear otro, con letras y dar de alta", async ({ page, i
   await campo.press("Enter");
   await verNoCargado(page, `${NUMERO}WP`);
 
-  // «Darlo de alta» abre el alta con el código y el número grabado ya puestos.
+  // «Darlo de alta» abre "Agregar tubos" con el código ya en la lista.
   await page.getByRole("button", { name: "Darlo de alta" }).click();
   await expect(page).toHaveURL(new RegExp(`/tubos/nuevo\\?codigo=${NUMERO}WP`));
-  await expect(page.getByLabel(/Número grabado/).first()).toHaveValue(NUMERO);
+  await expect(page.getByRole("list", { name: "Tubos agregados" })).toContainText(`${NUMERO}WP`);
 });

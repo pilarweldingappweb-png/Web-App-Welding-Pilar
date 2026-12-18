@@ -2,36 +2,29 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/LinkText";
 import { SkeletonLista } from "@/components/ui/Skeleton";
-import { numeroGrabadoDeCodigo, normalizarCodigo } from "@/lib/codigo";
 import { supabaseServidor } from "@/lib/supabase/servidor";
-import { FormAltaTubo } from "./FormAltaTubo";
+import { AltaTanda } from "./AltaTanda";
 
-export const metadata: Metadata = { title: "Tubo nuevo" };
+export const metadata: Metadata = { title: "Agregar tubos" };
 
 async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos/nuevo">["searchParams"] }) {
   const params = await searchParams;
   const supabase = await supabaseServidor();
   const { data: gases, error } = await supabase.from("tipos_gas").select("id, nombre").eq("activo", true).order("nombre");
   if (error) throw error;
-  const codigo = typeof params.codigo === "string" ? normalizarCodigo(params.codigo) : "";
-  return (
-    <FormAltaTubo
-      gases={gases ?? []}
-      codigoInicial={codigo}
-      numeroInicial={numeroGrabadoDeCodigo(codigo) ?? (/^\d+$/.test(codigo) ? codigo : "")}
-      censo={params.censo === "1"}
-    />
-  );
+  // Desde Escanear ("Este tubo no está cargado · Darlo de alta"): el código entra ya agregado a la lista.
+  return <AltaTanda gases={gases ?? []} codigoInicial={typeof params.codigo === "string" ? params.codigo : ""} />;
 }
 
-export default function PaginaTuboNuevo({ searchParams }: PageProps<"/tubos/nuevo">) {
+export default function PaginaAgregarTubos({ searchParams }: PageProps<"/tubos/nuevo">) {
+  // Compu: más ancha que el resto del flujo (40rem), para los datos a la izquierda y los códigos a la derecha.
   return (
-    <>
-      <BackLink href="/escanear?censo=1" texto="Escanear" />
-      <h1 className="text-display compu:text-h1-compu">Tubo nuevo</h1>
+    <div className="flex flex-col gap-4 compu:w-[min(60rem,calc(100vw-4rem))] compu:self-center">
+      <BackLink href="/tubos" texto="Tubos" />
+      <h1 className="text-display compu:text-h1-compu">Agregar tubos</h1>
       <Suspense fallback={<SkeletonLista filas={5} />}>
         <Contenido searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   );
 }

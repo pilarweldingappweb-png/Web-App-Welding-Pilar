@@ -328,7 +328,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               resultado={resultado}
               esDuenio={esDuenio}
               censo={censo}
-              onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}${censo ? "&censo=1" : ""}`)}
+              onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}`)}
               onOtro={seguirEscaneando}
             />
           )

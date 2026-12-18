@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { modulosCode128 } from "./code128";
 import { textoPdf } from "./remito-pdf";
 
@@ -10,13 +10,23 @@ export type DatosEtiqueta = { codigo: string; gas: string; capacidad: string | n
 
 /** PDF de una etiqueta con el código de barras Code 128 del código que ya tiene el tubo. */
 export async function generarPdfEtiqueta(d: DatosEtiqueta): Promise<Uint8Array> {
+  return generarPdfEtiquetas([d]);
+}
+
+/** Varias etiquetas en un solo PDF, una por página (alta de una tanda, 18/12). */
+export async function generarPdfEtiquetas(lista: DatosEtiqueta[]): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Etiqueta ${d.codigo}`);
+  pdf.setTitle(lista.length === 1 ? `Etiqueta ${lista[0]!.codigo}` : `${lista.length} etiquetas`);
+  const negrita = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const mono = await pdf.embedFont(StandardFonts.CourierBold);
+  for (const d of lista) dibujarEtiqueta(pdf, d, negrita, mono);
+  return pdf.save();
+}
+
+function dibujarEtiqueta(pdf: PDFDocument, d: DatosEtiqueta, negrita: PDFFont, mono: PDFFont): void {
   const ancho = ETIQUETA_MM.ancho * MM;
   const alto = ETIQUETA_MM.alto * MM;
   const pagina = pdf.addPage([ancho, alto]);
-  const negrita = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const mono = await pdf.embedFont(StandardFonts.CourierBold);
   const negro = rgb(0, 0, 0);
 
   const negocio = textoPdf(d.negocio);
@@ -48,5 +58,4 @@ export async function generarPdfEtiqueta(d: DatosEtiqueta): Promise<Uint8Array> 
   const tam = 16;
   const anchoCodigo = mono.widthOfTextAtSize(codigo, tam);
   pagina.drawText(codigo, { x: (ancho - anchoCodigo) / 2, y: 6 * MM, size: tam, font: mono, color: negro });
-  return pdf.save();
 }

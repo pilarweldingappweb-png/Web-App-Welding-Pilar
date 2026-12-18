@@ -192,25 +192,27 @@ test.describe("entrega y retiro", () => {
 
   test("2.6, 2.8, 2.9 y 2.10 · el dueño da de alta un tubo nuevo desde el escaneo", async ({ page }) => {
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
-    await page.goto("/escanear?censo=1");
+    await page.goto("/escanear");
     const numero = `98${sufijo}`;
     await escribirNumero(page, numero);
     await expect(page.getByText("Este tubo no está cargado")).toBeVisible();
     await page.getByRole("button", { name: "Darlo de alta" }).click();
-    await expect(page.getByRole("heading", { name: "Tubo nuevo" })).toBeVisible();
-    await expect(page.getByLabel("Número grabado en la chapita")).toHaveValue(numero);
+    // La misma pantalla de "Agregar tubos", con el código ya en la lista.
+    await expect(page.getByRole("heading", { name: "Agregar tubos" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Tubos agregados" })).toContainText(`${numero}WP`);
     await page.getByRole("button", { name: "Oxígeno" }).click();
     await page.getByLabel("Fecha de la última prueba hidráulica").fill("2023-05-10");
-    await expect(page.getByText(/Vence en mayo de 2028/)).toBeVisible();
-    await page.getByRole("button", { name: "Guardar y escanear otro" }).click();
-    await expect(page).toHaveURL(/\/escanear\?censo=1/);
+    await expect(page.getByText(/vence en mayo de 2028/)).toBeVisible();
+    await page.getByRole("button", { name: "Guardar 1 tubo" }).click();
+    await expect(page.getByText("Listo: 1 tubo dado de alta.")).toBeVisible();
     const { data } = await admin().from("tubos").select("id, estado").eq("numero_grabado", numero).single();
     expect(data?.estado).toBe("galpon_lleno");
     if (data) tubos.push(data.id);
 
     // 2.9 · el mismo número otra vez: avisa que ya está, no duplica.
+    await page.goto("/escanear");
     await escribirNumero(page, numero);
-    await expect(page.getByText("Ya está cargado: no se duplica.")).toBeVisible();
+    await expect(page.getByText(/Lleno, en tu galpón/)).toBeVisible();
   });
 
   test("2.7, 3.3, 3.4, 3.6, 3.7 y 3.9 · sin GPS: busca el cliente, entrega y retira en la misma visita", async ({ page }) => {

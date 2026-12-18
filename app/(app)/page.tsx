@@ -305,7 +305,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
       />
       <StatTile href="/tubos?filtro=galpon_vacio" tono="alerta" cifra={conteo.vacios} etiqueta="Vacíos" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       <StatTile href="/tubos?filtro=fuera" tono="retiro" cifra={recargaYPrueba} etiqueta={compu ? "En recarga o prueba" : "Afuera"} orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
-      <StatTile href="/camion" tono="marca" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
+      <StatTile href="/tubos?filtro=camion" tono="marca" cifra={enCamion} etiqueta="Camión" orden={compu ? "arriba" : "abajo"} className={compu ? undefined : bajo} />
       {compu && <StatTile href="/cobros?ver=deben" cifra={formatearDinero(teDeben)} etiqueta="Te deben" orden="arriba" />}
     </div>
   );
@@ -361,7 +361,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
               },
               { cifra: conteo.vacios, etiqueta: "Vacíos", href: "/tubos?filtro=galpon_vacio" },
               { cifra: recargaYPrueba, etiqueta: "Afuera", href: "/tubos?filtro=fuera" },
-              { cifra: enCamion, etiqueta: "Camión", href: "/camion" },
+              { cifra: enCamion, etiqueta: "Camión", href: "/tubos?filtro=camion" },
             ]}
           />
         </section>

@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FILTROS, type Filtro } from "./filtros";
+import { FILTROS, esFiltro, type Filtro } from "./filtros";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Cylinder, Plus, Printer, ScanLine } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Cylinder, Plus, Printer } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EstadoLinea, StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import { normalizarCodigo } from "@/lib/codigo";
+import { normalizarCodigo, numeroGrabadoDeCodigo } from "@/lib/codigo";
 import { estadoVisible, type EstadoTubo } from "@/lib/estados";
 import { fechaAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
@@ -42,12 +42,25 @@ export function ListaTubos({
   buscarInicial: string;
   filtroInicial?: Filtro;
 }) {
-  const [filtro, setFiltro] = useState<Filtro>(filtroInicial);
+  // El filtro sale siempre de la dirección (?filtro=): Next 16 deja montada la pantalla al ir y volver, así que un
+  // estado propio se quedaba con el primer filtro y los recuadros de Hoy abrían "Todos" (18/12). Un valor que no
+  // existe es "Todos".
+  const params = useSearchParams();
+  const deUrl = params.get("filtro");
+  const filtro: Filtro = deUrl === null ? filtroInicial : esFiltro(deUrl) ? deUrl : "todos";
+  function elegirFiltro(f: Filtro) {
+    // Sin recargar ni volver a pedir datos: Next sincroniza useSearchParams con history.replaceState.
+    const nuevos = new URLSearchParams(window.location.search);
+    if (f === "todos") nuevos.delete("filtro");
+    else nuevos.set("filtro", f);
+    const q = nuevos.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}`);
+  }
   // Si llegás con un filtro (desde un recuadro del Inicio), el botón elegido queda a la vista en la fila.
   const refFiltros = useRef<HTMLDivElement>(null);
   useEffect(() => {
     refFiltros.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, []);
+  }, [filtro]);
   const [buscar, setBuscar] = useState(buscarInicial);
   const [elegido, setElegido] = useState<string | null>(null);
   const router = useRouter();
@@ -82,36 +95,22 @@ export function ListaTubos({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Los dos en una fila sin partir el texto; si no entran (320 px), "Escanear" baja (QA 15/12). */}
-      <div className="flex flex-wrap gap-2.5 compu:gap-3">
-        <ButtonLink
-          href="/escanear?censo=1"
-          tamanio="M"
-          className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none"
-          icono={<Plus aria-hidden />}
-        >
+      {/* Un solo botón: escanear un tubo ya cargado es el botón naranja del menú (celu) o el buscador de arriba (compu). */}
+      <div className="flex">
+        <ButtonLink href="/tubos/nuevo" tamanio="M" className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none" icono={<Plus aria-hidden />}>
           Agregar tubos
-        </ButtonLink>
-        <ButtonLink
-          href="/escanear"
-          variante="outline"
-          tamanio="M"
-          className="flex-auto gap-2! px-4! whitespace-nowrap compu:flex-none"
-          icono={<ScanLine aria-hidden />}
-        >
-          Escanear
         </ButtonLink>
       </div>
       <form
         role="search"
         onSubmit={(e) => {
-          // El lector USB escribe el código y manda Enter: si es un solo tubo, se abre su ficha (9.2).
+          // El lector USB escribe el código y manda Enter: si es un solo tubo, se abre qué hacer con él.
           e.preventDefault();
           const exactos = activos.filter(
             (t) =>
-              t.codigo.toUpperCase() === texto || t.numeroGrabado === texto,
+              t.codigo.toUpperCase() === texto || t.numeroGrabado === texto || numeroGrabadoDeCodigo(texto) === t.numeroGrabado,
           );
-          if (exactos.length === 1) router.push(`/tubos/${exactos[0]!.id}`);
+          if (exactos.length === 1) router.push(`/tubos/${exactos[0]!.id}/accion`);
         }}
       >
         <SearchInput
@@ -135,7 +134,7 @@ export function ListaTubos({
               key={f.valor}
               type="button"
               aria-pressed={filtro === f.valor}
-              onClick={() => setFiltro(f.valor)}
+              onClick={() => elegirFiltro(f.valor)}
               className={cn(
                 "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-chip border px-4 text-boton-s font-bold whitespace-nowrap transition-colors duration-100",
                 filtro === f.valor
