@@ -17,5 +17,6 @@ export default defineConfig({
     { name: "limpiar", testMatch: /limpiar\.qa\.ts/ },
     { name: "recorrido", testMatch: /(recorrido|estados|botones)\.qa\.ts/, dependencies: ["preparar"] },
     { name: "ux", testMatch: /ux\.qa\.ts/, dependencies: ["preparar"] },
+    { name: "testeo", testMatch: /(inventario|dobles|flujos)\.qa\.ts/, dependencies: ["preparar"] },
   ],
 });

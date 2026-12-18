@@ -5,7 +5,9 @@ import { DUENIO, EMPLEADO, entrar, teclear } from "../ayuda";
 import { buscarDesbordes } from "../desbordes";
 import type { DatosQA } from "./datos-qa";
 
-export const CARPETA = { capturas: "docs/qa", resultados: "docs/qa/resultados" } as const;
+export const CARPETA = process.env.QA_TESTEO
+  ? ({ capturas: "test-results/testeo/visual", resultados: "test-results/testeo/visual" } as const)
+  : ({ capturas: "docs/qa", resultados: "docs/qa/resultados" } as const);
 export const ARCHIVO_DATOS = "test-results/datos-qa.json";
 
 export const leerDatos = (): DatosQA => JSON.parse(readFileSync(ARCHIVO_DATOS, "utf8")) as DatosQA;
@@ -14,7 +16,17 @@ export type Rol = "duenio" | "empleado";
 export const CLAVE: Record<Rol, string> = { duenio: "1958", empleado: "2468" };
 
 export type Tamano = { nombre: string; ancho: number; alto: number; celu: boolean; letraGrande?: boolean };
-export const TAMANOS: Tamano[] = [
+/** QA_TESTEO=1: los tamaños del testeo completo (celu, tablet y compu grande). */
+const TAMANOS_TESTEO: Tamano[] = [
+  { nombre: "320x568", ancho: 320, alto: 568, celu: true },
+  { nombre: "375x667", ancho: 375, alto: 667, celu: true },
+  { nombre: "430x932", ancho: 430, alto: 932, celu: true },
+  { nombre: "768x1024", ancho: 768, alto: 1024, celu: true },
+  { nombre: "1920x1080", ancho: 1920, alto: 1080, celu: false },
+  { nombre: "390letra", ancho: 390, alto: 844, celu: true, letraGrande: true },
+];
+
+export const TAMANOS: Tamano[] = process.env.QA_TESTEO ? [{ nombre: "390", ancho: 390, alto: 844, celu: true }, ...TAMANOS_TESTEO] : [
   { nombre: "390", ancho: 390, alto: 844, celu: true },
   { nombre: "320", ancho: 320, alto: 640, celu: true },
   { nombre: "1440", ancho: 1440, alto: 900, celu: false },
