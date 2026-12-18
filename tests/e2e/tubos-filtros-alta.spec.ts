@@ -184,3 +184,26 @@ test("Agregar tubos: datos una vez, varios códigos, repetidos avisados y Guarda
   expect(data![0]).toMatchObject({ codigo: `${nuevos[0]}WP`, capacidad: "6 m³", estado: "galpon_lleno", ph_ultima: "2024-05-10", tipos_gas: { nombre: "Oxígeno" } });
   expect(data![1]).toMatchObject({ codigo: `${nuevos[2]}WP`, capacidad: "8 kg", tipos_gas: { nombre: "Acetileno" } });
 });
+
+test("compu: la tabla se ordena por columna y el código es un link a la hoja de vida", async ({ page }) => {
+  test.skip(!esCompu(page), "solo compu");
+  await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
+  await page.goto("/tubos");
+  const tabla = page.locator("main table").filter({ visible: true });
+  const dias = async () => (await tabla.locator("tbody tr td:nth-child(5)").allInnerTexts()).map(Number);
+  await tabla.getByRole("button", { name: "Días" }).click();
+  await expect(tabla.locator("th[aria-sort=ascending]")).toHaveCount(1);
+  const subiendo = await dias();
+  expect(subiendo).toEqual([...subiendo].sort((a, b) => a - b));
+  await tabla.getByRole("button", { name: "Días" }).click();
+  await expect(tabla.locator("th[aria-sort=descending]")).toHaveCount(1);
+  const bajando = await dias();
+  expect(bajando).toEqual([...bajando].sort((a, b) => b - a));
+  // Clic común: elige la fila (la ficha al costado); el link sirve para abrir en otra pestaña.
+  const primero = tabla.locator("tbody tr").first().getByRole("link");
+  await expect(primero).toHaveAttribute("href", /^\/tubos\/[0-9a-f-]{36}$/);
+  const codigo = await primero.innerText();
+  await tabla.locator("tbody tr").nth(1).getByRole("link").click();
+  await expect(page).toHaveURL(/\/tubos$/);
+  await expect(page.getByRole("complementary", { name: /^Ficha de / })).not.toHaveAccessibleName(`Ficha de ${codigo}`);
+});

@@ -45,13 +45,15 @@ const ESTADO_PAGO: Record<PagoCuenta["estado"], { texto: string; tono: Estado } 
 export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente; cliente: { id: string; nombre: string; telefono: string | null } }) {
   const hoy = hoyAr();
   const mes = mesPorDefecto(hoy);
-  const [{ data: fs, error: e1 }, { data: ps, error: e2 }, { data: saldo }, { data: cobroCrudo }] = await Promise.all([
+  const [{ data: fs, error: e1 }, { data: ps, error: e2 }, { data: saldo }, { data: cobroCrudo }, { data: notasFacturas }] = await Promise.all([
     supabase.from("v_factura_estado").select("*").eq("cliente_id", cliente.id),
     supabase.from("pagos").select("*").eq("cliente_id", cliente.id),
     supabase.from("v_cliente_saldo").select("*").eq("cliente_id", cliente.id).maybeSingle(),
     // Lo del mes que todavía no tiene factura: no es deuda, pero "Está al día · $0" engañaba (QA 13/12).
     supabase.rpc("cobro_mes", { p_anio: mes.anio, p_mes: mes.mes }),
+    supabase.from("facturas").select("id, notas").eq("cliente_id", cliente.id).not("notas", "is", null),
   ]);
+  const notaDe = new Map((notasFacturas ?? []).map((f) => [f.id, f.notas]));
   if (e1) throw e1;
   if (e2) throw e2;
   const facturas: FacturaCuenta[] = (fs ?? []).flatMap((f) =>
@@ -67,6 +69,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           vencida: Boolean(f.vencida),
           archivoPath: f.archivo_path,
           creadaEn: f.fecha,
+          notas: notaDe.get(f.id) ?? null,
         }]
       : [],
   );
@@ -80,6 +83,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
     comprobantePath: p.comprobante_path,
     motivo: p.motivo,
     creadoEn: p.created_at,
+    notas: p.notas,
   }));
 
   // Links firmados de 10 minutos para los archivos.
@@ -209,6 +213,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                           ? [`Del ${dia(m.factura.fecha)}`, m.factura.vencimiento && `vence ${dia(m.factura.vencimiento)}`, m.factura.estado === "parcial" && `debe ${formatearDinero(m.factura.saldo)}`].filter(Boolean).join(" · ")
                           : [`Del ${dia(m.pago.fecha)}`, m.pago.medio === "cheque" && m.pago.chequeCobro && `cheque, se cobra el ${dia(m.pago.chequeCobro)}`, m.pago.motivo].filter(Boolean).join(" · ")}
                       </span>
+                      {(esFactura ? m.factura.notas : m.pago.notas) && <span className="text-tinta">Nota: {esFactura ? m.factura.notas : m.pago.notas}</span>}
                       <span>Saldo: {formatearDinero(m.saldoDespues)}</span>
                       <span className="flex flex-wrap gap-4">
                         {archivo && (

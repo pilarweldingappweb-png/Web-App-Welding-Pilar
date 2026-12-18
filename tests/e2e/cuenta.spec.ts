@@ -147,8 +147,10 @@ test.describe("cuenta corriente", () => {
 
     await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
     await page.goto("/cobros?ver=deben");
-    const fila = page.getByRole("list", { name: "Clientes que deben" }).getByRole("listitem").filter({ hasText: nombre });
-    await expect(fila).toContainText(/\d+ días de atraso/);
+    // Celu: lista; compu: tabla ordenable (QA 18/12, F-02).
+    const deudor = () => page.getByRole("main").locator("li, tr").filter({ visible: true }).filter({ hasText: nombre });
+    const fila = deudor();
+    await expect(fila).toContainText(/\d+ días/);
     await expect(fila).toContainText("$55.000");
 
     await page.getByRole("link", { name: /Pagos a confirmar/ }).click();
@@ -159,6 +161,6 @@ test.describe("cuenta corriente", () => {
     await expect(pendiente).toHaveCount(0);
 
     await page.goto("/cobros?ver=deben");
-    await expect(page.getByRole("list", { name: "Clientes que deben" }).getByRole("listitem").filter({ hasText: nombre })).toContainText("$45.000");
+    await expect(deudor()).toContainText("$45.000");
   });
 });

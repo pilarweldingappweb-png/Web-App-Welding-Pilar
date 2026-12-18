@@ -21,6 +21,7 @@ const FRASES: Record<string, string> = {
   visita_invalida: "Esta visita ya se cerró. Empezá una nueva desde Escanear.",
   visita_vacia: "Todavía no hay tubos en esta visita. Escaneá al menos uno.",
   importe_invalido: "Poné un importe mayor a cero.",
+  nota_larga: "La nota es muy larga: hasta 300 letras.",
   duplicado: "Eso ya estaba cargado.",
   fecha_invalida: "Revisá la fecha.",
   no_existe: "No encontramos lo que buscabas. Volvé atrás y probá de nuevo.",

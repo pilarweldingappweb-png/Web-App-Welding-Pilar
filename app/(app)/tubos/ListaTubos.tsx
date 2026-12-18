@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FILTROS, esFiltro, type Filtro } from "./filtros";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Cylinder, Plus, Printer } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Cylinder, Plus, Printer } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -204,7 +204,35 @@ export function ListaTubos({
 const dia = (f: string) =>
   `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
-/** Compu: tabla ancha con la fila elegida resaltada y la ficha al costado (prueba 9.3). */
+type Columna = "codigo" | "gas" | "estado" | "desde" | "dias" | "ph";
+const COLUMNAS: { id: Columna; texto: string; derecha?: boolean }[] = [
+  { id: "codigo", texto: "Tubo" },
+  { id: "gas", texto: "Gas" },
+  { id: "estado", texto: "Estado" },
+  { id: "desde", texto: "Desde" },
+  { id: "dias", texto: "Días", derecha: true },
+  { id: "ph", texto: "Prueba hasta" },
+];
+
+/** Valor para ordenar una columna (los que no tienen dato, siempre al final). */
+function valorOrden(t: FilaTubo, c: Columna, hoy: string): string | number | null {
+  switch (c) {
+    case "codigo":
+      return t.codigo;
+    case "gas":
+      return `${t.gas} ${t.capacidad ?? ""}`;
+    case "estado":
+      return estadoVisible(t, hoy).texto;
+    case "desde":
+      return t.desde;
+    case "dias":
+      return diasEntreFechas(fechaAr(t.desde), hoy);
+    case "ph":
+      return t.phVence;
+  }
+}
+
+/** Compu: tabla ancha con la fila elegida resaltada y la ficha al costado (prueba 9.3). Se ordena por columna (QA 18/12, F-02). */
 function TablaTubos({
   tubos,
   hoy,
@@ -216,33 +244,49 @@ function TablaTubos({
   elegido: string | null;
   onElegir: (id: string) => void;
 }) {
-  const actual = tubos.find((t) => t.id === elegido) ?? tubos[0]!;
+  const [orden, setOrden] = useState<{ col: Columna; sube: boolean } | null>(null);
+  const filas = useMemo(() => {
+    if (!orden) return tubos;
+    return [...tubos].sort((a, b) => {
+      const va = valorOrden(a, orden.col, hoy);
+      const vb = valorOrden(b, orden.col, hoy);
+      if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1;
+      const c = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), "es", { numeric: true });
+      return orden.sube ? c : -c;
+    });
+  }, [tubos, orden, hoy]);
+  const actual = tubos.find((t) => t.id === elegido) ?? filas[0]!;
   return (
     <div className="hidden items-start gap-6 compu:flex">
       <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta">
         <table className="w-full text-left text-cuerpo">
           <thead className="text-secundario text-tinta-media">
             <tr>
-              {[
-                "Tubo",
-                "Gas",
-                "Estado",
-                "Desde",
-                "Días",
-                "Prueba hasta",
-              ].map((h) => (
-                <th
-                  key={h}
-                  scope="col"
-                  className="px-4 py-3 font-bold whitespace-nowrap"
-                >
-                  {h}
-                </th>
-              ))}
+              {COLUMNAS.map((c) => {
+                const activa = orden?.col === c.id;
+                const Icono = !activa ? ArrowUpDown : orden.sube ? ArrowUp : ArrowDown;
+                return (
+                  <th
+                    key={c.id}
+                    scope="col"
+                    aria-sort={activa ? (orden.sube ? "ascending" : "descending") : undefined}
+                    className={cn("px-2 py-1.5 font-bold whitespace-nowrap", c.derecha && "text-right")}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOrden(activa && orden.sube ? { col: c.id, sube: false } : activa ? null : { col: c.id, sube: true })}
+                      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-boton-s px-2 whitespace-nowrap hover:bg-hover active:bg-hover", activa && "text-tinta")}
+                    >
+                      {c.texto}
+                      <Icono aria-hidden className={cn("size-4", !activa && "opacity-50")} />
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-divisor">
-            {tubos.map((t) => {
+            {filas.map((t) => {
               const dias = Math.max(
                 0,
                 diasEntreFechas(fechaAr(t.desde), hoy),
@@ -252,16 +296,25 @@ function TablaTubos({
                 <tr
                   key={t.id}
                   aria-selected={sel}
-                  className={cn(sel ? "bg-seleccion" : "hover:bg-hover")}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a")) return;
+                    onElegir(t.id);
+                  }}
+                  className={cn("cursor-pointer", sel ? "bg-seleccion" : "hover:bg-hover")}
                 >
                   <td className="px-4 py-2">
-                    <button
-                      type="button"
-                      onClick={() => onElegir(t.id)}
-                      className="codigo min-h-12 text-left font-bold underline-offset-4 hover:underline"
+                    {/* Link a la hoja de vida: con clic medio o Ctrl se abre en otra pestaña; el clic común elige la fila. */}
+                    <Link
+                      href={`/tubos/${t.id}`}
+                      onClick={(e) => {
+                        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        onElegir(t.id);
+                      }}
+                      className="codigo inline-flex min-h-12 items-center text-left font-bold underline-offset-4 hover:underline"
                     >
                       {t.codigo}
-                    </button>
+                    </Link>
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
                     {t.gas}

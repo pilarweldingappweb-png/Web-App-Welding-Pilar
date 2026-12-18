@@ -8,6 +8,7 @@ import { formatearDinero } from "@/lib/dinero";
 import { hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio } from "@/lib/whatsapp";
+import { TablaDeudores } from "./TablaDeudores";
 
 const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
@@ -34,6 +35,19 @@ export async function TeDeben() {
     })
     .sort((a, b) => b.atraso - a.atraso || b.saldo - a.saldo);
   const total = filas.reduce((a, f) => a + f.saldo, 0);
+  const recordatorio = (f: (typeof filas)[number]) =>
+    f.telefono && f.vieja?.numero && f.vieja.fecha
+      ? linkWhatsApp(
+          f.telefono,
+          textoRecordatorio({
+            cliente: f.nombre,
+            factura: `N° ${f.vieja.numero}`,
+            fecha: dia(f.vieja.fecha),
+            importe: formatearDinero(Number(f.vieja.saldo)),
+            vencimiento: dia(f.vieja.vencimiento ?? f.vieja.fecha),
+          }),
+        )
+      : null;
 
   return (
     <>
@@ -51,7 +65,11 @@ export async function TeDeben() {
           <EmptyState titulo="No hay facturas impagas" bajada="Todas las facturas están pagadas." />
         )
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Clientes que deben">
+        <>
+        <TablaDeudores
+          filas={filas.map((f) => ({ id: f.id, nombre: f.nombre, saldo: f.saldo, atraso: f.atraso, desde: f.vieja?.fecha ?? null, factura: f.vieja?.numero ?? null, whatsapp: recordatorio(f) }))}
+        />
+        <ul className="flex flex-col gap-3 compu:hidden" aria-label="Clientes que deben">
           {filas.map((f) => (
             <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border border-divisor bg-tarjeta p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -64,18 +82,9 @@ export async function TeDeben() {
                 {f.vieja ? `Debe desde el ${dia(f.vieja.fecha)} (factura N° ${f.vieja.numero})` : "Debe"}
                 {f.atraso > 0 ? ` · ${f.atraso} ${f.atraso === 1 ? "día" : "días"} de atraso` : " · sin vencer"}
               </p>
-              {f.telefono && f.vieja?.numero && f.vieja.fecha && (
+              {recordatorio(f) && (
                 <a
-                  href={linkWhatsApp(
-                    f.telefono,
-                    textoRecordatorio({
-                      cliente: f.nombre,
-                      factura: `N° ${f.vieja.numero}`,
-                      fecha: dia(f.vieja.fecha),
-                      importe: formatearDinero(Number(f.vieja.saldo)),
-                      vencimiento: dia(f.vieja.vencimiento ?? f.vieja.fecha),
-                    }),
-                  )}
+                  href={recordatorio(f)!}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center gap-2 self-start text-cuerpo font-bold underline"
@@ -87,6 +96,7 @@ export async function TeDeben() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </>
   );

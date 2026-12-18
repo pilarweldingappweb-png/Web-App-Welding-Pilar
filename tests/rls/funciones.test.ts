@@ -225,6 +225,19 @@ describe("cuenta corriente: FIFO (§8.3)", () => {
     expect(data).toEqual({ saldo: -5000, saldo_a_favor: 5000 });
   });
 
+  it("F-09 · el pago y la factura guardan una nota de hasta 300 letras", async () => {
+    const cliente = await crearCliente("Con nota");
+    const f = await duenio.from("facturas").insert({ cliente_id: cliente, numero: "N1", fecha: "2026-12-01", importe: 1000, notas: "Incluye acarreo" }).select("notas").single();
+    expect(f.data?.notas).toBe("Incluye acarreo");
+    const larga = await duenio.from("facturas").insert({ cliente_id: cliente, numero: "N2", fecha: "2026-12-01", importe: 1000, notas: "x".repeat(301) });
+    expect(larga.error).not.toBeNull();
+    const { data: id } = await duenio.rpc("registrar_pago", { p_cliente: cliente, p_importe: 500, p_medio: "efectivo", p_notas: "  Pagó el hijo  " });
+    const { data } = await duenio.from("pagos").select("notas").eq("id", id!).single();
+    expect(data?.notas).toBe("Pagó el hijo");
+    const r = await duenio.rpc("registrar_pago", { p_cliente: cliente, p_importe: 500, p_medio: "efectivo", p_notas: "x".repeat(301) });
+    expect(r.error?.message).toContain("nota_larga");
+  });
+
   it("el pago del empleado queda a confirmar y no cambia el saldo hasta que el dueño lo confirma", async () => {
     const cliente = await crearCliente("A confirmar");
     await duenio.from("facturas").insert({ cliente_id: cliente, numero: "E1", fecha: "2026-12-01", importe: 30000 });

@@ -21,6 +21,9 @@ const monto = z
 const fecha = (mensaje: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, mensaje);
 
 /** Cargar factura (§9.12, pruebas 6.1–6.4). */
+/** Nota opcional en factura y pago (QA 18/12, F-09). */
+const nota = z.string().trim().max(300, "La nota es muy larga: hasta 300 letras.");
+
 export const esquemaFactura = z
   .object({
     numero: z.string().trim().min(1, "Poné el número de la factura.").max(40, "El número es demasiado largo."),
@@ -28,6 +31,7 @@ export const esquemaFactura = z
     vencimiento: z.string().refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Revisá la fecha."),
     importe: monto,
     periodo: z.string().refine((v) => v === "" || /^\d{4}-(0[1-9]|1[0-2])$/.test(v), "Elegí el mes."),
+    notas: nota,
   })
   .refine((d) => d.vencimiento === "" || d.vencimiento >= d.fecha, { message: "El vencimiento no puede ser antes de la fecha.", path: ["vencimiento"] });
 export type DatosFactura = z.infer<typeof esquemaFactura>;
@@ -48,6 +52,7 @@ export const esquemaPago = z
     fecha: fecha("Poné la fecha del pago."),
     chequeCobro: z.string(),
     facturaId: z.string(),
+    notas: nota,
   })
   .refine((d) => d.medio !== "cheque" || /^\d{4}-\d{2}-\d{2}$/.test(d.chequeCobro), { message: "Poné la fecha de cobro del cheque.", path: ["chequeCobro"] });
 export type DatosPago = z.infer<typeof esquemaPago>;

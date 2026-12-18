@@ -37,6 +37,7 @@ export async function PagosAConfirmar() {
             {TEXTO_MEDIO[p.medio]} · {dia(p.fecha)}
             {p.medio === "cheque" && p.cheque_fecha_cobro ? ` · se cobra el ${dia(p.cheque_fecha_cobro)}` : ""} · lo cargó {p.created_by ? (nombres.get(p.created_by) ?? "el empleado") : "el empleado"}
           </p>
+          {p.notas && <p className="text-cuerpo">Nota: {p.notas}</p>}
           {urls.get(p.id) && (
             <a href={urls.get(p.id)} target="_blank" rel="noopener noreferrer" className="self-start">
               {/* eslint-disable-next-line @next/next/no-img-element -- link firmado de Storage */}

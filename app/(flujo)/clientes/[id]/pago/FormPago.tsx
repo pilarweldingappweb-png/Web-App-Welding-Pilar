@@ -60,7 +60,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosPago>({
     resolver: zodResolver(esquemaPago),
-    defaultValues: { importe: "", medio: "efectivo", fecha: hoy, chequeCobro: "", facturaId: "" },
+    defaultValues: { importe: "", medio: "efectivo", fecha: hoy, chequeCobro: "", facturaId: "", notas: "" },
   });
   const { dialogo, liberar } = useAvisoSinGuardar((isDirty || comprobante !== null) && !isSubmitting, "¿Salís sin guardar el pago?");
   const medio = useWatch({ control, name: "medio" });
@@ -106,6 +106,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
         p_comprobante_path: ruta ?? undefined,
         p_factura_elegida: d.facturaId || undefined,
         p_idempotency: clave,
+        p_notas: d.notas || undefined,
       });
       if (e) throw e;
       setClave(crypto.randomUUID());
@@ -247,6 +248,7 @@ export function FormPago({ clienteId, hoy, esDuenio, facturas, deuda, duenio }: 
               </div>
             </fieldset>
           )}
+          <Campo etiqueta="Nota (opcional)" maxLength={300} error={errors.notas?.message} ayuda="Algo para acordarte, por ejemplo: pagó por el hijo." {...register("notas")} />
           {!esDuenio && (
             <p className="flex items-start gap-3 rounded-tarjeta bg-info-bg px-4 py-3.5 text-cuerpo text-info-texto">
               <Info aria-hidden className="mt-0.5 size-5.5 shrink-0" />

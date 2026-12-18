@@ -9,6 +9,8 @@ export type FacturaCuenta = {
   vencida: boolean;
   archivoPath: string | null;
   creadaEn: string;
+  /** Nota opcional (QA 18/12, F-09). */
+  notas?: string | null;
 };
 
 export type PagoCuenta = {
@@ -21,6 +23,7 @@ export type PagoCuenta = {
   comprobantePath: string | null;
   motivo: string | null;
   creadoEn: string;
+  notas?: string | null;
 };
 
 export type MovimientoCuenta =

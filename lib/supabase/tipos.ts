@@ -353,14 +353,14 @@ isOneToOne: false
                   ]
                 },"pagos": {
                   Row: {
-                    "cheque_fecha_cobro": string | null,"cliente_id": string,"comprobante_path": string | null,"confirmado_en": string | null,"confirmado_por": string | null,"created_at": string,"created_by": string | null,"estado": Database["public"]['Enums']["estado_pago"],"factura_elegida_id": string | null,"fecha": string,"id": string,"idempotency_key": string | null,"importe": number,"medio": Database["public"]['Enums']["medio_pago"],"motivo": string | null
+                    "cheque_fecha_cobro": string | null,"cliente_id": string,"comprobante_path": string | null,"confirmado_en": string | null,"confirmado_por": string | null,"created_at": string,"created_by": string | null,"estado": Database["public"]['Enums']["estado_pago"],"factura_elegida_id": string | null,"fecha": string,"id": string,"idempotency_key": string | null,"importe": number,"medio": Database["public"]['Enums']["medio_pago"],"motivo": string | null,"notas": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cheque_fecha_cobro"?: string | null,"cliente_id": string,"comprobante_path"?: string | null,"confirmado_en"?: string | null,"confirmado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"estado": Database["public"]['Enums']["estado_pago"],"factura_elegida_id"?: string | null,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"importe": number,"medio": Database["public"]['Enums']["medio_pago"],"motivo"?: string | null
+                    "cheque_fecha_cobro"?: string | null,"cliente_id": string,"comprobante_path"?: string | null,"confirmado_en"?: string | null,"confirmado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"estado": Database["public"]['Enums']["estado_pago"],"factura_elegida_id"?: string | null,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"importe": number,"medio": Database["public"]['Enums']["medio_pago"],"motivo"?: string | null,"notas"?: string | null
                   }
                   Update: {
-                    "cheque_fecha_cobro"?: string | null,"cliente_id"?: string,"comprobante_path"?: string | null,"confirmado_en"?: string | null,"confirmado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"estado"?: Database["public"]['Enums']["estado_pago"],"factura_elegida_id"?: string | null,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"importe"?: number,"medio"?: Database["public"]['Enums']["medio_pago"],"motivo"?: string | null
+                    "cheque_fecha_cobro"?: string | null,"cliente_id"?: string,"comprobante_path"?: string | null,"confirmado_en"?: string | null,"confirmado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"estado"?: Database["public"]['Enums']["estado_pago"],"factura_elegida_id"?: string | null,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"importe"?: number,"medio"?: Database["public"]['Enums']["medio_pago"],"motivo"?: string | null,"notas"?: string | null
                   }
                   Relationships: [
                     {
@@ -949,7 +949,7 @@ isOneToOne: false
 { Args: { "p_certificado_path"?: string,"p_cliente"?: string,"p_confirmado"?: boolean,"p_idempotency"?: string,"p_lat"?: number,"p_lng"?: number,"p_notas"?: string,"p_ph_nueva"?: string,"p_precision"?: number,"p_tanda"?: string,"p_tipo": Database["public"]['Enums']["tipo_movimiento"],"p_tubo": string,"p_visita"?: string }; Returns: Json
                            },
 "registrar_pago":
-{ Args: { "p_cheque_fecha_cobro"?: string,"p_cliente": string,"p_comprobante_path"?: string,"p_factura_elegida"?: string,"p_fecha"?: string,"p_idempotency"?: string,"p_importe": number,"p_medio": Database["public"]['Enums']["medio_pago"] }; Returns: string
+{ Args: { "p_cheque_fecha_cobro"?: string,"p_cliente": string,"p_comprobante_path"?: string,"p_factura_elegida"?: string,"p_fecha"?: string,"p_idempotency"?: string,"p_importe": number,"p_medio": Database["public"]['Enums']["medio_pago"],"p_notas"?: string }; Returns: string
                            },
 "retirar_lleno":
 { Args: { "p_cliente"?: string,"p_confirmado"?: boolean,"p_idempotency"?: string,"p_lat"?: number,"p_lng"?: number,"p_precision"?: number,"p_tubo": string,"p_visita"?: string }; Returns: Json

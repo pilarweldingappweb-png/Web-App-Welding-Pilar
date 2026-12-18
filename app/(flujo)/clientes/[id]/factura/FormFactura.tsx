@@ -44,7 +44,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosFactura>({
     resolver: zodResolver(esquemaFactura),
-    defaultValues: { numero: "", fecha: hoy, vencimiento: "", importe: importe ? formatearDinero(importe).replace("$", "").trim() : "", periodo },
+    defaultValues: { numero: "", fecha: hoy, vencimiento: "", importe: importe ? formatearDinero(importe).replace("$", "").trim() : "", periodo, notas: "" },
   });
   const { dialogo, liberar } = useAvisoSinGuardar((isDirty || archivo !== archivoInicial) && !isSubmitting);
 
@@ -66,6 +66,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
           importe: leerMonto(d.importe)!,
           periodo: d.periodo || null,
           archivo_path: ruta,
+          notas: d.notas || null,
         });
       if (e) {
         if (codigoDeError(e) === "duplicado") {
@@ -104,6 +105,7 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
       </div>
       <Campo etiqueta="Importe" inputMode="decimal" placeholder="50.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
       <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
+      <Campo etiqueta="Nota (opcional)" maxLength={300} error={errors.notas?.message} ayuda="Algo para acordarte, por ejemplo: incluye acarreo." {...register("notas")} />
       <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} inicial={archivoInicial} />
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}

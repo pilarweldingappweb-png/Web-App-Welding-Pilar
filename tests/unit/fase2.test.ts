@@ -152,19 +152,28 @@ describe("cuenta corriente: formularios (§9.12, §9.13)", () => {
     expect(leerMonto("abc")).toBeNull();
   });
   it("6.3 · sin monto o sin fecha no deja guardar", () => {
-    const r = esquemaFactura.safeParse({ numero: "A-1", fecha: "", vencimiento: "", importe: "", periodo: "" });
+    const r = esquemaFactura.safeParse({ numero: "A-1", fecha: "", vencimiento: "", importe: "", periodo: "", notas: "" });
     expect(r.success).toBe(false);
     const campos = r.success ? [] : r.error.issues.map((i) => i.path[0]);
     expect(campos).toEqual(expect.arrayContaining(["fecha", "importe"]));
   });
   it("el cheque pide fecha de cobro", () => {
-    const r = esquemaPago.safeParse({ importe: "10.000", medio: "cheque", fecha: "2026-12-12", chequeCobro: "", facturaId: "" });
+    const r = esquemaPago.safeParse({ importe: "10.000", medio: "cheque", fecha: "2026-12-12", chequeCobro: "", facturaId: "", notas: "" });
     expect(r.success).toBe(false);
   });
   it("frena un importe con ceros de más (QA 18/12, F-05)", () => {
-    const pago = (importe: string) => esquemaPago.safeParse({ importe, medio: "efectivo", fecha: "2026-12-12", chequeCobro: "", facturaId: "" });
+    const pago = (importe: string) => esquemaPago.safeParse({ importe, medio: "efectivo", fecha: "2026-12-12", chequeCobro: "", facturaId: "", notas: "" });
     expect(pago("99.999.999.999").success).toBe(false);
     expect(pago("1.000.000.000").success).toBe(false);
     expect(pago("100.000.000").success).toBe(true);
+  });
+});
+
+describe("nota opcional en factura y pago (QA 18/12, F-09)", () => {
+  it("acepta vacía o hasta 300 letras", () => {
+    const pago = (notas: string) => esquemaPago.safeParse({ importe: "1.000", medio: "efectivo", fecha: "2026-12-12", chequeCobro: "", facturaId: "", notas });
+    expect(pago("").success).toBe(true);
+    expect(pago("Pagó el hijo").success).toBe(true);
+    expect(pago("x".repeat(301)).success).toBe(false);
   });
 });
