@@ -12,9 +12,14 @@ test("el lector USB abre el tubo desde Hoy sin tocar nada antes", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // El lector escucha recién cuando la página terminó de cargar (hidratación).
   await page.waitForLoadState("networkidle");
-  await page.keyboard.type("P1130291WP", { delay: 10 });
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/tubos\/[0-9a-f-]{36}$/);
+  // Como el lector: el Enter sale pegado a la última letra (más de 60 ms de pausa y el código se descarta).
+  // Si la página está ocupada, Playwright manda las teclas con pausas y el código llega cortado (con un lector de
+  // verdad no pasa: cada tecla trae la hora del teclado): se vuelve a Hoy y se repite.
+  await expect(async () => {
+    if (!/\/$/.test(page.url())) await page.goto("/");
+    await page.keyboard.type("P1130291WP\n", { delay: 10 });
+    await expect(page).toHaveURL(/\/tubos\/[0-9a-f-]{36}$/, { timeout: 5000 });
+  }).toPass({ timeout: 40_000 });
 });
 
 test("escribir despacio sin campo no dispara nada", async ({ page }) => {

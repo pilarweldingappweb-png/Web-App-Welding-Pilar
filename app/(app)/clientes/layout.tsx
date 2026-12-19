@@ -6,7 +6,7 @@ async function Lateral() {
   const datos = await leerClientes();
   if (!datos?.esDuenio) return null;
   return (
-    <aside aria-label="Lista de clientes" className="hidden compu:flex compu:w-[26rem] compu:shrink-0 compu:flex-col compu:gap-3">
+    <aside aria-label="Lista de clientes" className="hidden compu:sticky compu:top-6 compu:flex compu:max-h-[calc(100dvh-3rem)] compu:w-[26rem] compu:shrink-0 compu:flex-col compu:gap-3 compu:[&>*:not(ul)]:shrink-0">
       <ListaLateral clientes={datos.filas} />
     </aside>
   );
@@ -15,7 +15,8 @@ async function Lateral() {
 /**
  * Clientes en la compu (prueba 9.4): la lista queda fija a la izquierda y el detalle cambia a la derecha
  * sin recargar la página. En el celu, la lista y la ficha son pantallas separadas.
- * Rediseño 18/12: lista de 420 px que crece con la página (sin scroll adentro).
+ * Lista de 420 px fija al costado, a la altura de la pantalla, con scroll propio (Ivana 18/12: la página no
+ * tiene que bajar sin fin por los clientes; la ficha de la derecha baja sola).
  */
 export default function LayoutClientes({ children }: LayoutProps<"/clientes">) {
   return (

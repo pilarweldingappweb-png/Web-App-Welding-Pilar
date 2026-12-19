@@ -98,7 +98,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
         <form
           role="search"
           onSubmit={buscar}
-          className="ml-auto flex min-w-0 flex-1 basis-80 items-center gap-2 rounded-boton-m border border-borde-campo bg-tarjeta p-1.5 pl-3.5 text-tinta focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accion compu:max-w-[25rem]"
+          className="ml-auto flex min-w-0 flex-1 basis-60 items-center gap-2 rounded-boton-m border border-borde-campo bg-tarjeta p-1.5 pl-3.5 text-tinta focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accion compu:max-w-[25rem]"
         >
           <Barcode aria-hidden className="size-5.5 shrink-0 text-tinta-media" />
           <label htmlFor="buscar-tubo" className="sr-only">
