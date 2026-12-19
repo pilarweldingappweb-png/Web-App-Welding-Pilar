@@ -84,7 +84,7 @@ export function EscaneoSerie({ titulo, avance, onCodigo, textoTerminar, onTermin
   useLectorTeclado((c) => void procesar(c, true), !manual && !procesando);
 
   return (
-    <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco">
+    <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco compu:[&>.relative]:mx-auto compu:[&>.relative]:w-full compu:[&>.relative]:max-w-[40rem]">
       {!sinCamara && <Camara pausada={pausada} onLeido={(c) => void procesar(c)} onEstado={setEstadoCamara} />}
 
       <div className="relative z-10 flex flex-col gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))]">

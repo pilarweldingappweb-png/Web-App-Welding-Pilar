@@ -240,7 +240,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   const resumen = [entregas > 0 && `Entregás ${entregas}`, items.length - entregas > 0 && `Retirás ${items.length - entregas}`].filter(Boolean).join(" · ");
 
   return (
-    <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco">
+    <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco compu:[&>.relative]:mx-auto compu:[&>.relative]:w-full compu:[&>.relative]:max-w-[40rem]">
       {!sinCamara && <Camara pausada={pausada} onLeido={buscar} onEstado={setEstadoCamara} onSegundos={setSegundos} diagnostico={diagnostico} />}
 
       <div className="relative z-10 flex flex-col items-center gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]">

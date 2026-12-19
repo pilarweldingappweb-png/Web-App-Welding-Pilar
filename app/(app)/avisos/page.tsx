@@ -102,7 +102,7 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
       </a>,
     );
   }
-  return acciones.length ? <div className="flex flex-wrap gap-2">{acciones}</div> : null;
+  return acciones.length ? <div className="flex flex-wrap gap-2 compu:justify-end">{acciones}</div> : null;
 }
 
 /** Secciones que se pueden abrir solas desde el Inicio ("2 pruebas por hacer" → solo las pruebas). */
@@ -159,7 +159,7 @@ async function Contenido({ ver }: { ver: string | null }) {
           </h2>
           {/* Con muchos avisos del mismo tipo se ven los primeros y el resto queda plegado: 23 tubos parados
               uno abajo del otro llenaban varias pantallas (QA 14/12). En la compu van en dos columnas. */}
-          <ul className="grid gap-3 compu:grid-cols-2">
+          <ul className="grid gap-3">
             {g.avisos.slice(0, VISIBLES).map((a, i) => (
               <ItemAviso key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} a={a} esDuenio={sesion.rol === "duenio"} />
             ))}
@@ -170,7 +170,7 @@ async function Contenido({ ver }: { ver: string | null }) {
                 {g.avisos.length - VISIBLES === 1 ? "Ver 1 más" : `Ver los otros ${g.avisos.length - VISIBLES}`}
               </summary>
               {/* De a 10 por página (19/12, sin scroll infinito). */}
-              <ListaPaginada como="ul" id={`av-mas-${g.tipo}`} nombre="avisos" className="mt-3 grid gap-3 compu:grid-cols-2">
+              <ListaPaginada como="ul" id={`av-mas-${g.tipo}`} nombre="avisos" className="mt-3 grid gap-3">
                 {g.avisos.slice(VISIBLES).map((a, i) => (
                   <ItemAviso key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} a={a} esDuenio={sesion.rol === "duenio"} />
                 ))}
@@ -190,7 +190,8 @@ const VISIBLES = 5;
 function ItemAviso({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   const t = textoAviso(a, formatearDinero);
   return (
-    <li className="flex flex-col gap-1">
+    // Compu: el aviso a lo ancho y los botones a la derecha (19/12: en dos columnas quedaban desparejos).
+    <li className="flex flex-col gap-1 compu:grid compu:grid-cols-[minmax(0,1fr)_auto] compu:items-center compu:gap-4">
       <AlertRow tono={TONO_AVISO[a.tipo]} titulo={t.titulo} bajada={t.bajada} />
       <Acciones a={a} esDuenio={esDuenio} />
     </li>

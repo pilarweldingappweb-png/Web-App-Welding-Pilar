@@ -130,6 +130,7 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
   const [leyendo, setLeyendo] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [arrastrando, setArrastrando] = useState(false);
 
   // Columnas que no se reconocieron, sin repetir entre archivos (se eligen una vez).
   const desconocidas = useMemo(() => {
@@ -329,9 +330,9 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
           : "No hay clientes para cargar";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flujo-ancho flex flex-col gap-5">
       {error && (
-        <div role="alert">
+        <div role="alert" className="compu:max-w-[40rem]">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
@@ -350,7 +351,9 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
       )}
 
       {!fuentes && (
-        <>
+        // Compu: a la derecha, una zona para arrastrar los archivos (19/12: antes media pantalla vacía).
+        <div className="grid gap-5 compu:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] compu:gap-10">
+        <div className="flex flex-col gap-5">
           <p className="text-cuerpo-l">
             Podés subir: la planilla modelo, una planilla tuya (Excel o CSV), facturas del Facturador Móvil (PDF) o el archivo de ventas del Facturador Móvil (.txt).
           </p>
@@ -382,7 +385,30 @@ export function ImportarClientes({ existentes: lista, mapeoGuardado }: { existen
           <Button variante="outline" tamanio="M" ancho icono={<Download aria-hidden />} onClick={() => void bajarModelo()}>
             Bajar planilla modelo
           </Button>
-        </>
+        </div>
+        <label
+          htmlFor={idArchivo}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setArrastrando(true);
+          }}
+          onDragLeave={() => setArrastrando(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setArrastrando(false);
+            const lista = [...e.dataTransfer.files];
+            if (lista.length && !leyendo) void leer(lista);
+          }}
+          className={cn(
+            "hidden min-h-64 cursor-pointer flex-col items-center justify-center gap-3 rounded-tarjeta border-2 border-dashed p-8 text-center compu:flex",
+            arrastrando ? "border-marca bg-hover" : "border-divisor bg-tarjeta hover:bg-hover",
+          )}
+        >
+          <Upload aria-hidden className="size-10 text-tinta-media" />
+          <span className="text-h2">Arrastrá los archivos acá</span>
+          <span className="text-cuerpo text-tinta-media">Excel, CSV, PDF de facturas o el .txt de ventas</span>
+        </label>
+        </div>
       )}
 
       {fuentes && (

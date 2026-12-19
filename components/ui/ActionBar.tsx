@@ -13,7 +13,7 @@ export function ActionBar({ children, nota, conMenu = false, className }: { chil
       className={cn(
         "sticky z-20 -mx-5 mt-auto flex flex-col gap-2 border-t border-divisor bg-tarjeta px-5 pt-3",
         conMenu ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] pb-3" : "bottom-0 -mb-8 pb-[max(1rem,env(safe-area-inset-bottom))]",
-        "compu:static compu:mx-0 compu:mb-0 compu:border-0 compu:bg-transparent compu:p-0",
+        "compu:static compu:mx-0 compu:mt-2 compu:mb-0 compu:border-0 compu:bg-transparent compu:p-0",
         className,
       )}
     >

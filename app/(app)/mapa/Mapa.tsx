@@ -180,7 +180,7 @@ export function Mapa({
           zoom={13}
           puntos={grises.map((g) => ({ id: g.id, lat: g.lat, lng: g.lng, forma: "neutro", hecha: true, etiqueta: g.nombre }))}
           verTodos={grises.length > 0}
-          className="h-[40dvh] min-h-60 w-full min-w-0 overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[36rem] compu:flex-1"
+          className="h-[40dvh] min-h-60 w-full min-w-0 overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[max(30rem,calc(100dvh-16rem))] compu:flex-1"
         />
         <div className="compu:w-96">
           <EmptyState
@@ -206,7 +206,7 @@ export function Mapa({
           seleccionado={elegido}
           verTodos
           onPunto={desdePin}
-          className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[36rem]"
+          className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[max(30rem,calc(100dvh-16rem))]"
         />
       </div>
 
@@ -216,7 +216,7 @@ export function Mapa({
         <ResumenMapa clientes={clientes} sinTubos={sinTubos} />
         <ul
           ref={lista}
-          className="relative flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta compu:max-h-[36rem] compu:overflow-y-auto"
+          className="relative flex flex-col divide-y divide-divisor rounded-tarjeta border border-divisor bg-tarjeta compu:max-h-[max(30rem,calc(100dvh-16rem))] compu:overflow-y-auto"
           aria-label="Clientes con tubos"
         >
           {clientes.map((c) => {

@@ -91,7 +91,11 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
 
   const filtrados = useMemo(() => {
     const t = busqueda.trim().toLowerCase();
-    if (!t) return recientes.flatMap((id) => (porId.has(id) ? [porId.get(id)!] : []));
+    if (!t) {
+      const vistos = recientes.flatMap((id) => (porId.has(id) ? [porId.get(id)!] : []));
+      // Sin recientes (primera vez en este equipo): los que tienen tubos tuyos, así la lista no arranca vacía.
+      return vistos.length ? vistos : clientes.filter((c) => c.tubos > 0).slice(0, 8);
+    }
     return clientes.filter((c) => c.nombre.toLowerCase().includes(t) || (c.direccion ?? "").toLowerCase().includes(t)).slice(0, 12);
   }, [busqueda, recientes, porId, clientes]);
 
@@ -145,17 +149,18 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
   const principal = sugeridos[0];
 
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-display compu:text-h1-compu">{accion === "retiro" ? "¿De dónde lo retirás?" : "¿Dónde lo dejás?"}</h1>
+    // Compu: ubicación a la izquierda y buscador a la derecha (19/12: antes media pantalla vacía).
+    <div className="flujo-ancho flex flex-col gap-5 compu:grid compu:grid-cols-2 compu:items-start compu:gap-x-10 compu:gap-y-6">
+      <h1 className="text-display compu:col-span-2 compu:text-h1-compu">{accion === "retiro" ? "¿De dónde lo retirás?" : "¿Dónde lo dejás?"}</h1>
 
       {error && (
-        <div role="alert">
+        <div role="alert" className="compu:col-span-2">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
 
       <Card sinPadding className="overflow-hidden">
-        <div className="h-36 w-full bg-mapa">
+        <div className="h-36 w-full bg-mapa compu:h-72">
           {posicion === undefined ? (
             <Skeleton className="size-full rounded-none" />
           ) : (
@@ -219,7 +224,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
         <SearchInput etiqueta="Buscar cliente por nombre o dirección" placeholder="Nombre o dirección" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         {filtrados.length > 0 ? (
           <ListGroup>
-            {!busqueda && <p className="px-4 pt-3 text-secundario font-bold text-tinta-media">Recientes</p>}
+            {!busqueda && <p className="px-4 pt-3 text-secundario font-bold text-tinta-media">{recientes.some((id) => porId.has(id)) ? "Recientes" : "Con tubos tuyos"}</p>}
             {filtrados.map((c) => (
               <ListRow
                 key={c.id}

@@ -27,15 +27,19 @@ async function Contenido() {
   const deAntes = camion.arriba.filter((t) => hoyAr(new Date(t.subio_en)) < hoy);
   const diaAbiertoViejo = camion.jornada != null && camion.jornada.fecha < hoy;
 
+  // Compu: dos columnas (19/12: el botón y los recuadros medían 1200 px). En el celu, el mismo orden de siempre
+  // (los bloques de cada columna se ordenan con `order`).
   return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
+    <div className="flex flex-col gap-4 compu:grid compu:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] compu:items-start compu:gap-6">
+      <div className="contents compu:flex compu:flex-col compu:gap-6">
+      <div className="order-1 grid grid-cols-2 gap-3">
         <StatTile oscuro orden="arriba" cifra={llenos.length} etiqueta="Llenos arriba" detalle={camion.salio_con ? `Saliste con ${camion.salio_con}` : undefined} />
         <StatTile orden="arriba" cifra={vacios.length} etiqueta="Vacíos levantados" />
       </div>
 
       {(deAntes.length > 0 || diaAbiertoViejo) && (
         <AlertRow
+          className="order-2"
           tono="alerta"
           titulo={
             deAntes.length === 0
@@ -49,28 +53,11 @@ async function Contenido() {
         />
       )}
 
-      <ButtonLink href="/camion/cargar" tamanio="L" ancho icono={<Upload aria-hidden />}>
+      <ButtonLink href="/camion/cargar" tamanio="L" ancho icono={<Upload aria-hidden />} className="order-3">
         Cargar tubos al camión
       </ButtonLink>
 
-      {camion.arriba.length > 0 && (
-        <section className="flex flex-col gap-3" aria-labelledby="arriba">
-          <h2 id="arriba" className="text-h2">Arriba del camión</h2>
-          <ListGroup>
-            {camion.arriba.map((t) => (
-              <ListRow
-                key={t.tubo_id}
-                icono={t.lleno ? <Truck /> : <Undo2 />}
-                iconoTono={t.lleno ? "info" : "retiro"}
-                titulo={<span className="codigo">{t.codigo}</span>}
-                bajada={`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${t.lleno ? "lleno" : `vacío${t.cliente ? `, de ${t.cliente}` : ""}`}`}
-              />
-            ))}
-          </ListGroup>
-        </section>
-      )}
-
-      <section className="flex flex-col gap-3" aria-labelledby="hoy">
+      <section className="order-5 flex flex-col gap-3" aria-labelledby="hoy">
         <h2 id="hoy" className="text-h2">Lo que hiciste hoy</h2>
         {camion.hoy.length === 0 ? (
           <EmptyState
@@ -91,10 +78,29 @@ async function Contenido() {
           </ListGroup>
         )}
       </section>
+      </div>
+
+      <div className="contents compu:flex compu:flex-col compu:gap-6">
+      {camion.arriba.length > 0 && (
+        <section className="order-4 flex flex-col gap-3" aria-labelledby="arriba">
+          <h2 id="arriba" className="text-h2">Arriba del camión</h2>
+          <ListGroup>
+            {camion.arriba.map((t) => (
+              <ListRow
+                key={t.tubo_id}
+                icono={t.lleno ? <Truck /> : <Undo2 />}
+                iconoTono={t.lleno ? "info" : "retiro"}
+                titulo={<span className="codigo">{t.codigo}</span>}
+                bajada={`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${t.lleno ? "lleno" : `vacío${t.cliente ? `, de ${t.cliente}` : ""}`}`}
+              />
+            ))}
+          </ListGroup>
+        </section>
+      )}
 
       {camion.arriba.length > 0 || camion.jornada ? (
         // Tarjeta clara (QA 14/12): con el verde eran cuatro colores fuertes en la misma pantalla.
-        <Card className="flex flex-col gap-3">
+        <Card className="order-6 flex flex-col gap-3">
           <h2 className="text-h2">Al volver al galpón</h2>
           <p className="text-cuerpo text-tinta-media">Escaneá lo que bajás y te decimos si falta algo.</p>
           <ButtonLink href="/camion/cerrar" variante="dark" tamanio="L" ancho icono={<PackageCheck aria-hidden />}>
@@ -102,11 +108,12 @@ async function Contenido() {
           </ButtonLink>
         </Card>
       ) : (
-        <Card>
+        <Card className="order-6">
           <p className="text-cuerpo text-tinta-media">El camión está vacío y no hay un día abierto.</p>
         </Card>
       )}
-    </>
+      </div>
+    </div>
   );
 }
 

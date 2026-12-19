@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
+import { ConCostado } from "@/components/layout/ConCostado";
+import { Card } from "@/components/ui/Card";
 import { BackLink } from "@/components/ui/LinkText";
+import { Timeline } from "@/components/ui/Timeline";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
-import { fechaAr, hoyAr } from "@/lib/fechas";
+import { fechaAr, fechaCorta, hora, hoyAr } from "@/lib/fechas";
+import { nombreParaMostrar } from "@/lib/nombre-cliente";
 import { normalizarTelefono } from "@/lib/telefono";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
-import { diasEntreFechas } from "@/lib/hoja-de-vida";
+import { TEXTO_MOVIMIENTO, diasEntreFechas } from "@/lib/hoja-de-vida";
 import { AccionesTubo } from "./AccionesTubo";
 
 export const metadata: Metadata = { title: "¿Qué hacés con este tubo?" };
@@ -51,13 +55,40 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
   const hoy = hoyAr();
   const diasPh = tubo.ph_vence ? diasEntreFechas(hoy, tubo.ph_vence) : null;
   // Desde cuándo está donde está: el último movimiento (solo el dueño ve los movimientos, por RLS).
+  // En la compu, al costado, lo último que le pasó (19/12: antes quedaba media pantalla vacía).
   let dias: number | null = null;
+  let costado: ReactNode = null;
   if (sesion.rol === "duenio") {
-    const { data: ultimo } = await supabase.from("movimientos").select("ocurrido_en").eq("tubo_id", id).order("ocurrido_en", { ascending: false }).limit(1).maybeSingle();
+    const { data: ultimos } = await supabase
+      .from("movimientos")
+      .select("id, tipo, ocurrido_en, clientes(nombre)")
+      .eq("tubo_id", id)
+      .order("ocurrido_en", { ascending: false })
+      .limit(5);
+    const ultimo = ultimos?.[0];
     if (ultimo?.ocurrido_en) dias = diasEntreFechas(fechaAr(new Date(ultimo.ocurrido_en)), hoy);
+    if (ultimos?.length) {
+      costado = (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-h2">Lo último que le pasó</h2>
+          <Timeline
+            items={ultimos.map((m) => {
+              const cuando = new Date(m.ocurrido_en);
+              const quien = m.clientes?.nombre ? nombreParaMostrar(m.clientes.nombre) : null;
+              return {
+                id: m.id,
+                titulo: `${TEXTO_MOVIMIENTO[m.tipo]}${quien && m.tipo !== "baja" ? (m.tipo === "retiro" ? ` de ${quien}` : ` en ${quien}`) : ""}`,
+                detalle: `${fechaCorta(cuando)} ${hora(cuando)}`,
+              };
+            })}
+          />
+        </Card>
+      );
+    }
   }
 
   return (
+    <ConCostado costado={costado}>
     <AccionesTubo
       prueba={{ dias: diasPh, aviso: plazos?.aviso ?? 60, entrega: plazos?.entrega ?? 30 }}
       telefonoNegocio={telefonoNegocio}
@@ -77,6 +108,7 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
       visita={visita}
       cliente={cliente}
     />
+    </ConCostado>
   );
 }
 

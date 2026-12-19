@@ -144,10 +144,16 @@ export default function PaginaTandas() {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <Cabecera titulo="Tandas" volver={{ href: "/", texto: "Hoy" }} />
-      <ButtonLink href="/tandas/nueva" tamanio="L" ancho icono={<Plus aria-hidden />}>
-        Armar tanda nueva
-      </ButtonLink>
+      {/* En la compu el botón va en el encabezado, como "Agregar parada" (19/12: medía 1200 px). */}
+      <Cabecera
+        titulo="Tandas"
+        volver={{ href: "/", texto: "Hoy" }}
+        accion={
+          <ButtonLink href="/tandas/nueva" tamanio="L" ancho icono={<Plus aria-hidden />} className="compu:w-auto">
+            Armar tanda nueva
+          </ButtonLink>
+        }
+      />
       <Suspense fallback={<SkeletonLista filas={3} />}>
         <Contenido />
       </Suspense>

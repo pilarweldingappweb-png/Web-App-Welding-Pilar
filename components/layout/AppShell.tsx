@@ -53,8 +53,8 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
           // Flujos (cargar factura, cliente nuevo, escanear…): en compu, columna de 640 px centrada; un campo de 1150 px no se lee.
           // Contenedor único en compu (rediseño 18/12): 1280 px y los mismos márgenes que la barra de arriba en todas
           // las pantallas. En los flujos, el contenido se queda en 640 px alineado a la izquierda (un campo de 1150 px
-          // no se lee), salvo lo marcado `flujo-ancho` (Agregar tubos).
-          flujo ? "pb-8 compu:max-w-[80rem] compu:[&>*:not(.flujo-ancho)]:max-w-[40rem]" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] compu:max-w-[80rem]",
+          // no se lee), salvo lo marcado `flujo-ancho` (Agregar tubos) y las capas fijas (escáner a pantalla completa).
+          flujo ? "pb-8 compu:max-w-[80rem] compu:[&>*:not(.flujo-ancho,.fixed)]:max-w-[40rem]" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] compu:max-w-[80rem]",
         )}
       >
         {children}
