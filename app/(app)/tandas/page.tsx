@@ -1,3 +1,4 @@
+import { ListaPaginada } from "@/components/ui/Paginador";
 import type { Metadata } from "next";
 import { Cabecera } from "@/components/layout/Cabecera";
 import { Suspense } from "react";
@@ -6,7 +7,7 @@ import { AlertRow } from "@/components/ui/AlertRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { ListRow } from "@/components/ui/ListRow";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { fechaCorta, hoyAr } from "@/lib/fechas";
@@ -123,7 +124,8 @@ async function Contenido() {
       {cerradas.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby="cerradas">
           <h2 id="cerradas" className="text-h2">Volvieron completas</h2>
-          <ListGroup>
+          {/* De a 10 por página (19/12, sin scroll infinito). */}
+          <ListaPaginada id="lista-tandas-cerradas" nombre="tandas" className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
             {cerradas.map((t) => (
               <ListRow
                 key={t.id}
@@ -131,7 +133,7 @@ async function Contenido() {
                 bajada={`Salió el ${fechaCorta(dia(t.salida))} · ${t.items.length} ${t.items.length === 1 ? "tubo" : "tubos"}`}
               />
             ))}
-          </ListGroup>
+          </ListaPaginada>
         </section>
       )}
     </>

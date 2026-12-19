@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Paginador, usePaginas } from "@/components/ui/Paginador";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -42,8 +43,11 @@ export function TablaDeudores({ filas }: { filas: FilaDeudor[] }) {
       }),
     [filas, orden],
   );
+  // De a 10 por página (19/12, sin scroll infinito); al reordenar vuelve a la primera.
+  const pag = usePaginas(ordenadas, 10, `${String(orden.col)}|${orden.sube}`);
   return (
-    <div className="hidden overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta compu:block">
+    <div id="tabla-deudores" className="hidden scroll-mt-28 flex-col gap-4 compu:flex">
+    <div className="overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta">
       <table className="w-full text-left text-cuerpo">
         <caption className="sr-only">Clientes que deben</caption>
         <thead className="text-secundario text-tinta-media">
@@ -76,7 +80,7 @@ export function TablaDeudores({ filas }: { filas: FilaDeudor[] }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-divisor">
-          {ordenadas.map((f) => (
+          {pag.visibles.map((f) => (
             <tr key={f.id} className="hover:bg-hover">
               <td className="px-4 py-2">
                 <Link href={`/clientes/${f.id}?ver=cuenta`} className="inline-flex min-h-12 items-center font-bold underline-offset-4 hover:underline">
@@ -115,6 +119,8 @@ export function TablaDeudores({ filas }: { filas: FilaDeudor[] }) {
           ))}
         </tbody>
       </table>
+    </div>
+    <Paginador paginas={pag} ancla="tabla-deudores" nombre="clientes" className="w-full max-w-[32rem] self-center" />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { ListaPaginada } from "@/components/ui/Paginador";
 import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
 import { hoyAr } from "@/lib/fechas";
 import { Banknote, ChevronDown, FileText, MessageCircle, Receipt } from "lucide-react";
@@ -167,10 +168,11 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           </h2>
           {/* Benchmarking UX 2.4 (Mercado Pago): por fecha, una fila por movimiento; tocándola, el detalle. */}
           {/* Taller claro: la fecha como título chico sobre el fondo y cada movimiento en su tarjeta. */}
-          <ol className="flex flex-col gap-2.5" aria-label="Facturas y pagos">
+          {/* De a 10 por página (19/12, sin scroll infinito); cada página arranca con su fecha. */}
+          <ListaPaginada como="ul" id="lista-actividad" nombre="movimientos" etiqueta="Facturas y pagos" className="flex flex-col gap-2.5">
             {movimientos.map((m, i) => {
               const grupo = cuandoFue(m.fecha, hoy);
-              const titulo = i === 0 || cuandoFue(movimientos[i - 1]!.fecha, hoy) !== grupo ? grupo : null;
+              const titulo = i % 10 === 0 || cuandoFue(movimientos[i - 1]!.fecha, hoy) !== grupo ? grupo : null;
               const esFactura = m.tipo === "factura";
               const chip = esFactura ? estadoFactura(m.factura) : ESTADO_PAGO[m.pago.estado];
               const archivo = urls.get(esFactura ? m.factura.id : m.pago.id);
@@ -228,7 +230,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                 </li>
               );
             })}
-          </ol>
+          </ListaPaginada>
         </section>
       )}
     </div>

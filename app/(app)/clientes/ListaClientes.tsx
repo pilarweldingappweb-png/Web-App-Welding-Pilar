@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileSpreadsheet, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Paginador, usePaginas } from "@/components/ui/Paginador";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { cn } from "@/lib/cn";
@@ -13,6 +14,9 @@ import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 /** A partir de cuántos clientes en la lista aparecen las letras para saltar. */
 const CON_LETRAS = 15;
+/** Clientes por página (19/12, sin scroll infinito) y cuántos "usados" se muestran arriba. */
+const POR_PAGINA = 10;
+const USADOS = 5;
 
 /**
  * Lista de clientes del celu (pruebas 5.1 y 5.2): buscador (nombre, razón social, dirección o CUIT), filtros con
@@ -41,10 +45,15 @@ export function ListaClientes({
   }
 
   const filtrados = clientes.filter((c) => cumpleFiltro(c, filtro) && coincide(c, buscar));
-  const usados = !buscar.trim() && filtro === "todos" ? usadosPrimero(clientes, new Date()) : [];
+  // Solo los primeros: la lista completa está abajo, de la A a la Z (19/12, sin scroll infinito).
+  const usados = !buscar.trim() && filtro === "todos" ? usadosPrimero(clientes, new Date()).slice(0, USADOS) : [];
   const mostrarUsados = usados.length > 0 && usados.length < clientes.length;
   const grupos = agruparPorLetra(filtrados);
   const conLetras = filtrados.length >= CON_LETRAS && grupos.length > 3;
+  // De a 10 por página; la página se arma con los grupos por letra de los que entran en ella.
+  const ordenados = grupos.flatMap((g) => g.filas);
+  const pag = usePaginas(ordenados, POR_PAGINA, `${filtro}|${buscar}`);
+  const gruposPagina = agruparPorLetra(pag.visibles);
   const href = (id: string) => (paraPago ? `/clientes/${id}/pago` : `/clientes/${id}`);
   const fila = (c: FilaCliente) => (
     <ListRow
@@ -63,11 +72,22 @@ export function ListaClientes({
     />
   );
 
+  // La letra lleva a la página donde empieza esa letra y deja su título arriba.
   function irALetra(letra: string) {
-    const titulo = document.getElementById(`letra-${letra}`);
-    if (!titulo) return;
-    titulo.scrollIntoView({ block: "start" });
-    titulo.focus({ preventScroll: true });
+    let antes = 0;
+    for (const g of grupos) {
+      if (g.letra === letra) break;
+      antes += g.filas.length;
+    }
+    pag.irA(Math.floor(antes / POR_PAGINA));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const titulo = document.getElementById(`letra-${letra}`);
+        if (!titulo) return;
+        titulo.scrollIntoView({ block: "start" });
+        titulo.focus({ preventScroll: true });
+      }),
+    );
   }
 
   return (
@@ -126,7 +146,7 @@ export function ListaClientes({
               <ListGroup>{usados.map(fila)}</ListGroup>
             </section>
           )}
-          <section aria-labelledby="clientes-todos" className="flex flex-col gap-2.5">
+          <section id="seccion-clientes-todos" aria-labelledby="clientes-todos" className="flex scroll-mt-4 flex-col gap-2.5">
             <h2 id="clientes-todos" className={cn("text-h2", !mostrarUsados && "sr-only")}>
               Todos, de la A a la Z
             </h2>
@@ -146,9 +166,8 @@ export function ListaClientes({
               </nav>
             )}
             {conLetras ? (
-              grupos.map((g) => (
-                // content-visibility: con más de 100 clientes, lo que está fuera de la pantalla no se dibuja hasta llegar.
-                <div key={g.letra} className="flex flex-col gap-1.5 [contain-intrinsic-size:auto_20rem] [content-visibility:auto]">
+              gruposPagina.map((g) => (
+                <div key={g.letra} className="flex flex-col gap-1.5">
                   <h3
                     id={`letra-${g.letra}`}
                     tabIndex={-1}
@@ -160,8 +179,9 @@ export function ListaClientes({
                 </div>
               ))
             ) : (
-              <ListGroup>{grupos.flatMap((g) => g.filas).map(fila)}</ListGroup>
+              <ListGroup>{pag.visibles.map(fila)}</ListGroup>
             )}
+            <Paginador paginas={pag} ancla="seccion-clientes-todos" nombre="clientes" />
           </section>
         </>
       )}

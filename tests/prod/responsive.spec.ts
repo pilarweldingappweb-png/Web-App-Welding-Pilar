@@ -10,9 +10,11 @@ import { cliente, expect, ir, test, tubo, type Rol } from "./ayuda";
 const RUTAS_DUENIO = () => [
   "/", "/escanear", "/tubos", `/tubos/${tubo(11)}`, `/tubos/${tubo(11)}/accion`, `/tubos/${tubo(8)}/accion`, "/tubos/nuevo",
   "/clientes", `/clientes/${cliente(1)}`, `/clientes/${cliente(1)}?ver=cuenta`, `/clientes/${cliente(5)}`, `/clientes/${cliente(3)}`,
-  "/clientes/nuevo", `/clientes/${cliente(4)}/pago`, `/clientes/${cliente(4)}/factura`, "/clientes/cargar",
-  "/recorrido", "/mapa", "/avisos", "/cobros", "/cobros?ver=deben", "/tandas", "/tandas/nueva", "/camion",
+  "/clientes/nuevo", `/clientes/${cliente(1)}/editar`, `/clientes/${cliente(4)}/pago`, `/clientes/${cliente(4)}/factura`, "/clientes/importar",
+  `/visita/cliente?tubo=${tubo(1)}`,
+  "/recorrido", "/mapa", "/avisos", "/cobros", "/cobros?ver=deben", "/cobros?ver=confirmar", "/tandas", "/tandas/nueva", "/camion", "/camion/cargar",
   "/configuracion", "/configuracion/usuarios", "/configuracion/precios", "/configuracion/avisos", "/configuracion/negocio",
+  "/configuracion/alquiler", "/configuracion/gases",
 ];
 const RUTAS_EMPLEADO = () => ["/", "/escanear", "/camion", "/avisos", "/recorrido", `/clientes/${cliente(1)}`];
 const EXTRA: Record<string, { w: number; h: number }[]> = {
@@ -20,6 +22,28 @@ const EXTRA: Record<string, { w: number; h: number }[]> = {
   desktop: [{ w: 1440, h: 900 }, { w: 1024, h: 768 }],
   tablet: [{ w: 1024, h: 768 }],
 };
+
+/**
+ * Scroll: cuántas pantallas mide la página y qué cajas tienen scroll propio (con su alto y el de su contenido).
+ * "Scroll infinito" = página de más de 4 pantallas de alto.
+ */
+async function medirScroll(page: import("@playwright/test").Page) {
+  return page.evaluate(() => {
+    const vh = window.innerHeight;
+    const alto = document.documentElement.scrollHeight;
+    const cajas: string[] = [];
+    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
+      if (el.closest(".leaflet-container")) continue;
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0) {
+        const id = el.id ? "#" + el.id : "";
+        const cl = typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+        cajas.push(el.tagName.toLowerCase() + id + cl + " " + el.clientHeight + "/" + el.scrollHeight);
+      }
+    }
+    return { pantallas: Math.round((alto / vh) * 10) / 10, alto, cajas };
+  });
+}
 
 /** Palabras partidas entre dos renglones (sílabas cortadas). */
 async function palabrasPartidas(page: import("@playwright/test").Page) {
@@ -51,10 +75,11 @@ async function auditar(page: import("@playwright/test").Page, rol: Rol, rutas: s
     await page.waitForTimeout(500);
     const r = await revisar(page, conAxe);
     const partidas = await palabrasPartidas(page);
+    const scroll = await medirScroll(page);
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     const nombre = `${rol}${ruta.replace(/[0-9a-f-]{36}/g, "ID").replace(/[/?=]/g, "_")}`;
     await page.screenshot({ path: `${carpeta}/${nombre}.png`, fullPage: true });
-    informe[ruta.replace(/[0-9a-f-]{36}/g, ":id")] = { ...r, partidas, scrollCostado: sw > cw ? `${sw} > ${cw}` : null };
+    informe[ruta.replace(/[0-9a-f-]{36}/g, ":id")] = { ...r, partidas, scroll, scrollLargo: scroll.pantallas > 4, scrollCostado: sw > cw ? `${sw} > ${cw}` : null };
     expect.soft(sw, `${ruta}: scroll de costado`).toBeLessThanOrEqual(cw);
   }
   writeFileSync(`${carpeta}/informe-${rol}.json`, JSON.stringify(informe, null, 2));

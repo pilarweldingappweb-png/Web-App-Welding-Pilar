@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ArrowUpDown, Cylinder, Printer } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Paginador, usePaginas } from "@/components/ui/Paginador";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EstadoLinea, StatusBadge } from "@/components/ui/StatusBadge";
@@ -94,6 +95,8 @@ export function ListaTubos({
         t.gas.toUpperCase().includes(buscar.trim().toUpperCase())),
   );
   const bajas = tubos.length - activos.length;
+  // Celu: de a 10 tubos por página (19/12, sin scroll infinito). Vuelve a la primera al cambiar filtro o búsqueda.
+  const paginasCelu = usePaginas(filtrados, 10, `${filtro}|${buscar}`);
 
   return (
     <div className="flex flex-col gap-4">
@@ -164,8 +167,8 @@ export function ListaTubos({
         />
       ) : (
         <>
-          <ListGroup className="compu:hidden">
-            {filtrados.map((t) => {
+          <ListGroup id="lista-tubos" className="scroll-mt-4 compu:hidden">
+            {paginasCelu.visibles.map((t) => {
               const dias = Math.max(
                 0,
                 diasEntreFechas(fechaAr(t.desde), hoy),
@@ -190,11 +193,13 @@ export function ListaTubos({
               );
             })}
           </ListGroup>
+          <Paginador paginas={paginasCelu} ancla="lista-tubos" nombre="tubos" className="compu:hidden" />
           <TablaTubos
             tubos={filtrados}
             hoy={hoy}
             elegido={elegido}
             onElegir={setElegido}
+            clave={`${filtro}|${buscar}`}
           />
         </>
       )}
@@ -246,11 +251,13 @@ function TablaTubos({
   hoy,
   elegido,
   onElegir,
+  clave,
 }: {
   tubos: FilaTubo[];
   hoy: string;
   elegido: string | null;
   onElegir: (id: string) => void;
+  clave: string;
 }) {
   const [orden, setOrden] = useState<{ col: Columna; sube: boolean } | null>(null);
   const filas = useMemo(() => {
@@ -263,10 +270,13 @@ function TablaTubos({
       return orden.sube ? c : -c;
     });
   }, [tubos, orden, hoy]);
-  const actual = tubos.find((t) => t.id === elegido) ?? filas[0]!;
+  // De a 10 filas por página (19/12, sin scroll infinito); al reordenar vuelve a la primera.
+  const pag = usePaginas(filas, 10, `${clave}|${orden?.col ?? ""}|${orden?.sube ?? ""}`);
+  const actual = tubos.find((t) => t.id === elegido) ?? pag.visibles[0] ?? filas[0]!;
   return (
     <div className="hidden items-start gap-6 compu:flex">
-      <div className="min-w-0 flex-1 overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta">
+      <div id="tabla-tubos" className="flex min-w-0 flex-1 scroll-mt-28 flex-col gap-4">
+      <div className="min-w-0 overflow-x-auto rounded-tarjeta border border-divisor bg-tarjeta">
         <table className="w-full text-left text-cuerpo">
           <thead className="text-secundario text-tinta-media">
             <tr>
@@ -294,7 +304,7 @@ function TablaTubos({
             </tr>
           </thead>
           <tbody className="divide-y divide-divisor">
-            {filas.map((t) => {
+            {pag.visibles.map((t) => {
               const dias = Math.max(
                 0,
                 diasEntreFechas(fechaAr(t.desde), hoy),
@@ -345,6 +355,8 @@ function TablaTubos({
             })}
           </tbody>
         </table>
+      </div>
+      <Paginador paginas={pag} ancla="tabla-tubos" nombre="tubos" className="self-center w-full max-w-[32rem]" />
       </div>
       <aside
         aria-label={`Ficha de ${actual.codigo}`}

@@ -432,8 +432,8 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                           <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                             {formatInTimeZone(new Date(m.ocurrido_en), ZONA_AR, "dd/MM")} {hora(new Date(m.ocurrido_en))}
                           </td>
-                          <td className="codigo px-4 py-3 font-bold">
-                            <Link href={`/tubos/${m.tubo_id}`} className="after:absolute after:inset-0 hover:underline">
+                          <td className="codigo px-4 py-0.5 font-bold">
+                            <Link href={`/tubos/${m.tubo_id}`} className="inline-flex min-h-11 items-center after:absolute after:inset-0 hover:underline">
                               {m.tubos?.codigo}
                             </Link>
                           </td>

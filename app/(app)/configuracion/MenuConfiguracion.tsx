@@ -20,7 +20,7 @@ export function MenuConfiguracion() {
   const pathname = usePathname();
   return (
     <nav aria-label="Secciones de Configuración" className="flex flex-col gap-1">
-      <p className="px-3 pb-2 text-h1-compu font-bold">Configuración</p>
+      <p className="px-3 pb-2 text-h1-compu font-bold whitespace-nowrap">Configuración</p>
       {ITEMS.map(({ href, texto, Icono }) => {
         const activo = pathname === href;
         return (

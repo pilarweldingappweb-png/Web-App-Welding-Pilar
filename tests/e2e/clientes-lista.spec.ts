@@ -20,6 +20,11 @@ test("lista de clientes: buscar por CUIT, filtrar, letras y completar datos de a
 
   // Los que se usan arriba (la semilla deja tubos en clientes) y las letras para saltar.
   await expect(page.getByRole("heading", { name: "Con tubos o atendidos hace poco" })).toBeVisible();
+  // De a 10 por página, sin scroll infinito (19/12).
+  const paginas = page.getByRole("navigation", { name: "Páginas de clientes" });
+  await expect(paginas.getByText(/^1 a 10 de \d+ clientes$/)).toBeVisible();
+  await paginas.getByRole("button", { name: "Siguientes" }).click();
+  await expect(paginas.getByText(/^11 a 20 de \d+ clientes$/)).toBeVisible();
   await page.getByRole("navigation", { name: "Ir a la letra" }).getByRole("button", { name: "Letra H" }).click();
   await expect(page.locator("#letra-H")).toBeFocused();
 

@@ -44,7 +44,7 @@ export function DesactivarCliente({ id, nombre, tubos }: { id: string; nombre: s
         Desactivar cliente
       </h2>
       {tubos > 0 ? (
-        <AlertRow tono="alerta" titulo={`Tiene ${tubos === 1 ? "1 tubo" : `${tubos} tubos`} tuyos.`} bajada="Retiralos antes de desactivarlo." />
+        <AlertRow tono="alerta" titulo={tubos === 1 ? "Tiene 1 tubo tuyo." : `Tiene ${tubos} tubos tuyos.`} bajada="Retiralos antes de desactivarlo." />
       ) : (
         <>
           <p className="text-cuerpo text-tinta-media">Deja de aparecer en las listas, el mapa y el recorrido. Su cuenta corriente y sus remitos quedan guardados.</p>

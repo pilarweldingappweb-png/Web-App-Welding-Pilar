@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileUp } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ListaPaginada } from "@/components/ui/Paginador";
 import { Skeleton, SkeletonLista } from "@/components/ui/Skeleton";
 import { StatusText } from "@/components/ui/StatusText";
 import { SummaryTabs } from "@/components/ui/SummaryTabs";
@@ -26,8 +27,9 @@ const FLECHA = "flex size-12 items-center justify-center rounded-boton-s text-ti
 function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
   const acarreos = c.acarreos.length;
   return (
-    <div className="rounded-tarjeta border border-divisor bg-tarjeta">
-    <details className="group">
+    // Compu (19/12): "Cargar factura" al costado y no en un renglón aparte; la tarjeta queda más baja.
+    <div className="rounded-tarjeta border border-divisor bg-tarjeta compu:flex compu:items-start">
+    <details className="group compu:min-w-0 compu:flex-1">
       {/* Nombre e importe arriba; estado y "Ver detalle" abajo (QA 15/12: en el celu quedaba todo apretado). */}
       <summary className="flex min-h-16 cursor-pointer list-none flex-col gap-2.5 p-4 [&::-webkit-details-marker]:hidden">
         <span className="flex items-start justify-between gap-3">
@@ -96,7 +98,7 @@ function FilaCliente({ c, periodo }: { c: ClienteCobro; periodo: string }) {
     </details>
       {/* "Cargar factura" a la vista, sin desplegar (QA 14/12); fuera del summary para que no sea un botón dentro de otro. */}
       {!c.facturado && c.total > 0 && (
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 compu:shrink-0 compu:pt-4 compu:pl-0">
           <Link href={`/clientes/${c.cliente_id}/factura?periodo=${periodo}&importe=${c.total}`} className={claseBoton({ variante: "outline", tamanio: "S" })}>
             <FileUp aria-hidden />
             Cargar factura
@@ -150,11 +152,12 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
       {cobro.clientes.length === 0 ? (
         <EmptyState titulo="Nada para cobrar este mes" bajada="No hubo entregas ni meses de alquiler cumplidos." accion={<ButtonLink href="/cobros?ver=deben" variante="outline" tamanio="M">Ver lo que te deben</ButtonLink>} />
       ) : (
-        <div className="flex flex-col gap-3">
+        // De a 10 clientes por página (19/12, sin scroll infinito).
+        <ListaPaginada id="lista-cobro-mes" nombre="clientes" className="flex flex-col gap-3">
           {cobro.clientes.map((c) => (
             <FilaCliente key={c.cliente_id} c={c} periodo={cobro.periodo} />
           ))}
-        </div>
+        </ListaPaginada>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-4">

@@ -36,3 +36,4 @@ export { ProgressSteps } from "./ProgressSteps";
 export { StepChecklist, type PasoCheck } from "./StepChecklist";
 export { ClientAvatar, iniciales } from "./ClientAvatar";
 export { ScreenHeader } from "./ScreenHeader";
+export { ListaPaginada, Paginador, usePaginas, type Paginas } from "./Paginador";

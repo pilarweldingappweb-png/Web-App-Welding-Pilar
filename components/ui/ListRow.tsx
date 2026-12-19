@@ -107,9 +107,10 @@ export function ListRow({
 }
 
 /** Contenedor de filas: tarjeta con divisores entre ítems. */
-export function ListGroup({ children, className }: { children: ReactNode; className?: string }) {
+export function ListGroup({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
     <div
+      id={id}
       className={cn(
         "overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta",
         "divide-y divide-divisor",

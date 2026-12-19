@@ -1,3 +1,4 @@
+import { ListaPaginada } from "@/components/ui/Paginador";
 import { claseBoton, ButtonLink } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import { Cabecera } from "@/components/layout/Cabecera";
@@ -168,11 +169,12 @@ async function Contenido({ ver }: { ver: string | null }) {
               <summary className="inline-flex min-h-12 w-fit cursor-pointer items-center text-cuerpo font-bold underline decoration-2 underline-offset-4">
                 {g.avisos.length - VISIBLES === 1 ? "Ver 1 más" : `Ver los otros ${g.avisos.length - VISIBLES}`}
               </summary>
-              <ul className="mt-3 grid gap-3 compu:grid-cols-2">
+              {/* De a 10 por página (19/12, sin scroll infinito). */}
+              <ListaPaginada como="ul" id={`av-mas-${g.tipo}`} nombre="avisos" className="mt-3 grid gap-3 compu:grid-cols-2">
                 {g.avisos.slice(VISIBLES).map((a, i) => (
                   <ItemAviso key={`${a.tipo}-${a.tuboId ?? a.refId ?? i}-${a.refId ?? ""}`} a={a} esDuenio={sesion.rol === "duenio"} />
                 ))}
-              </ul>
+              </ListaPaginada>
             </details>
           )}
         </section>

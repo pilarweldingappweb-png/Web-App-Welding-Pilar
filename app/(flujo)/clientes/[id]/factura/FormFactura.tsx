@@ -91,12 +91,20 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
   return (
     <>
     {dialogo}
-    <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
+    {/* Compu (19/12): dos columnas, número, fechas e importe a la izquierda; período, nota y archivo a la derecha.
+        Entra en una pantalla. */}
+    <form
+      method="post"
+      onSubmit={handleSubmit(guardar)}
+      noValidate
+      className="flujo-ancho flex flex-col gap-5 compu:grid compu:max-w-[72rem] compu:grid-cols-2 compu:items-start compu:gap-x-10"
+    >
       {error && (
-        <div role="alert">
+        <div role="alert" className="compu:col-span-2">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
+      <div className="flex flex-col gap-5">
       <Campo etiqueta="Número de factura" autoComplete="off" error={errors.numero?.message} {...register("numero")} />
       {/* Una debajo de la otra en el celu: lado a lado no entraban en el iPhone (QA 15/12). */}
       <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
@@ -104,10 +112,13 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
         <Campo etiqueta="Vence (opcional)" type="date" error={errors.vencimiento?.message} {...register("vencimiento")} />
       </div>
       <Campo etiqueta="Importe" inputMode="decimal" placeholder="50.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
+      </div>
+      <div className="flex flex-col gap-5">
       <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
       <Campo etiqueta="Nota (opcional)" maxLength={300} error={errors.notas?.message} ayuda="Algo para acordarte, por ejemplo: incluye acarreo." {...register("notas")} />
       <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} inicial={archivoInicial} />
-      <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
+      </div>
+      <Button type="submit" tamanio="L" ancho className="compu:col-start-1" procesando={isSubmitting} disabled={!listo}>
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}
       </Button>
     </form>

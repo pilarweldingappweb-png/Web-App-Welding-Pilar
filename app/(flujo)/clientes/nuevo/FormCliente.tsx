@@ -126,10 +126,11 @@ export function FormCliente({
   }
   const paga = useWatch({ control, name: "pagaAlquiler" });
   const condicionIva = useWatch({ control, name: "condicionIva" });
-  // Al editar, "Más datos" se abre si ya tiene algo cargado; con un error adentro, también.
-  const conMasDatos = Boolean(cliente && (cliente.contacto || cliente.razonSocial || cliente.cuit || cliente.email || cliente.localidad || cliente.condicionIva || cliente.notas));
+  // "Más datos" va plegado siempre, también al editar (Ivana 19/12: la pantalla quedaba larguísima); el título dice
+  // cuántos datos tiene cargados. Con un error adentro se abre solo.
+  const cargados = cliente ? [cliente.contacto, cliente.razonSocial, cliente.cuit, cliente.email, cliente.localidad, cliente.condicionIva, cliente.notas].filter(Boolean).length : 0;
   const errorAdentro = Boolean(errors.contacto || errors.razonSocial || errors.cuit || errors.email || errors.localidad || errors.precioAlquiler || errors.maps || errors.notas);
-  const masDatosAbierto = conMasDatos || errorAdentro || undefined;
+  const masDatosAbierto = errorAdentro || undefined;
   const direccion = useWatch({ control, name: "direccion" });
 
   async function elegirContacto() {
@@ -220,16 +221,26 @@ export function FormCliente({
   return (
     <>
     {dialogo}
-    <form method="post" onSubmit={handleSubmit(guardar)} noValidate className="flex flex-col gap-5">
+    {/* Compu (19/12): dos columnas, datos a la izquierda y mapa a la derecha; "Más datos" abajo a todo el ancho.
+        Entra en una pantalla y no queda media pantalla vacía. Lo rápido (visita) sigue en una columna. */}
+    <form
+      method="post"
+      onSubmit={handleSubmit(guardar)}
+      noValidate
+      className={rapido ? "flex flex-col gap-5" : "flujo-ancho flex flex-col gap-5 compu:grid compu:max-w-[72rem] compu:grid-cols-2 compu:items-start compu:gap-x-10"}
+    >
       {error && (
-        <div role="alert">
+        <div role="alert" className="compu:col-span-2">
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
-      <ResumenErrores
-        intento={submitCount}
-        errores={Object.entries(errors).flatMap(([campo, e]) => (e?.message ? [{ campo, texto: String(e.message) }] : []))}
-      />
+      <div className="empty:hidden compu:col-span-2">
+        <ResumenErrores
+          intento={submitCount}
+          errores={Object.entries(errors).flatMap(([campo, e]) => (e?.message ? [{ campo, texto: String(e.message) }] : []))}
+        />
+      </div>
+      <div className="flex flex-col gap-5">
       {contactos && !cliente && (
         <Button type="button" variante="outline" tamanio="M" ancho icono={<Contact aria-hidden />} onClick={() => void elegirContacto()}>
           Elegir de mis contactos
@@ -245,13 +256,14 @@ export function FormCliente({
         {...register("telefono")}
       />
       {!rapido && <Campo etiqueta="Dirección (opcional)" autoComplete="off" error={errors.direccion?.message} {...register("direccion")} />}
+      </div>
       {!rapido && <UbicacionCliente direccion={direccion} valor={ubicacion} onCambio={setUbicacion} />}
       {rapido ? (
         <p className="text-cuerpo text-tinta-media">La ubicación se guarda sola con esta entrega. El resto se completa después desde la ficha.</p>
       ) : (
         <>
           {!cliente && (
-            <fieldset className="flex flex-col gap-2">
+            <fieldset className="flex flex-col gap-2 compu:col-span-2">
               <legend className="mb-1.5 text-cuerpo font-bold">¿Paga alquiler?</legend>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
                 {([false, true] as const).map((v) => (
@@ -269,12 +281,15 @@ export function FormCliente({
             </fieldset>
           )}
           {/* Lo que no hace falta para empezar va plegado (QA 14/12): el formulario queda corto. */}
-          <details open={masDatosAbierto} className="group rounded-tarjeta border border-divisor bg-tarjeta">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-tarjeta px-4 text-cuerpo-l font-bold hover:bg-hover active:bg-hover [&::-webkit-details-marker]:hidden">
-              Más datos (opcional)
+          <details open={masDatosAbierto} className="group rounded-tarjeta border border-divisor bg-tarjeta compu:col-span-2">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-tarjeta px-4 py-2 text-cuerpo-l font-bold hover:bg-hover active:bg-hover [&::-webkit-details-marker]:hidden">
+              <span className="flex flex-col">
+                Más datos (opcional)
+                {cargados > 0 && <span className="text-cuerpo font-normal text-tinta-media">{cargados === 1 ? "1 dato cargado" : `${cargados} datos cargados`}</span>}
+              </span>
               <ChevronDown aria-hidden className="size-6 shrink-0 transition-transform group-open:rotate-180" />
             </summary>
-            <div className="flex flex-col gap-5 px-4 pt-1 pb-5">
+            <div className="flex flex-col gap-5 px-4 pt-1 pb-5 compu:grid compu:grid-cols-3 compu:items-start compu:gap-x-6">
               <Campo etiqueta="Persona de contacto (opcional)" autoComplete="off" error={errors.contacto?.message} {...register("contacto")} />
               <Campo etiqueta="Razón social (opcional)" autoComplete="off" error={errors.razonSocial?.message} {...register("razonSocial")} />
               <Campo etiqueta="CUIT (opcional)" inputMode="numeric" placeholder="30-71234567-8" error={errors.cuit?.message} {...register("cuit")} />
@@ -311,7 +326,7 @@ export function FormCliente({
           </details>
         </>
       )}
-      <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
+      <Button type="submit" tamanio="L" ancho className="compu:col-start-1" procesando={isSubmitting} disabled={!listo}>
         {error === frase("sin_conexion") ? "Reintentar" : completar?.siguiente ? "Guardar y seguir" : "Guardar cliente"}
       </Button>
     </form>

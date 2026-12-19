@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ListaPaginada } from "@/components/ui/Paginador";
 import { Money } from "@/components/ui/Texto";
 import { cn } from "@/lib/cn";
 import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
@@ -71,7 +72,7 @@ export async function TeDeben() {
         <TablaDeudores
           filas={filas.map((f) => ({ id: f.id, nombre: f.nombre, saldo: f.saldo, atraso: f.atraso, desde: f.vieja?.fecha ?? null, factura: f.vieja?.numero ?? null, whatsapp: recordatorio(f) }))}
         />
-        <ul className="flex flex-col gap-3 compu:hidden" aria-label="Clientes que deben">
+        <ListaPaginada como="ul" id="lista-deben" nombre="clientes" etiqueta="Clientes que deben" className="flex flex-col gap-3 compu:hidden">
           {filas.map((f) => (
             <li key={f.id} className="flex flex-col gap-2 rounded-tarjeta border border-divisor bg-tarjeta p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -97,7 +98,7 @@ export async function TeDeben() {
               )}
             </li>
           ))}
-        </ul>
+        </ListaPaginada>
         </>
       )}
     </>

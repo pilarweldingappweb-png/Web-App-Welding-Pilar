@@ -8,7 +8,7 @@ import { MenuConfiguracion } from "./MenuConfiguracion";
 export default function LayoutConfiguracion({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-4 compu:flex-row compu:items-start compu:gap-10">
-      <aside className="hidden compu:sticky compu:top-6 compu:block compu:w-64 compu:shrink-0">
+      <aside className="hidden compu:sticky compu:top-6 compu:block compu:w-72 compu:shrink-0">
         <Suspense fallback={null}>
           <MenuConfiguracion />
         </Suspense>
