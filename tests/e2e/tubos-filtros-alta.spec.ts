@@ -61,6 +61,8 @@ test("cada ?filtro= marca su chip y la lista tiene la cantidad del chip", async 
 });
 
 test("los recuadros de Hoy abren Tubos con su filtro y el mismo número, también después de ir y volver", async ({ page }) => {
+  // Cinco vueltas Hoy → Tubos → atrás: en Safari no entran en los 30 s de siempre.
+  test.setTimeout(120_000);
   await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
   const recuadros = [
     { id: "cliente", chip: "En clientes" },
