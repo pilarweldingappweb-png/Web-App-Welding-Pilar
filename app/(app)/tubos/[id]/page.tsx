@@ -111,7 +111,9 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
   const detalleTubo = [tubo.tipos_gas?.nombre, tubo.capacidad, tubo.material, tubo.anio_fabricacion].filter(Boolean).join(" · ");
 
   return (
-    <>
+    // Compu: ficha a la izquierda e historial a la derecha; una sola columna medía 1,5 a 1,8 pantallas (19/12).
+    <div className="flex flex-col gap-4 compu:grid compu:grid-cols-2 compu:items-start compu:gap-6">
+      <div className="flex min-w-0 flex-col gap-4">
       <CardDark className="flex items-center gap-4">
         <TuboDibujo className="h-30 w-14 shrink-0" />
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -210,8 +212,9 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
           </span>
         </a>
       </div>
+      </div>
 
-      <section className="flex flex-col gap-3" aria-labelledby="historial">
+      <section className="flex min-w-0 flex-col gap-3" aria-labelledby="historial">
         <h2 id="historial" className="text-h2">Todo lo que le pasó</h2>
         <Timeline items={items.slice(0, HISTORIAL_VISIBLE)} />
         {items.length > HISTORIAL_VISIBLE && (
@@ -222,10 +225,9 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
             <Timeline items={items.slice(HISTORIAL_VISIBLE)} continuacion className="mt-3" />
           </details>
         )}
+        <LinkText href="/tubos" className="compu:self-start">Ver todos los tubos</LinkText>
       </section>
-
-      <LinkText href="/tubos">Ver todos los tubos</LinkText>
-    </>
+    </div>
   );
 }
 
