@@ -35,7 +35,8 @@ export function Cabecera({ titulo, volver, accion, bajada, compuOculto = false, 
             <ChevronLeft aria-hidden className="size-7" strokeWidth={2.4} />
           </Link>
         )}
-        <h1 className="min-w-0 flex-1 text-display">{titulo}</h1>
+        {/* Una palabra que no entra ("Configuración" con letra grande a 320 px) se separa en sílabas con guion (19/12). */}
+        <h1 className="min-w-0 flex-1 text-display hyphens-auto">{titulo}</h1>
         <Suspense fallback={null}>
           <MenuSesion />
         </Suspense>

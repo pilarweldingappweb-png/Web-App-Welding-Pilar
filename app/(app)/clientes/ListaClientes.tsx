@@ -62,6 +62,7 @@ export function ListaClientes({
       titulo={nombreParaMostrar(c.nombre)}
       icono={<span className="text-cuerpo-l font-bold">{iniciales(c.nombre)}</span>}
       iconoTono={c.tubos > 0 ? "info" : "neutro"}
+      iconoSoloAncho
       bajada={
         <>
           {`${c.tubos === 1 ? "1 tubo" : `${c.tubos} tubos`}${c.direccion ? ` · ${c.direccion}` : ""}`}

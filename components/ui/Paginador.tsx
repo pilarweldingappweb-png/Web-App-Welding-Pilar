@@ -42,7 +42,8 @@ export function Paginador({ paginas: p, ancla, nombre, className }: { paginas: P
       <p aria-live="polite" className="text-center text-cuerpo text-tinta-media tabular-nums">
         {p.desde} a {p.hasta} de {p.total} {nombre}
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      {/* Uno debajo del otro si no entran: con letra grande a 320 px se pisaban (19/12). */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
         <Button variante="outline" tamanio="M" disabled={p.pagina === 0} icono={<ChevronLeft aria-hidden />} onClick={() => ir(p.pagina - 1)}>
           Anteriores
         </Button>

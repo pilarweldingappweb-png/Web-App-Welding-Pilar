@@ -30,6 +30,11 @@ type ListRowProps = {
   replace?: boolean;
   onNavegar?: () => void;
   className?: string;
+  /**
+   * Sin el cuadrado del ícono en filas angostas (celu de 320 px): solo cuando es decorativo, como las
+   * iniciales del cliente. Con el cuadrado, los nombres largos iban en 3 o 4 renglones (19/12).
+   */
+  iconoSoloAncho?: boolean;
 };
 
 /** Ícono en cuadrado de 44 px, título, bajada y chevron (§5.4). */
@@ -45,6 +50,7 @@ export function ListRow({
   replace,
   onNavegar,
   className,
+  iconoSoloAncho = false,
 }: ListRowProps) {
   const navegable = Boolean(href || onClick);
   const contenido = (
@@ -54,6 +60,7 @@ export function ListRow({
           aria-hidden
           className={cn(
             "flex size-11 shrink-0 items-center justify-center rounded-icono [&_svg]:size-6",
+            iconoSoloAncho && "hidden @min-[18rem]:flex",
             fondos[iconoTono],
           )}
         >
@@ -73,7 +80,7 @@ export function ListRow({
           className={cn(
             "order-last flex w-full min-w-0",
             "@min-[20rem]:order-none @min-[20rem]:w-auto @min-[20rem]:max-w-[45%] @min-[20rem]:justify-end @min-[20rem]:text-right",
-            Boolean(icono) && "pl-[3.625rem] @min-[20rem]:pl-0",
+            Boolean(icono) && (iconoSoloAncho ? "@min-[18rem]:pl-[3.625rem] @min-[20rem]:pl-0" : "pl-[3.625rem] @min-[20rem]:pl-0"),
           )}
         >
           {extra}
