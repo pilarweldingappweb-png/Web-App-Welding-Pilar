@@ -13,8 +13,8 @@ const LINKS = [
   { href: "/", texto: "Hoy" },
   { href: "/tubos", texto: "Tubos" },
   { href: "/clientes", texto: "Clientes" },
-  { href: "/mapa", texto: "Mapa" },
-  { href: "/recorrido", texto: "Recorrido" },
+  // Mapa y recorrido en una sola pantalla (19/12).
+  { href: "/mapa", texto: "Mapa y recorrido" },
   { href: "/cobros", texto: "Cobros" },
   { href: "/avisos", texto: "Avisos" },
 ] as const;

@@ -203,7 +203,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     filas.push(
       <FilaHoy
         key="recorrido"
-        href="/recorrido"
+        href="/mapa?ver=recorrido"
         icono={<Route />}
         tono="marca"
         titulo={totalParadas ? `Recorrido: ${plural(totalParadas, "parada", "paradas")}` : "Armar el recorrido de hoy"}
@@ -457,7 +457,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 {(paradas ?? []).length === 0 ? (
                   <div className="flex flex-col items-start gap-3 rounded-tarjeta border border-divisor bg-tarjeta p-4">
                     <p className="text-cuerpo text-tinta-media">Todavía no hay paradas para hoy.</p>
-                    <ButtonLink href="/recorrido" variante="outline" tamanio="M" icono={<Route aria-hidden />}>
+                    <ButtonLink href="/mapa?ver=recorrido" variante="outline" tamanio="M" icono={<Route aria-hidden />}>
                       Armar recorrido
                     </ButtonLink>
                   </div>
@@ -472,7 +472,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                   </ol>
                 )}
                 {(paradas ?? []).length > 0 && (
-                  <LinkText href="/recorrido" className="self-start">
+                  <LinkText href="/mapa?ver=recorrido" className="self-start">
                     Ver el recorrido
                   </LinkText>
                 )}

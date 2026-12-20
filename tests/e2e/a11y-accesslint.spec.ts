@@ -126,7 +126,7 @@ const PANTALLAS: [string, string][] = [
   ["/cobros?ver=deben", "Cobros · Te deben"],
   ["/cobros?ver=confirmar", "Cobros · A confirmar"],
   ["/avisos", "Avisos"],
-  ["/recorrido", "Recorrido"],
+  ["/mapa?ver=recorrido", "Recorrido"],
   ["/mapa", "Mapa"],
   ["/tandas", "Tandas"],
   ["/camion", "Camión"],

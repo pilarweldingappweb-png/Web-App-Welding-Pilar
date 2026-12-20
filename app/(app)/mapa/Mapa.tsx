@@ -56,7 +56,7 @@ function AvisoPrueba({ prueba, sinMarca = false }: { prueba: Exclude<PruebaPunto
 }
 
 /** Tarjeta fija del cliente elegido: debajo del mapa en el celu y en la columna derecha en la compu, nunca encima del mapa. */
-function Tarjeta({ c, esDuenio, onCerrar }: { c: ClienteMapa; esDuenio: boolean; onCerrar: () => void }) {
+function Tarjeta({ c, esDuenio, parada, onCerrar }: { c: ClienteMapa; esDuenio: boolean; parada?: number; onCerrar: () => void }) {
   return (
     <section
       id="tarjeta-cliente"
@@ -82,7 +82,7 @@ function Tarjeta({ c, esDuenio, onCerrar }: { c: ClienteMapa; esDuenio: boolean;
         Ver ficha
       </ButtonLink>
       <div className="flex flex-wrap items-center gap-x-5">
-        {esDuenio && <SumarAlRecorrido key={c.id} clienteId={c.id} />}
+        {esDuenio && <SumarAlRecorrido key={c.id} clienteId={c.id} yaEsta={parada !== undefined} />}
         {c.lat != null && c.lng != null && (
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`}
@@ -117,10 +117,13 @@ export function Mapa({
   esDuenio,
   sinTubos = 0,
   grises = [],
+  enRecorrido = {},
 }: {
   clientes: ClienteMapa[];
   esDuenio: boolean;
   sinTubos?: number;
+  /** Clientes con parada pendiente hoy y su número: el pin lleva el número, como en el recorrido. */
+  enRecorrido?: Record<string, number>;
   /** Clientes ubicados, en gris, cuando ninguno tiene tubos. */
   grises?: { id: string; nombre: string; lat: number; lng: number }[];
 }) {
@@ -134,7 +137,8 @@ export function Mapa({
     lng: c.lng!,
     forma: forma(c),
     prueba: c.prueba,
-    etiqueta: c.nombre,
+    numero: enRecorrido[c.id],
+    etiqueta: enRecorrido[c.id] ? `${enRecorrido[c.id]}. ${c.nombre}` : c.nombre,
   }));
   const actual = clientes.find((c) => c.id === elegido) ?? null;
 
@@ -211,7 +215,7 @@ export function Mapa({
       </div>
 
       <div className="flex min-w-0 flex-col gap-3 compu:w-96">
-        {actual && <Tarjeta c={actual} esDuenio={esDuenio} onCerrar={() => setElegido(null)} />}
+        {actual && <Tarjeta c={actual} esDuenio={esDuenio} parada={enRecorrido[actual.id]} onCerrar={() => setElegido(null)} />}
         {esDuenio && <LeyendaMapa />}
         <ResumenMapa clientes={clientes} sinTubos={sinTubos} />
         <ul
@@ -248,6 +252,7 @@ export function Mapa({
                       {/* La marca de la izquierda ya dice alquiler y prueba: acá van las palabras. */}
                       <Resumen c={c} sinMarca />
                       {c.prueba && <AvisoPrueba prueba={c.prueba} sinMarca />}
+                      {enRecorrido[c.id] && <span className="block text-secundario font-bold text-ok-texto">Parada {enRecorrido[c.id]} del recorrido de hoy</span>}
                     </span>
                   </button>
                 )}

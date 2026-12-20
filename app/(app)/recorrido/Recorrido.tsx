@@ -11,7 +11,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LeyendaMapa, MarcaMapa, TEXTO_ALQUILER, TEXTO_PRUEBA } from "@/components/ui/MarcaMapa";
 import { MapView, type MapViewProps, type PuntoMapa } from "@/components/ui/MapView";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { mensajeDeError } from "@/lib/errores";
@@ -24,19 +23,49 @@ type ClienteOpcion = { id: string; nombre: string; direccion: string | null; tub
 
 const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-const EVENTO_AGREGAR = "recorrido:agregar-parada";
+export const EVENTO_AGREGAR = "recorrido:agregar-parada";
+
+/**
+ * El botón del encabezado se puede tocar antes de que la lista termine de cargar (19/12: el toque se perdía).
+ * El pedido queda anotado hasta que el recorrido lo toma.
+ */
+let agregarPendiente = false;
+export function tomarAgregarPendiente(): boolean {
+  const habia = agregarPendiente;
+  agregarPendiente = false;
+  return habia;
+}
 
 /** Botón principal del encabezado del Recorrido: abre "Agregar parada". */
 export function BotonAgregarParada() {
   return (
-    <Button tamanio="M" icono={<Plus aria-hidden />} className="flex-auto whitespace-nowrap compu:flex-none" onClick={() => window.dispatchEvent(new Event(EVENTO_AGREGAR))}>
+    <Button
+      tamanio="M"
+      icono={<Plus aria-hidden />}
+      className="flex-auto whitespace-nowrap compu:flex-none"
+      onClick={() => {
+        agregarPendiente = true;
+        window.dispatchEvent(new Event(EVENTO_AGREGAR));
+      }}
+    >
       Agregar parada
     </Button>
   );
 }
 
 /** Recorrido de hoy (§9.16): mapa con paradas numeradas, orden, Google Maps y "Agregar parada". */
-export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorrido[]; clientes: ClienteOpcion[]; llenos: number }) {
+export function Recorrido({
+  paradas,
+  clientes,
+  llenos,
+  abrirAgregar = false,
+}: {
+  paradas: ParadaRecorrido[];
+  clientes: ClienteOpcion[];
+  llenos: number;
+  /** "Agregar parada" tocado desde la pestaña de clientes: se abre apenas se muestra el recorrido. */
+  abrirAgregar?: boolean;
+}) {
   const router = useRouter();
   const { mostrar } = useToast();
   // El "Listo" sale cuando la parada ya se ve en la lista, no antes (QA: salía 3 segundos antes).
@@ -56,10 +85,14 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
   const [orden, setOrden] = useState(() => paradas.map((p) => p.id));
   const [guardando, setGuardando] = useState(false);
   const [ruta, setRuta] = useState<Parameters<NonNullable<MapViewProps["onRuta"]>>[0]>(null);
-  const [agregar, setAgregar] = useState(false);
+  const [agregar, setAgregar] = useState(abrirAgregar);
   // El botón "Agregar parada" está en el encabezado (rediseño 18/12): avisa con un evento.
   useEffect(() => {
-    const abrir = () => setAgregar(true);
+    const abrir = () => {
+      tomarAgregarPendiente();
+      setAgregar(true);
+    };
+    if (tomarAgregarPendiente()) queueMicrotask(abrir);
     window.addEventListener(EVENTO_AGREGAR, abrir);
     return () => window.removeEventListener(EVENTO_AGREGAR, abrir);
   }, []);
@@ -76,8 +109,8 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
   const pendientes = lista.filter((p) => !p.hecha);
   const hechas = lista.filter((p) => p.hecha);
   const proxima = pendientes[0] ?? null;
-  // En el celu, la lista primero (benchmarking UX 2.1, Circuit); en la compu, lista a la izquierda y mapa a la derecha.
-  const [vista, setVista] = useState<"lista" | "mapa">("lista");
+  // En el celu, la lista y abajo el mapa (19/12: sin la pestaña "Lista · Mapa", que quedaba debajo de las pestañas
+  // de Mapa y recorrido); en la compu, lista a la izquierda y mapa a la derecha.
   const [marcando, setMarcando] = useState<string | null>(null);
   const google = linkGoogleMaps(lista);
   const conUbicacion = lista.filter((p) => p.lat != null && p.lng != null);
@@ -209,21 +242,8 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
         lista.length > 0 && <EmptyState titulo="Hiciste todas las paradas" bajada="Si hace falta, agregá otra." />
       )}
 
-      {lista.length > 0 && (
-        <SegmentedTabs
-          etiqueta="Ver el recorrido como"
-          className="compu:hidden"
-          opciones={[
-            { valor: "lista", texto: "Lista" },
-            { valor: "mapa", texto: "Mapa" },
-          ]}
-          valor={vista}
-          onCambio={setVista}
-        />
-      )}
-
       <div className="flex flex-col gap-4 compu:grid compu:grid-cols-2 compu:items-start">
-        <div className={cn("flex flex-col gap-4", vista === "mapa" && lista.length > 0 && "max-compu:hidden")}>
+        <div className="flex flex-col gap-4">
           {lista.length === 0 ? (
             <EmptyState titulo="Todavía no hay paradas" bajada="Agregá un pedido o sumá clientes desde Avisos." accion={<ButtonLink href="/avisos" variante="outline" tamanio="M">Ver avisos</ButtonLink>} />
           ) : (
@@ -253,7 +273,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
             </>
           )}
         </div>
-        <div className={cn("flex flex-col gap-2", vista === "lista" && lista.length > 0 && "max-compu:hidden")}>
+        <div className="flex flex-col gap-2">
           <MapView
             centro={conUbicacion[0] ? { lat: conUbicacion[0].lat!, lng: conUbicacion[0].lng! } : PILAR}
             zoom={13}
@@ -261,7 +281,7 @@ export function Recorrido({ paradas, clientes, llenos }: { paradas: ParadaRecorr
             verTodos
             lineaRecorrido
             onRuta={setRuta}
-            className="h-[55dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[32rem]"
+            className="h-[40dvh] min-h-60 w-full overflow-hidden rounded-tarjeta border border-divisor bg-mapa compu:h-[36rem]"
           />
           {ruta !== null && (
             <p aria-live="polite" className={cn("text-cuerpo", typeof ruta === "object" ? "font-bold" : "text-tinta-media")}>

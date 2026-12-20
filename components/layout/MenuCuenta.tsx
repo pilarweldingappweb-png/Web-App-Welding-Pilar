@@ -16,7 +16,7 @@ type Props = { nombre: string; esDuenio: boolean; claro?: boolean; className?: s
 const PANTALLAS_DUENIO = [
   { href: "/tubos", texto: "Tubos", Icono: Cylinder },
   { href: "/cobros", texto: "Cobros", Icono: Banknote },
-  { href: "/recorrido", texto: "Recorrido", Icono: Route },
+  { href: "/mapa?ver=recorrido", texto: "Recorrido", Icono: Route },
   { href: "/tandas", texto: "Tandas", Icono: FlaskConical },
   { href: "/configuracion", texto: "Configuración", Icono: Settings },
 ] as const;
