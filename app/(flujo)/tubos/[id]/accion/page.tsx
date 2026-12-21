@@ -87,6 +87,21 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
     }
   }
 
+  // Empleado (21/12): no ve el historial; al costado, cómo sigue, para que no quede media pantalla vacía.
+  if (sesion.rol !== "duenio") {
+    costado = (
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-h2">Cómo sigue</h2>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-cuerpo text-tinta-media">
+          <li>Elegí qué hacés con el tubo.</li>
+          <li>Si es una entrega o un retiro, seguí escaneando los otros tubos de ese cliente.</li>
+          <li>Al terminar, firma el cliente y sale el remito.</li>
+        </ol>
+        {telefonoNegocio && <p className="text-secundario text-tinta-suave">¿Algo no coincide? Tocá «Reportar un problema».</p>}
+      </Card>
+    );
+  }
+
   return (
     <ConCostado costado={costado}>
     <AccionesTubo
@@ -112,10 +127,19 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
   );
 }
 
+/** "Volver" a la ficha del cliente si se llegó desde ahí (`?desde=/clientes/<id>`); si no, al escáner. */
+async function Volver({ searchParams }: Pick<PageProps<"/tubos/[id]/accion">, "searchParams">) {
+  const { desde } = await searchParams;
+  const ficha = typeof desde === "string" && /^\/clientes\/[0-9a-f-]{36}$/i.test(desde) ? desde : null;
+  return <BackLink href={ficha ?? "/escanear"} texto={ficha ? "Cliente" : "Volver"} />;
+}
+
 export default function PaginaAccion(props: PageProps<"/tubos/[id]/accion">) {
   return (
     <>
-      <BackLink href="/escanear" texto="Volver" />
+      <Suspense fallback={<BackLink href="/escanear" texto="Volver" />}>
+        <Volver searchParams={props.searchParams} />
+      </Suspense>
       <Suspense
         fallback={
           <div className="flex flex-col gap-4" aria-busy>

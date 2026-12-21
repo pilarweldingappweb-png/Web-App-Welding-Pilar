@@ -12,7 +12,8 @@ import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 /** Lista de clientes al costado, en la compu, con el elegido resaltado, filtros y separadores por letra. */
-export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
+/** El empleado ve la misma lista, sin "Nuevo", "Cargar varios" ni filtros (son del dueño, 21/12). */
+export function ListaLateral({ clientes, esDuenio }: { clientes: FilaCliente[]; esDuenio: boolean }) {
   const pathname = usePathname();
   const inicial = useSearchParams().get("filtro");
   const [buscar, setBuscar] = useState("");
@@ -24,6 +25,7 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-h1-compu">Clientes</h2>
+        {esDuenio && (
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/clientes/nuevo?volver=%2Fclientes" tamanio="S" variante="outline" icono={<Plus aria-hidden />}>
             Nuevo
@@ -32,9 +34,15 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
             Cargar varios
           </ButtonLink>
         </div>
+        )}
       </div>
-      <SearchInput etiqueta="Buscar cliente en la lista (nombre, dirección o CUIT)" placeholder="Nombre, dirección o CUIT" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-      <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} enUnaFila />
+      <SearchInput
+        etiqueta={esDuenio ? "Buscar cliente en la lista (nombre, dirección o CUIT)" : "Buscar cliente en la lista (nombre o dirección)"}
+        placeholder={esDuenio ? "Nombre, dirección o CUIT" : "Nombre o dirección"}
+        value={buscar}
+        onChange={(e) => setBuscar(e.target.value)}
+      />
+      {esDuenio && <FiltrosClientes clientes={clientes} filtro={filtro} onCambiar={setFiltro} enUnaFila />}
       <p aria-live="polite" className={cn("text-secundario text-tinta-media", !buscar.trim() && filtro === "todos" && "sr-only")}>
         {filtrados.length === 1 ? "1 cliente" : `${filtrados.length} clientes`}
         {(buscar.trim() || filtro !== "todos") && ` de ${clientes.length}`}

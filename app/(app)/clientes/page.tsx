@@ -19,8 +19,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
   const filtroInicial = esFiltroCliente(sp.filtro) ? sp.filtro : "todos";
   const datos = await leerClientes();
   if (!datos) redirect("/login");
-  // En la compu el dueño tiene la lista al costado (layout): acá va la invitación a elegir.
-  const conCostado = datos.esDuenio && !paraPago;
+  // En la compu la lista va al costado (layout, dueño y empleado): acá va la invitación a elegir.
+  const conCostado = !paraPago;
   const primero = filtroInicial === "todos" ? agruparPorLetra(datos.filas)[0]?.filas[0] : undefined;
   return (
     <>
@@ -35,7 +35,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/clientes"
       {conCostado && (
         <div className="hidden compu:block">
           {primero && <AbrirPrimero href={`/clientes/${primero.id}`} />}
-          <EmptyState icono={<Store />} titulo="Elegí un cliente de la lista" bajada="Vas a ver sus tubos y su cuenta corriente." />
+          <EmptyState icono={<Store />} titulo="Elegí un cliente de la lista" bajada={datos.esDuenio ? "Vas a ver sus tubos y su cuenta corriente." : "Vas a ver sus tubos y podés cargarle un pago."} />
         </div>
       )}
     </>

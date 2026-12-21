@@ -4,10 +4,10 @@ import { ListaLateral } from "./ListaLateral";
 
 async function Lateral() {
   const datos = await leerClientes();
-  if (!datos?.esDuenio) return null;
+  if (!datos) return null;
   return (
     <aside aria-label="Lista de clientes" className="hidden compu:sticky compu:top-6 compu:flex compu:max-h-[calc(100dvh-3rem)] compu:w-[26rem] compu:shrink-0 compu:flex-col compu:gap-3 compu:[&>*:not(ul)]:shrink-0">
-      <ListaLateral clientes={datos.filas} />
+      <ListaLateral clientes={datos.filas} esDuenio={datos.esDuenio} />
     </aside>
   );
 }
