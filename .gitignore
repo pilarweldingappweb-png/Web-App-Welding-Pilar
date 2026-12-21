@@ -78,3 +78,4 @@ public/gas2.jpeg
 # tests/prod/manual.spec.ts y scripts/manual-pdf.mts.
 docs/manual/pdf/capturas/
 docs/manual/*.pdf
+docs/manual/videos/

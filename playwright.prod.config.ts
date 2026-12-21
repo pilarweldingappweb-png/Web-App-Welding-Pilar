@@ -67,6 +67,12 @@ export default defineConfig({
       use: { ...devices["iPhone 13"], ...comunes, viewport: { width: 390, height: 844 } },
     },
     {
+      // Videos de cómo se usa: solo con --project=video.
+      name: "video",
+      dependencies: ["auth"],
+      testMatch: /video\.spec\.ts/,
+    },
+    {
       name: "mobile-chico",
       dependencies: ["auth"],
       testMatch: MIRAR,
