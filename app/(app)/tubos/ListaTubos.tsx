@@ -387,6 +387,7 @@ function TablaTubos({
         </ButtonLink>
         <Link
           href={`/api/tubos/${actual.id}/etiqueta`}
+          prefetch={false}
           target="_blank"
           className="inline-flex min-h-12 items-center gap-2 text-cuerpo font-bold underline underline-offset-4"
         >

@@ -118,7 +118,13 @@ export function ButtonLink({
   ...resto
 }: ButtonLinkProps) {
   return (
-    <Link data-variant={variante ?? "primary"} className={claseBoton({ variante, tamanio, ancho, className })} {...resto}>
+    // Los archivos de /api (PDF, etiquetas, Excel) no son páginas: precargarlos da 404 en la consola (auditoría 20/12, A-05).
+    <Link
+      data-variant={variante ?? "primary"}
+      className={claseBoton({ variante, tamanio, ancho, className })}
+      {...resto}
+      prefetch={typeof resto.href === "string" && resto.href.startsWith("/api/") ? false : resto.prefetch}
+    >
       {icono}
       <span>{children}</span>
       {iconoFinal}
