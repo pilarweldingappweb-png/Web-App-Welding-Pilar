@@ -29,7 +29,8 @@ export function RondaSteps({ actual, className }: { actual: PasoRonda; className
               className={cn(
                 "flex size-12 items-center justify-center rounded-full border-[1.5px]",
                 esActual
-                  ? "border-accion bg-accion text-blanco ring-6 ring-seleccion"
+                  ? // Marino y no naranja: el naranja queda para la única acción de la pantalla (ui.png, regla 1).
+                  "border-marca-oscuro bg-marca-oscuro text-blanco ring-6 ring-seleccion"
                   : "border-borde bg-hover text-tinta-media",
               )}
             >

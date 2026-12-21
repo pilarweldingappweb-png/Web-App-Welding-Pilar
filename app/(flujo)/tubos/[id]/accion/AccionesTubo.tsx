@@ -96,7 +96,7 @@ export function AccionesTubo({ tubo, esDuenio, prueba, telefonoNegocio = null, v
           tono="peligro"
           icono={<TriangleAlert />}
           titulo={`Prueba hidráulica vencida desde el ${fechaCorta(vence)}`}
-          bajada={posibles.includes("entrega") ? "No se puede entregar: mandalo a prueba hidráulica." : undefined}
+          bajada={posibles.includes("entrega") ? (esDuenio ? "No se puede entregar: mandalo a prueba hidráulica." : "No se puede entregar. Avisale al dueño para mandarlo a prueba.") : undefined}
         />
       )}
       {/* Mismo estilo que en Avisos: en amarillo, con la fecha y los días que faltan. */}
@@ -104,11 +104,12 @@ export function AccionesTubo({ tubo, esDuenio, prueba, telefonoNegocio = null, v
         <AlertRow
           tono="alerta"
           titulo={`La prueba vence el ${diaCompleto(vence)} (${diasPh === 0 ? "hoy" : diasPh === 1 ? "mañana" : `en ${diasPh} días`}).`}
-          bajada={vencePronto && posibles.includes("entrega") ? "Se le vencería en el cliente: mejor mandalo a prueba." : undefined}
+          bajada={vencePronto && posibles.includes("entrega") ? (esDuenio ? "Se le vencería en el cliente: mejor mandalo a prueba." : "Se le vencería en el cliente: avisale al dueño.") : undefined}
         />
       )}
 
-      {acciones.length === 0 ? (
+      {acciones.length === 0 && vencida && !esDuenio && tubo.estado !== "baja" ? null : acciones.length === 0 ? (
+        // Empleado con la prueba vencida: ya lo dice el aviso rojo de arriba ("Avisale al dueño").
         <AlertRow
           tono="alerta"
           icono={<CircleAlert />}

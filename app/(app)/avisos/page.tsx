@@ -15,6 +15,7 @@ import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio, textoTuboParado } from "@/lib/whatsapp";
 import { MandarAPrueba, MarcarVistos, PosponerAviso } from "./AccionesAviso";
 import { SumarAlRecorrido } from "./SumarAlRecorrido";
+import { accionesPosibles, ESTADOS_TUBO, type EstadoTubo } from "@/lib/estados";
 
 /** Dónde tiene que estar el tubo para mandarlo a prueba desde el aviso (en un cliente, primero se retira). */
 const PUEDE_IR_A_PRUEBA = ["galpon_lleno", "galpon_vacio", "camion"];
@@ -30,7 +31,14 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
   if (esDuenio && a.tuboId && a.codigo && (a.tipo === "ph_vencida" || a.tipo === "ph_por_vencer") && PUEDE_IR_A_PRUEBA.includes(a.detalle ?? "")) {
     acciones.push(<MandarAPrueba key="prueba" tuboId={a.tuboId} codigo={a.codigo} />);
   }
-  if (a.tuboId && a.tipo !== "parado") {
+  // El empleado solo ve "Ver tubo" si con ese tubo tiene algo para hacer (21/12): si no, lo llevaba a una pantalla vacía.
+  const conAlgoParaHacer =
+    esDuenio ||
+    !a.detalle ||
+    !(a.detalle in ESTADOS_TUBO) ||
+    // Mismas reglas que «¿Qué hacés con este tubo?»: con la prueba vencida no entrega ni lo carga al camión.
+    accionesPosibles(a.detalle as EstadoTubo, false).some((x) => a.tipo !== "ph_vencida" || (x !== "entrega" && x !== "carga_camion"));
+  if (a.tuboId && a.tipo !== "parado" && conAlgoParaHacer) {
     acciones.push(
       // El empleado no tiene la hoja de vida: va a "¿Qué hacés con este tubo?" (QA 14/12).
       <Link key="tubo" href={esDuenio ? `/tubos/${a.tuboId}?desde=/avisos` : `/tubos/${a.tuboId}/accion`} className={claseAccion}>

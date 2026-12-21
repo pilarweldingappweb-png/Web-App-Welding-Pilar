@@ -493,9 +493,10 @@ function TarjetaTubo({
 
   return (
     <div className={CLASE_TARJETA}>
+      {/* El ícono dice el estado (ui.png, regla 3): rojo con la prueba vencida, amarillo si está por vencer. */}
       <Encabezado
-        icono={<Check strokeWidth={3} />}
-        tono="bg-ok-bg text-ok"
+        icono={vencida(tubo) ? <CircleAlert strokeWidth={2.6} /> : porVencer ? <TriangleAlert strokeWidth={2.6} /> : <Check strokeWidth={3} />}
+        tono={vencida(tubo) ? "bg-peligro-bg text-peligro" : porVencer ? "bg-alerta-bg text-alerta" : "bg-ok-bg text-ok"}
         codigo={tubo.codigo}
         linea={dondeEsta(tubo.estado, tubo.clienteNombre, dias)}
         sublinea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`}
@@ -514,7 +515,8 @@ function TarjetaTubo({
         <p className="text-cuerpo text-tinta-media">{esDuenio ? "Desde acá no hay nada para hacer con este tubo." : "Con este tubo no tenés nada para hacer. Avisale al dueño."}</p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        {acciones.length > 1 || !sugerida ? <LinkText href={`/tubos/${tubo.id}/accion${sufijo}`}>Otras opciones</LinkText> : <span />}
+        {/* Sin nada para hacer, el empleado no tiene "Otras opciones": llevaba a una pantalla vacía (21/12). */}
+        {acciones.length > 1 || (!sugerida && esDuenio) ? <LinkText href={`/tubos/${tubo.id}/accion${sufijo}`}>Otras opciones</LinkText> : <span />}
         <LinkTextButton onClick={onOtro}>Escanear otro</LinkTextButton>
       </div>
       <ConfirmDialog

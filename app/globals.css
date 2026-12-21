@@ -388,12 +388,12 @@
   mix-blend-mode: plus-lighter;
 }
 
-/* Mapa usable con el dedo y legible (§0, auditoría QA 14/12): zoom de 44 px y atribución de 14 px. */
+/* Mapa usable con el dedo y legible (§0, auditoría QA 14/12): zoom de 48 px (ui.png, regla 5) y atribución de 14 px. */
 .leaflet-container.leaflet-touch .leaflet-bar a,
 .leaflet-container .leaflet-bar a {
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
   font-size: 24px;
 }
 .leaflet-container .leaflet-control-attribution {

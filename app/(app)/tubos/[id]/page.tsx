@@ -151,23 +151,24 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         )}
       </Card>
 
-      <CardDark className="flex items-center gap-4">
-        {tubo.ph_vence ? <PhStamp vence={dia(tubo.ph_vence)} /> : null}
+      {/* Tarjeta clara: la ficha de arriba ya es el bloque marino de la pantalla (ui.png, regla 2). */}
+      <Card className="flex items-center gap-4">
+        {tubo.ph_vence ? <PhStamp claro vence={dia(tubo.ph_vence)} /> : null}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="text-cuerpo font-bold">Prueba hidráulica</p>
           {tubo.ph_ultima && tubo.ph_vence ? (
             <>
-              <p className="text-secundario text-sobre-oscuro-suave">
+              <p className="text-secundario text-tinta-media">
                 Última: {fechaCorta(dia(tubo.ph_ultima))} · Próxima: {fechaCorta(dia(tubo.ph_vence))}
               </p>
-              <PlazoBar ultima={dia(tubo.ph_ultima)} vence={dia(tubo.ph_vence)} hoy={dia(hoy)} avisoDias={avisoDias} />
-              {faltanPh !== null && faltanPh < 0 && <p className="text-cuerpo font-bold">Vencida: no se puede entregar.</p>}
+              <PlazoBar ultima={dia(tubo.ph_ultima)} vence={dia(tubo.ph_vence)} hoy={dia(hoy)} avisoDias={avisoDias} claro />
+              {faltanPh !== null && faltanPh < 0 && <p className="text-cuerpo font-bold text-peligro-texto">Vencida: no se puede entregar.</p>}
               {faltanPh !== null && faltanPh >= 0 && faltanPh <= avisoDias && (
-                <p className="text-cuerpo font-bold">Por vencer: faltan {faltanPh} días.</p>
+                <p className="text-cuerpo font-bold text-alerta-texto">Por vencer: faltan {faltanPh} días.</p>
               )}
             </>
           ) : (
-            <p className="text-secundario text-sobre-oscuro-suave">Sin fecha cargada.</p>
+            <p className="text-secundario text-tinta-media">Sin fecha cargada.</p>
           )}
           {certificadoUrl && (
             <a href={certificadoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-1.5 font-bold underline">
@@ -176,7 +177,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
             </a>
           )}
         </div>
-      </CardDark>
+      </Card>
 
       {/* Con 0 vueltas los dos recuadros decían "0" y "—": no aportaban y empujaban todo para abajo. */}
       {vueltas > 0 && (

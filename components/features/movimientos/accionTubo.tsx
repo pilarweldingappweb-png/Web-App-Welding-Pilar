@@ -70,8 +70,10 @@ export function ordenarAcciones(o: { estado: EstadoTubo; esDuenio: boolean; enVi
     : vencePronto
       ? [...posibles.filter((a) => a === "envio_prueba"), ...posibles.filter((a) => a !== "envio_prueba")]
       : posibles;
+  // El empleado no carga al camión un tubo con la prueba vencida: no lo puede entregar (21/12).
+  const delRol = !o.esDuenio && o.phVencida ? ordenadas.filter((a) => a !== "carga_camion") : ordenadas;
   // "Lo retiro lleno" va justo después de "Lo retiro vacío".
-  const acciones: Eleccion[] = ordenadas.flatMap((a): Eleccion[] => (a === "retiro" ? ["retiro", "retiro_lleno"] : [a]));
+  const acciones: Eleccion[] = delRol.flatMap((a): Eleccion[] => (a === "retiro" ? ["retiro", "retiro_lleno"] : [a]));
   return { posibles, acciones, porVencer, vencePronto, diasPh };
 }
 
