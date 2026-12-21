@@ -32,3 +32,24 @@ test("Tubos: el filtro 'En clientes' lista la misma cantidad que la base", async
   await ir(page, "/tubos?filtro=cliente");
   await expect(page.getByRole("main")).toContainText(String(count));
 });
+
+test("Tubos: tocar cada filtro cambia la lista (no solo el botón marcado)", async ({ page }) => {
+  // 21/12: con Next 16.5 el botón quedaba igual y la lista seguía mostrando todos.
+  const { data } = await db.from("tubos").select("codigo, estado").neq("estado", "baja");
+  await ir(page, "/tubos");
+  const visibles = () =>
+    page.evaluate(`(() => {
+      const filas = [...document.querySelectorAll("main tbody tr, #lista-tubos a")].filter((e) => e.offsetParent !== null);
+      return filas.map((e) => e.querySelector(".codigo")?.textContent ?? "");
+    })()`) as Promise<string[]>;
+  for (const [boton, estado] of [["En clientes", "cliente"], ["Llenos", "galpon_lleno"], ["Vacíos", "galpon_vacio"]] as const) {
+    await page.getByRole("button", { name: new RegExp(`^${boton}`) }).filter({ visible: true }).first().click();
+    await expect(page.getByRole("button", { name: new RegExp(`^${boton}`), pressed: true }).filter({ visible: true }).first()).toBeVisible();
+    const deEseEstado = new Set((data ?? []).filter((t) => t.estado === estado).map((t) => t.codigo));
+    await expect.poll(async () => (await visibles()).every((c) => deEseEstado.has(c)), boton).toBe(true);
+    expect.soft((await visibles()).length, boton).toBe(Math.min(10, deEseEstado.size));
+  }
+  // Volver a "Todos" muestra de nuevo de todo.
+  await page.getByRole("button", { name: /^Todos/ }).filter({ visible: true }).first().click();
+  await expect.poll(async () => (await visibles()).length).toBe(Math.min(10, (data ?? []).length));
+});

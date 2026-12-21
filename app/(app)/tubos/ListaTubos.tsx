@@ -50,9 +50,15 @@ export function ListaTubos({
   // existe es "Todos".
   const params = useSearchParams();
   const deUrl = params.get("filtro");
-  const filtro: Filtro = deUrl === null ? filtroInicial : esFiltro(deUrl) ? deUrl : "todos";
+  const deDireccion: Filtro = deUrl === null ? filtroInicial : esFiltro(deUrl) ? deUrl : "todos";
+  // 21/12: con Next 16.5 history.replaceState ya no actualiza useSearchParams y los botones no filtraban. El filtro
+  // elegido acá vale mientras no navegues (cada navegación trae otro `params`): si después llegás desde un recuadro
+  // de Hoy, con o sin ?filtro=, manda la dirección.
+  const [elegidoAca, setElegidoAca] = useState<{ params: typeof params; filtro: Filtro } | null>(null);
+  const filtro: Filtro = elegidoAca && elegidoAca.params === params ? elegidoAca.filtro : deDireccion;
   function elegirFiltro(f: Filtro) {
-    // Sin recargar ni volver a pedir datos: Next sincroniza useSearchParams con history.replaceState.
+    setElegidoAca({ params, filtro: f });
+    // Queda en la dirección (al volver de la ficha sigue elegido), sin recargar ni volver a pedir datos.
     const nuevos = new URLSearchParams(window.location.search);
     if (f === "todos") nuevos.delete("filtro");
     else nuevos.set("filtro", f);
