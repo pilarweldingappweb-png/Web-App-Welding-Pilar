@@ -18,7 +18,15 @@ async function Contenido({ seccion }: { seccion: ClaveSeccion }) {
   const { cfg, precios, gases, logoUrl } = await datosConfig();
   switch (seccion) {
     case "negocio":
-      return <SeccionNegocio nombre={cfg.nombre} telefono={cfg.telefono ? telefonoParaMostrar(cfg.telefono) : ""} logoUrl={logoUrl} />;
+      return (
+        <SeccionNegocio
+          nombre={cfg.nombre}
+          telefono={cfg.telefono ? telefonoParaMostrar(cfg.telefono) : ""}
+          direccion={cfg.direccion ?? ""}
+          cuit={cfg.cuit ?? ""}
+          logoUrl={logoUrl}
+        />
+      );
     case "precios":
       return <SeccionPrecios precios={precios} hoy={hoyAr()} />;
     case "alquiler":
@@ -32,6 +40,7 @@ async function Contenido({ seccion }: { seccion: ClaveSeccion }) {
           entregaPh={cfg.dias_ph_entrega}
           parado={cfg.umbral_parado_dias}
           sinMovimiento={cfg.umbral_sin_movimiento_dias}
+          venceFactura={cfg.dias_vencimiento_factura}
           bloquearPh={cfg.bloquear_entrega_ph_vencida}
         />
       );

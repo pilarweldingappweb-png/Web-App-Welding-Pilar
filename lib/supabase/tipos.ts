@@ -301,14 +301,14 @@ isOneToOne: false
                   ]
                 },"negocio_config": {
                   Row: {
-                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"dias_ph_entrega": number,"id": number,"logo_path": string | null,"mapeo_columnas": NonNullable<Json>,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
+                    "aviso_ph_dias": number,"bloquear_entrega_ph_vencida": boolean,"cuit": string | null,"dias_ph_entrega": number,"dias_vencimiento_factura": number,"direccion": string | null,"id": number,"logo_path": string | null,"mapeo_columnas": NonNullable<Json>,"nombre": string,"periodo_alquiler_dias": number,"periodos_sin_cargo": number,"telefono": string | null,"umbral_parado_dias": number,"umbral_sin_movimiento_dias": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"cuit"?: string | null,"dias_ph_entrega"?: number,"dias_vencimiento_factura"?: number,"direccion"?: string | null,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"dias_ph_entrega"?: number,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
+                    "aviso_ph_dias"?: number,"bloquear_entrega_ph_vencida"?: boolean,"cuit"?: string | null,"dias_ph_entrega"?: number,"dias_vencimiento_factura"?: number,"direccion"?: string | null,"id"?: number,"logo_path"?: string | null,"mapeo_columnas"?: NonNullable<Json>,"nombre"?: string,"periodo_alquiler_dias"?: number,"periodos_sin_cargo"?: number,"telefono"?: string | null,"umbral_parado_dias"?: number,"umbral_sin_movimiento_dias"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -718,7 +718,7 @@ isOneToOne: false
                   ]
                 },"v_cliente_publico": {
                   Row: {
-                    "direccion": string | null,"id": string,"lat": number | null,"lng": number | null,"nombre": string,"telefono_e164": string | null,"tubos": (string)[] | null
+                    "direccion": string | null,"id": string,"lat": number | null,"lng": number | null,"nombre": string,"telefono_e164": string | null,"tubos": (string)[]
                   }
                   ComputedFields: never
                   Relationships: [
@@ -726,7 +726,7 @@ isOneToOne: false
                   ]
                 },"v_cliente_saldo": {
                   Row: {
-                    "cliente_id": string,"dias_atraso": number | null,"factura_vencida_id": string | null,"factura_vencida_numero": string | null,"factura_vencida_vencimiento": string | null,"facturado": number | null,"nombre": string,"pagado": number | null,"saldo": number | null,"saldo_a_favor": number | null
+                    "cliente_id": string,"dias_atraso": number,"factura_vencida_id": string | null,"factura_vencida_numero": string | null,"factura_vencida_vencimiento": string | null,"facturado": number,"nombre": string,"pagado": number,"saldo": number | null,"saldo_a_favor": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -734,7 +734,7 @@ isOneToOne: false
                   ]
                 },"v_factura_estado": {
                   Row: {
-                    "aplicado": number | null,"archivo_path": string | null,"cliente_id": string,"dias_atraso": number | null,"estado": string | null,"fecha": string,"id": string,"importe": number,"numero": string,"periodo": string | null,"saldo": number | null,"vencida": boolean | null,"vencimiento": string | null
+                    "aplicado": number,"archivo_path": string | null,"cliente_id": string,"dias_atraso": number | null,"estado": string | null,"fecha": string,"id": string,"importe": number,"numero": string,"periodo": string | null,"saldo": number | null,"vencida": boolean | null,"vencimiento": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -875,6 +875,9 @@ isOneToOne: false
                            },
 "datos_remito":
 { Args: { "p_remito": string }; Returns: Json
+                           },
+"dentro_de_argentina":
+{ Args: { "p_lat": number,"p_lng": number }; Returns: boolean
                            },
 "detalle_remito":
 { Args: { "p_remito": string }; Returns: Json

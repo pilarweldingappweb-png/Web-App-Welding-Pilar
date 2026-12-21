@@ -24,7 +24,13 @@ export const esquemaDatosRemito = z.object({
     direccion: z.string().nullable(),
     telefono_e164: z.string().nullable(),
   }),
-  negocio: z.object({ nombre: z.string(), telefono: z.string().nullable() }),
+  negocio: z.object({
+    nombre: z.string(),
+    telefono: z.string().nullable(),
+    // Opcionales (auditoría 20/12, A-07): solo salen si están cargados en Configuración.
+    direccion: z.string().nullable().optional(),
+    cuit: z.string().nullable().optional(),
+  }),
   items: z.array(
     z.object({
       codigo: z.string(),
@@ -109,6 +115,11 @@ export async function generarPdfRemito(
   y -= Math.max(altoLogo, 40) + 10;
   escribir(pagina, datos.negocio.nombre, MARGEN, y, f.negrita, 11);
   if (datos.negocio.telefono) escribir(pagina, `Tel. ${telefonoParaMostrar(datos.negocio.telefono)}`, MARGEN + 160, y, f.normal, 11, SUAVE);
+  const extraNegocio = [datos.negocio.direccion, datos.negocio.cuit ? `CUIT ${datos.negocio.cuit}` : null].filter((l): l is string => Boolean(l));
+  if (extraNegocio.length > 0) {
+    y -= 15;
+    escribir(pagina, ajustar(extraNegocio.join(" · "), f.normal, 10, derecha - MARGEN), MARGEN, y, f.normal, 10, SUAVE);
+  }
   y -= 18;
   pagina.drawLine({ start: { x: MARGEN, y }, end: { x: derecha, y }, thickness: 1, color: LINEA });
   y -= 24;

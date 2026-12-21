@@ -76,7 +76,19 @@ async function actualizarConfig(cambios: Database["public"]["Tables"]["negocio_c
 }
 
 // ─── Negocio ─────────────────────────────────────────────────────────────────
-export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; telefono: string; logoUrl: string | null }) {
+export function SeccionNegocio({
+  nombre,
+  telefono,
+  direccion,
+  cuit,
+  logoUrl,
+}: {
+  nombre: string;
+  telefono: string;
+  direccion: string;
+  cuit: string;
+  logoUrl: string | null;
+}) {
   const { guardar, aviso } = useGuardar();
   const [logo, setLogo] = useState<File | null>(null);
   const {
@@ -84,7 +96,7 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<DatosNegocio>({ resolver: zodResolver(esquemaNegocio), defaultValues: { nombre, telefono } });
+  } = useForm<DatosNegocio>({ resolver: zodResolver(esquemaNegocio), defaultValues: { nombre, telefono, direccion, cuit } });
 
   async function enviar(d: DatosNegocio) {
     let tel: string | null = null;
@@ -96,7 +108,12 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
       }
     }
     await guardar(async () => {
-      const cambios: Database["public"]["Tables"]["negocio_config"]["Update"] = { nombre: d.nombre, telefono: tel };
+      const cambios: Database["public"]["Tables"]["negocio_config"]["Update"] = {
+        nombre: d.nombre,
+        telefono: tel,
+        direccion: d.direccion || null,
+        cuit: d.cuit ? d.cuit.replace(/^(\d{2})-?(\d{8})-?(\d)$/, "$1-$2-$3") : null,
+      };
       if (logo) {
         if (!["image/png", "image/jpeg"].includes(logo.type)) throw new Error("formato_invalido");
         const ext = logo.type === "image/png" ? "png" : "jpg";
@@ -116,6 +133,15 @@ export function SeccionNegocio({ nombre, telefono, logoUrl }: { nombre: string; 
         {/* defaultValue también en el HTML del servidor: el nombre no aparece vacío mientras carga la página. */}
         <Campo etiqueta="Nombre del negocio" autoComplete="organization" defaultValue={nombre} error={errors.nombre?.message} {...register("nombre")} />
         <Campo etiqueta="Teléfono (WhatsApp)" type="tel" inputMode="tel" autoComplete="tel" placeholder="11 5303-8409" defaultValue={telefono} error={errors.telefono?.message} {...register("telefono")} />
+        <Campo
+          etiqueta="Dirección (opcional)"
+          autoComplete="street-address"
+          placeholder="Ruta 8 km 52, Pilar"
+          defaultValue={direccion}
+          error={errors.direccion?.message}
+          {...register("direccion")}
+        />
+        <Campo etiqueta="CUIT (opcional)" inputMode="numeric" autoComplete="off" placeholder="30-71234567-8" defaultValue={cuit} error={errors.cuit?.message} {...register("cuit")} />
         <div className="flex flex-col gap-2">
           <p className="text-cuerpo font-bold">Logo</p>
           {logoUrl ? (
@@ -310,7 +336,7 @@ export function SeccionGases({ gases }: { gases: { id: string; nombre: string; a
 }
 
 // ─── Avisos ──────────────────────────────────────────────────────────────────
-export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: number; sinMovimiento: number; bloquearPh: boolean }) {
+export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: number; sinMovimiento: number; venceFactura: number; bloquearPh: boolean }) {
   const { guardar, aviso } = useGuardar();
   const [bloquear, setBloquear] = useState(p.bloquearPh);
   const {
@@ -319,7 +345,7 @@ export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: n
     formState: { errors, isSubmitting },
   } = useForm<DatosUmbrales>({
     resolver: zodResolver(esquemaUmbrales),
-    defaultValues: { avisoPh: String(p.avisoPh), entregaPh: String(p.entregaPh), parado: String(p.parado), sinMovimiento: String(p.sinMovimiento), bloquearPh: p.bloquearPh },
+    defaultValues: { avisoPh: String(p.avisoPh), entregaPh: String(p.entregaPh), parado: String(p.parado), sinMovimiento: String(p.sinMovimiento), venceFactura: String(p.venceFactura), bloquearPh: p.bloquearPh },
   });
   return (
     <Seccion id="cfg-avisos" titulo="Avisos" bajada="Cuándo te avisa la app.">
@@ -333,6 +359,7 @@ export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: n
                 dias_ph_entrega: Number(d.entregaPh),
                 umbral_parado_dias: Number(d.parado),
                 umbral_sin_movimiento_dias: Number(d.sinMovimiento),
+                dias_vencimiento_factura: Number(d.venceFactura),
                 bloquear_entrega_ph_vencida: bloquear,
               }),
             "Listo: avisos guardados",
@@ -352,6 +379,13 @@ export function SeccionAvisos(p: { avisoPh: number; entregaPh: number; parado: n
         />
         <Campo etiqueta="Tubo parado en un cliente: días" inputMode="numeric" error={errors.parado?.message} {...register("parado")} />
         <Campo etiqueta="Tubo sin movimientos: días" inputMode="numeric" error={errors.sinMovimiento?.message} {...register("sinMovimiento")} />
+        <Campo
+          etiqueta="Las facturas vencen a los: días"
+          ayuda="Para las facturas que cargás sin fecha de vencimiento. Con 0, no vencen solas."
+          inputMode="numeric"
+          error={errors.venceFactura?.message}
+          {...register("venceFactura")}
+        />
         <label className="flex min-h-12 items-center gap-3 text-cuerpo font-bold">
           <input type="checkbox" checked={bloquear} onChange={(e) => setBloquear(e.target.checked)} className="size-6 shrink-0 accent-accion" />
           No dejar entregar tubos con la prueba vencida

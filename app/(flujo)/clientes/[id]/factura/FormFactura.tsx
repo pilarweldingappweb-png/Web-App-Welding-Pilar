@@ -25,10 +25,12 @@ type Props = {
   archivoInicial?: File | null;
   /** Si está, se llama al guardar en lugar de ir a la cuenta del cliente. */
   onGuardada?: (numero: string) => void;
+  /** Días a los que vence sola una factura sin "Vence" (Configuración → Avisos). Solo para la ayuda del campo. */
+  diasVence?: number;
 };
 
 /** Cargar factura (§9.12): número, fecha (hoy), vencimiento, importe, período y archivo. */
-export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial = null, onGuardada }: Props) {
+export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial = null, onGuardada, diasVence }: Props) {
   const router = useRouter();
   const { mostrar } = useToast();
   const [archivo, setArchivo] = useState<File | null>(archivoInicial);
@@ -109,7 +111,19 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
       {/* Una debajo de la otra en el celu: lado a lado no entraban en el iPhone (QA 15/12). */}
       <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
         <Campo etiqueta="Fecha" type="date" error={errors.fecha?.message} {...register("fecha")} />
-        <Campo etiqueta="Vence (opcional)" type="date" error={errors.vencimiento?.message} {...register("vencimiento")} />
+        <Campo
+          etiqueta="Vence (opcional)"
+          type="date"
+          ayuda={
+            diasVence === 0
+              ? "Si lo dejás vacío, no vence."
+              : diasVence
+                ? `Si lo dejás vacío, vence a los ${diasVence} días de la fecha.`
+                : "Si lo dejás vacío, vence solo según Configuración → Avisos."
+          }
+          error={errors.vencimiento?.message}
+          {...register("vencimiento")}
+        />
       </div>
       <Campo etiqueta="Importe" inputMode="decimal" placeholder="50.000" autoComplete="off" error={errors.importe?.message} className="[&_input]:cifra [&_input]:text-h2" {...register("importe")} />
       </div>
