@@ -18,7 +18,7 @@ import { fechaAr, fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { telefonoParaMostrar } from "@/lib/telefono";
-import { linkWhatsApp, textoSaludoCliente } from "@/lib/whatsapp";
+import { linkWhatsApp, textoRecordatorio, textoSaludoCliente } from "@/lib/whatsapp";
 import Link from "next/link";
 import { CargandoLink } from "@/components/ui/CargandoLink";
 import { SumarAlRecorrido } from "../../avisos/SumarAlRecorrido";
@@ -191,10 +191,12 @@ async function Contenido({
         .order("created_at"),
     ]);
   if (!c) notFound();
-  const [{ data: saldo }, { data: cargosMes }] = await Promise.all([
+  const [{ data: saldo }, { data: cargosMes }, { data: impagas }] = await Promise.all([
     supabase.from("v_cliente_saldo").select("saldo").eq("cliente_id", id).maybeSingle(),
     supabase.rpc("cargos_alquiler", { p_anio: Number(hoy.slice(0, 4)), p_mes: Number(hoy.slice(5, 7)) }),
+    supabase.from("v_factura_estado").select("numero, fecha, vencimiento, saldo").eq("cliente_id", id).gt("saldo", 0),
   ]);
+  const facturasImpagas = (impagas ?? []).flatMap((f) => (f.numero && f.fecha ? [{ numero: f.numero, fecha: f.fecha, saldo: Number(f.saldo), vencimiento: f.vencimiento }] : []));
   const mesesEsteMes = (cargosMes ?? []).filter((x) => x.cliente_id === id).length;
   const saldoCliente = Number(saldo?.saldo ?? 0);
   const periodo = cfg?.periodo_alquiler_dias ?? 30;
@@ -266,7 +268,12 @@ async function Contenido({
         lat={c.lat}
         lng={c.lng}
         direccion={c.direccion}
-        texto={textoSaludoCliente({ cliente: c.nombre, negocio: cfg?.nombre ?? null, tubos: filas.map((f) => f.codigo) })}
+        // Rubén (21/12): si debe, el WhatsApp de la ficha ya lleva el recordatorio con las facturas y el total.
+        texto={
+          saldoCliente > 0 && facturasImpagas.length
+            ? textoRecordatorio({ cliente: c.nombre, facturas: facturasImpagas, hoy })
+            : textoSaludoCliente({ cliente: c.nombre, negocio: cfg?.nombre ?? null, tubos: filas.map((f) => f.codigo) })
+        }
       />
       {c.telefono_e164 && (
         <p className="text-secundario text-tinta-media">
