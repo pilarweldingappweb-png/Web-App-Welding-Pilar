@@ -21,7 +21,7 @@ export function LectorGlobal() {
       router.push(`/tubos?buscar=${encodeURIComponent(codigo)}&abrir=1`);
     },
     true,
-    { soloRapido: true },
+    { soloRapido: true, tomarPrevias: true },
   );
 
   useEffect(() => {

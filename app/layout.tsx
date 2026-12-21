@@ -3,6 +3,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import { ToastProvider } from "@/components/ui/Toast";
 import { VigiaErrores } from "@/components/layout/VigiaErrores";
 import { fuenteMono, fuenteUi } from "@/lib/fuentes";
+import { SCRIPT_TECLAS } from "@/lib/teclas-previas";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -33,6 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fuenteUi.variable} ${fuenteMono.variable} antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TECLAS }} />
+      </head>
       <body>
         <SerwistProvider
           swUrl="/serwist/sw.js"
