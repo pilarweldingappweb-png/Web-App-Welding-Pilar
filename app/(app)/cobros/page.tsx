@@ -144,10 +144,24 @@ async function CobroMes({ sp }: { sp: Awaited<PageProps<"/cobros">["searchParams
         )}
       </nav>
 
-      <p className="text-secundario text-tinta-media">
-        Total {formatearDinero(cobro.total)}: acarreos {formatearDinero(cobro.total_acarreo)} · alquiler {formatearDinero(cobro.total_alquiler)} · facturados {cobro.clientes_facturados} de {cobro.clientes.length}
-        {enCurso ? ". El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
-      </p>
+      {/* Una línea que se lee de un vistazo; el desglose, plegado (auditoría UX 20/12: eran 3 renglones densos). */}
+      {cobro.clientes.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 [&::-webkit-details-marker]:hidden">
+            <span className="text-cuerpo-l font-bold">
+              Facturaste {cobro.clientes_facturados} de {cobro.clientes.length}
+            </span>
+            <span className="inline-flex items-center gap-1 text-cuerpo font-bold underline decoration-2 underline-offset-[5px]">
+              ¿Cómo se calcula?
+              <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+            </span>
+          </summary>
+          <p className="pt-1 text-secundario text-tinta-media">
+            Total {formatearDinero(cobro.total)}: acarreos {formatearDinero(cobro.total_acarreo)} · alquiler {formatearDinero(cobro.total_alquiler)}.
+            {enCurso ? " El mes está en curso: el alquiler suma los meses que se cumplen hasta hoy." : ""}
+          </p>
+        </details>
+      )}
 
       {cobro.clientes.length === 0 ? (
         <EmptyState titulo="Nada para cobrar este mes" bajada="No hubo entregas ni meses de alquiler cumplidos." accion={<ButtonLink href="/cobros?ver=deben" variante="outline" tamanio="M">Ver lo que te deben</ButtonLink>} />
@@ -206,13 +220,14 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cobros">[
           {
             valor: "deben",
             titulo: "Te deben",
-            monto: <span className={teDeben > 0 ? "text-peligro-texto" : undefined}>{formatearDinero(teDeben)}</span>,
+            // En cero, "Nada pendiente" en gris: "$0" y "0 pagos" parecían algo para mirar (auditoría UX 20/12).
+            monto: teDeben > 0 ? <span className="text-peligro-texto">{formatearDinero(teDeben)}</span> : <span className="text-cuerpo font-bold text-tinta-suave">Nada pendiente</span>,
             href: "/cobros?ver=deben",
           },
           {
             valor: "confirmar",
             titulo: "Pagos a confirmar",
-            monto: <span className={count ? "text-alerta-texto" : undefined}>{`${count ?? 0} ${count === 1 ? "pago" : "pagos"}`}</span>,
+            monto: count ? <span className="text-alerta-texto">{`${count} ${count === 1 ? "pago" : "pagos"}`}</span> : <span className="text-cuerpo font-bold text-tinta-suave">Nada pendiente</span>,
             href: "/cobros?ver=confirmar",
           },
         ]}
