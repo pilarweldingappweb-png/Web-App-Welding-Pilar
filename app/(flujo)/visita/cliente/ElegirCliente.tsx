@@ -144,6 +144,11 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
     }
   }
 
+  function reintentarUbicacion() {
+    setPosicion(undefined);
+    void obtenerPosicion().then(setPosicion);
+  }
+
   const ocupado = procesando || eligiendo !== null;
   const volverAca = `/visita/cliente?tubo=${tubo.id}&accion=${accion}${lleno ? "&lleno=1" : ""}`;
   const principal = sugeridos[0];
@@ -160,25 +165,29 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
       )}
 
       <Card sinPadding className="overflow-hidden">
-        <div className="h-36 w-full bg-mapa compu:h-72">
-          {posicion === undefined ? (
-            <Skeleton className="size-full rounded-none" />
-          ) : (
-            <MapView
-              estatico
-              zoom={17}
-              centro={posicion ?? (principal?.lat != null && principal.lng != null ? { lat: principal.lat, lng: principal.lng } : PILAR)}
-              precisionM={posicion?.precision}
-              puntos={[
-                ...(posicion ? [{ id: "yo", lat: posicion.lat, lng: posicion.lng, forma: "yo" as const, etiqueta: "Vos estás acá" }] : []),
-                ...sugeridos.flatMap((c) =>
-                  c.lat != null && c.lng != null ? [{ id: c.id, lat: c.lat, lng: c.lng, forma: "neutro" as const, etiqueta: c.nombre }] : [],
-                ),
-              ]}
-              className="size-full"
-            />
-          )}
-        </div>
+        {/* Sin ubicación y sin un cliente ubicado para mostrar, no va el mapa: una plaza cualquiera hacía creer
+            que el celu sabía dónde estaba (auditoría UX 20/12). */}
+        {(posicion !== null || (principal?.lat != null && principal.lng != null)) && (
+          <div className="h-36 w-full bg-mapa compu:h-72">
+            {posicion === undefined ? (
+              <Skeleton className="size-full rounded-none" />
+            ) : (
+              <MapView
+                estatico
+                zoom={17}
+                centro={posicion ?? (principal?.lat != null && principal.lng != null ? { lat: principal.lat, lng: principal.lng } : PILAR)}
+                precisionM={posicion?.precision}
+                puntos={[
+                  ...(posicion ? [{ id: "yo", lat: posicion.lat, lng: posicion.lng, forma: "yo" as const, etiqueta: "Vos estás acá" }] : []),
+                  ...sugeridos.flatMap((c) =>
+                    c.lat != null && c.lng != null ? [{ id: c.id, lat: c.lat, lng: c.lng, forma: "neutro" as const, etiqueta: c.nombre }] : [],
+                  ),
+                ]}
+                className="size-full"
+              />
+            )}
+          </div>
+        )}
         <div className="flex flex-col gap-3 p-4.5">
           <p className="flex items-center gap-2 text-secundario text-tinta-media" role="status">
             {posicion === undefined ? (
@@ -190,11 +199,16 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
               </>
             ) : (
               <>
-                <MapPinOff aria-hidden className="size-5" />
+                <MapPinOff aria-hidden className="size-5 shrink-0" />
                 No pudimos tomar la ubicación. Se guarda igual, sin ubicación.
               </>
             )}
           </p>
+          {posicion === null && (
+            <Button variante="outline" tamanio="M" ancho icono={<LocateFixed aria-hidden />} disabled={ocupado} onClick={reintentarUbicacion}>
+              Probar de nuevo
+            </Button>
+          )}
           {principal ? (
             <>
               <p className="text-cuerpo-l">
