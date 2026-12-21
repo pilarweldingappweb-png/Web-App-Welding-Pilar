@@ -255,9 +255,10 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               type="button"
               data-contador-visita
               onClick={() => setVerLista(true)}
-              className="flex min-h-12 min-w-0 items-center gap-2 rounded-full bg-tarjeta px-4 text-tinta"
+              className="flex min-h-12 min-w-0 items-center gap-2 rounded-[1.5rem] bg-tarjeta px-4 py-1.5 text-tinta"
             >
-              <span className="min-w-0 truncate text-boton-s font-bold">{enCurso.clienteNombre}</span>
+              {/* Hasta dos renglones: cortado ("QA-TEST Client…") no se sabía de qué cliente era (auditoría UX 20/12). */}
+              <span className="line-clamp-2 min-w-0 text-left text-boton-s leading-tight font-bold">{enCurso.clienteNombre}</span>
               <span className="cifra shrink-0 text-boton-s font-bold">· {cuantos(items.length)}</span>
             </button>
           )}

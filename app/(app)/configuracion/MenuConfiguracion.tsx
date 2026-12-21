@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Building2, CalendarClock, Flame, Monitor, Tag, Users } from "lucide-react";
+import { Bell, Building2, CalendarClock, Flame, LayoutList, Tag, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const ITEMS = [
+  // Primero el resumen: Configuración abría en "En esta computadora", media pantalla vacía (auditoría UX 20/12).
+  { href: "/configuracion", texto: "Resumen", Icono: LayoutList },
   { href: "/configuracion/negocio", texto: "Tu negocio", Icono: Building2 },
   { href: "/configuracion/precios", texto: "Precios", Icono: Tag },
   { href: "/configuracion/alquiler", texto: "Alquiler", Icono: CalendarClock },
   { href: "/configuracion/gases", texto: "Tipos de gas", Icono: Flame },
   { href: "/configuracion/avisos", texto: "Avisos", Icono: Bell },
   { href: "/configuracion/usuarios", texto: "Usuarios", Icono: Users },
-  { href: "/configuracion", texto: "En esta computadora", Icono: Monitor },
 ] as const;
 
 /** Compu (rediseño 18/12): las secciones de Configuración en un menú a la izquierda; la elegida, a la derecha. */

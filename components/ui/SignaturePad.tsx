@@ -99,7 +99,8 @@ export function SignaturePad({ ref, onCambio, className, claseLienzo }: Signatur
         )}
       </div>
       <div className="flex justify-end">
-        <LinkTextButton icono={<Eraser aria-hidden />} onClick={borrar} disabled={!firmado}>
+        {/* Sin firma no se ve (parecía tocable y no hacía nada); el lugar queda para que la pantalla no salte. */}
+        <LinkTextButton icono={<Eraser aria-hidden />} onClick={borrar} disabled={!firmado} aria-hidden={!firmado} className={firmado ? undefined : "invisible"}>
           Borrar y firmar de nuevo
         </LinkTextButton>
       </div>

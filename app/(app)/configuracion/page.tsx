@@ -31,8 +31,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/configura
   const activos = gases.filter((g) => g.activo).length;
   return (
     <>
-      {/* En la compu las secciones están en el menú de la izquierda. */}
-      <ListGroup className="compu:hidden">
+      {/* También en la compu: es el resumen con lo cargado en cada sección (auditoría UX 20/12). */}
+      <ListGroup>
         <ListRow
           href="/configuracion/negocio"
           icono={<Building2 />}

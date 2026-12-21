@@ -75,7 +75,8 @@ export function FormTanda() {
         </div>
       </fieldset>
       <Campo etiqueta="Proveedor o lugar (opcional)" autoComplete="off" error={errors.destino?.message} {...register("destino")} />
-      <Campo etiqueta="¿Cuándo vuelve, más o menos? (opcional)" type="date" error={errors.vueltaEstimada?.message} {...register("vueltaEstimada")} />
+      {/* El campo de fecha vacío no dice nada en el celu: la ayuda explica qué hacer (auditoría UX 20/12). */}
+      <Campo etiqueta="¿Cuándo vuelve, más o menos? (opcional)" type="date" ayuda="Tocá para elegir el día en el calendario." error={errors.vueltaEstimada?.message} {...register("vueltaEstimada")} />
       <Button type="submit" tamanio="L" ancho procesando={isSubmitting} disabled={!listo}>
         Armar y escanear los tubos
       </Button>
