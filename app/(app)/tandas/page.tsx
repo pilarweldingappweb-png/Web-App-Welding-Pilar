@@ -12,10 +12,9 @@ import { SkeletonLista } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { fechaCorta, hoyAr } from "@/lib/fechas";
 import { supabaseServidor } from "@/lib/supabase/servidor";
-import { TITULO_TANDA, avanceTanda, faltantesTanda, type Tanda } from "@/lib/tandas";
+import { TITULO_TANDA, avanceTanda, faltantesTanda, haceDias, textoEstadoTanda, type Tanda } from "@/lib/tandas";
 import { leerTandas } from "@/lib/tandas-servidor";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { TEXTO_ESTADO_TANDA } from "@/lib/tandas";
 import { BorrarTanda, TandaSalio } from "./BorrarTanda";
 
 export const metadata: Metadata = { title: "Tandas" };
@@ -40,7 +39,7 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
         </p>
       </div>
       <StatusBadge estado={armando ? "info" : "alerta"} className="self-start">
-        {TEXTO_ESTADO_TANDA[tanda.estado]}
+        {textoEstadoTanda(tanda.estado, tanda.tipo)}
       </StatusBadge>
       {armando ? (
         <p className="text-cuerpo">
@@ -48,7 +47,7 @@ function TarjetaTanda({ tanda, hoy }: { tanda: Tanda; hoy: string }) {
         </p>
       ) : (
         <p className="text-cuerpo">
-          Salió el {fechaCorta(dia(tanda.salida))} · hace {dias} {dias === 1 ? "día" : "días"}
+          Salió el {fechaCorta(dia(tanda.salida))} · {haceDias(dias)}
           {tanda.vueltaEstimada ? ` · vuelve aprox. el ${fechaCorta(dia(tanda.vueltaEstimada))}` : ""}
         </p>
       )}

@@ -205,7 +205,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     await expect(tarjeta.getByRole("link", { name: /Llegó/ })).toHaveCount(0);
     await tarjeta.getByRole("button", { name: "Salió la tanda" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Salió", exact: true }).click();
-    await expect(tarjeta.getByText("En recarga y prueba", { exact: true })).toBeVisible();
+    await expect(tarjeta.getByText("En prueba hidráulica", { exact: true })).toBeVisible();
     await expect(tarjeta.getByRole("link", { name: "Sumar tubos" })).toHaveCount(0);
 
     await tarjeta.getByRole("link", { name: /Llegó/ }).click();
@@ -229,7 +229,7 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
     const tarjeta = page.getByLabel(/A recarga del/).filter({ hasText: MARCA });
     await tarjeta.getByRole("button", { name: "Salió la tanda" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Salió", exact: true }).click();
-    await expect(tarjeta.getByText("En recarga y prueba", { exact: true })).toBeVisible();
+    await expect(tarjeta.getByText("En recarga", { exact: true })).toBeVisible();
     await tarjeta.getByRole("link", { name: "Llegó: escanear al recibir" }).click();
     await escribirNumero(page, numero(3));
     await expect(page.getByText(`${codigo(3)} volvió`)).toBeVisible();
