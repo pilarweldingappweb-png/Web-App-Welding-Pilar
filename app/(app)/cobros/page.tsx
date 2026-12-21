@@ -241,7 +241,16 @@ export default function PaginaCobros({ searchParams }: PageProps<"/cobros">) {
   return (
     <>
       {/* En el celu estas pantallas no están en el menú de abajo: "Hoy" para volver (en la compu está la barra de arriba). */}
-      <Cabecera titulo="Cobros" volver={{ href: "/", texto: "Hoy" }} />
+      <Cabecera
+        titulo="Cobros"
+        volver={{ href: "/", texto: "Hoy" }}
+        accion={
+          // Rubén (21/12): las facturas de ARCA en PDF, varias juntas, sin cargarlas de a una.
+          <ButtonLink href="/facturas/pdf" variante="outline" tamanio="M" icono={<FileUp aria-hidden />}>
+            Subir facturas en PDF
+          </ButtonLink>
+        }
+      />
       <Suspense
         fallback={
           <Card className="flex flex-col gap-3" aria-busy>

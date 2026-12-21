@@ -34,7 +34,7 @@ const comunes = {
 };
 
 /** Los flujos que guardan corren en mobile y desktop; lo que solo mira, en todos los tamaños. */
-const FLUJOS = /(entrega|retiro|camion|tandas|alta-tubos|clientes|recorrido|avisos|cobros|configuracion-permisos|doble-envio|errores)\.spec\.ts/;
+const FLUJOS = /(entrega|retiro|camion|tandas|alta-tubos|clientes|recorrido|avisos|cobros|configuracion-permisos|doble-envio|errores|facturas-pdf)\.spec\.ts/;
 const MIRAR = /(consistencia|responsive|desktop)\.spec\.ts/;
 
 export default defineConfig({

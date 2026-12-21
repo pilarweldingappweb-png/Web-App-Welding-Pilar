@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ListaPaginada } from "@/components/ui/Paginador";
 import { esquemaCobro, mesPorDefecto, nombreMes } from "@/lib/cobro";
 import { hoyAr } from "@/lib/fechas";
@@ -158,6 +159,9 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
           Cargar pago
         </ButtonLink>
       </div>
+      <Link href={`/facturas/pdf?volver=${encodeURIComponent(`/clientes/${cliente.id}?ver=cuenta`)}`} className="-mt-2 inline-flex min-h-12 items-center self-start text-cuerpo font-bold underline underline-offset-4">
+        ¿Tenés los PDF de ARCA? Subí varias facturas juntas
+      </Link>
 
       {movimientos.length === 0 ? (
         <EmptyState icono={<Receipt />} titulo="Todavía no hay facturas ni pagos" />

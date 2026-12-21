@@ -12,6 +12,8 @@ import { FileUpload } from "@/components/ui/FileUpload";
 import { useToast } from "@/components/ui/Toast";
 import { subirArchivo } from "@/lib/archivos";
 import { formatearDinero } from "@/lib/dinero";
+import { soloNumeros, type FacturaLeida } from "@/lib/factura-arca";
+import { leerFacturaArchivo } from "@/lib/pdfjs-navegador";
 import { codigoDeError, mensajeDeError, frase } from "@/lib/errores";
 import { esquemaFactura, leerMonto, type DatosFactura } from "@/lib/esquemas-cuenta";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -27,10 +29,12 @@ type Props = {
   onGuardada?: (numero: string) => void;
   /** Días a los que vence sola una factura sin "Vence" (Configuración → Avisos). Solo para la ayuda del campo. */
   diasVence?: number;
+  /** CUIT del cliente: si el PDF de ARCA es de otro CUIT, se avisa. */
+  cuitCliente?: string | null;
 };
 
 /** Cargar factura (§9.12): número, fecha (hoy), vencimiento, importe, período y archivo. */
-export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial = null, onGuardada, diasVence }: Props) {
+export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial = null, onGuardada, diasVence, cuitCliente = null }: Props) {
   const router = useRouter();
   const { mostrar } = useToast();
   const [archivo, setArchivo] = useState<File | null>(archivoInicial);
@@ -38,16 +42,42 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
   // La ruta subida se reusa si el guardado falla y se reintenta.
   const [rutaSubida, setRutaSubida] = useState<{ archivo: File; ruta: string } | null>(null);
   const [listo, setListo] = useState(false);
+  const [leida, setLeida] = useState<{ otroCuit: string | null } | null>(null);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setListo(true), []);
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DatosFactura>({
     resolver: zodResolver(esquemaFactura),
     defaultValues: { numero: "", fecha: hoy, vencimiento: "", importe: importe ? formatearDinero(importe).replace("$", "").trim() : "", periodo, notas: "" },
   });
+  /** PDF de ARCA (Rubén, 21/12): número, fecha, vencimiento, período e importe se llenan solos. */
+  function aplicarLeida(d: FacturaLeida | null) {
+    if (!d) return;
+    const opciones = { shouldDirty: true, shouldValidate: true } as const;
+    setValue("numero", d.numero, opciones);
+    setValue("fecha", d.fecha, opciones);
+    if (d.vencimiento) setValue("vencimiento", d.vencimiento, opciones);
+    if (d.periodo) setValue("periodo", d.periodo, opciones);
+    setValue("importe", formatearDinero(d.importe).replace("$", "").trim(), opciones);
+    const otro = d.cuit && cuitCliente && soloNumeros(cuitCliente) !== d.cuit ? d.cuit : null;
+    setLeida({ otroCuit: otro });
+  }
+
+  function completarDesdePdf(a: File | null) {
+    setLeida(null);
+    if (a) void leerFacturaArchivo(a).then(aplicarLeida);
+  }
+
+  useEffect(() => {
+    // Archivo compartido desde otra app: se lee al abrir.
+    if (archivoInicial) void leerFacturaArchivo(archivoInicial).then(aplicarLeida);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const { dialogo, liberar } = useAvisoSinGuardar((isDirty || archivo !== archivoInicial) && !isSubmitting);
 
   async function guardar(d: DatosFactura) {
@@ -106,6 +136,15 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
           <AlertRow tono="peligro" titulo={error} />
         </div>
       )}
+      {leida && (
+        <div role="status" className="compu:col-span-2">
+          {leida.otroCuit ? (
+            <AlertRow tono="alerta" titulo={`Esta factura es del CUIT ${leida.otroCuit}, no de este cliente.`} bajada="Fijate si elegiste el cliente correcto antes de guardar." />
+          ) : (
+            <AlertRow tono="ok" titulo="Leímos la factura: revisá los datos y guardá." />
+          )}
+        </div>
+      )}
       <div className="flex flex-col gap-5">
       <Campo etiqueta="Número de factura" autoComplete="off" error={errors.numero?.message} {...register("numero")} />
       {/* Una debajo de la otra en el celu: lado a lado no entraban en el iPhone (QA 15/12). */}
@@ -130,7 +169,10 @@ export function FormFactura({ clienteId, hoy, periodo, importe, archivoInicial =
       <div className="flex flex-col gap-5">
       <Campo etiqueta="Período (opcional)" type="month" error={errors.periodo?.message} ayuda="El mes que cobra esta factura." {...register("periodo")} />
       <Campo etiqueta="Nota (opcional)" maxLength={300} error={errors.notas?.message} ayuda="Algo para acordarte, por ejemplo: incluye acarreo." {...register("notas")} />
-      <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={setArchivo} inicial={archivoInicial} />
+      <FileUpload etiqueta="Archivo de la factura" modo="factura" onArchivo={(a) => {
+          setArchivo(a);
+          completarDesdePdf(a);
+        }} inicial={archivoInicial} />
       </div>
       <Button type="submit" tamanio="L" ancho className="compu:col-start-1" procesando={isSubmitting} disabled={!listo}>
         {error === frase("sin_conexion") ? "Reintentar" : "Guardar factura"}
