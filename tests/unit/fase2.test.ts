@@ -58,6 +58,10 @@ describe("WhatsApp (§8.8)", () => {
         "\n*Total: $158.775,98*\n\n" +
         "Cualquier cosa avisame. ¡Gracias!",
     );
+    // Saldo cargado a mano como factura: sin "N°".
+    const saldo = { numero: "SALDO ANTERIOR", fecha: "2026-11-30", saldo: 417000, vencimiento: "2026-11-30" };
+    expect(textoRecordatorio({ cliente: "GLO", facturas: [saldo], hoy: "2026-12-21" })).toContain("tenés pendiente saldo anterior del 30/11/2026 por $417.000, vencida el 30/11/2026.");
+    expect(textoRecordatorio({ cliente: "GLO", facturas: [saldo, f2], hoy: "2026-12-21" })).toContain("• Saldo anterior del 30/11/2026: $417.000 (vencida el 30/11/2026)\n• N° 0001-00000002");
     expect(textoTuboParado({ cliente: "GLO", codigo: "P1", dias: 70, pagaAlquiler: false })).toBe(
       "Hola GLO, el tubo P1 lleva 70 días con ustedes. ¿Lo pasamos a buscar o lo cambiamos por uno lleno?",
     );

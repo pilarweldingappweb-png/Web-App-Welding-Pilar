@@ -24,6 +24,13 @@ export type FacturaPendiente = {
   vencimiento: string | null;
 };
 
+/** "0001-00000001" → "N° 0001-00000001"; un saldo cargado a mano ("SALDO ANTERIOR") va tal cual, sin "N°". */
+const nombreFactura = (numero: string) => {
+  if (/\d/.test(numero)) return `N° ${numero}`;
+  const t = numero.trim().toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 const ddmmaaaa = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
 /**
@@ -39,10 +46,10 @@ export function textoRecordatorio(p: { cliente: string; facturas: FacturaPendien
   const cierre = "Cualquier cosa avisame. ¡Gracias!";
   if (fs.length === 1) {
     const f = fs[0]!;
-    return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendiente la factura N° ${f.numero} del ${ddmmaaaa(f.fecha)} por ${formatearDinero(f.saldo)}, ${vence(f)}. ${cierre}`;
+    return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendiente ${/\d/.test(f.numero) ? `la factura ${nombreFactura(f.numero)}` : nombreFactura(f.numero).toLowerCase()} del ${ddmmaaaa(f.fecha)} por ${formatearDinero(f.saldo)}, ${vence(f)}. ${cierre}`;
   }
   const total = fs.reduce((a, f) => a + f.saldo, 0);
-  const lista = fs.map((f) => `• N° ${f.numero} del ${ddmmaaaa(f.fecha)}: ${formatearDinero(f.saldo)} (${vence(f)})`).join("\n");
+  const lista = fs.map((f) => `• ${nombreFactura(f.numero)} del ${ddmmaaaa(f.fecha)}: ${formatearDinero(f.saldo)} (${vence(f)})`).join("\n");
   // El total al final, en negrita de WhatsApp (*…*) y separado por renglones vacíos (Ivana, 21/12).
   return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendientes ${fs.length} facturas:\n${lista}\n\n*Total: ${formatearDinero(total)}*\n\n${cierre}`;
 }
