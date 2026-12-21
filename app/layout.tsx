@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { ToastProvider } from "@/components/ui/Toast";
-import { SCRIPT_LETRA } from "@/components/layout/LetraGrande";
 import { VigiaErrores } from "@/components/layout/VigiaErrores";
 import { fuenteMono, fuenteUi } from "@/lib/fuentes";
 import "./globals.css";
@@ -34,9 +33,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fuenteUi.variable} ${fuenteMono.variable} antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_LETRA }} />
-      </head>
       <body>
         <SerwistProvider
           swUrl="/serwist/sw.js"

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Encabezado del celu: isotipo de 32 px + "Welding Pilar" en texto (§5.0), y una acción a la derecha
- * (en el Inicio, el botón "Aa"). Fondo sólido, sin blur ni transparencias (Tarea 3): cuando el contenido
+ * (en el Inicio, el Menú). Fondo sólido, sin blur ni transparencias (Tarea 3): cuando el contenido
  * pasa por debajo aparece solo una línea de 1 px.
  */
 export function EncabezadoCelu({ accion, className, oscuro = false }: { accion?: ReactNode; className?: string; oscuro?: boolean }) {

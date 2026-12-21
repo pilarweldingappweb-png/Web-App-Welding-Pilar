@@ -24,23 +24,8 @@ test.describe("/dev/ui · catálogo de componentes", () => {
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto("/dev/ui");
       await esperarSinDesbordes(page, `${ancho} px`);
-
-      await page.evaluate(() => {
-        document.documentElement.dataset.letra = "grande";
-      });
-      await esperarSinDesbordes(page, `${ancho} px con letra grande`);
     });
   }
-
-  test("la letra grande se guarda en el dispositivo", async ({ page }, info) => {
-    test.skip(info.project.name !== "celu", "el botón Aa está en el encabezado del celu");
-    await page.goto("/dev/ui");
-    await page.getByRole("button", { name: "Letra grande" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Letra grande activada" })).toBeVisible();
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-letra", "grande");
-    await expect(page.getByRole("button", { name: "Letra grande" })).toHaveAttribute("aria-pressed", "true");
-  });
 
   test("el ConfirmDialog exige motivo", async ({ page }) => {
     await page.goto("/dev/ui");

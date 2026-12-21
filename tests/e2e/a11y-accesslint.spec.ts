@@ -8,7 +8,7 @@ import { GLO, TUBO } from "./rutas";
 /**
  * Auditoría de accesibilidad con el motor de AccessLint (@accesslint/core, WCAG 2.2 A y AA) contra el
  * servidor local, nunca producción (CLAUDE.md › Auditorías). Todas las pantallas, como dueño y como
- * empleado, a 375 × 667 y 390 × 844 (celu) y 1280 × 800 (compu), y a 375 con "Letra grande".
+ * empleado, a 375 × 667 y 390 × 844 (celu) y 1280 × 800 (compu).
  * Falla si hay alguna violación crítica o seria; las de menor gravedad quedan en el informe JSON.
  * Lo de prueba (un cliente y un tubo para llegar a la firma y a "Listo") lleva MARCA y se borra al final.
  */
@@ -96,8 +96,7 @@ async function auditar(page: Page, pantalla: string, usuario: string) {
     );
   });
   const v = page.viewportSize();
-  const letra = await page.evaluate(() => document.documentElement.dataset.letra ?? "");
-  const medida = `${v?.width}×${v?.height}${letra ? " letra grande" : ""}`;
+  const medida = `${v?.width}×${v?.height}`;
   // El mapa (Leaflet) es de terceros: su lienzo se excluye, como en axe.
   for (const x of violaciones.filter((x) => !x.selector.includes("leaflet"))) hallazgos.push({ ...x, pantalla, usuario, medida });
 }
@@ -139,10 +138,9 @@ const PANTALLAS: [string, string][] = [
   ["/configuracion/usuarios", "Configuración · Usuarios"],
 ];
 
-async function barrer(page: Page, usuario: string, medidas: { width: number; height: number; letra?: boolean }[]) {
+async function barrer(page: Page, usuario: string, medidas: { width: number; height: number }[]) {
   for (const m of medidas) {
     await page.setViewportSize({ width: m.width, height: m.height });
-    await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     for (const [ruta, nombre] of PANTALLAS) await ir(page, ruta, nombre, usuario);
     // Escanear, con el teclado numérico abierto.
     await ir(page, "/escanear", "Escanear", usuario);
@@ -165,7 +163,7 @@ async function barrer(page: Page, usuario: string, medidas: { width: number; hei
 
 function medidasDe(isMobile: boolean) {
   return isMobile
-    ? [{ width: 375, height: 667 }, { width: 390, height: 844 }, { width: 375, height: 667, letra: true }]
+    ? [{ width: 375, height: 667 }, { width: 390, height: 844 }]
     : [{ width: 1280, height: 800 }];
 }
 
@@ -173,14 +171,12 @@ test("AccessLint · login, clave y pantalla de error", async ({ page, isMobile }
   for (const m of medidasDe(isMobile)) {
     await page.setViewportSize({ width: m.width, height: m.height });
     await page.goto("/login");
-    await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     await page.reload();
     await auditar(page, "Login", "sin sesión");
   }
   await entrar(page, DUENIO.usuario, DUENIO.contrasena());
   for (const m of medidasDe(isMobile)) {
     await page.setViewportSize({ width: m.width, height: m.height });
-    await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     await page.reload();
     await auditar(page, "Clave", "dueño");
   }
@@ -217,7 +213,6 @@ test("AccessLint · visita, firma y Listo", async ({ page, context, isMobile }) 
   const visita = `/visita/${new URL(page.url()).searchParams.get("visita")}`;
   for (const m of medidasDe(isMobile)) {
     await page.setViewportSize({ width: m.width, height: m.height });
-    await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     await page.goto(visita);
     await auditar(page, "Visita", "dueño");
     await page.goto(`${visita}/firma`);
@@ -237,7 +232,6 @@ test("AccessLint · visita, firma y Listo", async ({ page, context, isMobile }) 
   const listo = page.url();
   for (const m of medidasDe(isMobile)) {
     await page.setViewportSize({ width: m.width, height: m.height });
-    await page.evaluate((g) => (g ? localStorage.setItem("wp-letra", "grande") : localStorage.removeItem("wp-letra")), Boolean(m.letra));
     await page.goto(listo);
     await auditar(page, "Listo", "dueño");
   }

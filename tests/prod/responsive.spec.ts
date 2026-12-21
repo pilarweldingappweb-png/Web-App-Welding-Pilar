@@ -100,15 +100,3 @@ for (const rol of ["duenio", "empleado"] as const) {
     });
   });
 }
-
-test("letra grande", async ({ page }, info) => {
-  test.skip(!["mobile", "mobile-chico", "desktop"].includes(info.project.name), "320, 390 y 1280");
-  test.setTimeout(600_000);
-  await page.addInitScript(() => localStorage.setItem("wp-letra", "grande"));
-  const vp = page.viewportSize()!;
-  await auditar(page, "duenio", RUTAS_DUENIO(), `.qa-prod/auditoria/letra-${vp.width}x${vp.height}`, false);
-  if (info.project.name === "mobile") {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await auditar(page, "duenio", RUTAS_DUENIO(), ".qa-prod/auditoria/letra-375x667", false);
-  }
-});

@@ -61,19 +61,6 @@ test.describe("Taller claro", () => {
     }
   });
 
-  test("con letra grande, a 390 px, una sola acción naranja y nada de costado", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "Se prueba en el celu");
-    test.setTimeout(240_000);
-    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
-    await page.evaluate(() => localStorage.setItem("wp-letra", "grande"));
-    for (const ruta of RUTAS) {
-      await abrir(page, ruta);
-      const m = await medir(page);
-      expect(m.ancho, `${ruta}: scroll de costado`).toBe(0);
-      expect(m.primarios, `${ruta}: acciones naranjas`).toBeLessThanOrEqual(1);
-    }
-  });
-
   test("el empleado no ve montos (Inicio, Clientes y la ficha)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Se prueba en el celu");
     await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");

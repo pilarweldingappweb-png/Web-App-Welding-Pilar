@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
 import { Banknote, Bell, ChevronDown, ChevronRight, CircleAlert, Hourglass, CircleCheck, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
-import { BotonLetraGrande } from "@/components/layout/LetraGrande";
 import { MenuSesion } from "@/components/layout/MenuSesion";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { ButtonLink } from "@/components/ui/Button";
@@ -67,7 +66,7 @@ function FilaHoy({
   href: string;
   icono: ReactNode;
   titulo: string;
-  bajada?: string;
+  bajada?: ReactNode;
   extra?: ReactNode;
   tono?: TonoFila;
 }) {
@@ -249,7 +248,26 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     const resto = plata.length ? filas.slice(0, -1) : filas;
     const visibles =
       !compu && filas.length > 4
-        ? [...resto.slice(0, 2), <FilaHoy key="resto" href="/avisos" icono={<Bell />} titulo={`${resto.length - 2} cosas más para revisar`} />, ...plata]
+        ? [
+            ...resto.slice(0, 2),
+            // Dice qué son (auditoría UX 20/12: "2 cosas más para revisar" no decía nada).
+            <FilaHoy
+              key="resto"
+              href="/avisos"
+              icono={<Bell />}
+              titulo={plural(resto.length - 2, "aviso más", "avisos más")}
+              bajada={
+                // Un renglón: "Para hoy" tiene que entrar sin scroll en 375 × 667.
+                <span className="line-clamp-1">
+                  {resto
+                    .slice(2)
+                    .map((f) => (f as ReactElement<{ titulo: string }>).props.titulo)
+                    .join(" · ")}
+                </span>
+              }
+            />,
+            ...plata,
+          ]
         : filas;
     return (
       <section aria-labelledby={id} className="flex flex-col gap-2">
@@ -318,12 +336,11 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
     <>
       {/* Celu */}
       <div data-inicio-celu className="flex flex-col gap-5 compu:hidden">
-        {/* Taller claro (dic-2026): sin franja azul. Marca, "Aa" y Menú arriba; saludo de 28 px; un solo bloque naranja. */}
+        {/* Taller claro (dic-2026): sin franja azul. Marca y Menú arriba; saludo de 28 px; un solo bloque naranja. */}
         <div className="flex flex-col gap-3">
           <EncabezadoCelu
             accion={
               <div className="flex shrink-0 items-center gap-2">
-                <BotonLetraGrande />
                 <Suspense fallback={null}>
                   <MenuSesion />
                 </Suspense>
@@ -364,7 +381,8 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
                 ) : undefined,
               },
               { cifra: conteo.vacios, etiqueta: "Vacíos", href: "/tubos?filtro=galpon_vacio" },
-              { cifra: recargaYPrueba, etiqueta: "Recarga y prueba", href: "/tubos?filtro=fuera" },
+              // "Recarga y prueba" ocupaba dos renglones y desalineaba la fila (auditoría UX 20/12).
+              { cifra: recargaYPrueba, etiqueta: "Afuera", href: "/tubos?filtro=fuera" },
               { cifra: enCamion, etiqueta: "Camión", href: "/tubos?filtro=camion" },
             ]}
           />
@@ -498,7 +516,6 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
       <EncabezadoCelu
         accion={
           <div className="flex shrink-0 items-center gap-2">
-            <BotonLetraGrande />
             <Suspense fallback={null}>
               <MenuSesion />
             </Suspense>
@@ -517,7 +534,8 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
           Tus entregas de hoy
         </h2>
         {(paradas ?? []).length === 0 ? (
-          <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." accion={<ButtonLink href="/escanear" variante="outline" tamanio="M">Escanear un tubo</ButtonLink>} />
+          // Sin botón: "Escanear un tubo" ya está arriba y en la barra (auditoría UX 20/12).
+          <EmptyState titulo="Sin entregas anotadas" bajada="Cuando el dueño arme el recorrido, aparecen acá." />
         ) : (
           <ol className="divide-y divide-divisor overflow-hidden rounded-tarjeta border border-divisor bg-tarjeta">
             {(paradas ?? []).map((p, i) => {

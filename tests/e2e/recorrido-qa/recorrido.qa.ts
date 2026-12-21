@@ -73,7 +73,6 @@ for (const rol of ["duenio", "empleado"] as const) {
       const page = await ctx.newPage();
       const consola = escucharConsola(page);
       await entrarComo(page, rol);
-      if (t.letraGrande) await page.evaluate(() => localStorage.setItem("wp-letra", "grande"));
       const resultado: Record<string, Hallazgos & { url: string; titulo: string }> = {};
       for (const p of PANTALLAS.filter((x) => x.roles.includes(rol))) {
         consola.length = 0;

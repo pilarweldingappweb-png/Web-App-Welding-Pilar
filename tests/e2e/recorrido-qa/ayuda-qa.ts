@@ -15,7 +15,7 @@ export const leerDatos = (): DatosQA => JSON.parse(readFileSync(ARCHIVO_DATOS, "
 export type Rol = "duenio" | "empleado";
 export const CLAVE: Record<Rol, string> = { duenio: "1958", empleado: "2468" };
 
-export type Tamano = { nombre: string; ancho: number; alto: number; celu: boolean; letraGrande?: boolean };
+export type Tamano = { nombre: string; ancho: number; alto: number; celu: boolean };
 /** QA_TESTEO=1: los tamaños del testeo completo (celu, tablet y compu grande). */
 const TAMANOS_TESTEO: Tamano[] = [
   { nombre: "320x568", ancho: 320, alto: 568, celu: true },
@@ -23,7 +23,6 @@ const TAMANOS_TESTEO: Tamano[] = [
   { nombre: "430x932", ancho: 430, alto: 932, celu: true },
   { nombre: "768x1024", ancho: 768, alto: 1024, celu: true },
   { nombre: "1920x1080", ancho: 1920, alto: 1080, celu: false },
-  { nombre: "390letra", ancho: 390, alto: 844, celu: true, letraGrande: true },
 ];
 
 export const TAMANOS: Tamano[] = process.env.QA_TESTEO ? [{ nombre: "390", ancho: 390, alto: 844, celu: true }, ...TAMANOS_TESTEO] : [
@@ -31,7 +30,6 @@ export const TAMANOS: Tamano[] = process.env.QA_TESTEO ? [{ nombre: "390", ancho
   { nombre: "320", ancho: 320, alto: 640, celu: true },
   { nombre: "1440", ancho: 1440, alto: 900, celu: false },
   { nombre: "1024", ancho: 1024, alto: 768, celu: false },
-  { nombre: "390letra", ancho: 390, alto: 844, celu: true, letraGrande: true },
 ];
 
 export async function nuevoContexto(browser: Browser, t: Tamano): Promise<BrowserContext> {

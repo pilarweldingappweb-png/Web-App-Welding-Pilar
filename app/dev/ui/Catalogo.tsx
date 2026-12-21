@@ -31,7 +31,6 @@ import { StatusText } from "@/components/ui/StatusText";
 import { StepChecklist } from "@/components/ui/StepChecklist";
 import { SummaryTabs } from "@/components/ui/SummaryTabs";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
-import { BotonLetraGrande } from "@/components/layout/LetraGrande";
 import {
   AlertRow,
   BackLink,
@@ -174,14 +173,14 @@ export function Catalogo() {
   return (
     <div className="flex flex-col gap-6 pb-6">
       <div className="compu:hidden">
-        <EncabezadoCelu accion={<BotonLetraGrande />} />
+        <EncabezadoCelu />
       </div>
 
       <header className="flex flex-col gap-1.5">
         <p className="text-secundario text-tinta-suave">{fechaLarga(HOY)}</p>
         <h1 className="text-display compu:text-h1-compu">Componentes</h1>
         <p className="text-cuerpo text-tinta-media">
-          Sistema de diseño de Welding Pilar (§5). Probalo a 320, 390, 1024 y 1440 px, y con la letra grande.
+          Sistema de diseño de Welding Pilar (§5). Probalo a 320, 390, 1024 y 1440 px.
         </p>
       </header>
 

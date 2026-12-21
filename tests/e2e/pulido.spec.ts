@@ -4,7 +4,7 @@ import { clienteAdmin } from "../rls/ayuda";
 import { DUENIO, entrarYCrearClave, pagoEnPasos } from "./ayuda";
 import { PANTALLAS, TODAS } from "./rutas";
 
-/** Pulido (Fase 8): desbordes de 1440 a 320 px (9.5), accesibilidad con axe, letra grande (9.15) e Inicio sin scroll. */
+/** Pulido (Fase 8): desbordes de 1440 a 320 px (9.5), accesibilidad con axe e Inicio sin scroll. */
 
 /** Elementos que se salen del ancho de la ventana (lo que puede deslizarse de costado, como las tablas, no cuenta). */
 async function desbordes(page: Page): Promise<string[]> {
@@ -46,17 +46,6 @@ test.describe("pulido", () => {
         await esperarPantalla(page, ruta);
         expect(await desbordes(page), `${ruta} a ${ancho}px`).toEqual([]);
       }
-    }
-  });
-
-  test("9.15 · con letra grande, a 390 px, nada se sale", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "Se prueba en el celu");
-    await entrarYCrearClave(page, DUENIO.usuario, DUENIO.contrasena(), "1958");
-    await page.evaluate(() => localStorage.setItem("wp-letra", "grande"));
-    for (const ruta of PANTALLAS) {
-      await esperarPantalla(page, ruta);
-      expect(await page.evaluate(() => document.documentElement.dataset.letra)).toBe("grande");
-      expect(await desbordes(page), `${ruta} con letra grande`).toEqual([]);
     }
   });
 

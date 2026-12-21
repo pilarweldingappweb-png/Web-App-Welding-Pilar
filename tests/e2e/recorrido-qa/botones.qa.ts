@@ -74,7 +74,6 @@ async function huella(page: Page) {
       seleccion: Array.from(document.querySelectorAll("[aria-expanded=true], [aria-selected=true], [aria-pressed=true], [aria-checked=true], :checked, [aria-current=true]"))
         .map(nombre)
         .join("|"),
-      letra: document.documentElement.dataset.letra ?? "",
     };
   });
 }
@@ -151,7 +150,6 @@ for (const rol of ["duenio", "empleado"] as const) {
         if (!cambio) muertos.push(nombreBoton);
         await p?.close();
         if (despues.dialogos > antes.dialogos) await page.keyboard.press("Escape");
-        if (despues.letra !== antes.letra) await objetivo.click().catch(() => undefined);
       }
       informe[nombre] = { links: links.length, botones: botones.length, tocados, linksMal, muertos, noTocados: [...new Set(noTocados)] };
     }

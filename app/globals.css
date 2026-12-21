@@ -3,7 +3,7 @@
 /*
  * Sistema de diseño Welding Pilar (docs/PROMPT.md §5).
  * Regla: nada de colores sueltos en las clases. Todo sale de estos tokens.
- * Todas las medidas van en rem para que "Letra grande" (§5.7) escale toda la app.
+ * Todas las medidas van en rem (respetan el tamaño de letra del navegador).
  */
 
 @theme {
@@ -203,10 +203,6 @@
     color: var(--color-tinta);
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-  }
-  /* §5.7 · Letra grande: escala 1,15 en toda la app */
-  html[data-letra="grande"] {
-    font-size: 115%;
   }
   body {
     font-family: var(--font-sans);
