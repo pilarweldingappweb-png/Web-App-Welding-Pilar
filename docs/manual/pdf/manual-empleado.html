@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Manual del empleado · Welding Pilar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<!-- ───────────── TAPA ───────────── -->
+<section class="tapa">
+  <img src="../../../public/marca/logo-welding-pilar-fondo-claro.png" alt="Welding Pilar">
+  <h1>Manual del empleado</h1>
+  <p class="sub">Cómo entregar, retirar, usar el camión y anotar los pagos con la app. Todo en el celu, paso a paso.</p>
+  <p class="pie"><b>Cómo usar este manual:</b> cada parte dice <b>para qué sirve</b>, los <b>pasos</b> y cómo se ve la pantalla. Los nombres de clientes de las imágenes son de ejemplo.<br><br>Diciembre de 2026</p>
+</section>
+
+<!-- ───────────── ÍNDICE ───────────── -->
+<section class="indice">
+  <h2>Qué hay adentro</h2>
+  <ol>
+    <li><a href="#entrar">Instalar la app y entrar</a></li>
+    <li><a href="#hoy">Hoy y cómo moverte</a></li>
+    <li><a href="#camion">A la mañana: cargar el camión</a></li>
+    <li><a href="#escanear">Escanear un tubo</a></li>
+    <li><a href="#entregar">Entregar en un cliente</a></li>
+    <li><a href="#retirar">Retirar de un cliente</a></li>
+    <li><a href="#cliente-nuevo">Un cliente nuevo en la calle</a></li>
+    <li><a href="#pago">Cuando un cliente te paga</a></li>
+    <li><a href="#cerrar">Al volver: cerrar el día</a></li>
+    <li><a href="#clientes">Clientes</a></li>
+    <li><a href="#avisos">Avisos</a></li>
+    <li><a href="#compu">Si usás la compu</a></li>
+    <li><a href="#dudas">Preguntas y problemas</a></li>
+  </ol>
+  <div class="tip"><b>Los colores siempre dicen lo mismo</b>
+    <span class="punto" style="background:var(--ok)"></span>Verde: todo bien. <span class="punto" style="background:#c89100"></span>Amarillo: atención. <span class="punto" style="background:var(--peligro)"></span>Rojo: hay un problema, avisale al dueño. El botón <span class="boton">naranja</span> es siempre lo que más se hace en esa pantalla.</div>
+</section>
+
+<!-- ───────────── 1 ENTRAR ───────────── -->
+<section class="cap" id="entrar">
+  <h2><span class="n">1</span>Instalar la app y entrar</h2>
+  <p class="para">El dueño te da un <b>usuario</b> (por ejemplo <b>cesar</b>) y una <b>contraseña</b>. No necesitás mail.</p>
+  <h3>Dejarla como ícono en el celu</h3>
+  <ul>
+    <li><b>Android (Chrome):</b> abrí el link de la app, tocá los tres puntitos <b>⋮</b> de arriba a la derecha y elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li>
+    <li><b>iPhone (Safari):</b> abrí el link, tocá <b>Compartir</b> (el cuadrado con la flecha) y elegí <b>Agregar a inicio</b>.</li>
+  </ul>
+  <h3>La primera vez</h3>
+  <ol class="pasos">
+    <li>En <b>Mail o usuario</b> escribí tu usuario. Poné la contraseña y tocá <span class="boton">Entrar</span>.</li>
+    <li>Elegí una <b>clave de 4 números</b> y repetila.</li>
+    <li>Listo: desde ahí, cada vez que abrís la app ponés solo la clave. Se pide también si la app quedó 10 minutos sin usarse.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e00-entrar.jpg"><figcaption>La primera vez: usuario y contraseña</figcaption></figure>
+      <figure><img src="capturas/e00-clave.jpg"><figcaption>Todos los días: tu clave de 4 números</figcaption></figure>
+    </div>
+  </div>
+  <ul>
+    <li><b>¿Te olvidaste la clave?</b> Tocá <span class="link">Me olvidé la clave</span>, entrá con usuario y contraseña y elegí otra.</li>
+    <li><b>¿Te olvidaste la contraseña?</b> Pedile al dueño que te ponga una nueva.</li>
+  </ul>
+</section>
+
+<!-- ───────────── 2 HOY ───────────── -->
+<section class="cap" id="hoy">
+  <h2><span class="n">2</span>Hoy y cómo moverte</h2>
+  <p class="para">La primera pantalla. Te muestra tus entregas del día y te deja escanear con un toque.</p>
+  <ul>
+    <li><span class="boton">Escanear un tubo</span>: lo que más vas a usar.</li>
+    <li><b>Tus entregas de hoy:</b> los clientes que el dueño anotó en el recorrido, con lo que hay que llevar o retirar. Cuando entregás o retirás ahí, se marcan hechas solas.</li>
+    <li><span class="boton borde">Cargar un pago</span>: si un cliente te paga (capítulo 8).</li>
+  </ul>
+  <h3>La barra de abajo</h3>
+  <ul>
+    <li><b>Hoy</b>, <b>Camión</b>, el botón redondo naranja para <b>escanear</b>, <b>Clientes</b> y <b>Avisos</b>.</li>
+    <li>El botón <b>☰</b> de arriba a la derecha tiene <b>Cerrar sesión</b>.</li>
+    <li><b>‹ Volver</b>, arriba a la izquierda, te lleva a la pantalla anterior.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e01-hoy.jpg"><figcaption>Hoy</figcaption></figure>
+      <figure><img src="capturas/e01b-menu.jpg"><figcaption>El menú ☰</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 3 CAMIÓN ───────────── -->
+<section class="cap" id="camion">
+  <h2><span class="n">3</span>A la mañana: cargar el camión</h2>
+  <p class="para">Antes de salir, escaneá cada tubo lleno que subís. Así la app sabe qué llevás, y a la vuelta te dice si falta algo.</p>
+  <ol class="pasos">
+    <li>Tocá <b>Camión</b> abajo.</li>
+    <li>Tocá <span class="boton">Cargar tubos al camión</span>.</li>
+    <li>Escaneá cada tubo que subís. Cada uno aparece en verde: «arriba». Si no lee, tocá <span class="link">No lee: escribir el número grabado</span>.</li>
+    <li>Cuando terminás, tocá <span class="boton">Listo, terminé de cargar</span>.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e02-camion-vacio.jpg"><figcaption>El camión vacío</figcaption></figure>
+      <figure><img src="capturas/e03-camion-cargando.jpg"><figcaption>Escaneando lo que subís</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/e04-camion-con-tubos.jpg"><figcaption>Lo que va arriba: Llenos arriba, Vacíos levantados y lo que hiciste hoy</figcaption></figure></div>
+  </div>
+  <div class="rojo"><b>Un tubo con la prueba hidráulica vencida no se puede cargar</b>La app no te deja: no se puede entregar. Dejalo en el galpón y avisale al dueño.</div>
+</section>
+
+<!-- ───────────── 4 ESCANEAR ───────────── -->
+<section class="cap" id="escanear">
+  <h2><span class="n">4</span>Escanear un tubo</h2>
+  <p class="para">Cada tubo tiene una etiqueta con código de barras. Al escanearla, la app te dice qué tubo es, dónde está y qué podés hacer.</p>
+  <ol class="pasos">
+    <li>Tocá el botón redondo naranja de abajo.</li>
+    <li>La primera vez el celu pregunta por la cámara: tocá <b>Permitir</b>.</li>
+    <li>Apuntá a la etiqueta. Suena un bip y aparece la tarjeta del tubo.</li>
+    <li>Tocá el botón naranja con lo que vas a hacer.</li>
+  </ol>
+  <div class="ojo"><b>¿No la lee?</b>Limpiá la etiqueta o buscá luz. Si igual no la lee, tocá <span class="link">Escribir el número grabado</span> y poné el número que está grabado en el metal, con los botones grandes.</div>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e10-escaner-lleno.jpg"><figcaption>Un tubo lleno en el galpón: tilde verde</figcaption></figure>
+      <figure><img src="capturas/e06-escaner-vencido.jpg"><figcaption>Prueba vencida: no se puede entregar</figcaption></figure>
+    </div>
+  </div>
+  <p>Si aparece en <b style="color:var(--peligro)">rojo</b> «Prueba hidráulica vencida», ese tubo <b>no se entrega</b>: dejalo en el galpón y avisale al dueño. Si aparece en <b style="color:var(--alerta)">amarillo</b> «La prueba vence pronto», se puede entregar, pero la app te pide confirmar y conviene avisarle al dueño.</p>
+</section>
+
+<!-- ───────────── 5 ENTREGAR ───────────── -->
+<section class="cap" id="entregar">
+  <h2><span class="n">5</span>Entregar en un cliente</h2>
+  <p class="para">Una <b>visita</b> junta todo lo que dejás y retirás en un cliente. Al final firma el cliente y sale el <b>remito</b>, que le mandás por WhatsApp.</p>
+  <ol class="pasos">
+    <li>Escaneá el primer tubo y tocá <span class="boton">Lo dejo en un cliente</span>.</li>
+    <li><b>¿Dónde lo dejás?</b> La app usa la ubicación del celu y te sugiere el cliente donde estás. Si es ese, tocá <span class="boton">Sí, es acá</span>. Si no, buscalo abajo, en <b>¿Es otro cliente?</b>.</li>
+    <li>Escaneá los otros tubos de esa visita, los que dejás y los vacíos que retirás. Arriba ves el cliente y cuántos tubos llevás.</li>
+    <li>Tocá <span class="boton">Terminar y firmar</span>.</li>
+    <li>Revisá el resumen. Que el cliente firme con el dedo en el recuadro y escribí el nombre de quien recibe.</li>
+    <li>Tocá <span class="boton">Guardar remito</span>.</li>
+    <li>En <b>Listo</b>, tocá <span class="boton borde">Mandar remito por WhatsApp</span>. Se abre el chat del cliente con el link del remito: solo tocás Enviar.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e11-accion-lleno.jpg"><figcaption>¿Qué hacés con este tubo?</figcaption></figure>
+      <figure><img src="capturas/e12-donde-lo-dejas.jpg"><figcaption>¿Dónde lo dejás? Sí, es acá</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/e13-visita.jpg"><figcaption>La visita: escaneá el resto</figcaption></figure>
+      <figure><img src="capturas/e14-firma.jpg"><figcaption>Firma y nombre de quien recibe</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/e15-listo.jpg"><figcaption>Listo: mandá el remito por WhatsApp</figcaption></figure></div>
+  </div>
+  <ul>
+    <li>Si la firma salió mal, tocá <span class="link">Borrar y firmar de nuevo</span>.</li>
+    <li><span class="link">¿Dejás otro acá? Escanealo</span> suma otro tubo al mismo cliente.</li>
+    <li><span class="link">Terminé, volver al inicio</span> te lleva a Hoy.</li>
+  </ul>
+</section>
+
+<!-- ───────────── 6 RETIRAR ───────────── -->
+<section class="cap" id="retirar">
+  <h2><span class="n">6</span>Retirar de un cliente</h2>
+  <p class="para">Es igual que entregar: escaneás, confirmás el cliente y firma. Si en la misma visita dejás llenos y retirás vacíos, todo sale en un solo remito.</p>
+  <ol class="pasos">
+    <li>Escaneá el tubo que te llevás.</li>
+    <li>Elegí <span class="boton">Lo retiro vacío</span>. Si el cliente lo devuelve <b>sin usar</b>, elegí <b>Lo retiro lleno</b>.</li>
+    <li>Seguí igual que en una entrega: confirmá el cliente, escaneá el resto, <b>Terminar y firmar</b> y <b>Guardar remito</b>.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e16-escaner-en-cliente.jpg"><figcaption>Un tubo que está en un cliente</figcaption></figure>
+      <figure><img src="capturas/e17-accion-en-cliente.jpg"><figcaption>Lo retiro vacío o lleno</figcaption></figure>
+    </div>
+  </div>
+  <div class="ojo"><b>¿Algo no coincide?</b>Por ejemplo, el tubo figura en otro cliente. Tocá <span class="link">Reportar un problema</span>, abajo de las opciones: le manda un WhatsApp al dueño.</div>
+</section>
+
+<!-- ───────────── 7 CLIENTE NUEVO ───────────── -->
+<section class="cap" id="cliente-nuevo">
+  <h2><span class="n">7</span>Un cliente nuevo en la calle</h2>
+  <p class="para">Si le dejás un tubo a alguien que todavía no está en la app, lo podés crear en el momento.</p>
+  <ol class="pasos">
+    <li>En <b>¿Dónde lo dejás?</b>, bajá y tocá <span class="boton borde">Cliente nuevo</span>.</li>
+    <li>Poné el <b>nombre</b> y, si lo tenés, el <b>teléfono</b> (para mandarle el remito por WhatsApp).</li>
+    <li>Tocá <span class="boton">Guardar cliente</span>. La ubicación se guarda sola con la entrega. El resto de los datos los completa el dueño.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e12b-cliente-nuevo-boton.jpg"><figcaption>Abajo de ¿Dónde lo dejás?: Cliente nuevo</figcaption></figure>
+      <figure><img src="capturas/e18-cliente-nuevo.jpg"><figcaption>Nombre y teléfono</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 8 PAGO ───────────── -->
+<section class="cap" id="pago">
+  <h2><span class="n">8</span>Cuando un cliente te paga</h2>
+  <p class="para">Anotá cada pago que recibís. Queda <b>a confirmar</b>: el dueño lo revisa y recién ahí se descuenta de lo que debe el cliente.</p>
+  <ol class="pasos">
+    <li>Tocá <span class="boton borde">Cargar un pago</span> en Hoy, o en la ficha del cliente, y elegí el cliente.</li>
+    <li><b>¿Cuánto te pagó?</b> Poné el importe y tocá <span class="boton">Seguir</span>.</li>
+    <li><b>¿Cómo te pagó?</b> Efectivo, Transferencia, Cheque u Otro. Si es cheque, poné la fecha de cobro. Tocá <span class="boton">Seguir</span>.</li>
+    <li><b>¿Tenés el comprobante?</b> Tocá <span class="boton borde">Sacar foto</span> y fotografiá el comprobante o el cheque. Si no hay, <span class="boton borde">No tengo comprobante</span>.</li>
+    <li><b>Revisá el pago.</b> Si algo está mal, tocá <span class="link">Cambiar</span>. Podés poner una nota («pagó por el hijo»). Tocá <span class="boton">Guardar pago</span>.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e20-pago-importe.jpg"><figcaption>Paso 1: el importe</figcaption></figure>
+      <figure><img src="capturas/e21-pago-medio.jpg"><figcaption>Paso 2: cómo pagó</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/e22-pago-comprobante.jpg"><figcaption>Paso 3: el comprobante</figcaption></figure>
+      <figure><img src="capturas/e08-pago-revisar.jpg"><figcaption>Paso 4: revisar y guardar</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 9 CERRAR ───────────── -->
+<section class="cap" id="cerrar">
+  <h2><span class="n">9</span>Al volver: cerrar el día</h2>
+  <p class="para">Cuando llegás al galpón, escaneá lo que bajás del camión. La app te dice si falta algún tubo.</p>
+  <ol class="pasos">
+    <li>Tocá <b>Camión</b> abajo y después <span class="boton azul">Cerrar el día</span>.</li>
+    <li>Escaneá cada tubo que bajás, lleno o vacío. Abajo ves lo que <b>falta bajar</b>.</li>
+    <li>Tocá <span class="boton">Terminar y cerrar el día</span>.</li>
+    <li>Si dice <b>No falta nada</b>, listo. Si falta algún tubo, buscalo en el camión. Si no aparece, avisale al dueño: le queda anotado en Avisos.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus uno"><figure><img src="capturas/e05-cerrar-dia.jpg"><figcaption>Cerrar el día: escaneá lo que bajás</figcaption></figure></div>
+  </div>
+</section>
+
+<!-- ───────────── 10 CLIENTES ───────────── -->
+<section class="cap" id="clientes">
+  <h2><span class="n">10</span>Clientes</h2>
+  <p class="para">La lista de clientes, para encontrar a uno, llamarlo, ver cómo llegar o ver qué tubos tiene.</p>
+  <ul>
+    <li>Buscá por nombre o dirección.</li>
+    <li>En la ficha: <span class="boton borde">WhatsApp</span>, <b>Llamar</b> y <b>Cómo llegar</b> (abre Google Maps).</li>
+    <li><b>Tiene N tubos:</b> tocá un tubo para registrar lo que hacés con él (por ejemplo, retirarlo) sin escanear.</li>
+    <li><span class="boton">Cargar un pago</span> para ese cliente.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/e19-clientes.jpg"><figcaption>Clientes</figcaption></figure>
+      <figure><img src="capturas/e07-ficha-cliente.jpg"><figcaption>Ficha del cliente</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 11 AVISOS ───────────── -->
+<section class="cap" id="avisos">
+  <h2><span class="n">11</span>Avisos</h2>
+  <p class="para">Cosas para tener en cuenta, por ejemplo tubos con la prueba hidráulica vencida que no se pueden entregar. El número rojo en <b>Avisos</b> cuenta los nuevos.</p>
+  <ul>
+    <li>Si con ese tubo podés hacer algo, el aviso tiene <b>Ver tubo</b>.</li>
+    <li>Si un aviso ya lo sabés, lo podés esconder: se te esconde solo a vos, el dueño lo sigue viendo.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus uno"><figure><img src="capturas/e09-avisos.jpg"><figcaption>Avisos</figcaption></figure></div>
+  </div>
+</section>
+
+<!-- ───────────── 12 COMPU ───────────── -->
+<section class="cap" id="compu">
+  <h2><span class="n">12</span>Si usás la compu</h2>
+  <p class="para">Lo mismo que en el celu, más ancho. Arriba tenés <b>Hoy, Escanear, Camión, Clientes</b> y <b>Avisos</b>, y un buscador para escribir el código de un tubo. Con un lector de códigos USB, leés la etiqueta y se abre el tubo solo.</p>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/de01-hoy.jpg"><figcaption>Hoy en la compu: tu camión, tus entregas y lo que hiciste hoy.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/de02-camion.jpg"><figcaption>El camión en la compu.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/de04-accion.jpg"><figcaption>¿Qué hacés con este tubo? en la compu, con «Cómo sigue» al costado.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/de05-clientes.jpg"><figcaption>Clientes en la compu: la lista a la izquierda y la ficha a la derecha.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/de06-cargar-pago.jpg"><figcaption>Cargar un pago en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 13 DUDAS ───────────── -->
+<section class="cap" id="dudas">
+  <h2><span class="n">13</span>Preguntas y problemas</h2>
+  <table class="lista">
+    <tr><td>No hay señal</td><td>La app avisa y no pierde lo que cargaste. Cuando vuelva la señal, tocá <b>Reintentar</b>.</td></tr>
+    <tr><td>La cámara no lee</td><td>Limpiá la etiqueta, buscá luz, o tocá <b>Escribir el número grabado</b>.</td></tr>
+    <tr><td>Dice «No encontramos la cámara»</td><td>El celu no le dio permiso. En los ajustes del navegador, permití la cámara para la app. Mientras tanto, escribí el número grabado.</td></tr>
+    <tr><td>El tubo tiene la prueba vencida</td><td>No se entrega ni se carga al camión. Dejalo en el galpón y avisale al dueño.</td></tr>
+    <tr><td>El tubo figura en otro lado</td><td>Tocá <b>Reportar un problema</b>: le llega un WhatsApp al dueño.</td></tr>
+    <tr><td>No aparece el cliente</td><td>Buscalo por la dirección. Si es nuevo, creálo desde <b>Cliente nuevo</b> (capítulo 7).</td></tr>
+    <tr><td>El WhatsApp no abre el chat</td><td>Al cliente le falta el teléfono. Avisale al dueño para que lo cargue.</td></tr>
+    <tr><td>Me equivoqué</td><td>Avisale al dueño: él lo corrige. La app guarda todo lo que pasó, así que nada se pierde.</td></tr>
+    <tr><td>Me olvidé la contraseña</td><td>Pedile al dueño una nueva.</td></tr>
+    <tr><td>Muestra algo viejo</td><td>Cerrá la app del todo y abrila de nuevo.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

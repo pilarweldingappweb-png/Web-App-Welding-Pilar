@@ -1,0 +1,67 @@
+/* Página angosta, con forma de celu: se lee bien en el teléfono y también en la compu. */
+  @page { size: 110mm 196mm; margin: 9mm 8mm 11mm; }
+  :root { --azul: #0f3d66; --naranja: #be400c; --crema: #f1ece2; --tarjeta: #fffdf8; --tinta: #1c1f1d; --media: #55595a; --divisor: #e2dbcd; --ok: #2b6a3f; --okbg: #e3eee6; --alerta: #8a5d00; --alertabg: #f6e3b4; --peligro: #a3271b; --peligrobg: #fbe4e1; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Atkinson Hyperlegible Next", Arial, sans-serif; color: var(--tinta); font-size: 10.6pt; line-height: 1.42; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; }
+  p { margin: 0 0 2.2mm; }
+  b, strong { font-weight: 800; }
+  .codigo { font-family: "Atkinson Hyperlegible Mono", monospace; }
+
+  /* Tapa */
+  .tapa { height: 176mm; background: var(--azul); color: #fff; border-radius: 5mm; padding: 10mm 8mm; display: flex; flex-direction: column; break-after: page; }
+  .tapa img { width: 62mm; background: #fff; border-radius: 3mm; padding: 3mm 4mm; }
+  .tapa h1 { font-size: 25pt; margin-top: 16mm; }
+  .tapa .sub { font-size: 13pt; margin-top: 4mm; color: #d6e2ee; }
+  .tapa .pie { margin-top: auto; font-size: 10pt; color: #d6e2ee; }
+  .tapa .pie b { color: #fff; }
+
+  /* Índice */
+  .indice { break-after: page; }
+  .indice h2 { font-size: 17pt; margin-bottom: 2.5mm; }
+  .indice .tip { font-size: 9.6pt; }
+  .indice ol { margin: 0; padding: 0; list-style: none; counter-reset: i; }
+  .indice li { counter-increment: i; display: flex; gap: 3mm; align-items: baseline; padding: 1mm 0; border-bottom: 0.3mm solid var(--divisor); font-size: 10.4pt; }
+  .indice li::before { content: counter(i); font-weight: 800; color: var(--naranja); min-width: 6mm; }
+  .indice a { color: inherit; text-decoration: none; }
+
+  /* Capítulos */
+  .cap { break-before: page; }
+  .cap > h2 { font-size: 18pt; color: var(--azul); display: flex; gap: 3mm; align-items: center; margin-bottom: 2.5mm; }
+  .cap > h2 .n { background: var(--naranja); color: #fff; border-radius: 50%; width: 9mm; height: 9mm; font-size: 12pt; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .para { background: var(--tarjeta); border: 0.3mm solid var(--divisor); border-left: 1.4mm solid var(--azul); border-radius: 2mm; padding: 2.2mm 3mm; margin-bottom: 3mm; }
+  h3 { font-size: 12.5pt; margin: 4mm 0 1.8mm; break-after: avoid; }
+  ol.pasos { margin: 0 0 3mm; padding: 0; list-style: none; counter-reset: p; }
+  ol.pasos > li { counter-increment: p; position: relative; padding-left: 8mm; margin-bottom: 1.8mm; break-inside: avoid; }
+  ol.pasos > li::before { content: counter(p); position: absolute; left: 0; top: 0.2mm; background: var(--azul); color: #fff; border-radius: 50%; width: 5.6mm; height: 5.6mm; font-size: 9pt; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  ul li { margin-bottom: 1.2mm; }
+  .boton { display: inline-block; background: var(--naranja); color: #fff; font-weight: 800; border-radius: 1.6mm; padding: 0 1.6mm; white-space: nowrap; font-size: 9.6pt; }
+  .boton.borde { background: #fff; color: var(--azul); border: 0.35mm solid var(--azul); }
+  .boton.azul { background: var(--azul); }
+  .link { font-weight: 800; text-decoration: underline; text-underline-offset: 0.6mm; }
+
+  /* Vistas: celu y compu */
+  .vista { break-inside: avoid; margin: 2mm 0 4mm; }
+  .etiqueta { display: inline-flex; gap: 1.5mm; align-items: center; font-weight: 800; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.3mm; color: var(--azul); background: #e3ebf3; border-radius: 10mm; padding: 0.6mm 2.6mm; margin-bottom: 1.8mm; }
+  .etiqueta.compu { color: #fff; background: var(--azul); }
+  .celus { display: flex; gap: 3mm; justify-content: center; }
+  .celus figure { margin: 0; width: 40mm; }
+  .celus.uno figure { width: 46mm; }
+  .celus img { width: 100%; border-radius: 3.2mm; border: 0.5mm solid #c9c1b2; display: block; }
+  .compu figure { margin: 0; }
+  .compu img { width: 100%; border-radius: 1.6mm; border: 0.4mm solid #c9c1b2; display: block; }
+  figcaption { font-size: 8.6pt; color: var(--media); text-align: center; margin-top: 1mm; line-height: 1.25; }
+  .compu figcaption { text-align: left; }
+
+  /* Recuadros */
+  .ojo, .tip, .rojo { border-radius: 2mm; padding: 2.2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .tip { background: var(--okbg); }
+  .ojo { background: var(--alertabg); }
+  .rojo { background: var(--peligrobg); }
+  .tip b:first-child, .ojo b:first-child, .rojo b:first-child { display: block; margin-bottom: 0.6mm; }
+  table.lista { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 10pt; }
+  table.lista td { padding: 1.4mm 1.4mm; border-bottom: 0.3mm solid var(--divisor); vertical-align: top; }
+  table.lista td:first-child { font-weight: 800; width: 34%; }
+  .punto { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; vertical-align: -0.3mm; margin-right: 1mm; }

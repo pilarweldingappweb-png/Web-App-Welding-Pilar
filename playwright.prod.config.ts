@@ -60,6 +60,13 @@ export default defineConfig({
       use: { ...devices["iPhone 13"], ...comunes, viewport: { width: 390, height: 844 } },
     },
     {
+      // Capturas de los manuales en PDF: solo con --project=manual (no corre en la suite común).
+      name: "manual",
+      dependencies: ["auth"],
+      testMatch: /manual\.spec\.ts/,
+      use: { ...devices["iPhone 13"], ...comunes, viewport: { width: 390, height: 844 } },
+    },
+    {
       name: "mobile-chico",
       dependencies: ["auth"],
       testMatch: MIRAR,

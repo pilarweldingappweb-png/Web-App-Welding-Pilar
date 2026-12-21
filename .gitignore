@@ -73,3 +73,8 @@ public/gas2.jpeg
 /.qa-prod/
 /test-results-prod/
 /playwright-report-prod/
+
+# Manual en PDF: capturas y PDF generados (muestran nombres de clientes reales). Se arman con
+# tests/prod/manual.spec.ts y scripts/manual-pdf.mts.
+docs/manual/pdf/capturas/
+docs/manual/*.pdf

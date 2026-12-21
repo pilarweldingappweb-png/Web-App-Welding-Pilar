@@ -36,10 +36,14 @@ export function tomarAgregarPendiente(): boolean {
   return habia;
 }
 
-/** Botón principal del encabezado del Recorrido: abre "Agregar parada". */
+/**
+ * Botón del encabezado del Recorrido: abre "Agregar parada". Con borde (ui.png, regla 1, 21/12): la acción naranja
+ * de la pantalla es "Cómo llegar" de la próxima parada.
+ */
 export function BotonAgregarParada() {
   return (
     <Button
+      variante="outline"
       tamanio="M"
       icono={<Plus aria-hidden />}
       className="flex-auto whitespace-nowrap compu:flex-none"

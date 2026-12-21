@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Manual de Welding Pilar · Tubos y cobranzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<!-- ───────────── TAPA ───────────── -->
+<section class="tapa">
+  <img src="../../../public/marca/logo-welding-pilar-fondo-claro.png" alt="Welding Pilar">
+  <h1>Manual de la app</h1>
+  <p class="sub">Tubos, clientes, recorrido y cobranzas. Todo lo que hace cada pantalla, en el celu y en la compu.</p>
+  <p class="pie"><b>Cómo usar este manual:</b> cada parte empieza con <b>para qué sirve</b>, sigue con los <b>pasos</b> y muestra la pantalla <b>en el celu</b> y <b>en la compu</b>. Los nombres de clientes de las imágenes son de ejemplo.<br><br>Diciembre de 2026</p>
+</section>
+
+<!-- ───────────── ÍNDICE ───────────── -->
+<section class="indice">
+  <h2>Qué hay adentro</h2>
+  <ol>
+    <li><a href="#instalar">Instalar la app y entrar</a></li>
+    <li><a href="#hoy">Hoy: la pantalla de inicio</a></li>
+    <li><a href="#escanear">Escanear un tubo</a></li>
+    <li><a href="#que-haces">¿Qué hacés con este tubo?</a></li>
+    <li><a href="#entregar">Entregar y retirar en un cliente (remito y firma)</a></li>
+    <li><a href="#tubos">Tubos y hoja de vida</a></li>
+    <li><a href="#agregar">Agregar tubos nuevos</a></li>
+    <li><a href="#tandas">Tandas: recarga y prueba hidráulica</a></li>
+    <li><a href="#camion">El camión</a></li>
+    <li><a href="#clientes">Clientes</a></li>
+    <li><a href="#cuenta">Cuenta corriente: facturas y pagos</a></li>
+    <li><a href="#recorrido">Mapa y recorrido</a></li>
+    <li><a href="#cobros">Cobros</a></li>
+    <li><a href="#avisos">Avisos</a></li>
+    <li><a href="#config">Configuración</a></li>
+    <li><a href="#empleado">Lo que ve y hace el empleado</a></li>
+    <li><a href="#compu">Trucos de la compu</a></li>
+    <li><a href="#dudas">Preguntas y problemas</a></li>
+  </ol>
+  <div class="tip"><b>Los colores siempre dicen lo mismo</b>
+    <span class="punto" style="background:var(--ok)"></span>Verde: todo bien. <span class="punto" style="background:#c89100"></span>Amarillo: atención, algo está por vencer. <span class="punto" style="background:var(--peligro)"></span>Rojo: hay un problema (prueba vencida, deuda vencida). El botón <span class="boton">naranja</span> es siempre lo más importante de la pantalla.</div>
+</section>
+
+<!-- ───────────── 1 INSTALAR Y ENTRAR ───────────── -->
+<section class="cap" id="instalar">
+  <h2><span class="n">1</span>Instalar la app y entrar</h2>
+  <p class="para">La app se usa desde el navegador, pero conviene dejarla como un ícono en el celu: así se abre como cualquier aplicación. En la compu se usa desde Chrome o Edge.</p>
+  <h3>Dejarla como ícono en el celu</h3>
+  <ul>
+    <li><b>Android (Chrome):</b> abrí el link de la app, tocá los tres puntitos <b>⋮</b> de arriba a la derecha y elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li>
+    <li><b>iPhone (Safari):</b> abrí el link, tocá el botón <b>Compartir</b> (el cuadrado con la flecha) y elegí <b>Agregar a inicio</b>.</li>
+  </ul>
+  <h3>La primera vez</h3>
+  <ol class="pasos">
+    <li>Poné tu <b>mail</b> y tu <b>contraseña</b> y tocá <span class="boton">Entrar</span>.</li>
+    <li>La app te pide que elijas una <b>clave de 4 números</b>, dos veces. Es la que vas a usar todos los días.</li>
+    <li>Desde ahí, cada vez que abrís la app ponés solo la clave. La clave también se pide si la app quedó 10 minutos sin usarse.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o01-entrar.jpg"><figcaption>Entrar con mail y contraseña</figcaption></figure>
+      <figure><img src="capturas/o02-clave.jpg"><figcaption>Todos los días: solo la clave de 4 números</figcaption></figure>
+    </div>
+  </div>
+  <h3>Si te olvidás algo</h3>
+  <ul>
+    <li><b>La clave de 4 números:</b> tocá <span class="link">Me olvidé la clave</span>, entrá de nuevo con mail y contraseña y elegí una clave nueva.</li>
+    <li><b>La contraseña:</b> en Entrar tocá <span class="link">¿Olvidaste tu contraseña?</span>, escribí tu mail y tocá <span class="boton">Mandarme el link</span>. Te llega un mail: abrilo <b>en el mismo celu</b> y elegí una contraseña nueva. Si no llega, mirá en Spam.</li>
+    <li><b>El empleado</b> no tiene mail: entra con su usuario. Si se olvida la contraseña, se la cambiás vos desde Configuración › Usuarios (capítulo 15).</li>
+  </ul>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/o01b-recuperar.jpg"><figcaption>¿Olvidaste tu contraseña?</figcaption></figure></div>
+  </div>
+  <div class="ojo"><b>Para cerrar la sesión</b>En el celu: botón <b>☰</b> de arriba a la derecha › <span class="link">Cerrar sesión</span>. En la compu: tus iniciales arriba a la derecha (<b>Menú</b>) › Cerrar sesión. Si el celu lo usa otra persona, tocá <span class="link">¿No sos …? Entrar con otra cuenta</span>.</div>
+</section>
+
+<!-- ───────────── 2 HOY ───────────── -->
+<section class="cap" id="hoy">
+  <h2><span class="n">2</span>Hoy: la pantalla de inicio</h2>
+  <p class="para">Es lo primero que ves. Te dice qué hay que hacer hoy, cuántos tubos tenés y dónde están, y te deja escanear con un toque.</p>
+  <ul>
+    <li><span class="boton">Escanear un tubo</span>: con esto hacés casi todo (capítulo 3).</li>
+    <li><b>Para hoy:</b> lo que necesita atención. Pruebas vencidas, pagos que cargó el empleado y tenés que confirmar, el recorrido, y <b>Te deben</b> con el total. Tocá cualquier renglón para ir directo.</li>
+    <li><b>Tus tubos:</b> cuántos hay en <b>Clientes</b>, <b>Llenos</b>, <b>Vacíos</b>, <b>Afuera</b> (en recarga o en prueba) y en el <b>Camión</b>. Si un lleno tiene la prueba vencida, aparece un triángulo rojo con el número. Tocá un número para ver esos tubos.</li>
+    <li>Más abajo: <b>Para atender</b> y <b>Últimos movimientos</b> (tocá uno para abrir el tubo).</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o03-hoy.jpg"><figcaption>Arriba: escanear y Para hoy</figcaption></figure>
+      <figure><img src="capturas/o05-hoy-abajo.jpg"><figcaption>Bajando: el resto del día</figcaption></figure>
+    </div>
+  </div>
+  <h3>Moverse por la app en el celu</h3>
+  <ul>
+    <li><b>Barra de abajo:</b> Hoy, Mapa, el botón redondo naranja para <b>escanear</b>, Clientes y Avisos (el número rojo son los avisos nuevos).</li>
+    <li><b>Botón ☰ de arriba:</b> Tubos, Cobros, Recorrido, Tandas, Configuración y Cerrar sesión.</li>
+    <li><b>‹ Volver</b> arriba a la izquierda te lleva a la pantalla anterior.</li>
+  </ul>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/o06-menu.jpg"><figcaption>El menú ☰</figcaption></figure></div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d01-hoy.jpg"><figcaption>En la compu el menú está arriba: Hoy, Tubos, Clientes, Mapa y recorrido, Cobros y Avisos. A la derecha, el buscador de tubos y tus iniciales (Tandas, Configuración, Cerrar sesión).</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 3 ESCANEAR ───────────── -->
+<section class="cap" id="escanear">
+  <h2><span class="n">3</span>Escanear un tubo</h2>
+  <p class="para">Cada tubo tiene una etiqueta con código de barras. Escanearla te dice al instante qué tubo es, dónde está y qué podés hacer con él.</p>
+  <ol class="pasos">
+    <li>Tocá <span class="boton">Escanear un tubo</span> o el botón redondo naranja de abajo.</li>
+    <li>La primera vez el celu pregunta si la app puede usar la cámara: tocá <b>Permitir</b>.</li>
+    <li>Apuntá a la etiqueta. Cuando la lee, suena un bip y aparece la tarjeta del tubo.</li>
+    <li>Tocá el botón naranja con lo que vas a hacer, o <span class="link">Otras opciones</span> para ver todo.</li>
+  </ol>
+  <div class="ojo"><b>¿No lee la etiqueta? (sucia, rota, poca luz)</b>Tocá <span class="link">Escribir el número grabado</span> y poné el número que está grabado en el metal del tubo, con los botones grandes. Si el código tiene letras, tocá <span class="link">¿Tiene letras? Escribí el código completo</span>.</div>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o12-escaner-lleno.jpg"><figcaption>Leyó un tubo lleno en el galpón</figcaption></figure>
+      <figure><img src="capturas/o11-teclado.jpg"><figcaption>Escribir el número grabado a mano</figcaption></figure>
+    </div>
+  </div>
+  <p>La tarjeta muestra el ícono del estado: <span class="punto" style="background:var(--ok)"></span>tilde verde si está todo bien, <span class="punto" style="background:#c89100"></span>triángulo amarillo si la prueba hidráulica está por vencer y <span class="punto" style="background:var(--peligro)"></span>círculo rojo si está vencida.</p>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o13-escaner-en-cliente.jpg"><figcaption>Un tubo que está en un cliente: lo natural es retirarlo</figcaption></figure>
+      <figure><img src="capturas/o14-escaner-vencido.jpg"><figcaption>Prueba vencida: no se puede entregar</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d05-escaner.jpg"><figcaption>En la compu conviene un lector de códigos USB: lee la etiqueta desde cualquier pantalla y abre el tubo solo. También podés escribir el código en el buscador de arriba (capítulo 17).</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 4 QUÉ HACÉS ───────────── -->
+<section class="cap" id="que-haces">
+  <h2><span class="n">4</span>¿Qué hacés con este tubo?</h2>
+  <p class="para">Esta pantalla muestra solo lo que tiene sentido según dónde está el tubo. La opción más común aparece primero, en naranja.</p>
+  <table class="lista">
+    <tr><td>Lleno en el galpón</td><td><b>Lo dejo en un cliente</b>, Cargar al camión, Lo mando a prueba hidráulica.</td></tr>
+    <tr><td>Vacío en el galpón</td><td><b>Lo llevo a recargar</b>, Lo dejo en un cliente, Lo mando a prueba hidráulica.</td></tr>
+    <tr><td>En un cliente</td><td><b>Lo retiro vacío</b>; Lo retiro lleno (el cliente lo devuelve sin usar: se corta el alquiler y vuelve a Llenos); Pasarlo a otro cliente.</td></tr>
+    <tr><td>Prueba por vencer</td><td>Aviso amarillo con la fecha. Primero aparece <b>Lo mando a prueba hidráulica</b>. Podés entregarlo igual, pero la app te pide confirmar porque se le vencería en el cliente.</td></tr>
+    <tr><td>Prueba vencida</td><td>Aviso rojo. <b>No se puede entregar</b>: solo Lo mando a prueba hidráulica.</td></tr>
+  </table>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o20-accion-lleno.jpg"><figcaption>Lleno en el galpón</figcaption></figure>
+      <figure><img src="capturas/o15-accion-en-cliente.jpg"><figcaption>En un cliente</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o16-accion-por-vencer.jpg"><figcaption>Prueba por vencer (aviso amarillo)</figcaption></figure>
+      <figure><img src="capturas/o17-accion-vacio.jpg"><figcaption>Vacío en el galpón</figcaption></figure>
+    </div>
+  </div>
+  <p><span class="link">Ver hoja de vida</span>, abajo, abre toda la historia del tubo (capítulo 6).</p>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d06-accion.jpg"><figcaption>En la compu, al costado aparece lo último que le pasó al tubo.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 5 ENTREGAR ───────────── -->
+<section class="cap" id="entregar">
+  <h2><span class="n">5</span>Entregar y retirar en un cliente</h2>
+  <p class="para">Una <b>visita</b> junta todo lo que dejás y lo que retirás en un cliente. Al final firma el cliente y sale un <b>remito</b> que le mandás por WhatsApp.</p>
+  <h3>Paso a paso</h3>
+  <ol class="pasos">
+    <li>Escaneá el primer tubo y elegí <span class="boton">Lo dejo en un cliente</span> (o <span class="boton">Lo retiro vacío</span> si vas a buscar).</li>
+    <li><b>¿Dónde lo dejás?</b> La app usa la ubicación del celu y te sugiere el cliente donde estás: si es ese, tocá <span class="boton">Sí, es acá</span>. Si no, buscalo en <b>¿Es otro cliente?</b> o elegilo de la lista.</li>
+    <li>Escaneá los demás tubos de esa visita, los que dejás y los que retirás. Arriba ves el cliente y cuántos tubos llevás.</li>
+    <li>Tocá <span class="boton">Terminar y firmar</span>. Revisá el resumen (entregas y retiros), que el cliente firme con el dedo y escribí quién recibe.</li>
+    <li>Tocá <span class="boton">Guardar remito</span>.</li>
+    <li>En <b>Listo</b>, tocá <span class="boton borde">Mandar remito por WhatsApp</span>: se abre el chat del cliente con el link del remito y vos solo tocás Enviar.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o21-donde-lo-dejas.jpg"><figcaption>¿Dónde lo dejás? Sugiere el cliente por la ubicación</figcaption></figure>
+      <figure><img src="capturas/o22-visita.jpg"><figcaption>La visita: escaneá el resto y Terminar y firmar</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o23-firma.jpg"><figcaption>Firma del cliente y nombre de quien recibe</figcaption></figure>
+      <figure><img src="capturas/o24-listo.jpg"><figcaption>Listo: remito guardado, para mandar por WhatsApp</figcaption></figure>
+    </div>
+  </div>
+  <ul>
+    <li><span class="link">Ver PDF</span> abre el remito. <span class="link">¿Dejás otro acá? Escanealo</span> suma otro tubo al mismo cliente.</li>
+    <li><b>Cliente nuevo en la calle:</b> en ¿Dónde lo dejás? tocá <span class="boton borde">Cliente nuevo</span>. Pide nombre y teléfono; la ubicación se guarda sola con la entrega. Lo demás lo completás después.</li>
+    <li>Si te equivocaste de firma, tocá <span class="link">Borrar y firmar de nuevo</span>.</li>
+    <li>Cuando entregás o retirás en un cliente que estaba en el recorrido de hoy, la parada queda <b>hecha</b> sola.</li>
+  </ul>
+  <div class="tip"><b>El alquiler se calcula solo</b>Desde el día que el tubo queda en el cliente, la app cuenta los días y genera los meses de alquiler (si el cliente paga alquiler). Al retirarlo, se corta.</div>
+</section>
+
+<!-- ───────────── 6 TUBOS ───────────── -->
+<section class="cap" id="tubos">
+  <h2><span class="n">6</span>Tubos y hoja de vida</h2>
+  <p class="para">La lista de todos tus tubos, con su estado. Desde acá encontrás cualquier tubo y ves toda su historia.</p>
+  <ul>
+    <li>Entrá desde <b>☰ › Tubos</b> (celu) o <b>Tubos</b> arriba (compu).</li>
+    <li>El buscador acepta el <b>código</b>, el <b>número grabado</b>, el <b>cliente</b> o el <b>gas</b>.</li>
+    <li>Los filtros de arriba se deslizan de costado: <b>Todos, En clientes, Llenos, Vacíos, Recarga y prueba, En el camión</b> y <b>Prueba vencida o por vencer</b>. El número de cada uno dice cuántos hay.</li>
+    <li>La lista muestra de a 10. Abajo están <b>Anteriores</b> y <b>Siguientes</b>.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o30-tubos.jpg"><figcaption>Todos los tubos</figcaption></figure>
+      <figure><img src="capturas/o31-tubos-en-clientes.jpg"><figcaption>Filtro «En clientes»</figcaption></figure>
+    </div>
+  </div>
+  <h3>La hoja de vida de un tubo</h3>
+  <ul>
+    <li><b>La ficha azul:</b> código, gas, capacidad, material, año, número grabado y dónde está.</li>
+    <li><b>La ronda:</b> Galpón › En cliente › Vuelve vacío › Recarga. El paso marcado es donde está ahora.</li>
+    <li>Desde cuándo está ahí y cuántos meses de alquiler lleva.</li>
+    <li><b>Prueba hidráulica:</b> la última y la próxima, con una barra que se acorta a medida que se acerca la fecha.</li>
+    <li>Vueltas en el año, días promedio por cliente y alquiler generado en el año.</li>
+    <li><b>Todo lo que le pasó:</b> cada movimiento con fecha, hora y quién lo hizo.</li>
+  </ul>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o32-hoja-de-vida.jpg"><figcaption>Arriba: ficha, ronda y prueba</figcaption></figure>
+      <figure><img src="capturas/o33-hoja-de-vida-abajo.jpg"><figcaption>Abajo: botones e historia</figcaption></figure>
+    </div>
+  </div>
+  <table class="lista">
+    <tr><td>Registrar un movimiento</td><td>Abre ¿Qué hacés con este tubo? sin escanear.</td></tr>
+    <tr><td>Cambiar fecha de prueba</td><td>Si le hiciste la prueba hidráulica por otro lado, cargás la fecha nueva.</td></tr>
+    <tr><td>Dar de baja</td><td>Para un tubo roto, perdido o vendido. Deja de contarse, pero su historia queda guardada.</td></tr>
+    <tr><td>Imprimir etiqueta nueva</td><td>Baja la etiqueta con el código de barras para imprimirla y pegarla.</td></tr>
+  </table>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d02-tubos.jpg"><figcaption>En la compu es una tabla: tocá el título de una columna para ordenar. Al tocar una fila, la ficha del tubo aparece al costado.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d03-hoja-de-vida.jpg"><figcaption>La hoja de vida en la compu: la ficha a la izquierda y todo lo que le pasó a la derecha.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 7 AGREGAR TUBOS ───────────── -->
+<section class="cap" id="agregar">
+  <h2><span class="n">7</span>Agregar tubos nuevos</h2>
+  <p class="para">Para cargar tubos que compraste. Se cargan por tanda: los datos que comparten (gas, capacidad, año, material) se ponen una sola vez.</p>
+  <ol class="pasos">
+    <li>En Tubos tocá <span class="boton">Agregar tubos</span>.</li>
+    <li><b>1. Datos de la tanda:</b> elegí el gas, poné la capacidad, el año de fabricación, el material, la fecha de la última prueba hidráulica (la próxima vence 5 años después) y dónde quedan (por ejemplo, llenos en el galpón).</li>
+    <li>Después escaneá o escribí el código de cada tubo. Van apareciendo en la lista.</li>
+    <li>Al terminar, podés bajar las etiquetas para imprimir las que falten.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus uno"><figure><img src="capturas/o34-agregar-tubos.jpg"><figcaption>Agregar tubos: datos de la tanda</figcaption></figure></div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d04-agregar-tubos.jpg"><figcaption>En la compu es la misma pantalla, más ancha. Con el lector USB cargás los códigos muy rápido.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 8 TANDAS ───────────── -->
+<section class="cap" id="tandas">
+  <h2><span class="n">8</span>Tandas: recarga y prueba hidráulica</h2>
+  <p class="para">Una tanda es un grupo de tubos que sale junto a recargar o a prueba hidráulica. Así sabés qué tubos están afuera, dónde y desde cuándo.</p>
+  <ol class="pasos">
+    <li>Entrá a <b>☰ › Tandas</b> y tocá <span class="boton">Armar tanda nueva</span>.</li>
+    <li>Elegí <b>¿A dónde van?</b>: A recargar o A prueba hidráulica. Si querés, poné el proveedor y cuándo vuelve, más o menos.</li>
+    <li>Tocá <span class="boton">Armar y escanear los tubos</span> y escaneá cada tubo que sale. Al final, <span class="boton">Listo, terminé</span>.</li>
+    <li>Cuando la llevás, tocá <b>Salió la tanda</b> y elegí el día. Desde ese momento los tubos figuran «Afuera».</li>
+    <li>Cuando vuelve, tocá <b>Llegó: escanear al recibir</b> y escaneá los tubos que volvieron. Si fue a prueba, sacale foto al certificado.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o35-tanda-nueva.jpg"><figcaption>Tanda nueva</figcaption></figure>
+      <figure><img src="capturas/o36-tanda-escanear.jpg"><figcaption>Escaneás cada tubo que sale</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/o37-tandas.jpg"><figcaption>La lista de tandas, con el paso en que está cada una</figcaption></figure></div>
+  </div>
+  <ul>
+    <li>Mientras se arma, a una tanda le podés sumar tubos. Si no tiene ninguno, aparece <b>Borrar tanda</b>.</li>
+    <li><b>Mandar a prueba</b> (desde un aviso o desde el tubo) lo suma a la tanda de prueba que se está armando, o arma una nueva.</li>
+  </ul>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d19-tandas.jpg"><figcaption>Tandas en la compu: tus iniciales › Tandas.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 9 CAMIÓN ───────────── -->
+<section class="cap" id="camion">
+  <h2><span class="n">9</span>El camión</h2>
+  <p class="para">Lo usa sobre todo el empleado. Sirve para saber qué tubos salieron en el camión y que al volver no falte ninguno.</p>
+  <ol class="pasos">
+    <li>A la mañana, en <b>Camión</b>, tocá <span class="boton">Cargar tubos al camión</span> y escaneá cada lleno que subís. Tocá <span class="boton">Listo, terminé de cargar</span>.</li>
+    <li>Durante el día entrega y retira normalmente (capítulo 5). Arriba ve <b>Llenos arriba</b> y <b>Vacíos levantados</b>.</li>
+    <li>Al volver al galpón tocá <span class="boton azul">Cerrar el día</span> y escaneá lo que baja. La app muestra lo que <b>falta bajar</b>.</li>
+    <li>Tocá <span class="boton">Terminar y cerrar el día</span>: te dice «No falta nada» o qué tubos faltan.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu (empleado)</span>
+    <div class="celus">
+      <figure><img src="capturas/e03-camion-cargando.jpg"><figcaption>Cargando el camión</figcaption></figure>
+      <figure><img src="capturas/e04-camion-con-tubos.jpg"><figcaption>Lo que va arriba del camión</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/e05-cerrar-dia.jpg"><figcaption>Cerrar el día: escanear lo que se baja</figcaption></figure></div>
+  </div>
+  <div class="ojo"><b>Si quedó algo arriba de otro día</b>La app avisa para que se cierre ese día. Un tubo que falta al cerrar aparece en Avisos.</div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/de02-camion.jpg"><figcaption>El camión en la compu: a la izquierda lo cargado y lo hecho hoy, a la derecha lo que va arriba y «Cerrar el día».</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 10 CLIENTES ───────────── -->
+<section class="cap" id="clientes">
+  <h2><span class="n">10</span>Clientes</h2>
+  <p class="para">Todos tus clientes, con sus tubos, sus datos de contacto y cómo está su cuenta.</p>
+  <ul>
+    <li>Buscá por <b>nombre, dirección o CUIT</b>.</li>
+    <li>Filtros: <b>Todos, Con tubos, Paga alquiler, Deben plata</b> (ordenados por lo que deben) y <b>Faltan datos</b> (sin teléfono o sin ubicación).</li>
+    <li>Cada renglón dice cuántos tubos tiene y si debe: «Debe $X · vencida hace N días».</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o60-clientes.jpg"><figcaption>Lista de clientes (filtro Con tubos)</figcaption></figure>
+      <figure><img src="capturas/o61-ficha-cliente.jpg"><figcaption>Ficha del cliente</figcaption></figure>
+    </div>
+  </div>
+  <h3>La ficha del cliente</h3>
+  <ul>
+    <li><b>Arriba:</b> nombre, dirección y la tarjeta de la cuenta: <b>Te debe $X</b> en rojo o <b>Al día</b> en verde. Tocala para ver la cuenta corriente.</li>
+    <li><span class="boton borde">WhatsApp</span> abre el chat con un saludo y los tubos que tiene. <b>Llamar</b> y <b>Cómo llegar</b> (abre Google Maps).</li>
+    <li><b>Tubos:</b> cuántos tiene, si paga alquiler y cuánto (<span class="link">Cambiar</span> para ponerle un precio propio), y cada tubo con los días que lleva. Tocá uno para abrir su hoja de vida.</li>
+    <li><b>Cuenta corriente:</b> la segunda pestaña (capítulo 11).</li>
+    <li><span class="boton borde">Editar</span>, arriba a la derecha.</li>
+  </ul>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o62-ficha-cliente-tubos.jpg"><figcaption>Los tubos del cliente</figcaption></figure>
+      <figure><img src="capturas/o64-editar-cliente.jpg"><figcaption>Editar cliente</figcaption></figure>
+    </div>
+  </div>
+  <h3>Cliente nuevo y Editar</h3>
+  <ul>
+    <li>Solo el <b>nombre</b> es obligatorio. Conviene poner teléfono (para WhatsApp) y ubicación (para el mapa y el recorrido).</li>
+    <li><b>Ubicación en el mapa:</b> <span class="boton borde">Buscar la dirección</span>, <span class="boton borde">Estoy en el cliente</span> (si estás en la puerta) o tocá el mapa donde está.</li>
+    <li><b>Más datos (opcional):</b> contacto, razón social, CUIT, IVA, mail, localidad, link de Google Maps, precio de alquiler propio y notas.</li>
+    <li><b>Desactivar cliente</b>, abajo de todo en Editar: lo saca de las listas. Su cuenta y sus remitos quedan guardados. Solo se puede si no tiene tubos tuyos.</li>
+  </ul>
+  <h3>Cargar varios clientes de una vez</h3>
+  <p>En Clientes tocá <span class="boton borde">Cargar varios</span>. Podés subir la <b>planilla modelo</b> (bajala con <span class="link">Bajar planilla modelo</span>), una planilla tuya de Excel, facturas del Facturador Móvil en PDF o su archivo de ventas. Antes de guardar ves cada cliente marcado como <b>Nuevo</b>, <b>Ya existe</b> o <b>Revisar</b>. Nunca pisa datos que ya tenías.</p>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o63-cliente-nuevo.jpg"><figcaption>Cliente nuevo</figcaption></figure>
+      <figure><img src="capturas/o65-cargar-varios.jpg"><figcaption>Cargar varios</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d07-clientes.jpg"><figcaption>En la compu la lista queda a la izquierda y la ficha a la derecha: tocás un cliente y se abre al lado.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d11-cliente-nuevo.jpg"><figcaption>Cliente nuevo en la compu: datos a la izquierda, mapa a la derecha.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 11 CUENTA CORRIENTE ───────────── -->
+<section class="cap" id="cuenta">
+  <h2><span class="n">11</span>Cuenta corriente: facturas y pagos</h2>
+  <p class="para">Lo que te debe cada cliente. El alquiler y los acarreos se calculan solos, pero <b>son deuda recién cuando cargás la factura</b>. Los pagos se descuentan de la factura más vieja.</p>
+  <ul>
+    <li><b>Te debe $X:</b> el total, y cuál es la factura vencida más vieja.</li>
+    <li><span class="link">Recordarle por WhatsApp</span> arma el mensaje con lo que debe.</li>
+    <li><b>Pendiente de facturar:</b> el alquiler que ya se generó y todavía no facturaste. Se suma a la deuda cuando cargás la factura.</li>
+    <li>Abajo, toda la actividad: facturas, pagos y meses de alquiler.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o45-cuenta-corriente.jpg"><figcaption>Cuenta corriente</figcaption></figure>
+      <figure><img src="capturas/o46-cuenta-corriente-abajo.jpg"><figcaption>Bajando: la actividad</figcaption></figure>
+    </div>
+  </div>
+  <h3>Cargar una factura</h3>
+  <ol class="pasos">
+    <li>Hacé la factura como siempre en el Facturador Móvil.</li>
+    <li>En la cuenta corriente tocá <span class="boton borde">Cargar factura</span> (o desde Cobros, que trae el importe del mes ya puesto).</li>
+    <li>Poné el número, la fecha, el vencimiento (si no lo ponés, vence sola a los 30 días) y el importe.</li>
+    <li>Adjuntá el PDF (<b>Elegir PDF</b>) o sacale una foto. Tocá <span class="boton">Guardar factura</span>.</li>
+  </ol>
+  <div class="tip"><b>Más rápido en Android</b>En el Facturador Móvil tocá <b>Compartir</b> en el PDF de la factura y elegí <b>Welding Pilar</b>: se abre Cargar factura con el PDF ya adjunto.</div>
+  <div class="vista">
+    <div class="celus uno"><figure><img src="capturas/o40-cargar-factura.jpg"><figcaption>Cargar factura</figcaption></figure></div>
+  </div>
+  <h3>Cargar un pago (4 pasos)</h3>
+  <ol class="pasos">
+    <li><b>¿Cuánto te pagó?</b> Poné el importe y tocá <span class="boton">Seguir</span>.</li>
+    <li><b>¿Cómo te pagó?</b> Efectivo, Transferencia, Cheque u Otro, y la fecha. Si es cheque, la fecha de cobro.</li>
+    <li><b>¿Tenés el comprobante?</b> Sacale una foto, elegí el PDF o tocá <span class="boton borde">No tengo comprobante</span>.</li>
+    <li><b>Revisá el pago:</b> cualquier dato se puede <span class="link">Cambiar</span>. En <b>¿A qué factura?</b> va solo a la más vieja; si es para otra, elegila. Tocá <span class="boton">Guardar pago</span>.</li>
+  </ol>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o41-pago-importe.jpg"><figcaption>Paso 1: importe</figcaption></figure>
+      <figure><img src="capturas/o42-pago-medio.jpg"><figcaption>Paso 2: cómo pagó</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o43-pago-comprobante.jpg"><figcaption>Paso 3: comprobante</figcaption></figure>
+      <figure><img src="capturas/o44-pago-revisar.jpg"><figcaption>Paso 4: revisar y guardar</figcaption></figure>
+    </div>
+  </div>
+  <div class="ojo"><b>Si el pago lo carga el empleado</b>Queda <b>a confirmar</b>: lo ves en Hoy, en Avisos y en Cobros › Pagos a confirmar. Hasta que lo confirmás, no se descuenta de la deuda.</div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d08-cuenta-corriente.jpg"><figcaption>La cuenta corriente en la compu.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d10-cargar-pago.jpg"><figcaption>Cargar un pago en la compu: al costado, lo que debe y las facturas sin pagar.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d09-cargar-factura.jpg"><figcaption>Cargar factura en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 12 RECORRIDO ───────────── -->
+<section class="cap" id="recorrido">
+  <h2><span class="n">12</span>Mapa y recorrido</h2>
+  <p class="para">El recorrido es la lista de clientes a visitar hoy, en orden. El mapa muestra dónde están tus clientes con tubos.</p>
+  <h3>Armar el recorrido de hoy</h3>
+  <ol class="pasos">
+    <li>Tocá <b>Mapa</b> abajo (en la compu, <b>Mapa y recorrido</b>) y la pestaña <b>Recorrido de hoy</b>.</li>
+    <li>Tocá <span class="boton borde">Agregar parada</span>, buscá el cliente y elegí <b>Retirar vacíos</b> o <b>Llevar llenos</b>, con la cantidad. Podés sumar una nota («después de las 10»).</li>
+    <li>Tocá <span class="boton">Sumar al recorrido</span>. Repetí con cada cliente.</li>
+  </ol>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o51-agregar-parada.jpg"><figcaption>Agregar parada</figcaption></figure>
+      <figure><img src="capturas/o52-recorrido.jpg"><figcaption>El recorrido con la próxima parada</figcaption></figure>
+    </div>
+  </div>
+  <h3>En la calle</h3>
+  <ul>
+    <li>Arriba está la <b>Próxima parada</b>: <span class="boton">Cómo llegar</span> abre Google Maps hasta ahí.</li>
+    <li>Con dos paradas o más aparece <span class="boton borde">Arrancar con Google Maps</span>, con todas en orden.</li>
+    <li>Al entregar o retirar en ese cliente, la parada se marca hecha sola. También podés tocar <span class="boton borde">Marcar como hecha</span>.</li>
+    <li>Los tres puntitos <b>⋮</b> de cada parada: marcar como hecha, cambiar la cantidad o quitarla del recorrido.</li>
+  </ul>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o53-opciones-parada.jpg"><figcaption>Opciones de una parada</figcaption></figure>
+      <figure><img src="capturas/o54-mapa-clientes.jpg"><figcaption>Clientes con tubos en el mapa</figcaption></figure>
+    </div>
+  </div>
+  <p><b>Colores del mapa:</b> <span class="punto" style="background:var(--ok)"></span>sin alquiler, <span class="punto" style="background:#1d5fa8"></span>paga alquiler, <span class="punto" style="background:#c89100"></span>prueba por vencer, <span class="punto" style="background:var(--peligro)"></span>prueba vencida. Los clientes sin ubicación no aparecen: la app te dice cuántos son, para que los completes en Editar.</p>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d13-recorrido.jpg"><figcaption>El recorrido en la compu: la lista y el mapa juntos.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d14-mapa-clientes.jpg"><figcaption>Clientes con tubos en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 13 COBROS ───────────── -->
+<section class="cap" id="cobros">
+  <h2><span class="n">13</span>Cobros</h2>
+  <p class="para">Todo lo de la plata en un lugar: qué tenés que facturar este mes, quién te debe y qué pagos tenés que confirmar.</p>
+  <p>Arriba hay tres recuadros que también funcionan como pestañas:</p>
+  <table class="lista">
+    <tr><td>Para facturar</td><td>Lo que tenés que facturarle a cada cliente en el mes (meses de alquiler y acarreos). No incluye el gas. Con ‹ › cambiás de mes. «Facturaste N de M» dice cuántos ya hiciste, y <span class="link">¿Cómo se calcula?</span> lo explica. Cada cliente tiene <b>Cargar factura</b> con el importe ya puesto.</td></tr>
+    <tr><td>Te deben</td><td>Quién debe, cuánto, desde cuándo y cuántos días de atraso. El más atrasado arriba. <span class="link">Recordarle por WhatsApp</span> arma el mensaje.</td></tr>
+    <tr><td>Pagos a confirmar</td><td>Los pagos que cargó el empleado. Tocá <span class="boton azul">Confirmar</span> si la plata llegó, o <span class="boton borde">Rechazar</span> si no.</td></tr>
+  </table>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o70-cobros.jpg"><figcaption>Para facturar</figcaption></figure>
+      <figure><img src="capturas/o72-te-deben.jpg"><figcaption>Te deben</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o73-a-confirmar.jpg"><figcaption>Pagos a confirmar</figcaption></figure>
+      <figure><img src="capturas/o71-cobros-abajo.jpg"><figcaption>Abajo: Bajar a Excel</figcaption></figure>
+    </div>
+  </div>
+  <div class="tip"><b>Bajar a Excel</b>Al final de Para facturar, <span class="link">Bajar a Excel</span> arma la planilla del mes con cada cliente y su importe.</div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d15-cobros.jpg"><figcaption>Cobros en la compu.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d16-te-deben.jpg"><figcaption>Te deben en la compu: una tabla que se ordena por cliente, monto, fecha o atraso.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d17-a-confirmar.jpg"><figcaption>Pagos a confirmar en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 14 AVISOS ───────────── -->
+<section class="cap" id="avisos">
+  <h2><span class="n">14</span>Avisos</h2>
+  <p class="para">La app vigila sola y te avisa lo que necesita atención. El número rojo en <b>Avisos</b> cuenta solo los avisos <b>nuevos</b> desde la última vez que entraste. Adentro están siempre todos.</p>
+  <table class="lista">
+    <tr><td>Prueba vencida o por vencer</td><td><span class="boton borde">Mandar a prueba</span>: lo suma a la tanda de prueba. <span class="boton borde">Ver tubo</span>.</td></tr>
+    <tr><td>Deudas vencidas</td><td><span class="boton borde">Recordarle por WhatsApp</span> y <span class="boton borde">Ver cuenta</span>.</td></tr>
+    <tr><td>Tubo parado en un cliente</td><td>Hace muchos días que no se mueve. <b>Sumar al recorrido</b>, <b>WhatsApp</b>, <b>Posponer 7 días</b> o <b>Ya lo sé</b> (no avisa más mientras siga en ese cliente).</td></tr>
+    <tr><td>Tubo sin movimientos</td><td>No se movió en mucho tiempo, esté donde esté.</td></tr>
+    <tr><td>Faltantes del camión</td><td>Un tubo que no se bajó al cerrar el día.</td></tr>
+    <tr><td>Pagos a confirmar</td><td>Los cargó el empleado.</td></tr>
+  </table>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o80-avisos.jpg"><figcaption>Avisos, agrupados por tipo</figcaption></figure>
+      <figure><img src="capturas/o81-avisos-abajo.jpg"><figcaption>Bajando: el resto</figcaption></figure>
+    </div>
+  </div>
+  <div class="ojo"><b>Vos y el empleado</b>Si vos posponés un aviso o tocás «Ya lo sé», vale para todos. Si lo hace el empleado, se le esconde solo a él. Cuándo avisa cada cosa se cambia en Configuración › Avisos.</div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d18-avisos.jpg"><figcaption>Avisos en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 15 CONFIGURACIÓN ───────────── -->
+<section class="cap" id="config">
+  <h2><span class="n">15</span>Configuración</h2>
+  <p class="para">Los datos del negocio, los precios y las reglas de la app. En el celu: <b>☰ › Configuración</b>. En la compu: tus iniciales › Configuración. Cada sección tiene un solo botón <b>Guardar</b>.</p>
+  <table class="lista">
+    <tr><td>Tu negocio</td><td>Nombre, teléfono de WhatsApp, dirección, CUIT y logo. Salen en los remitos y en los mensajes.</td></tr>
+    <tr><td>Precios</td><td>Precio del <b>mes de alquiler</b> y del <b>acarreo</b>. Un precio nuevo vale desde la fecha que pongas; lo ya cobrado no cambia. No incluye el gas.</td></tr>
+    <tr><td>Alquiler</td><td>Cada cuántos días se cobra un mes (30, si no lo cambiás) y cuántos meses no se cobran al entregar.</td></tr>
+    <tr><td>Tipos de gas</td><td>Los gases que usás. <span class="link">Ocultar</span> los que no usás más; <b>Gas nuevo</b> para sumar uno.</td></tr>
+    <tr><td>Avisos</td><td>Con cuántos días de anticipación avisa la prueba hidráulica (60), cuántos días antes del vencimiento deja de entregar (30), después de cuántos días un tubo está parado en un cliente (60) o sin movimientos (120), y a cuántos días vencen solas las facturas (30).</td></tr>
+    <tr><td>Usuarios</td><td>Crear al empleado, cambiarle la contraseña o desactivarlo.</td></tr>
+    <tr><td>En este celu</td><td>Sonido al escanear: un bip cuando lee la etiqueta (vibra siempre).</td></tr>
+  </table>
+  <div class="vista">
+    <span class="etiqueta">En el celu</span>
+    <div class="celus">
+      <figure><img src="capturas/o90-configuracion.jpg"><figcaption>Configuración</figcaption></figure>
+      <figure><img src="capturas/o91-config-precios.jpg"><figcaption>Precios</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o91-config-negocio.jpg"><figcaption>Tu negocio</figcaption></figure>
+      <figure><img src="capturas/o91-config-avisos.jpg"><figcaption>Avisos</figcaption></figure>
+    </div>
+  </div>
+  <h3>Crear el usuario del empleado</h3>
+  <ol class="pasos">
+    <li>Entrá a <b>Configuración › Usuarios</b>.</li>
+    <li>En <b>Agregar un empleado</b> poné su <b>nombre</b>, un <b>usuario</b> sin espacios (por ejemplo <b>cesar</b>) y una <b>contraseña</b> de 6 letras o números como mínimo.</li>
+    <li>Tocá <span class="boton azul">Crear usuario</span>. Anotale el usuario y la contraseña y dáselos vos: entra <b>sin mail</b>.</li>
+    <li>La primera vez que entre, la app le pide que elija su propia clave de 4 números.</li>
+  </ol>
+  <p>Tocando un empleado de la lista podés ponerle una <b>contraseña nueva</b> (la vieja deja de andar) o <b>Desactivarlo</b> (no puede entrar más; lo podés volver a activar).</p>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/o92-usuarios.jpg"><figcaption>Usuarios</figcaption></figure>
+      <figure><img src="capturas/o93-agregar-empleado.jpg"><figcaption>Agregar un empleado</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d20-configuracion.jpg"><figcaption>Configuración en la compu: las secciones a la izquierda.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d21-usuarios.jpg"><figcaption>Usuarios en la compu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 16 EMPLEADO ───────────── -->
+<section class="cap" id="empleado">
+  <h2><span class="n">16</span>Lo que ve y hace el empleado</h2>
+  <p class="para">El empleado tiene una app más simple: <b>solo ve lo que puede hacer</b>. No ve Tubos, Mapa, Cobros, Tandas ni Configuración, ni cuánto debe cada cliente.</p>
+  <table class="lista">
+    <tr><td>Puede</td><td>Escanear, entregar y retirar en clientes (con firma y remito), cargar y descargar el camión, crear un cliente nuevo en la calle, ver los clientes y sus tubos, cargar un pago (queda a confirmar) y ver sus avisos.</td></tr>
+    <tr><td>No puede</td><td>Mandar a recarga o a prueba, dar de baja ni agregar tubos, ver o cargar facturas, confirmar pagos, armar el recorrido ni cambiar la configuración.</td></tr>
+  </table>
+  <ul>
+    <li><b>Barra de abajo:</b> Hoy, Camión, escanear, Clientes y Avisos.</li>
+    <li><b>Hoy</b> le muestra sus entregas del día (las paradas que armaste vos en el recorrido) y Cargar un pago.</li>
+    <li>Si escanea un tubo con la prueba vencida, la app le dice que no lo puede entregar y que te avise.</li>
+    <li>Si algo no coincide, tiene <span class="link">Reportar un problema</span>, que te manda un WhatsApp.</li>
+  </ul>
+  <div class="vista">
+    <span class="etiqueta">En el celu del empleado</span>
+    <div class="celus">
+      <figure><img src="capturas/e01-hoy.jpg"><figcaption>Hoy del empleado</figcaption></figure>
+      <figure><img src="capturas/e06-escaner-vencido.jpg"><figcaption>Tubo con la prueba vencida: avisale al dueño</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista">
+    <div class="celus">
+      <figure><img src="capturas/e07-ficha-cliente.jpg"><figcaption>Ficha del cliente (sin la cuenta)</figcaption></figure>
+      <figure><img src="capturas/e08-pago-revisar.jpg"><figcaption>Su pago queda a confirmar por vos</figcaption></figure>
+    </div>
+  </div>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu del empleado</span>
+    <figure><img src="capturas/de01-hoy.jpg"><figcaption>Arriba solo tiene Hoy, Escanear, Camión, Clientes y Avisos.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/de05-clientes.jpg"><figcaption>Clientes del empleado: tocando un tubo, registra lo que hace con él.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 17 COMPU ───────────── -->
+<section class="cap" id="compu">
+  <h2><span class="n">17</span>Trucos de la compu</h2>
+  <p class="para">En la compu se ve todo más ancho: listas a la izquierda y el detalle a la derecha, tablas que se ordenan y formularios en una ventana. Conviene para cobrar, facturar y revisar.</p>
+  <ul>
+    <li><b>Lector de códigos USB:</b> enchufalo y listo. Leé una etiqueta en cualquier pantalla y se abre el tubo, aunque no hayas tocado el buscador.</li>
+    <li><b>Buscador de arriba:</b> escribí el código y tocá <span class="boton azul">Buscar</span>. Atajos: la tecla <b>/</b> o <b>Ctrl + K</b> van al buscador; <b>Esc</b> cierra.</li>
+    <li><b>Tablas:</b> tocá el título de una columna para ordenar (sube, baja, sin orden).</li>
+    <li><b>Abrir en otra pestaña:</b> clic con la ruedita o Ctrl + clic en un código o un cliente.</li>
+    <li>El celu y la compu muestran lo mismo: lo que cargás en uno aparece en el otro.</li>
+  </ul>
+  <div class="vista compu">
+    <span class="etiqueta compu">En la compu</span>
+    <figure><img src="capturas/d22-menu.jpg"><figcaption>El menú de tus iniciales: Tandas, Configuración y Cerrar sesión.</figcaption></figure>
+  </div>
+  <div class="vista compu">
+    <figure><img src="capturas/d12-cargar-varios.jpg"><figcaption>Cargar varios clientes: en la compu podés arrastrar los archivos.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ───────────── 18 DUDAS ───────────── -->
+<section class="cap" id="dudas">
+  <h2><span class="n">18</span>Preguntas y problemas</h2>
+  <table class="lista">
+    <tr><td>No hay señal</td><td>La app avisa y no pierde lo que cargaste. Cuando vuelva la señal, tocá <b>Reintentar</b>.</td></tr>
+    <tr><td>Muestra algo viejo</td><td>Cerrá la app del todo y abrila de nuevo.</td></tr>
+    <tr><td>La cámara no lee</td><td>Limpiá la etiqueta, buscá luz, o tocá <b>Escribir el número grabado</b>.</td></tr>
+    <tr><td>Dice «No encontramos la cámara»</td><td>El celu no le dio permiso. En los ajustes del navegador, permití la cámara para la app. Mientras tanto, escribí el número grabado.</td></tr>
+    <tr><td>Me equivoqué de movimiento</td><td>Abrí el tubo y registrá el movimiento correcto. La historia nunca se borra: así queda todo claro.</td></tr>
+    <tr><td>Un cliente no sale en el mapa</td><td>Le falta la ubicación: Clientes › el cliente › Editar › Ubicación.</td></tr>
+    <tr><td>El WhatsApp no abre el chat</td><td>Al cliente le falta el teléfono, o está mal escrito. Corregilo en Editar.</td></tr>
+    <tr><td>¿Por qué un cliente no debe nada si tiene tubos?</td><td>El alquiler es deuda recién cuando cargás la factura. Mirá «Pendiente de facturar» en su cuenta o Cobros › Para facturar.</td></tr>
+    <tr><td>El empleado se olvidó la contraseña</td><td>Configuración › Usuarios › el empleado › Contraseña nueva.</td></tr>
+  </table>
+  <div class="tip"><b>¿Otra duda?</b>Escribinos por WhatsApp. Si podés, mandá una captura de la pantalla donde estás.</div>
+</section>
+
+</body>
+</html>
