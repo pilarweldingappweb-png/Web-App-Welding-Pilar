@@ -25,7 +25,9 @@ const tubos: string[] = [];
 async function crearCliente(nombre: string, paga: boolean): Promise<string> {
   const { data, error } = await admin.from("clientes").insert({ nombre: `${marca} ${nombre}`, paga_alquiler: paga }).select("id").single();
   if (error) throw error;
-  // La condición vale desde principios de año (el trigger la registró desde hoy).
+  // La condición vale desde principios de año: se reemplaza la que registró el trigger desde hoy
+  // (si quedaba, a partir del 15/12 pisaba el cambio de condición que prueban los casos).
+  await admin.from("clientes_alquiler_hist").delete().eq("cliente_id", data.id);
   await admin.from("clientes_alquiler_hist").insert({ cliente_id: data.id, paga_alquiler: paga, desde: "2026-01-01" });
   return data.id;
 }

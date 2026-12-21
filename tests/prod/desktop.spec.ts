@@ -52,9 +52,13 @@ test("lector USB en el buscador de arriba", async ({ page }) => {
 });
 
 test("tablas: encabezados que ordenan, filas con link real y hover", async ({ page }) => {
-  for (const ruta of ["/tubos", "/clientes", "/cobros?ver=deben"]) {
+  // Clientes, en la compu, es lista con la ficha al costado (rediseño 18/12): no tiene tabla.
+  for (const ruta of ["/tubos", "/cobros?ver=deben"]) {
     await ir(page, ruta);
     await page.waitForLoadState("networkidle").catch(() => undefined);
+    // La tabla llega con la pantalla ya cargada; sin facturas impagas, "Te deben" no tiene tabla.
+    await page.locator("main table").or(page.getByText("No hay facturas impagas")).first().waitFor({ timeout: 20_000 }).catch(() => undefined);
+    if (await page.getByText("No hay facturas impagas").isVisible()) continue;
     const tabla = await page.evaluate(() => ({
       tablas: document.querySelectorAll("main table").length,
       ordenables: document.querySelectorAll("main th[aria-sort], main th button").length,

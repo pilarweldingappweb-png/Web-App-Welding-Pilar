@@ -15,7 +15,7 @@ test("Hoy: cada recuadro coincide con la base y suman el total", async ({ page }
   expect.soft(await cifra("/tubos?filtro=galpon_lleno"), "Llenos").toBe(c.llenos);
   expect.soft(await cifra("/tubos?filtro=galpon_vacio"), "Vacíos").toBe(c.vacios);
   expect.soft(await cifra("/tubos?filtro=fuera"), "Afuera").toBe(c.afuera);
-  expect.soft(await cifra("/camion"), "Camión").toBe(c.camion);
+  expect.soft(await cifra("/tubos?filtro=camion"), "Camión").toBe(c.camion);
   expect(c.clientes + c.llenos + c.vacios + c.afuera + c.camion).toBe(c.total);
 });
 
