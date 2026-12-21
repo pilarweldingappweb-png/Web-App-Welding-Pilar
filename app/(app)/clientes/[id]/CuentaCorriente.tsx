@@ -16,6 +16,7 @@ import { TEXTO_MEDIO } from "@/lib/esquemas-cuenta";
 import type { supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio } from "@/lib/whatsapp";
 import { AnularPago } from "./AnularPago";
+import { BorrarFactura } from "./BorrarFactura";
 
 type Cliente = Awaited<ReturnType<typeof supabaseServidor>>;
 
@@ -226,6 +227,7 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
                           </a>
                         )}
                         {!esFactura && m.pago.estado === "confirmado" && <AnularPago pagoId={m.pago.id} importe={m.pago.importe} />}
+                        {esFactura && <BorrarFactura facturaId={m.factura.id} numero={m.factura.numero} importe={m.factura.importe} />}
                       </span>
                     </div>
                   </details>

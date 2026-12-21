@@ -816,6 +816,9 @@ isOneToOne: false
               "cliente": string,"cliente_id": string,"codigo": string,"detalle": string,"dias": number,"en_recorrido": boolean,"fecha": string,"monto": number,"ref_id": string,"telefono": string,"tipo": string,"tubo_id": string
             }[]
                            },
+"borrar_factura":
+{ Args: { "p_factura": string,"p_motivo": string }; Returns: undefined
+                           },
 "borrar_tanda_vacia":
 { Args: { "p_id": string }; Returns: undefined
                            },

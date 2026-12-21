@@ -225,6 +225,33 @@ describe("cuenta corriente: FIFO (§8.3)", () => {
     expect(data).toEqual({ saldo: -5000, saldo_a_favor: 5000 });
   });
 
+  it("borrar una factura mal cargada: solo el dueño, con motivo, y el pago pasa a la otra factura", async () => {
+    const cliente = await crearCliente("Borrar factura");
+    const { data: fs } = await duenio
+      .from("facturas")
+      .insert([
+        { cliente_id: cliente, numero: "MAL", fecha: "2026-10-01", importe: 40000 },
+        { cliente_id: cliente, numero: "BIEN", fecha: "2026-11-01", importe: 25000 },
+      ])
+      .select("id, numero");
+    const mal = String(fs?.find((f) => f.numero === "MAL")?.id);
+    // El pago eligió justo la factura mal cargada.
+    const pago = await duenio.rpc("registrar_pago", { p_cliente: cliente, p_importe: 10000, p_medio: "efectivo", p_factura_elegida: mal });
+    expect(pago.error).toBeNull();
+
+    expect((await empleado.rpc("borrar_factura", { p_factura: mal, p_motivo: "x" })).error?.message).toMatch(/sin_permiso/);
+    expect((await duenio.rpc("borrar_factura", { p_factura: mal, p_motivo: "  " })).error?.message).toMatch(/falta_motivo/);
+    expect((await duenio.rpc("borrar_factura", { p_factura: mal, p_motivo: "Número equivocado" })).error).toBeNull();
+    expect((await duenio.rpc("borrar_factura", { p_factura: mal, p_motivo: "otra vez" })).error?.message).toMatch(/factura_no_existe/);
+
+    const { data } = await duenio.from("v_factura_estado").select("numero, estado, saldo").eq("cliente_id", cliente);
+    expect(data).toEqual([{ numero: "BIEN", estado: "parcial", saldo: 15000 }]);
+    const { data: p } = await duenio.from("pagos").select("factura_elegida_id").eq("id", String(pago.data)).single();
+    expect(p?.factura_elegida_id).toBeNull();
+    const { data: aud } = await duenio.from("auditoria").select("motivo").eq("registro_id", mal).eq("accion", "delete");
+    expect(aud?.[0]?.motivo).toBe("Número equivocado");
+  });
+
   it("la ubicación de un cliente fuera de Argentina no se guarda (quedó una en Brasil, 18/12)", async () => {
     const cliente = await crearCliente("Ubicación");
     await duenio.from("clientes").update({ lat: -34.46, lng: -58.91 }).eq("id", cliente);
