@@ -126,10 +126,8 @@ export async function CuentaCorriente({ supabase, cliente }: { supabase: Cliente
               cliente.telefono,
               textoRecordatorio({
                 cliente: cliente.nombre,
-                factura: `N° ${masViejaConSaldo.numero}`,
-                fecha: dia(masViejaConSaldo.fecha),
-                importe: formatearDinero(masViejaConSaldo.saldo),
-                vencimiento: masViejaConSaldo.vencimiento ? dia(masViejaConSaldo.vencimiento) : dia(masViejaConSaldo.fecha),
+                facturas: facturas.filter((f) => f.saldo > 0),
+                hoy: hoyAr(),
               }),
             )}
             target="_blank"

@@ -44,10 +44,10 @@ export async function TeDeben() {
           f.telefono,
           textoRecordatorio({
             cliente: f.nombre,
-            factura: `N° ${f.vieja.numero}`,
-            fecha: dia(f.vieja.fecha),
-            importe: formatearDinero(Number(f.vieja.saldo)),
-            vencimiento: dia(f.vieja.vencimiento ?? f.vieja.fecha),
+            facturas: (pendientes ?? []).flatMap((p) =>
+              p.cliente_id === f.id && p.numero && p.fecha ? [{ numero: p.numero, fecha: p.fecha, saldo: Number(p.saldo), vencimiento: p.vencimiento }] : [],
+            ),
+            hoy: hoyAr(),
           }),
         )
       : null;

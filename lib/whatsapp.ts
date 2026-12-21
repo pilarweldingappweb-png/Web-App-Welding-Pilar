@@ -1,3 +1,4 @@
+import { formatearDinero } from "./dinero";
 import { numeroWhatsApp } from "./telefono";
 
 /** WhatsApp manual (§8.8): se abre el chat con el texto armado; él solo toca Enviar. */
@@ -13,14 +14,36 @@ export function textoRemito(p: { cliente: string; numero: number; url: string; n
   return `Hola ${p.cliente}, te dejo el remito N° ${numeroRemito(p.numero)} de hoy: ${p.url}. ¡Gracias! — ${p.negocio}`;
 }
 
-export function textoRecordatorio(p: {
-  cliente: string;
-  factura: string;
+export type FacturaPendiente = {
+  numero: string;
+  /** AAAA-MM-DD */
   fecha: string;
-  importe: string;
-  vencimiento: string;
-}): string {
-  return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendiente la factura ${p.factura} del ${p.fecha} por ${p.importe}, vencida el ${p.vencimiento}. Cualquier cosa avisame. ¡Gracias!`;
+  /** Lo que falta pagar de esa factura. */
+  saldo: number;
+  /** AAAA-MM-DD; sin vencimiento se toma la fecha. */
+  vencimiento: string | null;
+};
+
+const ddmmaaaa = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
+
+/**
+ * Recordatorio de pago (Rubén, 21/12): todas las facturas pendientes del cliente, con el total.
+ * "vencida el" solo si ya venció; si no, "vence el" (antes decía "vencida" con fechas que no habían llegado).
+ */
+export function textoRecordatorio(p: { cliente: string; facturas: FacturaPendiente[]; hoy: string }): string {
+  const fs = [...p.facturas].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.numero.localeCompare(b.numero));
+  const vence = (f: FacturaPendiente) => {
+    const v = f.vencimiento ?? f.fecha;
+    return v < p.hoy ? `vencida el ${ddmmaaaa(v)}` : v === p.hoy ? "vence hoy" : `vence el ${ddmmaaaa(v)}`;
+  };
+  const cierre = "Cualquier cosa avisame. ¡Gracias!";
+  if (fs.length === 1) {
+    const f = fs[0]!;
+    return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendiente la factura N° ${f.numero} del ${ddmmaaaa(f.fecha)} por ${formatearDinero(f.saldo)}, ${vence(f)}. ${cierre}`;
+  }
+  const total = fs.reduce((a, f) => a + f.saldo, 0);
+  const lista = fs.map((f) => `• N° ${f.numero} del ${ddmmaaaa(f.fecha)}: ${formatearDinero(f.saldo)} (${vence(f)})`).join("\n");
+  return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendientes ${fs.length} facturas por un total de ${formatearDinero(total)}:\n${lista}\n${cierre}`;
 }
 
 /** Botón WhatsApp de la ficha del cliente: un saludo y los tubos que tiene, para no abrir el chat vacío. */

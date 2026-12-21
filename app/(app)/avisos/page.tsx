@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { agruparAvisos, claveAviso, leerAvisos, textoAviso, tituloSeccion, TONO_AVISO, type Aviso } from "@/lib/avisos";
 import { formatearDinero } from "@/lib/dinero";
+import { hoyAr } from "@/lib/fechas";
 import { sesionActual, supabaseServidor } from "@/lib/supabase/servidor";
 import { linkWhatsApp, textoRecordatorio, textoTuboParado } from "@/lib/whatsapp";
 import { MandarAPrueba, MarcarVistos, PosponerAviso } from "./AccionesAviso";
@@ -22,7 +23,6 @@ const PUEDE_IR_A_PRUEBA = ["galpon_lleno", "galpon_vacio", "camion"];
 
 export const metadata: Metadata = { title: "Avisos" };
 
-const dia = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 // Rediseño 15/12: acciones como pastillas blancas con borde, en vez de links subrayados.
 const claseAccion = claseBoton({ variante: "outline", tamanio: "S" });
 
@@ -70,7 +70,12 @@ function Acciones({ a, esDuenio }: { a: Aviso; esDuenio: boolean }) {
         key="wa"
         href={linkWhatsApp(
           a.telefono,
-          textoRecordatorio({ cliente: a.cliente ?? "", factura: `N° ${a.codigo}`, fecha: a.detalle ?? "", importe: formatearDinero(a.monto ?? 0), vencimiento: dia(a.fecha!) }),
+          textoRecordatorio({
+            cliente: a.cliente ?? "",
+            // La fecha de la factura viene como DD/MM/AAAA en el detalle del aviso.
+            facturas: [{ numero: a.codigo ?? "", fecha: (a.detalle ?? a.fecha!).split("/").reverse().join("-"), saldo: a.monto ?? 0, vencimiento: a.fecha }],
+            hoy: hoyAr(),
+          }),
         )}
         target="_blank"
         rel="noopener noreferrer"

@@ -44,8 +44,18 @@ describe("WhatsApp (§8.8)", () => {
     expect(numeroRemito(7)).toBe("000007");
   });
   it("recordatorio de pago y tubo parado", () => {
-    expect(textoRecordatorio({ cliente: "GLO", factura: "F1", fecha: "01/11", importe: "$50.000", vencimiento: "10/11" })).toBe(
-      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendiente la factura F1 del 01/11 por $50.000, vencida el 10/11. Cualquier cosa avisame. ¡Gracias!",
+    const f1 = { numero: "0001-00000001", fecha: "2026-11-01", saldo: 50000, vencimiento: "2026-11-10" };
+    expect(textoRecordatorio({ cliente: "GLO", facturas: [f1], hoy: "2026-12-21" })).toBe(
+      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendiente la factura N° 0001-00000001 del 01/11/2026 por $50.000, vencida el 10/11/2026. Cualquier cosa avisame. ¡Gracias!",
+    );
+    // Rubén, 21/12: si todavía no venció, "vence el" (no "vencida"); con varias, todas y el total.
+    const f2 = { numero: "0001-00000002", fecha: "2026-12-10", saldo: 108775.98, vencimiento: "2027-01-09" };
+    expect(textoRecordatorio({ cliente: "GLO", facturas: [f2], hoy: "2026-12-21" })).toContain("por $108.775,98, vence el 09/01/2027.");
+    expect(textoRecordatorio({ cliente: "GLO", facturas: [f2, f1], hoy: "2026-12-21" })).toBe(
+      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendientes 2 facturas por un total de $158.775,98:\n" +
+        "• N° 0001-00000001 del 01/11/2026: $50.000 (vencida el 10/11/2026)\n" +
+        "• N° 0001-00000002 del 10/12/2026: $108.775,98 (vence el 09/01/2027)\n" +
+        "Cualquier cosa avisame. ¡Gracias!",
     );
     expect(textoTuboParado({ cliente: "GLO", codigo: "P1", dias: 70, pagaAlquiler: false })).toBe(
       "Hola GLO, el tubo P1 lleva 70 días con ustedes. ¿Lo pasamos a buscar o lo cambiamos por uno lleno?",
