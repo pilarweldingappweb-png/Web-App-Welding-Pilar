@@ -29,7 +29,7 @@ function activo(pathname: string, href: string): boolean {
  * Menú inferior de 88 px fijo (§5.4): Hoy, Mapa, Escanear (botón central de 68 px que sobresale 30 px),
  * Clientes y Avisos con contador.
  */
-export function BottomNav({ avisos = 0, pathnameFijo, empleado = false }: { avisos?: number; pathnameFijo?: string; empleado?: boolean }) {
+export function BottomNav({ avisos = 0, pathnameFijo, empleado }: { avisos?: number; pathnameFijo?: string; empleado?: boolean }) {
   return pathnameFijo === undefined ? (
     <BottomNavConRuta avisos={avisos} empleado={empleado} />
   ) : (
@@ -37,11 +37,12 @@ export function BottomNav({ avisos = 0, pathnameFijo, empleado = false }: { avis
   );
 }
 
-function BottomNavConRuta({ avisos, empleado }: { avisos: number; empleado: boolean }) {
+function BottomNavConRuta({ avisos, empleado }: { avisos: number; empleado: boolean | undefined }) {
   return <BottomNavVista avisos={avisos} pathname={usePathname()} empleado={empleado} />;
 }
 
-function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathname: string; empleado: boolean }) {
+/** `empleado` sin dato (mientras carga la sesión): el segundo lugar queda vacío, para no mostrar algo que no le toca. */
+function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathname: string; empleado: boolean | undefined }) {
 
   function renderItem({ href, texto, Icono }: Item) {
     const esActivo = activo(pathname, href);
@@ -80,7 +81,14 @@ function BottomNavVista({ avisos, pathname, empleado }: { avisos: number; pathna
       className="fixed inset-x-0 bottom-0 z-40 border-t border-divisor bg-tarjeta pb-seguro shadow-hoja compu:hidden"
     >
       <div className="mx-auto flex h-22 max-w-[30rem] items-stretch px-1">
-        {(empleado ? IZQUIERDA_EMPLEADO : IZQUIERDA).map(renderItem)}
+        {empleado === undefined ? (
+          <>
+            {renderItem(IZQUIERDA[0]!)}
+            <div aria-hidden className="flex-1" />
+          </>
+        ) : (
+          (empleado ? IZQUIERDA_EMPLEADO : IZQUIERDA).map(renderItem)
+        )}
         <div className="relative flex flex-1 justify-center">
           <Link
             href="/escanear"

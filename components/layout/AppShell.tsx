@@ -5,6 +5,7 @@ import { BottomNavAvisos } from "./BottomNavAvisos";
 import { LectorGlobal } from "./LectorGlobal";
 import { PrecargarLector } from "@/components/features/escaneo/PrecargarLector";
 import { cn } from "@/lib/cn";
+import { sesionActual } from "@/lib/supabase/servidor";
 
 type AppShellProps = {
   children: ReactNode;
@@ -26,7 +27,12 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
   return (
     <div className="flex min-h-dvh flex-col">
       <PrecargarLector />
-      {!flujo && <LectorGlobal />}
+      {/* El lector espera a saber quién entró; mientras, el script de `lib/teclas-previas.ts` guarda lo escaneado. */}
+      {!flujo && (
+        <Suspense fallback={null}>
+          <LectorSesion />
+        </Suspense>
+      )}
       {/* Con el teclado (compu), el primer Tab permite saltar el menú (WCAG 2.4.1). Invisible hasta tener el foco. */}
       <a
         href="#contenido"
@@ -40,7 +46,7 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       <div className="hidden compu:block">
         {/* En rutas con parámetros la dirección se conoce recién al pedirla: mientras, sin ítem marcado. */}
         <Suspense fallback={<TopNav pathnameFijo="" accion={menu} />}>
-          <TopNav accion={menu} />
+          <TopNavSesion accion={menu} />
         </Suspense>
       </div>
       <main
@@ -61,11 +67,27 @@ export function AppShell({ children, avisos = 0, flujo = false, menu }: AppShell
       </main>
       {!flujo && (
         <Suspense fallback={<BottomNav avisos={avisos} pathnameFijo="" />}>
-          <BottomNavAvisos />
+          <BottomNavSesion />
         </Suspense>
       )}
     </div>
   );
+}
+
+/** Barras con lo que le toca a cada uno: el empleado no ve Tubos, Mapa ni Cobros (§7, 21/12). */
+async function TopNavSesion({ accion }: { accion?: ReactNode }) {
+  const sesion = await sesionActual();
+  return <TopNav accion={accion} empleado={sesion ? sesion.rol !== "duenio" : undefined} />;
+}
+
+async function LectorSesion() {
+  const sesion = await sesionActual();
+  return <LectorGlobal empleado={sesion?.rol !== "duenio"} />;
+}
+
+async function BottomNavSesion() {
+  const sesion = await sesionActual();
+  return <BottomNavAvisos empleado={sesion?.rol !== "duenio"} />;
 }
 
 /** Vista en dos columnas de compu (§5.5): principal y costado, que pasa abajo si no entra. */

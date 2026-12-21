@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLectorTeclado } from "@/components/features/escaneo/useLectorTeclado";
+import { destinoCodigo } from "@/components/ui/TopNav";
 
 function hayVentanaAbierta(): boolean {
   return document.querySelector("dialog[open]") !== null;
@@ -13,12 +14,13 @@ function hayVentanaAbierta(): boolean {
  * buscador, y "/" o Ctrl+K llevan al buscador de arriba. Solo en las pantallas con menú: los flujos (Escanear,
  * Agregar tubos, tandas, camión) tienen su propio lector.
  */
-export function LectorGlobal() {
+export function LectorGlobal({ empleado }: { empleado: boolean }) {
   const router = useRouter();
   useLectorTeclado(
     (codigo) => {
       if (hayVentanaAbierta()) return;
-      router.push(`/tubos?buscar=${encodeURIComponent(codigo)}&abrir=1`);
+      // El empleado no abre la hoja de vida: va a «¿Qué hacés con este tubo?» (21/12).
+      router.push(destinoCodigo(codigo, empleado));
     },
     true,
     { soloRapido: true, tomarPrevias: true },

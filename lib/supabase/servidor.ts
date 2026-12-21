@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -33,8 +34,8 @@ export type Sesion = {
   rol: "duenio" | "empleado";
 };
 
-/** Usuario de la sesión con su perfil activo, o null. */
-export async function sesionActual(): Promise<Sesion | null> {
+/** Usuario de la sesión con su perfil activo, o null. Una sola consulta por pedido (barras, menú y página la comparten). */
+export const sesionActual = cache(async function sesionActual(): Promise<Sesion | null> {
   const supabase = await supabaseServidor();
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims.sub;
@@ -46,4 +47,4 @@ export async function sesionActual(): Promise<Sesion | null> {
     .maybeSingle();
   if (!perfil || !perfil.activo) return null;
   return { id, nombre: perfil.nombre, rol: perfil.rol };
-}
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CircleAlert, Keyboard, LoaderCircle, PenLine, Trash2, TriangleAlert, Truck, Undo2, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
@@ -40,6 +40,8 @@ type Props = {
   censo: boolean;
   /** /escanear?debug=1, solo dueño: diagnóstico del escáner (QA 14/12). */
   diagnostico?: boolean;
+  /** /escanear?codigo=…: lo leído con el lector USB o el buscador de la compu (empleado, 21/12). */
+  codigoInicial?: string | null;
 };
 
 type Tubo = {
@@ -72,7 +74,7 @@ const cuantos = (n: number) => (n === 1 ? "1 tubo" : `${n} tubos`);
  * cámara, con dónde está el tubo y la acción sugerida. Con una visita abierta, la cámara sigue abierta: cada
  * tubo se suma con su acción y abajo queda "Terminar y firmar".
  */
-export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false }: Props) {
+export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false, codigoInicial = null }: Props) {
   const router = useRouter();
   const { registrar, reiniciar } = useMovimiento();
   const [estadoCamara, setEstadoCamara] = useState<EstadoCamara>("iniciando");
@@ -235,6 +237,14 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   const pausada = manual || buscando || (resultado !== null && !sigueLeyendo);
   // Lector de códigos USB o Bluetooth: escribe el código y manda Enter.
   useLectorTeclado((t) => void buscar(t, true), !pausada);
+  // Llega con un código ya leído: se busca una sola vez, como si se hubiera escrito a mano.
+  const inicial = useRef(codigoInicial);
+  useEffect(() => {
+    if (!inicial.current) return;
+    const codigo = inicial.current;
+    inicial.current = null;
+    void buscar(codigo, true);
+  }, [buscar]);
 
   const entregas = items.filter((i) => i.accion === "entrega").length;
   const resumen = [entregas > 0 && `Entregás ${entregas}`, items.length - entregas > 0 && `Retirás ${items.length - entregas}`].filter(Boolean).join(" · ");

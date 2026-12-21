@@ -9,7 +9,7 @@ import { Barcode } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 // Rediseño 18/12: Recorrido y Avisos (con globito) también en la barra; Tandas y Configuración, en el menú de la cuenta.
-const LINKS = [
+const LINKS_DUENIO = [
   { href: "/", texto: "Hoy" },
   { href: "/tubos", texto: "Tubos" },
   { href: "/clientes", texto: "Clientes" },
@@ -18,6 +18,25 @@ const LINKS = [
   { href: "/cobros", texto: "Cobros" },
   { href: "/avisos", texto: "Avisos" },
 ] as const;
+// El empleado ve lo mismo que en su celu (21/12): sin Tubos, Mapa ni Cobros, que son del dueño.
+const LINKS_EMPLEADO = [
+  { href: "/", texto: "Hoy" },
+  { href: "/escanear", texto: "Escanear" },
+  { href: "/camion", texto: "Camión" },
+  { href: "/clientes", texto: "Clientes" },
+  { href: "/avisos", texto: "Avisos" },
+] as const;
+// Mientras se sabe quién entró: solo lo que tienen los dos.
+const LINKS_COMUNES = [
+  { href: "/", texto: "Hoy" },
+  { href: "/clientes", texto: "Clientes" },
+  { href: "/avisos", texto: "Avisos" },
+] as const;
+
+/** Adónde lleva un código de tubo: al dueño, a su hoja de vida; al empleado, a «¿Qué hacés con este tubo?». */
+export function destinoCodigo(codigo: string, empleado: boolean): string {
+  return empleado ? `/escanear?codigo=${encodeURIComponent(codigo)}` : `/tubos?buscar=${encodeURIComponent(codigo)}&abrir=1`;
+}
 
 function activo(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -27,15 +46,27 @@ function activo(pathname: string, href: string): boolean {
  * Barra de compu (§5.4): azul marino con el logo original, links y buscador de tubos.
  * El lector USB escribe en el buscador y manda Enter (§9 compu). Se acomoda en varias líneas si no entra.
  */
-export function TopNav({ pathnameFijo, accion }: { pathnameFijo?: string; accion?: ReactNode }) {
-  return pathnameFijo === undefined ? <TopNavConRuta accion={accion} /> : <TopNavVista pathname={pathnameFijo} accion={accion} />;
+type PropsNav = {
+  pathnameFijo?: string;
+  accion?: ReactNode;
+  /** true: empleado; false: dueño; sin dato (mientras carga la sesión): solo lo común. */
+  empleado?: boolean;
+};
+
+export function TopNav({ pathnameFijo, accion, empleado }: PropsNav) {
+  return pathnameFijo === undefined ? (
+    <TopNavConRuta accion={accion} empleado={empleado} />
+  ) : (
+    <TopNavVista pathname={pathnameFijo} accion={accion} empleado={empleado} />
+  );
 }
 
-function TopNavConRuta({ accion }: { accion?: ReactNode }) {
-  return <TopNavVista pathname={usePathname()} accion={accion} />;
+function TopNavConRuta({ accion, empleado }: Omit<PropsNav, "pathnameFijo">) {
+  return <TopNavVista pathname={usePathname()} accion={accion} empleado={empleado} />;
 }
 
-function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNode }) {
+function TopNavVista({ pathname, accion, empleado }: Omit<PropsNav, "pathnameFijo"> & { pathname: string }) {
+  const links = empleado === undefined ? LINKS_COMUNES : empleado ? LINKS_EMPLEADO : LINKS_DUENIO;
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
   // El contador de avisos se pide solo en la compu (en el celu lo pide el menú de abajo).
@@ -53,7 +84,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
     e.preventDefault();
     const texto = busqueda.trim();
     if (!texto) return;
-    router.push(`/tubos?buscar=${encodeURIComponent(texto)}&abrir=1`);
+    router.push(destinoCodigo(texto, empleado === true));
   }
 
   return (
@@ -71,7 +102,7 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
           />
         </Link>
         <nav aria-label="Menú principal" className="flex flex-wrap gap-1">
-          {LINKS.map(({ href, texto }) => {
+          {links.map(({ href, texto }) => {
             const esActivo = activo(pathname, href);
             return (
               <Link

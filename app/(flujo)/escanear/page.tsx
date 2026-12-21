@@ -46,6 +46,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
       clienteNombre={cli?.nombre ? nombreParaMostrar(cli.nombre) : null}
       censo={params.censo === "1" && sesion.rol === "duenio"}
       diagnostico={params.debug === "1" && sesion.rol === "duenio"}
+      codigoInicial={typeof params.codigo === "string" && params.codigo.length <= 40 ? params.codigo : null}
     />
   );
 }
