@@ -52,9 +52,10 @@ describe("WhatsApp (§8.8)", () => {
     const f2 = { numero: "0001-00000002", fecha: "2026-12-10", saldo: 108775.98, vencimiento: "2027-01-09" };
     expect(textoRecordatorio({ cliente: "GLO", facturas: [f2], hoy: "2026-12-21" })).toContain("por $108.775,98, vence el 09/01/2027.");
     expect(textoRecordatorio({ cliente: "GLO", facturas: [f2, f1], hoy: "2026-12-21" })).toBe(
-      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendientes 2 facturas por un total de $158.775,98:\n" +
+      "Hola GLO, ¿cómo va? Te recuerdo que tenés pendientes 2 facturas:\n" +
         "• N° 0001-00000001 del 01/11/2026: $50.000 (vencida el 10/11/2026)\n" +
         "• N° 0001-00000002 del 10/12/2026: $108.775,98 (vence el 09/01/2027)\n" +
+        "\n*Total: $158.775,98*\n\n" +
         "Cualquier cosa avisame. ¡Gracias!",
     );
     expect(textoTuboParado({ cliente: "GLO", codigo: "P1", dias: 70, pagaAlquiler: false })).toBe(

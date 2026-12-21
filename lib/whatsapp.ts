@@ -43,7 +43,8 @@ export function textoRecordatorio(p: { cliente: string; facturas: FacturaPendien
   }
   const total = fs.reduce((a, f) => a + f.saldo, 0);
   const lista = fs.map((f) => `• N° ${f.numero} del ${ddmmaaaa(f.fecha)}: ${formatearDinero(f.saldo)} (${vence(f)})`).join("\n");
-  return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendientes ${fs.length} facturas por un total de ${formatearDinero(total)}:\n${lista}\n${cierre}`;
+  // El total al final, en negrita de WhatsApp (*…*) y separado por renglones vacíos (Ivana, 21/12).
+  return `Hola ${p.cliente}, ¿cómo va? Te recuerdo que tenés pendientes ${fs.length} facturas:\n${lista}\n\n*Total: ${formatearDinero(total)}*\n\n${cierre}`;
 }
 
 /** Botón WhatsApp de la ficha del cliente: un saludo y los tubos que tiene, para no abrir el chat vacío. */
