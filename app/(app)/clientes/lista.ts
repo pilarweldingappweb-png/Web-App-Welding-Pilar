@@ -11,6 +11,10 @@ export type FilaCliente = {
   razonSocial: string | null;
   /** Lo que debe (facturado menos pagado). 0 para el empleado. */
   saldo: number;
+  /** Total facturado alguna vez (para decir "Al día" solo a quien tuvo facturas). 0 o ausente para el empleado. */
+  facturado?: number;
+  /** Días de atraso de la factura vencida más vieja con saldo. null o ausente si no hay. */
+  atraso?: number | null;
   faltaTelefono: boolean;
   faltaUbicacion: boolean;
   /** Último movimiento de tubos con este cliente (ISO). null si no hubo o si no se puede ver. */
@@ -78,6 +82,15 @@ export function letraDe(nombre: string): string {
 }
 
 /** Agrupa por letra, en orden alfabético (la "#" al final). Ordena los clientes por nombre dentro de cada letra. */
+/**
+ * Grupos de la lista. Con el filtro "Deben plata", un solo grupo ordenado por lo que deben, de mayor a menor
+ * (auditoría 20/12, D7: de un vistazo, quién debe más). Si no, por letra.
+ */
+export function agruparLista(filas: FilaCliente[], filtro: FiltroCliente): { letra: string; filas: FilaCliente[] }[] {
+  if (filtro === "deben") return [{ letra: "", filas: [...filas].sort((a, b) => b.saldo - a.saldo || a.nombre.localeCompare(b.nombre, "es")) }];
+  return agruparPorLetra(filas);
+}
+
 export function agruparPorLetra(filas: FilaCliente[]): { letra: string; filas: FilaCliente[] }[] {
   const grupos = new Map<string, FilaCliente[]>();
   const ordenadas = [...filas].sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }));

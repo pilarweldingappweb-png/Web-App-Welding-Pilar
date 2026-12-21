@@ -8,7 +8,7 @@ import { Paginador, usePaginas } from "@/components/ui/Paginador";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { cn } from "@/lib/cn";
-import { agruparPorLetra, coincide, cumpleFiltro, usadosPrimero, type FilaCliente, type FiltroCliente } from "./lista";
+import { agruparLista, coincide, cumpleFiltro, usadosPrimero, type FilaCliente, type FiltroCliente } from "./lista";
 import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
@@ -48,12 +48,12 @@ export function ListaClientes({
   // Solo los primeros: la lista completa está abajo, de la A a la Z (19/12, sin scroll infinito).
   const usados = !buscar.trim() && filtro === "todos" ? usadosPrimero(clientes, new Date()).slice(0, USADOS) : [];
   const mostrarUsados = usados.length > 0 && usados.length < clientes.length;
-  const grupos = agruparPorLetra(filtrados);
+  const grupos = agruparLista(filtrados, filtro);
   const conLetras = filtrados.length >= CON_LETRAS && grupos.length > 3;
   // De a 10 por página; la página se arma con los grupos por letra de los que entran en ella.
   const ordenados = grupos.flatMap((g) => g.filas);
   const pag = usePaginas(ordenados, POR_PAGINA, `${filtro}|${buscar}`);
-  const gruposPagina = agruparPorLetra(pag.visibles);
+  const gruposPagina = agruparLista(pag.visibles, filtro);
   const href = (id: string) => (paraPago ? `/clientes/${id}/pago` : `/clientes/${id}`);
   const fila = (c: FilaCliente) => (
     <ListRow

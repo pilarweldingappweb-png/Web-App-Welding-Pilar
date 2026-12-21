@@ -60,7 +60,15 @@ export function CartelesCliente({ c }: { c: FilaCliente }) {
   const faltan = textoFaltan(c);
   const carteles: ReactNode[] = [];
   if (c.pagaAlquiler) carteles.push(<StatusBadge key="a" estado="info">Paga alquiler</StatusBadge>);
-  if (c.saldo > 0) carteles.push(<StatusBadge key="d" estado="peligro">Debe {formatearDinero(c.saldo)}</StatusBadge>);
+  // Estado de la cuenta de un vistazo (auditoría 20/12, D7): debe (y si está vencida) o al día si alguna vez se le facturó.
+  if (c.saldo > 0)
+    carteles.push(
+      <StatusBadge key="d" estado="peligro">
+        Debe {formatearDinero(c.saldo)}
+        {c.atraso && c.atraso > 0 ? ` · vencida hace ${c.atraso === 1 ? "1 día" : `${c.atraso} días`}` : ""}
+      </StatusBadge>,
+    );
+  else if ((c.facturado ?? 0) > 0) carteles.push(<StatusBadge key="d" estado="ok">Al día</StatusBadge>);
   // Lo que falta va en gris y sin recuadro: hoy son casi todos y 107 carteles amarillos cargaban la lista.
   const nota = faltan && (
     <span className="mt-0.5 flex items-center gap-1.5 text-minimo text-tinta-media">

@@ -16,13 +16,13 @@ export async function leerClientes(): Promise<{ filas: FilaCliente[]; esDuenio: 
     const [{ data: clientes, error }, { data: tubos }, { data: saldos }, { data: movs }] = await Promise.all([
       supabase.from("clientes").select("id, nombre, direccion, paga_alquiler, telefono_e164, cuit, razon_social, lat, lng").eq("activo", true).order("nombre"),
       supabase.from("tubos").select("cliente_id").eq("estado", "cliente"),
-      supabase.from("v_cliente_saldo").select("cliente_id, saldo").gt("saldo", 0),
+      supabase.from("v_cliente_saldo").select("cliente_id, saldo, facturado, dias_atraso"),
       supabase.from("movimientos").select("cliente_id, ocurrido_en").gte("ocurrido_en", hace30).not("cliente_id", "is", null).order("ocurrido_en", { ascending: false }).limit(1000),
     ]);
     if (error) throw error;
     const cuenta = new Map<string, number>();
     for (const t of tubos ?? []) if (t.cliente_id) cuenta.set(t.cliente_id, (cuenta.get(t.cliente_id) ?? 0) + 1);
-    const saldo = new Map((saldos ?? []).flatMap((s) => (s.cliente_id ? [[s.cliente_id, Number(s.saldo ?? 0)] as const] : [])));
+    const cuentas = new Map((saldos ?? []).flatMap((s) => (s.cliente_id ? [[s.cliente_id, s] as const] : [])));
     const ultimo = new Map<string, string>();
     for (const m of movs ?? []) {
       if (!m.cliente_id || !m.ocurrido_en) continue;
@@ -39,7 +39,9 @@ export async function leerClientes(): Promise<{ filas: FilaCliente[]; esDuenio: 
         pagaAlquiler: c.paga_alquiler,
         cuit: c.cuit,
         razonSocial: c.razon_social,
-        saldo: saldo.get(c.id) ?? 0,
+        saldo: Math.max(0, Number(cuentas.get(c.id)?.saldo ?? 0)),
+        facturado: Number(cuentas.get(c.id)?.facturado ?? 0),
+        atraso: cuentas.get(c.id)?.dias_atraso ?? null,
         faltaTelefono: !c.telefono_e164,
         faltaUbicacion: c.lat == null || c.lng == null,
         ultimoMovimiento: ultimo.get(c.id) ?? null,

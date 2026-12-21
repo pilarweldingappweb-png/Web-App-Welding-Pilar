@@ -7,7 +7,7 @@ import { FileSpreadsheet, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { cn } from "@/lib/cn";
-import { agruparPorLetra, coincide, cumpleFiltro, esFiltroCliente, type FilaCliente, type FiltroCliente } from "./lista";
+import { agruparLista, coincide, cumpleFiltro, esFiltroCliente, type FilaCliente, type FiltroCliente } from "./lista";
 import { CartelesCliente, CompletarDatos, FiltrosClientes } from "./piezas";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
@@ -18,7 +18,7 @@ export function ListaLateral({ clientes }: { clientes: FilaCliente[] }) {
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState<FiltroCliente>(esFiltroCliente(inicial) ? inicial : "todos");
   const filtrados = clientes.filter((c) => cumpleFiltro(c, filtro) && coincide(c, buscar));
-  const grupos = agruparPorLetra(filtrados);
+  const grupos = agruparLista(filtrados, filtro);
   const conLetras = filtrados.length >= 15 && grupos.length > 3;
   return (
     <>
