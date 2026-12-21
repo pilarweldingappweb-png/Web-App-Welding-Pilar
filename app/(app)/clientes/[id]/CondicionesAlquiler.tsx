@@ -52,11 +52,15 @@ export function CondicionesAlquiler({ cliente, texto }: Props) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p className="text-cuerpo" aria-live="polite">{refrescando ? "Actualizando…" : texto}</p>
-      <LinkTextButton disabled={refrescando} onClick={() => setAbierto(true)}>
-        Cambiar
-      </LinkTextButton>
+    <div>
+      {/* "Cambiar" en el mismo renglón que la condición: en el celu quedaba suelto abajo (auditoría UX 20/12). */}
+      <p className="text-cuerpo">
+        <span aria-live="polite">{refrescando ? "Actualizando…" : texto}</span>
+        {" · "}
+        <LinkTextButton disabled={refrescando} onClick={() => setAbierto(true)} className="min-h-11 align-middle">
+          Cambiar
+        </LinkTextButton>
+      </p>
       <BottomSheet abierto={abierto} onCerrar={() => setAbierto(false)} titulo="¿Paga alquiler?">
         <div className="flex flex-col gap-4">
           {error && (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { Banknote, CircleAlert, MapPinOff, MessageCircle, Navigation, Pencil, Phone } from "lucide-react";
+import { Banknote, ChevronRight, CircleAlert, MapPinOff, MessageCircle, Navigation, Pencil, Phone } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -232,8 +232,10 @@ async function Contenido({
       <Link
         href={`/clientes/${c.id}?ver=cuenta`}
         replace
-        className="flex flex-col gap-1.5 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-3.5 hover:bg-hover"
+        aria-label={`${saldoCliente > 0 ? `Te debe ${formatearDinero(saldoCliente)}` : saldoCliente < 0 ? `Saldo a favor ${formatearDinero(-saldoCliente)}` : "Al día"}. Ver la cuenta corriente`}
+        className="flex items-center gap-3 rounded-tarjeta border border-divisor bg-tarjeta px-4 py-3.5 hover:bg-hover"
       >
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           {saldoCliente > 0 ? (
             <StatusText tono="peligro" icono={<CircleAlert aria-hidden strokeWidth={2.4} />} className="text-cuerpo-l">
@@ -248,8 +250,10 @@ async function Contenido({
         </span>
         <span className="text-secundario text-tinta-suave">
           {c.paga_alquiler ? `Paga alquiler${mesesEsteMes ? ` · ${mesesEsteMes === 1 ? "1 mes" : `${mesesEsteMes} meses`} este mes` : ""}` : "No paga alquiler"}
-          {" · "}ver la cuenta corriente
         </span>
+        </span>
+        {/* La flecha dice que se toca; "ver la cuenta corriente" repetía la pestaña de abajo (auditoría UX 20/12). */}
+        <ChevronRight aria-hidden className="size-6 shrink-0 text-tinta-media" />
       </Link>
       )}
       <Acciones
@@ -269,8 +273,19 @@ async function Contenido({
           tono="alerta"
           icono={c.telefono_e164 ? <MapPinOff /> : <Phone />}
           titulo={!c.telefono_e164 && c.lat === null ? "Le falta el teléfono y la ubicación" : !c.telefono_e164 ? "Le falta el teléfono" : "Le falta la ubicación"}
-          bajada={!c.telefono_e164 ? "Cargalo para mandarle el remito y los avisos por WhatsApp. Tocá para completar." : "Cargala para verlo en el mapa y en el recorrido. Tocá para completar."}
-          href={`/clientes/${id}/editar`}
+          bajada={
+            !c.telefono_e164 && c.lat === null
+              ? "Cargalos para mandarle el remito por WhatsApp y verlo en el mapa."
+              : !c.telefono_e164
+                ? "Cargalo para mandarle el remito y los avisos por WhatsApp."
+                : "Cargala para verlo en el mapa y en el recorrido."
+          }
+          accion={
+            // Botón a la vista: la tarjeta entera tocable no se notaba (auditoría UX 20/12).
+            <ButtonLink href={`/clientes/${id}/editar`} variante="outline" tamanio="S" icono={<Pencil aria-hidden />}>
+              Completar datos
+            </ButtonLink>
+          }
         />
       )}
 

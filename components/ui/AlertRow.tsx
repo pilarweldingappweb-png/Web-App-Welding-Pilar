@@ -27,11 +27,13 @@ type AlertRowProps = {
   bajada?: ReactNode;
   icono?: ReactNode;
   href?: string;
+  /** Botón debajo de la bajada (no va junto con href). */
+  accion?: ReactNode;
   className?: string;
 };
 
 /** Fila de aviso con ícono, título y bajada (§5.4). */
-export function AlertRow({ tono, titulo, bajada, icono, href, className }: AlertRowProps) {
+export function AlertRow({ tono, titulo, bajada, icono, href, accion, className }: AlertRowProps) {
   const contenido = (
     <>
       <span aria-hidden className="icono mt-0.5 shrink-0 [&_svg]:size-6">
@@ -49,6 +51,7 @@ export function AlertRow({ tono, titulo, bajada, icono, href, className }: Alert
             {bajada}
           </span>
         )}
+        {accion && <span className="mt-2.5 flex">{accion}</span>}
       </span>
     </>
   );
