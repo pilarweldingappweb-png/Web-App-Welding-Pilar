@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Copy, FileText, FileUp, TriangleAlert } from "lucide-react";
 import { AlertRow } from "@/components/ui/AlertRow";
@@ -9,6 +9,7 @@ import { Selector } from "@/components/ui/Selector";
 import { RowGroup, StatusRow, type TonoFila } from "@/components/ui/StatusRow";
 import { Money } from "@/components/ui/Texto";
 import { subirArchivo } from "@/lib/archivos";
+import { borrarCompartido, comoArchivo, leerCompartidos } from "@/lib/compartidos";
 import { codigoDeError, mensajeDeError } from "@/lib/errores";
 import { soloNumeros, type FacturaLeida } from "@/lib/factura-arca";
 import { leerFacturaArchivo } from "@/lib/pdfjs-navegador";
@@ -17,7 +18,7 @@ import { supabaseNavegador } from "@/lib/supabase/navegador";
 export type ClienteConCuit = { id: string; nombre: string; cuit: string | null };
 
 type Estado = "leyendo" | "lista" | "sin-cliente" | "no-leida" | "nota-credito" | "repetida" | "guardando" | "guardada" | "error";
-type Item = { id: string; archivo: File; estado: Estado; datos: FacturaLeida | null; clienteId: string | null; error?: string };
+type Item = { id: string; archivo: File; estado: Estado; datos: FacturaLeida | null; clienteId: string | null; error?: string; /** Si vino de "Compartir" (WhatsApp): su id en el celu. */ compartido?: number };
 
 const TAMANIO_MAXIMO = 10 * 1024 * 1024; // §7: archivos de hasta 10 MB
 const dma = (iso: string) => iso.split("-").reverse().join("/");
@@ -26,7 +27,7 @@ const nuevoId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ?
 /** Las que se van a guardar: leídas, con cliente y sin repetir. */
 const paraGuardar = (items: Item[]) => items.filter((i) => i.estado === "lista" && i.clienteId && i.datos);
 
-export function SubirFacturas({ clientes, volver }: { clientes: ClienteConCuit[]; volver: string }) {
+export function SubirFacturas({ clientes, volver, compartidos = false }: { clientes: ClienteConCuit[]; volver: string; compartidos?: boolean }) {
   const router = useRouter();
   const entrada = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -56,12 +57,21 @@ export function SubirFacturas({ clientes, volver }: { clientes: ClienteConCuit[]
     });
   }
 
-  async function elegir(lista: FileList | null) {
+  /** Ya no hace falta guardarlo en el celu. */
+  const soltar = (i: Item) => {
+    if (i.compartido !== undefined) void borrarCompartido(i.compartido).catch(() => undefined);
+  };
+
+  function elegir(lista: FileList | null) {
     const archivos = [...(lista ?? [])];
     if (entrada.current) entrada.current.value = "";
+    void agregar(archivos.map((archivo) => ({ archivo })));
+  }
+
+  async function agregar(archivos: { archivo: File; compartido?: number }[]) {
     if (!archivos.length) return;
     setGuardadas(null);
-    const nuevos: Item[] = archivos.map((archivo) => ({ id: nuevoId(), archivo, estado: "leyendo", datos: null, clienteId: null }));
+    const nuevos: Item[] = archivos.map(({ archivo, compartido }) => ({ id: nuevoId(), archivo, estado: "leyendo", datos: null, clienteId: null, compartido }));
     setItems((l) => [...l, ...nuevos]);
     const leidos = await Promise.all(
       nuevos.map(async (it): Promise<Item> => {
@@ -83,6 +93,19 @@ export function SubirFacturas({ clientes, volver }: { clientes: ClienteConCuit[]
     const revisados = await revisarRepetidas(todos);
     setItems(revisados);
   }
+
+  // PDF compartidos desde WhatsApp u otra app (app instalada en Android): entran solos a la lista.
+  useEffect(() => {
+    if (!compartidos) return;
+    void leerCompartidos()
+      .then((l) => {
+        const pdfs = l.filter((c) => c.tipo === "application/pdf");
+        if (pdfs.length) void agregar(pdfs.map((c) => ({ archivo: comoArchivo(c), compartido: c.id })));
+      })
+      .catch(() => undefined);
+    // Solo al abrir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function elegirCliente(id: string, clienteId: string) {
     const lista = items.map((i) => (i.id === id ? { ...i, clienteId: clienteId || null, estado: (clienteId ? "lista" : "sin-cliente") as Estado, error: undefined } : i));
@@ -109,12 +132,14 @@ export function SubirFacturas({ clientes, volver }: { clientes: ClienteConCuit[]
         });
         if (error) {
           if (codigoDeError(error) === "duplicado") {
+            soltar(it);
             cambiar(it.id, { estado: "repetida", error: "Ya estaba cargada" });
             continue;
           }
           throw error;
         }
         hechas++;
+        soltar(it);
         cambiar(it.id, { estado: "guardada", error: undefined });
       } catch (e) {
         cambiar(it.id, { estado: "error", error: mensajeDeError(e) });
@@ -174,7 +199,10 @@ export function SubirFacturas({ clientes, volver }: { clientes: ClienteConCuit[]
                 )}
                 {guardadas === null && !guardando && i.estado !== "leyendo" && (
                   <div className="bg-tarjeta px-5 pb-2">
-                    <button type="button" onClick={() => setItems((l) => l.filter((x) => x.id !== i.id))} className="inline-flex min-h-11 items-center text-secundario font-bold underline underline-offset-4">
+                    <button type="button" onClick={() => {
+                        soltar(i);
+                        setItems((l) => l.filter((x) => x.id !== i.id));
+                      }} className="inline-flex min-h-11 items-center text-secundario font-bold underline underline-offset-4">
                       Quitar de la lista
                     </button>
                   </div>

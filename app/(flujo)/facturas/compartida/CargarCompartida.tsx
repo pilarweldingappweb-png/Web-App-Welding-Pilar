@@ -46,7 +46,16 @@ export function CargarCompartida({ clientes, hoy, sinArchivo }: Props) {
   useEffect(() => {
     let vivo = true;
     leerCompartidos()
-      .then((l) => vivo && setLista(l))
+      .then((l) => {
+        if (!vivo) return;
+        // PDF (las facturas de ARCA): a "Subir facturas en PDF", que las lee y encuentra el cliente sola (Rubén, 21/12).
+        // Las fotos siguen acá, de a una.
+        if (l.some((c) => c.tipo === "application/pdf")) {
+          router.replace("/facturas/pdf?compartidos=1");
+          return;
+        }
+        setLista(l);
+      })
       .catch(() => {
         if (!vivo) return;
         setErrorLectura(true);
@@ -55,7 +64,7 @@ export function CargarCompartida({ clientes, hoy, sinArchivo }: Props) {
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [router]);
 
   const actual = lista?.[0] ?? null;
   const archivo = useMemo(() => (actual ? comoArchivo(actual) : null), [actual]);

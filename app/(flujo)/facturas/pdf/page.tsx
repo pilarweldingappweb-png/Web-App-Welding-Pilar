@@ -17,7 +17,7 @@ async function Contenido({ searchParams }: PageProps<"/facturas/pdf">) {
   const { data } = await supabase.from("clientes").select("id, nombre, cuit").eq("activo", true).order("nombre");
   const clientes: ClienteConCuit[] = (data ?? []).map((c) => ({ id: c.id, nombre: c.nombre, cuit: c.cuit }));
   const volver = typeof sp.volver === "string" && sp.volver.startsWith("/") && !sp.volver.startsWith("//") ? sp.volver : "/cobros";
-  return <SubirFacturas clientes={clientes} volver={volver} />;
+  return <SubirFacturas clientes={clientes} volver={volver} compartidos={sp.compartidos === "1"} />;
 }
 
 export default function PaginaSubirFacturas(props: PageProps<"/facturas/pdf">) {
