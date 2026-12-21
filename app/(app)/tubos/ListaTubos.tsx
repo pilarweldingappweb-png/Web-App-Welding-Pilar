@@ -14,7 +14,7 @@ import { EstadoLinea, StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { normalizarCodigo, numeroGrabadoDeCodigo } from "@/lib/codigo";
 import { estadoVisible, type EstadoTubo } from "@/lib/estados";
-import { fechaAr } from "@/lib/fechas";
+import { fechaAr, fechaCorta, hora } from "@/lib/fechas";
 import { diasEntreFechas, TEXTO_MOVIMIENTO } from "@/lib/hoja-de-vida";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -417,7 +417,8 @@ function UltimoMovimiento({ tuboId }: { tuboId: string }) {
             ? {
                 id: tuboId,
                 texto: `${TEXTO_MOVIMIENTO[m.tipo]}${m.clientes?.nombre ? ` · ${nombreParaMostrar(m.clientes.nombre)}` : ""}`,
-                cuando: new Date(m.ocurrido_en).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+                // Hora de 24 h, como en el resto de la app ("p. m." solo aparecía acá, auditoría UX 20/12).
+                cuando: `${fechaCorta(new Date(m.ocurrido_en))} ${hora(new Date(m.ocurrido_en))}`,
               }
             : null,
         );

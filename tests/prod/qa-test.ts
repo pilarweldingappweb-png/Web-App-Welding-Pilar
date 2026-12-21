@@ -174,7 +174,9 @@ export async function cargarQaTest(): Promise<Ids> {
   anotar("creado", "tubos", filas.map((f) => `${f.codigo} ${f.estado}`));
 
   // Movimientos que explican el estado: alta y, a los que están en un cliente, la entrega con su estadía.
-  const altas = ESCENARIO.tubos.map(([n, , , , , dias]) => ({ tubo_id: ids.tubos[n]!, tipo: "alta" as const, cliente_id: null, ocurrido_en: hace(dias + 30), notas: NOTA }));
+  // Los que están en el galpón se dieron de alta el día de su "desde"; los que están en un cliente, antes de la entrega
+  // (auditoría UX 20/12: la ficha decía "Desde 14/12" y "Último movimiento 14/11").
+  const altas = ESCENARIO.tubos.map(([n, , , , c, dias]) => ({ tubo_id: ids.tubos[n]!, tipo: "alta" as const, cliente_id: null, ocurrido_en: hace(c === null ? dias : dias + 30), notas: NOTA }));
   revisar("altas", (await db.from("movimientos").insert(altas)).error);
   const enCliente = ESCENARIO.tubos.filter((t) => t[4] !== null);
   const { data: ent, error: e3 } = await db

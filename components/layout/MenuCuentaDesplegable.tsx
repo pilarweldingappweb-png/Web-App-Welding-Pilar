@@ -60,13 +60,15 @@ export function MenuCuentaDesplegable({ nombre, iniciales, esDuenio }: Props) {
         type="button"
         aria-expanded={abierto}
         aria-controls={idMenu}
-        aria-label={`Cuenta de ${nombre}`}
+        aria-label={`Menú de ${nombre}`}
         onClick={() => setAbierto((a) => !a)}
         className="flex min-h-12 items-center gap-1.5 rounded-full border border-divisor bg-tarjeta py-1 pr-2.5 pl-1 text-tinta hover:bg-hover active:bg-hover"
       >
         <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-marca-oscuro text-boton-s font-bold text-blanco">
           {iniciales}
         </span>
+        {/* Con la palabra: solo "RP ▾" no decía que ahí están Tandas, Configuración y Cerrar sesión (auditoría UX 20/12). */}
+        <span className="pl-1 text-boton-s font-bold">Menú</span>
         <ChevronDown aria-hidden className={cn("size-5 transition-transform motion-reduce:transition-none", abierto && "rotate-180")} />
       </button>
       {abierto && (

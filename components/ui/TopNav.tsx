@@ -58,7 +58,8 @@ function TopNavVista({ pathname, accion }: { pathname: string; accion?: ReactNod
 
   return (
     <header className="border-b border-divisor bg-tarjeta text-tinta">
-      <div className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-6 gap-y-3 px-8 py-3.5">
+      {/* gap-x-4: con "Menú" en el botón de la cuenta, el buscador cortaba "Código del tubo" a 1440 px (20/12). */}
+      <div className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-4 gap-y-3 px-8 py-3.5">
         <Link href="/" className="shrink-0 rounded-boton-s hover:opacity-80 active:opacity-70" aria-label="Welding Pilar, ir a Hoy">
           <Image
             src="/marca/logo-welding-pilar-sin-bajada.png"
