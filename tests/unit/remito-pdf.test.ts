@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { describe, expect, it, vi } from "vitest";
+import { PDFDocument, PDFPage } from "pdf-lib";
 import { generarPdfRemito, textoPdf, type DatosRemito } from "@/lib/remito-pdf";
 
 const logo = new Uint8Array(readFileSync("public/marca/logo-welding-pilar-fondo-claro.png"));
@@ -39,6 +39,18 @@ describe("remito en PDF (§8.7, prueba 3.8)", () => {
     const muchos = { ...datos, items: Array.from({ length: 40 }, (_, i) => ({ ...datos.items[0]!, codigo: `P${i}WP` })) };
     const pdf = await PDFDocument.load(await generarPdfRemito(muchos, logo, null));
     expect(pdf.getPageCount()).toBe(2);
+  });
+
+  it("sin firma lo dice en el PDF, y con firma no", async () => {
+    const escrito = async (d: DatosRemito, firma: Uint8Array | null) => {
+      const espia = vi.spyOn(PDFPage.prototype, "drawText");
+      await generarPdfRemito(d, logo, firma);
+      const textos = espia.mock.calls.map(([t]) => t);
+      espia.mockRestore();
+      return textos;
+    };
+    expect(await escrito(datos, null)).toContain("Sin firma");
+    expect(await escrito({ ...datos, firma_path: "v1/1.png" }, logo)).not.toContain("Sin firma");
   });
 
   it("los textos entran en las fuentes del PDF", () => {

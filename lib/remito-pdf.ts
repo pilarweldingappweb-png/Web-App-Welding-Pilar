@@ -174,6 +174,8 @@ export async function generarPdfRemito(
   if (firma) {
     const escala = Math.min(220 / firma.width, altoFirma / firma.height);
     pagina.drawImage(firma, { x: MARGEN, y: y - firma.height * escala, width: firma.width * escala, height: firma.height * escala });
+  } else if (!datos.firma_path) {
+    escribir(pagina, "Sin firma", MARGEN, y - altoFirma / 2, f.negrita, 12);
   }
   y -= altoFirma + 6;
   pagina.drawLine({ start: { x: MARGEN, y }, end: { x: MARGEN + 240, y }, thickness: 1, color: TINTA });

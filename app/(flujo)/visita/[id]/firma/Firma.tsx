@@ -7,6 +7,7 @@ import { Check, Save } from "lucide-react";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Campo } from "@/components/ui/Campo";
 import { SignaturePad, type SignaturePadHandle } from "@/components/ui/SignaturePad";
 import { cn } from "@/lib/cn";
@@ -39,6 +40,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [falta, setFalta] = useState<"firma" | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [confirmarSinFirma, setConfirmarSinFirma] = useState(false);
   // La firma ya subida no se vuelve a subir en el reintento (salvo que la cambie).
   const firmaSubida = useRef<{ png: string; ruta: string } | null>(null);
   const entregas = items.filter((i) => i.accion === "entrega").length;
@@ -46,10 +48,11 @@ export function Firma({ visitaId, cliente, items }: Props) {
   // El nombre es opcional (decisión 15/12): con la firma alcanza.
   const listo = firmado;
 
-  async function guardar() {
+  /** `sinFirma`: no hay nadie para firmar (Ivana, 23/12). El remito sale igual y dice "Sin firma". */
+  async function guardar(sinFirma = false) {
     setError(null);
-    const png = pad.current?.aPng() ?? null;
-    if (!png) {
+    const png = sinFirma ? null : (pad.current?.aPng() ?? null);
+    if (!png && !sinFirma) {
       setFalta("firma");
       setError("Falta la firma de quien recibe.");
       zonaFirma.current?.focus();
@@ -59,7 +62,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
     setGuardando(true);
     try {
       const supabase = supabaseNavegador();
-      if (firmaSubida.current?.png !== png) {
+      if (png && firmaSubida.current?.png !== png) {
         // Ruta nueva por firma: si la borra y firma de nuevo, no pisa la anterior.
         const ruta = `${visitaId}/${Date.now()}.png`;
         const { error: e } = await supabase.storage.from("firmas").upload(ruta, pngABlob(png), { contentType: "image/png" });
@@ -68,7 +71,7 @@ export function Firma({ visitaId, cliente, items }: Props) {
       }
       const { data: remito, error: e2 } = await supabase.rpc("cerrar_visita", {
         p_visita: visitaId,
-        p_firma_path: firmaSubida.current.ruta,
+        p_firma_path: png ? firmaSubida.current?.ruta : undefined,
         p_firmante: nombre.trim() || undefined,
       });
       if (e2) throw e2;
@@ -169,11 +172,27 @@ export function Firma({ visitaId, cliente, items }: Props) {
           aria-disabled={!listo || undefined}
           icono={<Save aria-hidden />}
           procesando={guardando}
-          onClick={guardar}
+          onClick={() => void guardar()}
         >
-          {error === frase("sin_conexion") ? "Reintentar" : "Guardar remito"}
+          {firmado && error === frase("sin_conexion") ? "Reintentar" : "Guardar remito"}
         </Button>
+        {!firmado && (
+          <Button variante="outline" tamanio="M" ancho className="[@media(orientation:landscape)_and_(max-height:32rem)]:hidden" disabled={guardando} onClick={() => setConfirmarSinFirma(true)}>
+            Guardar sin firma
+          </Button>
+        )}
       </ActionBar>
+      <ConfirmDialog
+        abierto={confirmarSinFirma}
+        titulo="¿Guardás el remito sin firma?"
+        mensaje="El remito va a decir «Sin firma». Después no se puede agregar."
+        textoConfirmar="Sí, guardar sin firma"
+        onCancelar={() => setConfirmarSinFirma(false)}
+        onConfirmar={() => {
+          setConfirmarSinFirma(false);
+          void guardar(true);
+        }}
+      />
     </div>
   );
 }
