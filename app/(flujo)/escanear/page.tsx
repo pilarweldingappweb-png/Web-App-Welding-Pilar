@@ -38,6 +38,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
       : null;
   return (
     <EscanearCliente
+      // Next conserva la pantalla al navegar: con otro código (o el teclado directo) tiene que arrancar de cero.
+      key={`${typeof params.codigo === "string" ? params.codigo : ""}|${params.manual === "1"}`}
       esDuenio={sesion.rol === "duenio"}
       plazos={{ aviso: plazos?.aviso ?? 60, entrega: plazos?.entrega ?? 30 }}
       enCurso={enCurso}

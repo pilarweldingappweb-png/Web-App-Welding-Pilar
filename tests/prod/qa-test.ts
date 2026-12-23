@@ -122,7 +122,11 @@ export async function idsQaTest(db: Db = admin()): Promise<{ clientes: string[];
   // numero_grabado es texto: el filtro por rango de texto alcanza porque todos tienen 7 dígitos; igual se revisa.
   const tubosQa = (tb ?? []).filter((t) => /^999\d{4}$/.test(t.numero_grabado ?? "") && Number(t.numero_grabado) >= NUMERO_MIN && Number(t.numero_grabado) <= NUMERO_MAX);
   for (const t of tubosQa) porNumero.tubos[Number(t.numero_grabado) - NUMERO_MIN + 1] = t.id;
-  return { clientes: (cl ?? []).map((c) => c.id), tubos: tubosQa.map((t) => t.id), porNumero };
+  // Tubos de clientes QA-TEST (23/12): pueden no tener número, se reconocen por su dueño.
+  const { data: ajenos, error: e3 } = await db.from("tubos_de_clientes").select("tubo_id").in("cliente_id", (cl ?? []).map((c) => c.id));
+  revisar("leer tubos de clientes", e3);
+  const tubos = [...new Set([...tubosQa.map((t) => t.id), ...(ajenos ?? []).map((t) => t.tubo_id)])];
+  return { clientes: (cl ?? []).map((c) => c.id), tubos, porNumero };
 }
 
 export async function cargarQaTest(): Promise<Ids> {

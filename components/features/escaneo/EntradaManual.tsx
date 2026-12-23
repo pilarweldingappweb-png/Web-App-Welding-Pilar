@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
-import { LinkText, LinkTextButton } from "@/components/ui/LinkText";
+import { LinkTextButton } from "@/components/ui/LinkText";
 import { NumberKeypad } from "@/components/ui/NumberKeypad";
 import { StatusText } from "@/components/ui/StatusText";
 
@@ -15,7 +15,7 @@ export function EntradaManual({
   onBuscar,
   buscando,
   aviso,
-  sinNumero,
+  onSinNumero,
 }: {
   abierta: boolean;
   onCerrar: () => void;
@@ -23,8 +23,8 @@ export function EntradaManual({
   buscando: boolean;
   /** Lo que pasó con el tubo anterior, cuando el teclado se vuelve a abrir solo para el siguiente. */
   aviso?: string | null;
-  /** A dónde ir si el tubo no tiene número: es de un cliente y se carga a mano (23/12). */
-  sinNumero?: string;
+  /** El tubo no tiene número: es de un cliente y se carga a mano (23/12). Tiene que cerrar la hoja antes de navegar. */
+  onSinNumero?: () => void;
 }) {
   const [numero, setNumero] = useState("");
   const [conLetras, setConLetras] = useState(false);
@@ -103,10 +103,10 @@ export function EntradaManual({
         <LinkTextButton className="self-center" onClick={() => setConLetras((v) => !v)}>
           {conLetras ? "Volver al teclado de números" : "¿Tiene letras? Escribí el código completo"}
         </LinkTextButton>
-        {sinNumero && (
-          <LinkText href={sinNumero} replace className="self-center">
+        {onSinNumero && (
+          <LinkTextButton className="self-center" onClick={onSinNumero}>
             ¿No tiene número? Cargar tubo de un cliente
-          </LinkText>
+          </LinkTextButton>
         )}
         {/* Fijo abajo de la hoja: siempre a la vista, aunque el teclado no entre entero en pantallas bajas. */}
         <div className="sticky bottom-0 -mx-5 -mb-5 bg-tarjeta px-5 pt-2 pb-5 pb-seguro">

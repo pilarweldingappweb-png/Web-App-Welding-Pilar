@@ -408,7 +408,16 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           void buscar(t, true);
         }}
         buscando={buscando}
-        sinNumero={censo ? undefined : deCliente()}
+        onSinNumero={
+          censo
+            ? undefined
+            : () => {
+                // Primero se cierra la hoja: abierta, bloquea los toques de la pantalla siguiente. `replace` ocupa su
+                // lugar en el historial.
+                setManual(false);
+                router.replace(deCliente());
+              }
+        }
         aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? "lo entregás" : "lo retirás"}` : null}
       />
 
