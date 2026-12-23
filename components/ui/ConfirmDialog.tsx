@@ -10,8 +10,8 @@ type ConfirmDialogProps = {
   mensaje: string;
   /** Texto del botón que confirma ("Dar de baja", "Anular pago"). */
   textoConfirmar: string;
-  /** Pide un motivo obligatorio (§11: baja, anular y rechazar pago). */
-  pedirMotivo?: boolean;
+  /** Pide un motivo: obligatorio (anular y rechazar pago, §11) u "opcional" (baja de un tubo, Ivana 23/12). */
+  pedirMotivo?: boolean | "opcional";
   procesando?: boolean;
   onConfirmar: (motivo: string) => void;
   onCancelar: () => void;
@@ -39,11 +39,15 @@ export function ConfirmDialog({
   useEffect(() => {
     const dialogo = ref.current;
     if (!dialogo) return;
-    if (abierto && !dialogo.open) dialogo.showModal();
+    if (abierto && !dialogo.open) {
+      dialogo.showModal();
+      // Con el motivo opcional el foco va a Cancelar: en el campo, el celu abría el teclado sin necesidad.
+      if (pedirMotivo === "opcional") dialogo.querySelector("button")?.focus();
+    }
     if (!abierto && dialogo.open) dialogo.close();
-  }, [abierto]);
+  }, [abierto, pedirMotivo]);
 
-  const faltaMotivo = pedirMotivo && motivo.trim().length < 3;
+  const faltaMotivo = pedirMotivo === true && motivo.trim().length < 3;
 
   function confirmar() {
     setIntento(true);
@@ -76,7 +80,7 @@ export function ConfirmDialog({
         {pedirMotivo && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-motivo`} className="text-cuerpo font-bold">
-              Motivo
+              {pedirMotivo === "opcional" ? "Motivo (opcional)" : "Motivo"}
             </label>
             <textarea
               id={`${id}-motivo`}

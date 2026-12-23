@@ -12,12 +12,13 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
 import { hoyAr } from "@/lib/fechas";
+import { MOTIVO_VACIO } from "@/lib/hoja-de-vida";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
 
 type Props = { tubo: { id: string; codigo: string; phUltima: string | null; baja: boolean; duenio: OpcionCliente | null }; clientes: OpcionCliente[] };
 
-/** Cambiar la fecha de la prueba (4.4), de quién es el tubo (23/12) y dar de baja con motivo (2.18). Solo dueño. */
+/** Cambiar la fecha de la prueba (4.4), de quién es el tubo (23/12) y dar de baja, con motivo opcional (23/12). Solo dueño. */
 export function AccionesHoja({ tubo, clientes }: Props) {
   const { refrescar, refrescando } = useRefrescar();
   const [hecho, setHecho] = useState<"ph" | "baja" | "duenio" | null>(null);
@@ -84,7 +85,7 @@ export function AccionesHoja({ tubo, clientes }: Props) {
 
   async function darDeBaja(motivo: string) {
     setErrorBaja(null);
-    const r = await registrar({ tubo: tubo.id, tipo: "baja", notas: motivo }, true);
+    const r = await registrar({ tubo: tubo.id, tipo: "baja", notas: motivo || MOTIVO_VACIO }, true);
     setBaja(false);
     if (!r.ok) {
       setErrorBaja("mensaje" in r ? r.mensaje : r.detalle);
@@ -170,9 +171,9 @@ export function AccionesHoja({ tubo, clientes }: Props) {
       <ConfirmDialog
         abierto={baja}
         titulo={`¿Das de baja el ${tubo.codigo}?`}
-        mensaje="Deja de contar en tus tubos y queda en su historial. Escribí por qué (roto, perdido…)."
+        mensaje="Deja de contar en tus tubos. No se puede deshacer."
         textoConfirmar="Dar de baja"
-        pedirMotivo
+        pedirMotivo="opcional"
         procesando={procesando}
         onCancelar={() => setBaja(false)}
         onConfirmar={(m) => void darDeBaja(m)}

@@ -96,3 +96,6 @@ export const LUGAR_MOVIMIENTO: Partial<Record<TipoMovimiento, string>> = {
 export function linkMapa(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
+
+/** Lo que queda en el historial si no se escribe el motivo de la baja: la base pide un texto (`falta_motivo`). */
+export const MOTIVO_VACIO = "Sin motivo";

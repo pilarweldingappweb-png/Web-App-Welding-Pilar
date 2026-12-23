@@ -101,7 +101,7 @@ test.describe("operación", () => {
     await expect(page.getByText(/Estaba mal cargada/)).toBeVisible();
 
     await page.getByRole("button", { name: "Dar de baja" }).click();
-    await page.getByLabel("Motivo", { exact: true }).fill("Válvula rota");
+    await page.getByLabel("Motivo (opcional)", { exact: true }).fill("Válvula rota");
     await page.getByRole("button", { name: "Dar de baja" }).last().click();
     await expect(page.getByText("Dado de baja: Válvula rota")).toBeVisible();
   });

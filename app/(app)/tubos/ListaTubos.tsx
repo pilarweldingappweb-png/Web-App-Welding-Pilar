@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FILTROS, esFiltro, type Filtro } from "./filtros";
+import { SeleccionTubos } from "./SeleccionTubos";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ArrowUpDown, Cylinder, Printer } from "lucide-react";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LinkTextButton } from "@/components/ui/LinkText";
 import { Paginador, usePaginas } from "@/components/ui/Paginador";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -74,6 +77,9 @@ export function ListaTubos({
   }, [filtro]);
   const [buscar, setBuscar] = useState(buscarInicial);
   const [elegido, setElegido] = useState<string | null>(null);
+  const [seleccionando, setSeleccionando] = useState(false);
+  // Next deja montada la pantalla al salir: al volver, no queda nada elegido de antes.
+  useAlMostrar(() => setSeleccionando(false));
   const router = useRouter();
 
   const activos = useMemo(
@@ -116,6 +122,7 @@ export function ListaTubos({
         onSubmit={(e) => {
           // El lector USB escribe el código y manda Enter: si es un solo tubo, se abre qué hacer con él.
           e.preventDefault();
+          if (seleccionando) return;
           const exactos = activos.filter(
             (t) =>
               t.codigo.toUpperCase() === texto || t.numeroGrabado === texto || numeroGrabadoDeCodigo(texto) === t.numeroGrabado,
@@ -159,7 +166,9 @@ export function ListaTubos({
           );
         })}
       </div>
-      {filtrados.length === 0 ? (
+      {seleccionando ? (
+        <SeleccionTubos visibles={filtrados} tubos={activos} hoy={hoy} clave={`${filtro}|${buscar}`} onSalir={() => setSeleccionando(false)} />
+      ) : filtrados.length === 0 ? (
         <EmptyState
           titulo="No hay tubos con ese filtro"
           bajada={buscar ? `Nada coincide con «${buscar}».` : undefined}
@@ -178,6 +187,9 @@ export function ListaTubos({
         />
       ) : (
         <>
+          <LinkTextButton className="-my-2 self-start" onClick={() => setSeleccionando(true)}>
+            Seleccionar varios
+          </LinkTextButton>
           <ListGroup id="lista-tubos" className="scroll-mt-4 compu:hidden">
             {paginasCelu.visibles.map((t) => {
               const dias = Math.max(
