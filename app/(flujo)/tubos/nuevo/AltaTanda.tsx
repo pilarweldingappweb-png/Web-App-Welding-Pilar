@@ -201,7 +201,7 @@ export function AltaTanda({
             {seguir.enVisita ? "Seguir con la entrega" : hechos.length === 1 ? "Seguir con este tubo" : "Seguir escaneando"}
           </ButtonLink>
         )}
-        <ButtonLink href={`/api/tubos/etiquetas?ids=${ids}`} target="_blank" tamanio="L" variante={seguir ? "outline" : "dark"} icono={<Printer aria-hidden />} className="compu:self-start">
+        <ButtonLink href={`/api/tubos/etiquetas?ids=${ids}`} target="_blank" tamanio="L" variante="outline" icono={<Printer aria-hidden />} className="compu:self-start">
           {hechos.length === 1 ? "Imprimir 1 etiqueta" : `Imprimir ${hechos.length} etiquetas`}
         </ButtonLink>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
