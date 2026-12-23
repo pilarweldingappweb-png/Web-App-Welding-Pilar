@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { esFiltro, FILTROS } from "@/app/(app)/tubos/filtros";
-import { codigoParaAlta, errorDeCapacidad, esquemaDatosTanda, textoCapacidad, unidadDeGas } from "@/lib/esquemas-tubo";
+import { codigoParaAlta, errorDeCapacidad, esquemaDatosTanda, numeroDeCapacidad, textoCapacidad, unidadDeGas } from "@/lib/esquemas-tubo";
 import { generarPdfEtiquetas } from "@/lib/etiqueta-pdf";
 
 describe("alta de tubos en tanda (18/12)", () => {
@@ -35,6 +35,8 @@ describe("alta de tubos en tanda (18/12)", () => {
     expect(errorDeCapacidad("6 m3", false, "m³")).toMatch(/solo el número/);
     expect(textoCapacidad("7.5", "m³")).toBe("7,5 m³");
     expect(textoCapacidad("", "kg")).toBeUndefined();
+    expect(numeroDeCapacidad("7,5 m³")).toBe("7,5");
+    expect(numeroDeCapacidad(null)).toBe("");
   });
   it("varias etiquetas en un solo PDF, una por página", async () => {
     const { PDFDocument } = await import("pdf-lib");

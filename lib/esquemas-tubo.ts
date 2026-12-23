@@ -52,6 +52,11 @@ export function textoCapacidad(valor: string, unidad: "kg" | "m³"): string | un
   return v ? `${v.replace(".", ",")} ${unidad}` : undefined;
 }
 
+/** Al revés, para editarla: "7,5 m³" → "7,5". */
+export function numeroDeCapacidad(texto: string | null): string {
+  return /^\s*(\d+(?:[.,]\d+)?)/.exec(texto ?? "")?.[1] ?? "";
+}
+
 /** Datos que comparte una tanda de tubos nuevos (alta de varios a la vez, 18/12). La capacidad va en cada tubo. */
 export const esquemaDatosTanda = z.object({
   gasId: z.uuid("Elegí el gas."),

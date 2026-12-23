@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Trash2, UserRound } from "lucide-react";
+import { CampoCapacidad } from "@/app/(flujo)/tubos/CampoCapacidad";
+import { CalendarClock, Gauge, Trash2, UserRound } from "lucide-react";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -11,17 +12,18 @@ import { ElegirDeLista, type OpcionCliente } from "@/components/ui/ElegirDeLista
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
+import { errorDeCapacidad, numeroDeCapacidad, textoCapacidad, unidadDeGas } from "@/lib/esquemas-tubo";
 import { hoyAr } from "@/lib/fechas";
 import { MOTIVO_VACIO } from "@/lib/hoja-de-vida";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
 
-type Props = { tubo: { id: string; codigo: string; phUltima: string | null; baja: boolean; duenio: OpcionCliente | null }; clientes: OpcionCliente[] };
+type Props = { tubo: { id: string; codigo: string; gas: string; capacidad: string | null; phUltima: string | null; baja: boolean; duenio: OpcionCliente | null }; clientes: OpcionCliente[] };
 
-/** Cambiar la fecha de la prueba (4.4), de quién es el tubo (23/12) y dar de baja, con motivo opcional (23/12). Solo dueño. */
+/** Cambiar cuántos m³ tiene (Ivana, 23/12), la fecha de la prueba (4.4), de quién es el tubo (23/12) y dar de baja, con motivo opcional (23/12). Solo dueño. */
 export function AccionesHoja({ tubo, clientes }: Props) {
   const { refrescar, refrescando } = useRefrescar();
-  const [hecho, setHecho] = useState<"ph" | "baja" | "duenio" | null>(null);
+  const [hecho, setHecho] = useState<"capacidad" | "ph" | "baja" | "duenio" | null>(null);
   const [editarDuenio, setEditarDuenio] = useState(false);
   const [deCliente, setDeCliente] = useState(tubo.duenio !== null);
   const [clienteElegido, setClienteElegido] = useState<string | null>(tubo.duenio?.id ?? null);
@@ -34,8 +36,34 @@ export function AccionesHoja({ tubo, clientes }: Props) {
   const [motivoPh, setMotivoPh] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editarCapacidad, setEditarCapacidad] = useState(false);
+  const [capacidad, setCapacidad] = useState("");
+  const [noSabe, setNoSabe] = useState(false);
+  const [errorCapacidad, setErrorCapacidad] = useState<string | undefined>();
+  const unidad = unidadDeGas(tubo.gas);
   const [baja, setBaja] = useState(false);
   const [errorBaja, setErrorBaja] = useState<string | null>(null);
+
+  async function guardarCapacidad() {
+    const falta = errorDeCapacidad(capacidad, noSabe, unidad);
+    setErrorCapacidad(falta);
+    if (falta) return;
+    setGuardando(true);
+    try {
+      // La base deja escribir solo al dueño y anota el cambio en la auditoría.
+      const { data, error: e } = await supabaseNavegador().from("tubos").update({ capacidad: textoCapacidad(capacidad, unidad) ?? null }).eq("id", tubo.id).select("id");
+      if (e) throw e;
+      if (data.length === 0) throw new Error("sin_permiso");
+      setEditarCapacidad(false);
+      setHecho("capacidad");
+      mostrar(`Listo: ${tubo.codigo} actualizado`);
+      refrescar();
+    } catch (e) {
+      setErrorCapacidad(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
+  }
 
   async function guardarPh() {
     setError(null);
@@ -105,6 +133,21 @@ export function AccionesHoja({ tubo, clientes }: Props) {
       )}
       {/* En el celu, uno debajo del otro y del mismo ancho (QA 15/12). */}
       <div className="flex flex-col gap-3 compu:flex-row compu:flex-wrap">
+        <Button
+          variante="outline"
+          tamanio="M"
+          icono={<Gauge aria-hidden />}
+          procesando={ocupado === "capacidad"}
+          disabled={ocupado !== null}
+          onClick={() => {
+            setCapacidad(numeroDeCapacidad(tubo.capacidad));
+            setNoSabe(false);
+            setErrorCapacidad(undefined);
+            setEditarCapacidad(true);
+          }}
+        >
+          {tubo.capacidad ? `Cambiar cuántos ${unidad} tiene` : `Poner cuántos ${unidad} tiene`}
+        </Button>
         <Button variante="outline" tamanio="M" icono={<CalendarClock aria-hidden />} procesando={ocupado === "ph"} disabled={ocupado !== null} onClick={() => setEditarPh(true)}>
           Cambiar fecha de prueba
         </Button>
@@ -129,6 +172,26 @@ export function AccionesHoja({ tubo, clientes }: Props) {
           </Button>
         )}
       </div>
+
+      <BottomSheet abierto={editarCapacidad} onCerrar={() => setEditarCapacidad(false)} titulo={`Medida de ${tubo.codigo}`}>
+        <div className="flex flex-col gap-4">
+          <CampoCapacidad
+            unidad={unidad}
+            valor={capacidad}
+            noSabe={noSabe}
+            error={errorCapacidad}
+            onCambiar={(v, ns) => {
+              setCapacidad(v);
+              setNoSabe(ns);
+              setErrorCapacidad(undefined);
+            }}
+          />
+          <p className="text-cuerpo text-tinta-media">Cambia solo este tubo.</p>
+          <Button tamanio="L" ancho procesando={guardando} onClick={() => void guardarCapacidad()}>
+            Guardar
+          </Button>
+        </div>
+      </BottomSheet>
 
       <BottomSheet abierto={editarPh} onCerrar={() => setEditarPh(false)} titulo="Fecha de la última prueba">
         <div className="flex flex-col gap-4">

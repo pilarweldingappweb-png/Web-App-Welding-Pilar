@@ -213,7 +213,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         </div>
       )}
 
-      <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja", duenio }} clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: nm(c.nombre) }))} />
+      <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, gas: tubo.tipos_gas?.nombre ?? "", capacidad: tubo.capacidad, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja", duenio }} clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: nm(c.nombre) }))} />
 
       {/* Lo que más se usa va antes del historial: abajo de todo quedaba tapado por 10 o 20 movimientos. */}
       <div className="flex flex-col gap-3">
