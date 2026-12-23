@@ -136,7 +136,7 @@ export function ElegirCliente({ tubo, accion, clientes, esDuenio, preelegido, ll
             : undefined,
         );
       }
-      router.replace(`/escanear?visita=${visita}`);
+      router.replace(`/escanear?visita=${visita}&listo=${tubo.id}`);
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {

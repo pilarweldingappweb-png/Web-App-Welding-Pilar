@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CircleCheck, Pencil, Printer, ScanLine, Trash2 } from "lucide-react";
+import { CircleCheck, Pencil, Printer, ScanLine, Trash2, Truck } from "lucide-react";
 import { EscaneoSerie, type RespuestaSerie } from "@/components/features/escaneo/EscaneoSerie";
 import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { useLectorTeclado } from "@/components/features/escaneo/useLectorTeclado";
@@ -199,6 +199,12 @@ export function AltaTanda({
         {seguir && (
           <ButtonLink href={`/escanear?${q}`} tamanio="L" ancho>
             {seguir.enVisita ? "Seguir con la entrega" : hechos.length === 1 ? "Seguir con este tubo" : "Seguir escaneando"}
+          </ButtonLink>
+        )}
+        {/* Cargado desde Tubos: el paso que sigue es dejárselo a un cliente (Rubén, 23/12: "no sabe cómo cargárselo"). */}
+        {!seguir && hechos.length === 1 && datos.estado === "galpon_lleno" && (
+          <ButtonLink href={`/visita/cliente?tubo=${hechos[0]!.id}&accion=entrega`} tamanio="L" ancho icono={<Truck aria-hidden />}>
+            Dejarlo en un cliente
           </ButtonLink>
         )}
         <ButtonLink href={`/api/tubos/etiquetas?ids=${ids}`} target="_blank" tamanio="L" variante="outline" icono={<Printer aria-hidden />} className="compu:self-start">

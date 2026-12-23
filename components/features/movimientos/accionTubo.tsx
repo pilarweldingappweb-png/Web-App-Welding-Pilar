@@ -138,7 +138,7 @@ export function useAccionTubo({ tubo, visita, cliente, alTerminar }: Contexto) {
         return;
       }
       if (visitaId) {
-        router.replace(`/escanear?visita=${visitaId}`);
+        router.replace(`/escanear?visita=${visitaId}&listo=${tubo.id}`);
         return;
       }
       mostrar(`Listo: el ${tubo.codigo} ${AVISO_LISTO[accion] ?? "quedó registrado"}`);

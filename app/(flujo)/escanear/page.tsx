@@ -39,11 +39,12 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/escanear"
   return (
     <EscanearCliente
       // Next conserva la pantalla al navegar: con otro código (o el teclado directo) tiene que arrancar de cero.
-      key={`${typeof params.codigo === "string" ? params.codigo : ""}|${params.manual === "1"}`}
+      key={`${typeof params.codigo === "string" ? params.codigo : ""}|${params.manual === "1"}|${texto(params.listo) ?? ""}`}
       esDuenio={sesion.rol === "duenio"}
       plazos={{ aviso: plazos?.aviso ?? 60, entrega: plazos?.entrega ?? 30 }}
       enCurso={enCurso}
       visita={visitaId}
+      recienListo={texto(params.listo)}
       cliente={clienteId}
       clienteNombre={cli?.nombre ? nombreParaMostrar(cli.nombre) : null}
       censo={params.censo === "1" && sesion.rol === "duenio"}

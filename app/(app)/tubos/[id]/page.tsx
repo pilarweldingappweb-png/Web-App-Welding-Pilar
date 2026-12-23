@@ -19,6 +19,7 @@ import { fechaCorta, hora, hoyAr } from "@/lib/fechas";
 import { TEXTO_MOVIMIENTO, alquilerEstadia, estadisticasTubo, linkMapa, pasoRonda } from "@/lib/hoja-de-vida";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { AccionesHoja } from "./AccionesHoja";
+import { DeshacerMovimiento } from "./DeshacerMovimiento";
 import { nombreParaMostrar } from "@/lib/nombre-cliente";
 
 /** Nombre del cliente para mostrar (formato título, sin tocar el dato). */
@@ -37,7 +38,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
     supabase.from("tubos").select("*, tipos_gas(nombre), clientes(nombre, paga_alquiler), tubos_de_clientes(cliente_id, clientes(nombre))").eq("id", id).maybeSingle(),
     supabase
       .from("movimientos")
-      .select("id, tipo, ocurrido_en, lat, lng, notas, usuario_id, clientes(nombre)")
+      .select("id, tipo, ocurrido_en, lat, lng, notas, usuario_id, visita_id, estado_anterior, clientes(nombre), visitas(abierta)")
       .eq("tubo_id", id)
       .order("ocurrido_en", { ascending: false })
       .order("created_at", { ascending: false }),
@@ -87,17 +88,25 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
       const partes = [`${fechaCorta(cuando)} ${hora(cuando)}`];
       if (m.usuario_id && nombres.get(m.usuario_id)) partes.push(nombres.get(m.usuario_id)!);
       if (m.notas) partes.push(m.notas);
+      // Solo lo último y sin firmar: con el remito hecho se corrige con otro movimiento (la base lo controla igual).
+      const deshacer = m === ultimo && (m.tipo === "entrega" || m.tipo === "retiro") && m.visita_id && m.visitas?.abierta && m.estado_anterior ? { accion: m.tipo, visita: m.visita_id } : null;
+      const mapa = m.lat != null && m.lng != null ? linkMapa(m.lat, m.lng) : null;
       return {
         id: m.id,
         cuando: m.ocurrido_en,
         titulo: `${TEXTO_MOVIMIENTO[m.tipo]}${nm(m.clientes?.nombre) ? (m.tipo === "retiro" ? ` de ${nm(m.clientes?.nombre)}` : m.tipo === "baja" ? "" : ` en ${nm(m.clientes?.nombre)}`) : ""}`,
         detalle: partes.join(" · "),
         accion:
-          m.lat != null && m.lng != null ? (
-            <a href={linkMapa(m.lat, m.lng)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-1.5 font-bold underline">
-              <ExternalLink aria-hidden className="size-4" />
-              Ver en el mapa
-            </a>
+          mapa || deshacer ? (
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {mapa && (
+                <a href={mapa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-1.5 font-bold underline">
+                  <ExternalLink aria-hidden className="size-4" />
+                  Ver en el mapa
+                </a>
+              )}
+              {deshacer && <DeshacerMovimiento tubo={{ id: tubo.id, codigo: tubo.codigo }} visita={deshacer.visita} accion={deshacer.accion} cliente={nm(m.clientes?.nombre) ?? "el cliente"} />}
+            </span>
           ) : undefined,
       };
     }),

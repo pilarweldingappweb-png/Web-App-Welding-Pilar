@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleAlert, Keyboard, LoaderCircle, PenLine, Trash2, TriangleAlert, Truck, Undo2, X } from "lucide-react";
+import { Check, CircleAlert, Keyboard, LoaderCircle, PenLine, RotateCcw, Trash2, TriangleAlert, Truck, Undo2, X } from "lucide-react";
 import { Camara, type EstadoCamara } from "@/components/features/escaneo/Camara";
 import { EntradaManual } from "@/components/features/escaneo/EntradaManual";
 import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
@@ -42,6 +42,8 @@ type Props = {
   diagnostico?: boolean;
   /** /escanear?codigo=…: lo leído con el lector USB o el buscador de la compu (empleado, 21/12). */
   codigoInicial?: string | null;
+  /** /escanear?visita=…&listo=…: el tubo que se acaba de registrar en otra pantalla, para poder deshacerlo. */
+  recienListo?: string | null;
   /** /escanear?manual=1 ("Escribir el número" del Inicio): abre directo el teclado, sin prender la cámara. */
   abrirManual?: boolean;
 };
@@ -64,7 +66,9 @@ type Resultado =
   | { tipo: "no-existe"; codigo: string }
   | { tipo: "varios"; opciones: { codigo: string; detalle: string }[] }
   | { tipo: "error"; mensaje: string }
-  | { tipo: "sumado"; tubo: Tubo; accion: "entrega" | "retiro" }
+  | { tipo: "sumado"; item: ItemVisita }
+  /** Se deshizo lo último: la cámara queda en pausa, porque sigue viendo la etiqueta y lo volvería a sumar. */
+  | { tipo: "deshecho"; codigo: string }
   | { tipo: "ya-esta"; tubo: Tubo }
   /** Lo tiene el cliente de la visita: puede estar contando tubos, no se retira sin preguntar (Rubén, 23/12). */
   | { tipo: "lo-tiene"; tubo: Tubo }
@@ -81,13 +85,15 @@ const cuantos = (n: number) => (n === 1 ? "1 tubo" : `${n} tubos`);
  * cámara, con dónde está el tubo y la acción sugerida. Con una visita abierta, la cámara sigue abierta: cada
  * tubo se suma con su acción y abajo queda "Terminar y firmar".
  */
-export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false, codigoInicial = null, abrirManual = false }: Props) {
+export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false, codigoInicial = null, abrirManual = false, recienListo = null }: Props) {
   const router = useRouter();
   const { registrar, reiniciar } = useMovimiento();
   const [estadoCamara, setEstadoCamara] = useState<EstadoCamara>("iniciando");
   const [segundos, setSegundos] = useState(0);
   const [buscando, setBuscando] = useState(false);
-  const [resultado, setResultado] = useState<Resultado | null>(null);
+  const itemListo = enCurso?.items.find((i) => i.tuboId === recienListo);
+  const alEmpezar: Resultado | null = itemListo ? { tipo: "sumado", item: itemListo } : null;
+  const [resultado, setResultado] = useState<Resultado | null>(alEmpezar);
   const [manual, setManual] = useState(abrirManual);
   // La cámara (y el permiso que pide el celu) recién cuando se la necesita.
   const [conCamara, setConCamara] = useState(!abrirManual);
@@ -100,15 +106,19 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   const { mostrar } = useToast();
 
   /** Quitar un tubo de la visita antes de firmar: el tubo vuelve a como estaba. */
-  async function quitar(i: ItemVisita) {
+  async function quitar(i: ItemVisita, deshacer = false) {
     if (!enCurso) return;
     setQuitando(i.tuboId);
     try {
       const { error } = await supabaseNavegador().rpc("quitar_de_visita", { p_visita: enCurso.id, p_tubo: i.tuboId });
       if (error) throw error;
       setItems((xs) => xs.filter((x) => x.tuboId !== i.tuboId));
-      setResultado(null);
       ultimo.current = null;
+      if (deshacer) {
+        setResultado({ tipo: "deshecho", codigo: i.codigo });
+        return;
+      }
+      setResultado(null);
       mostrar(`Listo: el ${i.codigo} ya no está en esta entrega`);
     } catch (e) {
       mostrar(mensajeDeError(e));
@@ -120,7 +130,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
 
   // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, arranca de cero.
   useAlMostrar(() => {
-    setResultado(null);
+    setResultado(alEmpezar);
     setManual(abrirManual);
     setConCamara(!abrirManual);
     setSegundos(0);
@@ -158,8 +168,9 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           else setResultado({ tipo: "error", mensaje: "mensaje" in r ? r.mensaje : "No pudimos sumar este tubo." });
           return;
         }
-        setItems((xs) => [...xs, { tuboId: tubo.id, codigo: tubo.codigo, gas: tubo.gas, accion }]);
-        setResultado({ tipo: "sumado", tubo, accion });
+        const item: ItemVisita = { tuboId: tubo.id, codigo: tubo.codigo, gas: tubo.gas, accion };
+        setItems((xs) => [...xs, item]);
+        setResultado({ tipo: "sumado", item });
         if (porTeclado.current) setManual(true);
       } catch (e) {
         setResultado({ tipo: "error", mensaje: mensajeDeError(e) });
@@ -355,7 +366,8 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               resultado={resultado}
               esDuenio={esDuenio}
               clienteNombre={enCurso?.clienteNombre ?? "el cliente"}
-              procesando={buscando}
+              procesando={buscando || quitando !== null}
+              onDeshacer={(i) => void quitar(i, true)}
               onSumar={(t, a, confirmado) => void sumar(t, a, confirmado)}
               onAlta={(codigo) => router.push(deAlta(codigo))}
               onDeCliente={(codigo) => router.push(deCliente(codigo))}
@@ -431,7 +443,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
                 router.replace(deCliente());
               }
         }
-        aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? `ya quedó en ${enCurso?.clienteNombre ?? "el cliente"}` : "lo retirás"}` : null}
+        aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.item.codigo} ${resultado.item.accion === "entrega" ? `ya quedó en ${enCurso?.clienteNombre ?? "el cliente"}` : "lo retirás"}` : null}
       />
 
       {modoVisita && enCurso && (
@@ -533,7 +545,7 @@ function TarjetaTubo({
     cliente: cliente ? { id: cliente.id } : null,
     alTerminar: ({ visita, accion }) => {
       if (visita) {
-        router.replace(`/escanear?visita=${visita}`);
+        router.replace(`/escanear?visita=${visita}&listo=${tubo.id}`);
         return;
       }
       mostrar(`Listo: el ${tubo.codigo} ${AVISO_LISTO[accion] ?? "quedó registrado"}`);
@@ -627,6 +639,7 @@ function TarjetaVisita({
   esDuenio,
   clienteNombre,
   procesando,
+  onDeshacer,
   onSumar,
   onAlta,
   onDeCliente,
@@ -638,6 +651,7 @@ function TarjetaVisita({
   esDuenio: boolean;
   clienteNombre: string;
   procesando: boolean;
+  onDeshacer: (i: ItemVisita) => void;
   onSumar: (t: Tubo, accion: "entrega" | "retiro", confirmado?: boolean) => void;
   onAlta: (codigo: string) => void;
   onDeCliente: (codigo: string) => void;
@@ -648,15 +662,31 @@ function TarjetaVisita({
   switch (resultado.tipo) {
     case "sumado":
       return (
-        <div className={CLASE_TARJETA} role="status">
+        <div className={CLASE_TARJETA}>
+          <div role="status">
           <Encabezado
-            icono={resultado.accion === "entrega" ? <Truck /> : <Undo2 />}
+            icono={resultado.item.accion === "entrega" ? <Truck /> : <Undo2 />}
             tono="bg-ok-bg text-ok"
-            codigo={resultado.tubo.codigo}
-            linea={resultado.accion === "entrega" ? `Listo: ya quedó en ${clienteNombre}` : "Sumado: lo retirás"}
-            sublinea={resultado.accion === "entrega" ? "No hace falta volver a escanearlo. Seguí con otro." : "Escaneá el que sigue"}
+            codigo={resultado.item.codigo}
+            linea={resultado.item.accion === "entrega" ? `Listo: ya quedó en ${clienteNombre}` : "Sumado: lo retirás"}
+            sublinea={resultado.item.accion === "entrega" ? "No hace falta volver a escanearlo. Seguí con otro." : "Escaneá el que sigue"}
             grande
           />
+          </div>
+          <Button variante="outline" tamanio="M" ancho procesando={procesando} icono={<RotateCcw aria-hidden />} onClick={() => onDeshacer(resultado.item)}>
+            Deshacer
+          </Button>
+        </div>
+      );
+    case "deshecho":
+      return (
+        <div className={CLASE_TARJETA}>
+          <div role="status">
+            <Encabezado icono={<RotateCcw />} tono="bg-info-bg text-info" codigo={resultado.codigo} linea="Deshecho: volvió a como estaba" grande />
+          </div>
+          <Button variante="dark" tamanio="L" ancho onClick={onOtro}>
+            Escanear otro
+          </Button>
         </div>
       );
     case "lo-tiene":
