@@ -11,8 +11,9 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ElegirDeLista, type OpcionCliente } from "@/components/ui/ElegirDeLista";
 import { LinkTextButton } from "@/components/ui/LinkText";
 import { codigoDeError, detalleDeError, mensajeDeError } from "@/lib/errores";
-import { esquemaTuboCliente, unidadDeGas, type DatosTuboCliente } from "@/lib/esquemas-tubo";
+import { errorDeCapacidad, esquemaTuboCliente, textoCapacidad, unidadDeGas, type DatosTuboCliente } from "@/lib/esquemas-tubo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { CampoCapacidad } from "../CampoCapacidad";
 
 type Props = {
   gases: { id: string; nombre: string }[];
@@ -32,6 +33,7 @@ const LUGARES = [
 export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Props) {
   const vacio: DatosTuboCliente = { clienteId: visita?.clienteId ?? "", numero: numeroInicial, gasId: "", capacidad: "", phUltima: "", estado: visita ? "cliente" : "galpon_vacio" };
   const [datos, setDatos] = useState(vacio);
+  const [noSabe, setNoSabe] = useState(false);
   const [errores, setErrores] = useState<Errores>({});
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -46,6 +48,7 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
     clave.current = null;
     setHecho(null);
     setDatos(vacio);
+    setNoSabe(false);
   });
 
   function cambiar<K extends keyof DatosTuboCliente>(k: K, v: DatosTuboCliente[K]) {
@@ -54,12 +57,15 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
     setErrores((e) => ({ ...e, [k]: undefined }));
   }
 
+  const unidad = unidadDeGas(gases.find((g) => g.id === datos.gasId)?.nombre);
+
   async function guardar(confirmado = false) {
     if (guardando) return;
     const r = esquemaTuboCliente.safeParse(datos);
-    if (!r.success) {
-      const e: Errores = {};
-      for (const p of r.error.issues) e[p.path[0] as keyof DatosTuboCliente] ??= p.message;
+    const faltaCapacidad = errorDeCapacidad(datos.capacidad, noSabe, unidad);
+    if (!r.success || faltaCapacidad) {
+      const e: Errores = { capacidad: faltaCapacidad };
+      for (const p of r.error?.issues ?? []) e[p.path[0] as keyof DatosTuboCliente] ??= p.message;
       setErrores(e);
       setError("Faltan datos: revisá lo marcado en rojo.");
       return;
@@ -73,7 +79,7 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
         p_cliente: d.clienteId,
         p_gas: d.gasId,
         p_numero: d.numero || undefined,
-        p_capacidad: d.capacidad ? `${d.capacidad.replace(".", ",")} ${unidadDeGas(gases.find((g) => g.id === d.gasId)?.nombre)}` : undefined,
+        p_capacidad: textoCapacidad(d.capacidad, unidad),
         p_ph_ultima: d.phUltima || undefined,
         p_estado: d.estado,
         p_confirmado: confirmado,
@@ -116,7 +122,9 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
           onClick={() => {
             clave.current = null;
             setHecho(null);
-            setDatos({ ...datos, numero: "" });
+            // La capacidad es de cada tubo: se vuelve a preguntar.
+            setDatos({ ...datos, numero: "", capacidad: "" });
+            setNoSabe(false);
           }}
         >
           Cargar otro tubo de este cliente
@@ -125,7 +133,6 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
     );
   }
 
-  const unidad = unidadDeGas(gases.find((g) => g.id === datos.gasId)?.nombre);
   return (
     <div className="flex flex-1 flex-col gap-6">
       <p className="text-cuerpo text-tinta-media">Para los tubos que no son nuestros. No pagan alquiler.</p>
@@ -157,6 +164,16 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
           </p>
         )}
       </fieldset>
+      <CampoCapacidad
+        unidad={unidad}
+        valor={datos.capacidad}
+        noSabe={noSabe}
+        error={errores.capacidad}
+        onCambiar={(v, ns) => {
+          cambiar("capacidad", v);
+          setNoSabe(ns);
+        }}
+      />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-cuerpo font-bold">¿Dónde está ahora?</legend>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2.5">
@@ -167,14 +184,6 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
           ))}
         </div>
       </fieldset>
-      <Campo
-        etiqueta={`Capacidad en ${unidad} (opcional)`}
-        inputMode="decimal"
-        placeholder={unidad === "kg" ? "25" : "6"}
-        value={datos.capacidad}
-        error={errores.capacidad}
-        onChange={(e) => cambiar("capacidad", e.target.value)}
-      />
       <Campo
         etiqueta="Última prueba hidráulica (opcional)"
         type="date"

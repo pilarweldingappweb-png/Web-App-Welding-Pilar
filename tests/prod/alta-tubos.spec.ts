@@ -12,7 +12,7 @@ test("F4 · alta en tanda: desde Escanear, más códigos, repetidos avisados y n
   const lista = page.getByRole("list", { name: "Tubos agregados" });
   await expect(lista).toContainText(`${n1}WP`);
   await page.getByRole("button", { name: "Oxígeno" }).click();
-  await page.getByLabel("Capacidad (m³)").fill("6");
+  await page.getByLabel(`¿Cuántos m³ tiene? ${n1}WP`).fill("6");
   await page.getByLabel("Fecha de la última prueba hidráulica").fill("2024-05-10");
   const campo = page.getByLabel("O escribí el número grabado o el código");
   await campo.fill(n2);
@@ -21,6 +21,7 @@ test("F4 · alta en tanda: desde Escanear, más códigos, repetidos avisados y n
   await campo.fill(n1);
   await campo.press("Enter");
   await expect(page.getByText(`Ya lo agregaste: ${n1}WP.`)).toBeVisible();
+  await page.getByRole("button", { name: "Poner 6 m³ en el que falta" }).click();
   await page.getByRole("button", { name: "Guardar 2 tubos" }).click();
   await expect(page.getByText("Listo: 2 tubos dados de alta.")).toBeVisible({ timeout: 20_000 });
   const { data } = await db.from("tubos").select("estado, codigo, capacidad").in("numero_grabado", [n1, n2]);

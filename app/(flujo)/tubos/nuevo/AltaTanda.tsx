@@ -14,14 +14,19 @@ import { Button, ButtonLink, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { LinkText } from "@/components/ui/LinkText";
 import { codigoDeError, mensajeDeError } from "@/lib/errores";
-import { codigoParaAlta, esquemaDatosTanda, unidadDeGas, vencePrueba, type DatosTanda } from "@/lib/esquemas-tubo";
+import { codigoParaAlta, errorDeCapacidad, esquemaDatosTanda, textoCapacidad, unidadDeGas, vencePrueba, type DatosTanda } from "@/lib/esquemas-tubo";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { CampoCapacidad } from "../CampoCapacidad";
 
 type Gas = { id: string; nombre: string };
 type Item = {
   clave: string;
   codigo: string;
   numero: string | null;
+  /** Cuántos m³ o kg: se pregunta en cada tubo, no vale para toda la tanda (Rubén, 23/12). */
+  capacidad: string;
+  noSabe: boolean;
+  errorCapacidad?: string;
   /** Datos propios si este tubo no es igual al resto de la tanda. */
   propios: DatosTanda | null;
   /** Clave de idempotencia: un reintento no carga dos veces el mismo tubo. */
@@ -31,7 +36,7 @@ type Item = {
 type Aviso = { tono: "peligro" | "alerta"; texto: string; tuboId?: string } | null;
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const VACIOS: DatosTanda = { gasId: "", capacidad: "", material: "", anio: "", phUltima: "", estado: "galpon_lleno" };
+const VACIOS: DatosTanda = { gasId: "", material: "", anio: "", phUltima: "", estado: "galpon_lleno" };
 
 /**
  * Alta de tubos nuevos en tanda (18/12): los datos que comparten se cargan una vez y después cada código, con la
@@ -101,7 +106,7 @@ export function AltaTanda({
     }
     // Pudo entrar otro igual mientras se revisaba la base.
     if (itemsRef.current.some((i) => i.codigo === leido.codigo)) return { tono: "alerta", titulo: "Ya lo agregaste", bajada: leido.codigo };
-    const nuevo: Item = { clave: crypto.randomUUID(), ...leido, propios: null, idempotencia: crypto.randomUUID(), error: null };
+    const nuevo: Item = { clave: crypto.randomUUID(), ...leido, capacidad: "", noSabe: false, propios: null, idempotencia: crypto.randomUUID(), error: null };
     itemsRef.current = [nuevo, ...itemsRef.current];
     setItems(itemsRef.current);
     setAviso(null);
@@ -132,14 +137,23 @@ export function AltaTanda({
     setErrores((x) => ({ ...x, [k]: undefined }));
   }
 
+  const unidadDe = (i: Item) => unidadDeGas(gases.find((g) => g.id === (i.propios ?? datos).gasId)?.nombre);
+
   async function guardar() {
     if (enCurso.current || items.length === 0) return;
+    const revisados = items.map((i) => ({ ...i, errorCapacidad: errorDeCapacidad(i.capacidad, i.noSabe, unidadDe(i)) }));
+    const faltaCapacidad = revisados.some((i) => i.errorCapacidad);
+    if (faltaCapacidad) setItems(revisados);
     const tanda = esquemaDatosTanda.safeParse(datos);
     if (!tanda.success) {
       const e: Partial<Record<keyof DatosTanda, string>> = {};
       for (const p of tanda.error.issues) e[p.path[0] as keyof DatosTanda] ??= p.message;
       setErrores(e);
       setError("Faltan datos de la tanda: revisá lo marcado en rojo.");
+      return;
+    }
+    if (faltaCapacidad) {
+      setError("Falta cuánto tiene cada tubo: revisá lo marcado en rojo.");
       return;
     }
     enCurso.current = true;
@@ -149,13 +163,12 @@ export function AltaTanda({
     const quedan: Item[] = [];
     for (const item of items) {
       const d = item.propios ?? tanda.data;
-      const gas = gases.find((g) => g.id === d.gasId);
       try {
         const { data: id, error: e } = await supabaseNavegador().rpc("alta_tubo", {
           p_codigo: item.codigo,
           p_gas: d.gasId,
           p_numero_grabado: item.numero ?? undefined,
-          p_capacidad: d.capacidad ? `${d.capacidad.replace(".", ",")} ${unidadDeGas(gas?.nombre)}` : undefined,
+          p_capacidad: textoCapacidad(item.capacidad, unidadDe(item)),
           p_material: d.material || undefined,
           p_anio: d.anio ? Number(d.anio) : undefined,
           p_ph_ultima: d.phUltima || undefined,
@@ -229,6 +242,9 @@ export function AltaTanda({
   }
 
   const n = items.length;
+  // Varios iguales: el número se pone una vez y se copia a los que siguen sin contestar.
+  const modelo = items.find((i) => i.capacidad && !errorDeCapacidad(i.capacidad, false, unidadDe(i)));
+  const sinContestar = modelo ? items.filter((i) => !i.capacidad && !i.noSabe && unidadDe(i) === unidadDe(modelo)) : [];
   const itemEditado = items.find((i) => i.clave === editando) ?? null;
 
   return (
@@ -316,9 +332,32 @@ export function AltaTanda({
                   >
                     <Trash2 aria-hidden className="size-5" />
                   </button>
+                  <div className="basis-full pb-2">
+                    <CampoCapacidad
+                      unidad={unidadDe(i)}
+                      codigo={i.codigo}
+                      valor={i.capacidad}
+                      noSabe={i.noSabe}
+                      error={i.errorCapacidad}
+                      onCambiar={(capacidad, noSabe) => setItems((xs) => xs.map((x) => (x.clave === i.clave ? { ...x, capacidad, noSabe, errorCapacidad: undefined } : x)))}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
+          )}
+          {modelo && sinContestar.length > 0 && (
+            <Button
+              type="button"
+              variante="outline"
+              tamanio="M"
+              onClick={() => {
+                const claves = new Set(sinContestar.map((i) => i.clave));
+                setItems((xs) => xs.map((x) => (claves.has(x.clave) ? { ...x, capacidad: modelo.capacidad, errorCapacidad: undefined } : x)));
+              }}
+            >
+              {`Poner ${textoCapacidad(modelo.capacidad, unidadDe(modelo))} ${sinContestar.length === 1 ? "en el que falta" : `en los ${sinContestar.length} que faltan`}`}
+            </Button>
           )}
         </section>
 
@@ -430,8 +469,6 @@ function CamposDatos({
   errores: Partial<Record<keyof DatosTanda, string>>;
   onCambiar: <K extends keyof DatosTanda>(k: K, v: DatosTanda[K]) => void;
 }) {
-  const gas = gases.find((g) => g.id === datos.gasId);
-  const unidad = unidadDeGas(gas?.nombre);
   const vence = vencePrueba(datos.phUltima);
   return (
     <>
@@ -450,18 +487,10 @@ function CamposDatos({
           </p>
         )}
       </fieldset>
-      <div className="grid grid-cols-2 gap-3">
-        <Campo
-          etiqueta={`Capacidad (${unidad})`}
-          inputMode="decimal"
-          placeholder={unidad === "kg" ? "25" : "6"}
-          value={datos.capacidad}
-          error={errores.capacidad}
-          onChange={(e) => onCambiar("capacidad", e.target.value)}
-        />
+      <div className="grid grid-cols-2 items-end gap-3">
         <Campo etiqueta="Año de fabricación" inputMode="numeric" placeholder="2015" value={datos.anio} error={errores.anio} onChange={(e) => onCambiar("anio", e.target.value)} />
+        <Campo etiqueta="Material" placeholder="Acero" value={datos.material} error={errores.material} onChange={(e) => onCambiar("material", e.target.value)} />
       </div>
-      <Campo etiqueta="Material" placeholder="Acero" value={datos.material} error={errores.material} onChange={(e) => onCambiar("material", e.target.value)} />
       <Campo
         etiqueta="Fecha de la última prueba hidráulica"
         type="date"

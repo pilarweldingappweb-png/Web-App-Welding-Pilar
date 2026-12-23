@@ -33,13 +33,28 @@ export function unidadDeGas(nombreGas: string | undefined): "kg" | "m³" {
   return nombreGas && /co₂|co2|acetileno/i.test(nombreGas) ? "kg" : "m³";
 }
 
-/** Datos que comparte una tanda de tubos nuevos (alta de varios a la vez, 18/12). */
+const esquemaCapacidad = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{1,4}([.,]\d{1,2})?$/.test(v), "Poné solo el número, por ejemplo 6.");
+
+/** La capacidad se pregunta en cada tubo: el número o "No sé" (Rubén, 23/12). Devuelve qué falta, o undefined. */
+export function errorDeCapacidad(valor: string, noSabe: boolean, unidad: "kg" | "m³"): string | undefined {
+  if (noSabe) return undefined;
+  if (valor.trim() === "") return `Poné cuántos ${unidad} tiene o tocá "No sé".`;
+  const r = esquemaCapacidad.safeParse(valor);
+  return r.success ? undefined : r.error.issues[0]?.message;
+}
+
+/** Como se guarda: "7,5 m³". Vacía si no se sabe. */
+export function textoCapacidad(valor: string, unidad: "kg" | "m³"): string | undefined {
+  const v = valor.trim();
+  return v ? `${v.replace(".", ",")} ${unidad}` : undefined;
+}
+
+/** Datos que comparte una tanda de tubos nuevos (alta de varios a la vez, 18/12). La capacidad va en cada tubo. */
 export const esquemaDatosTanda = z.object({
   gasId: z.uuid("Elegí el gas."),
-  capacidad: z
-    .string()
-    .trim()
-    .refine((v) => v === "" || /^\d{1,4}([.,]\d{1,2})?$/.test(v), "Poné solo el número, por ejemplo 6."),
   material: esquemaAltaTubo.shape.material,
   anio: esquemaAltaTubo.shape.anio,
   phUltima: esquemaAltaTubo.shape.phUltima,
@@ -55,7 +70,7 @@ export const esquemaTuboCliente = z.object({
     .transform((v) => v.replace(/\s+/g, "").toUpperCase())
     .refine((v) => /^[A-Z0-9-]{0,20}$/.test(v), "Usá solo números, letras y guiones (hasta 20)."),
   gasId: z.uuid("Elegí el gas."),
-  capacidad: esquemaDatosTanda.shape.capacidad,
+  capacidad: esquemaCapacidad,
   phUltima: esquemaAltaTubo.shape.phUltima,
   estado: z.enum(["cliente", "galpon_lleno", "galpon_vacio"]),
 });

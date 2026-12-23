@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { esFiltro, FILTROS } from "@/app/(app)/tubos/filtros";
-import { codigoParaAlta, esquemaDatosTanda, unidadDeGas } from "@/lib/esquemas-tubo";
+import { codigoParaAlta, errorDeCapacidad, esquemaDatosTanda, textoCapacidad, unidadDeGas } from "@/lib/esquemas-tubo";
 import { generarPdfEtiquetas } from "@/lib/etiqueta-pdf";
 
 describe("alta de tubos en tanda (18/12)", () => {
@@ -21,13 +21,20 @@ describe("alta de tubos en tanda (18/12)", () => {
     expect(unidadDeGas("Oxígeno")).toBe("m³");
     expect(unidadDeGas(undefined)).toBe("m³");
   });
-  it("datos de la tanda: piden el gas y una capacidad numérica", () => {
-    const base = { gasId: "00000000-0000-4000-a000-000000000005", capacidad: "6", material: "", anio: "", phUltima: "", estado: "galpon_lleno" as const };
+  it("datos de la tanda: piden el gas", () => {
+    const base = { gasId: "00000000-0000-4000-a000-000000000005", material: "", anio: "", phUltima: "", estado: "galpon_lleno" as const };
     expect(esquemaDatosTanda.safeParse(base).success).toBe(true);
     expect(esquemaDatosTanda.safeParse({ ...base, gasId: "" }).success).toBe(false);
-    expect(esquemaDatosTanda.safeParse({ ...base, capacidad: "6 m3" }).success).toBe(false);
-    expect(esquemaDatosTanda.safeParse({ ...base, capacidad: "7,5" }).success).toBe(true);
     expect(esquemaDatosTanda.safeParse({ ...base, phUltima: "2999-01-01" }).success).toBe(false);
+  });
+  it("la capacidad se contesta en cada tubo: un número o \"No sé\" (Rubén, 23/12)", () => {
+    expect(errorDeCapacidad("", false, "m³")).toMatch(/cuántos m³/);
+    expect(errorDeCapacidad(" ", false, "kg")).toMatch(/cuántos kg/);
+    expect(errorDeCapacidad("", true, "m³")).toBeUndefined();
+    expect(errorDeCapacidad("7,5", false, "m³")).toBeUndefined();
+    expect(errorDeCapacidad("6 m3", false, "m³")).toMatch(/solo el número/);
+    expect(textoCapacidad("7.5", "m³")).toBe("7,5 m³");
+    expect(textoCapacidad("", "kg")).toBeUndefined();
   });
   it("varias etiquetas en un solo PDF, una por página", async () => {
     const { PDFDocument } = await import("pdf-lib");

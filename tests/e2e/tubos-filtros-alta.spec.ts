@@ -118,9 +118,7 @@ test("Agregar tubos: datos una vez, varios códigos, repetidos avisados y Guarda
   await expect(guardar).toBeDisabled();
 
   await page.getByRole("button", { name: "CO₂" }).click();
-  await expect(page.getByLabel("Capacidad (kg)")).toBeVisible();
   await page.getByRole("button", { name: "Oxígeno" }).click();
-  await page.getByLabel("Capacidad (m³)").fill("6");
   await page.getByLabel("Año de fabricación").fill("2019");
   await page.getByLabel("Fecha de la última prueba hidráulica").fill("2024-05-10");
   await expect(page.getByText(/La próxima vence en mayo de 2029/)).toBeVisible();
@@ -160,9 +158,10 @@ test("Agregar tubos: datos una vez, varios códigos, repetidos avisados y Guarda
   await page.getByRole("button", { name: `Editar datos de ${nuevos[2]}WP` }).click();
   const hoja = page.getByRole("dialog", { name: `Datos de ${nuevos[2]}WP` });
   await hoja.getByRole("button", { name: "Acetileno" }).click();
-  await hoja.getByLabel("Capacidad (kg)").fill("8");
   await hoja.getByRole("button", { name: "Usar estos datos" }).click();
   await expect(lista.getByRole("listitem").filter({ hasText: `${nuevos[2]}WP` })).toContainText("Con datos propios");
+  await page.getByLabel(`¿Cuántos kg tiene? ${nuevos[2]}WP`).fill("8");
+  await page.getByLabel(`¿Cuántos m³ tiene? ${nuevos[0]}WP`).fill("6");
 
   // Quitar uno y volver a ponerlo.
   await page.getByRole("button", { name: `Quitar ${nuevos[1]}WP` }).click();
