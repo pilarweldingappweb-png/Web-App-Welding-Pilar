@@ -167,8 +167,9 @@ test.describe("recorrido completo con clicks (QA 14/12)", () => {
 
     await page.goto("/escanear");
     await escribirNumero(page, numero(1));
-    await expect(page.getByText(`En ${clienteNombre}`)).toBeVisible();
+    await expect(page.getByText(`Lo tiene ${clienteNombre}`)).toBeVisible();
     await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
+    await page.getByRole("button", { name: "Sí, lo retiro" }).click();
     await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
     await siEsAca(page);
     await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");

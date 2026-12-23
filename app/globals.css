@@ -405,14 +405,15 @@
    el fondo crema de hover dejaba la letra blanca ilegible (auditoría QA 14/12). */
 /* Rediseño 15/12: botón secundario sobre fondo oscuro (Listo, cerrar el día): translúcido en vez de blanco. */
 /* Ojo: una hoja o diálogo abierto desde una franja oscura (el Menú) es blanco: ahí el botón va normal (QA 15/12). */
-.superficie-oscura .boton-secundario:not(dialog *) {
+/* En una tarjeta blanca sobre fondo oscuro (escáner) el botón es el de siempre: en blanco no se veía (23/12). */
+.superficie-oscura .boton-secundario:not(dialog *, .bg-tarjeta *) {
   background-color: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.35);
   color: var(--color-blanco);
   box-shadow: none;
 }
 @media (hover: hover) {
-  .superficie-oscura .boton-secundario:not(dialog *):hover {
+  .superficie-oscura .boton-secundario:not(dialog *, .bg-tarjeta *):hover {
     background-color: rgb(255 255 255 / 0.16);
   }
   .superficie-oscura .text-blanco.border-current:hover {

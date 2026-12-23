@@ -533,6 +533,7 @@ test("videos · dueño", async () => {
     await expect(v.f.getByText(codigo(12))).toBeVisible({ timeout: 20_000 });
     await v.decir(`El tubo está en un cliente. Lo natural es retirarlo: ${N("Lo retiro vacío")}.`);
     await v.tocar(v.f.getByRole("button", { name: /Lo retiro vacío/ }));
+    await v.tocar(v.f.getByRole("button", { name: "Sí, lo retiro" }));
     await expect(v.f.getByText(/Ubicación guardada/)).toBeVisible({ timeout: 20_000 });
     await v.decir("La app te sugiere el cliente donde estás.");
     await v.tocar(v.f.getByRole("button", { name: "Sí, es acá" }));

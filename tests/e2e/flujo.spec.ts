@@ -114,7 +114,7 @@ test.describe("entrega y retiro", () => {
     await expect(contador).toContainText("1 tubo");
 
     await escribirNumero(page, NUMEROS[1]!);
-    await expect(page.getByText("Sumado: lo entregás")).toBeVisible();
+    await expect(page.getByText(`Listo: ya quedó en ${clienteNombre}`)).toBeVisible();
     await expect(contador).toContainText("2 tubos");
     // El mismo tubo otra vez: no se duplica.
     await escribirNumero(page, NUMEROS[1]!);
@@ -179,8 +179,9 @@ test.describe("entrega y retiro", () => {
     await entrarYCrearClave(page, EMPLEADO.usuario, EMPLEADO.contrasena(), "2468");
     await page.goto("/escanear");
     await escribirNumero(page, NUMEROS[0]!);
-    await expect(page.getByText(`En ${clienteNombre}`)).toBeVisible();
+    await expect(page.getByText(`Lo tiene ${clienteNombre}`)).toBeVisible();
     await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
+    await page.getByRole("button", { name: "Sí, lo retiro" }).click();
     await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
     await page.getByRole("button", { name: "Sí, es acá" }).click();
     await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
@@ -229,8 +230,10 @@ test.describe("entrega y retiro", () => {
     await page.getByRole("button", { name: new RegExp(clienteNombre) }).click();
     await expect(page.locator("[data-contador-visita]")).toContainText("1 tubo");
 
-    // Está en este cliente: se suma como retiro solo.
+    // Está en este cliente: no se retira solo, pregunta.
     await escribirNumero(page, NUMEROS[1]!);
+    await expect(page.getByText(`Lo tiene ${clienteNombre}`)).toBeVisible();
+    await page.getByRole("button", { name: "Lo retiro vacío" }).click();
     await expect(page.getByText("Sumado: lo retirás")).toBeVisible();
     await page.locator("[data-contador-visita]").click();
     await expect(page.getByRole("dialog").getByText("Entregás 1 · Retirás 1")).toBeVisible();

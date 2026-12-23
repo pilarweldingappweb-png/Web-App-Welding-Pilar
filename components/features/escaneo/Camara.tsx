@@ -355,7 +355,9 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
         />
       )}
       {diagnostico && diag && <PanelDiagnostico diag={diag} />}
-      <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 flex flex-col gap-3">
+      {/* Justo arriba del marco: contra el borde de arriba tapaban el título (celu de Rubén, 23/12). En pantallas bajas,
+          al costado del marco y solo con el ícono. */}
+      <div className="absolute inset-x-0 top-[calc(50%-7.75rem)] flex justify-center gap-3 [@media(max-height:680px)]:inset-x-auto [@media(max-height:680px)]:top-1/2 [@media(max-height:680px)]:right-2 [@media(max-height:680px)]:-translate-y-1/2 [@media(max-height:680px)]:flex-col">
         {linterna !== null && (
           <button
             type="button"
@@ -376,12 +378,12 @@ export function Camara({ pausada, onLeido, onEstado, onSegundos, diagnostico = f
             onClick={alternarZoom}
             aria-pressed={zoom.activo}
             className={cn(
-              "flex min-h-14 items-center gap-1.5 rounded-full px-4 text-boton-s font-bold",
+              "flex min-h-14 min-w-14 items-center justify-center gap-1.5 rounded-full px-4 text-boton-s font-bold [@media(max-height:680px)]:px-0",
               zoom.activo ? "bg-tarjeta text-tinta" : "bg-tinta text-blanco",
             )}
           >
             <ZoomIn aria-hidden className="size-6" />
-            Acercar
+            <span className="[@media(max-height:680px)]:sr-only">Acercar</span>
           </button>
         )}
       </div>

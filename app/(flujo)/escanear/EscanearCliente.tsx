@@ -18,7 +18,7 @@ import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { esSoloNumeros, normalizarCodigo } from "@/lib/codigo";
 import { mensajeDeError } from "@/lib/errores";
-import { ESTADOS_TUBO, dondeEsta, textoEstado, type EstadoTubo } from "@/lib/estados";
+import { ESTADOS_TUBO, desdeCuando, dondeEsta, textoEstado, type EstadoTubo } from "@/lib/estados";
 import { fechaAr, hoyAr } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/hoja-de-vida";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
@@ -66,6 +66,8 @@ type Resultado =
   | { tipo: "error"; mensaje: string }
   | { tipo: "sumado"; tubo: Tubo; accion: "entrega" | "retiro" }
   | { tipo: "ya-esta"; tubo: Tubo }
+  /** Lo tiene el cliente de la visita: puede estar contando tubos, no se retira sin preguntar (Rubén, 23/12). */
+  | { tipo: "lo-tiene"; tubo: Tubo }
   | { tipo: "duda"; tubo: Tubo }
   | { tipo: "confirmar"; tubo: Tubo; accion: "entrega" | "retiro"; detalle: string };
 
@@ -169,7 +171,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   );
 
   const buscar = useCallback(
-    async (texto: string, aMano = false) => {
+    async (texto: string, aMano = false, recienCargado = false) => {
       const codigo = normalizarCodigo(texto);
       if (!codigo) return;
       // En modo visita la cámara sigue viendo la etiqueta que se acaba de leer: no se vuelve a buscar.
@@ -221,6 +223,9 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           // Entregar un tubo vacío se puede, pero no es lo común: se pregunta antes.
           if (accion === "entrega" && tubo.estado === "galpon_vacio")
             setResultado({ tipo: "confirmar", tubo, accion, detalle: `El ${tubo.codigo} está vacío en tu galpón. ¿Lo entregás igual?` });
+          // Escanear uno que ya tiene el cliente no lo retira solo. Se pregunta en el primero; cuando la visita ya tiene
+          // un retiro, los que siguen se suman directo. El que se acaba de cargar a mano para retirarlo no pregunta.
+          else if (accion === "retiro" && tubo.estado === "cliente" && !recienCargado && !items.some((i) => i.accion === "retiro")) setResultado({ tipo: "lo-tiene", tubo });
           else if (accion) await sumar(tubo, accion);
           else if (posibles.length === 0)
             setResultado({
@@ -274,7 +279,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
     if (!inicial.current) return;
     const codigo = inicial.current;
     inicial.current = null;
-    void buscar(codigo, true);
+    void buscar(codigo, true, true);
   }, [buscar]);
 
   const entregas = items.filter((i) => i.accion === "entrega").length;
@@ -349,6 +354,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
             <TarjetaVisita
               resultado={resultado}
               esDuenio={esDuenio}
+              clienteNombre={enCurso?.clienteNombre ?? "el cliente"}
               procesando={buscando}
               onSumar={(t, a, confirmado) => void sumar(t, a, confirmado)}
               onAlta={(codigo) => router.push(deAlta(codigo))}
@@ -425,7 +431,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
                 router.replace(deCliente());
               }
         }
-        aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? "lo entregás" : "lo retirás"}` : null}
+        aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? `ya quedó en ${enCurso?.clienteNombre ?? "el cliente"}` : "lo retirás"}` : null}
       />
 
       {modoVisita && enCurso && (
@@ -466,15 +472,15 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
 
 const CLASE_TARJETA = "flex flex-col gap-3 rounded-tarjeta bg-tarjeta p-4 text-tinta";
 
-function Encabezado({ icono, tono, codigo, linea, sublinea }: { icono: ReactNode; tono: string; codigo: string; linea?: string; sublinea?: string }) {
+function Encabezado({ icono, tono, codigo, linea, sublinea, grande = false }: { icono: ReactNode; tono: string; codigo: string; linea?: string; sublinea?: string; grande?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-full [&_svg]:size-7", tono)}>
         {icono}
       </span>
       <div className="min-w-0">
-        <p className="codigo text-h2 [overflow-wrap:anywhere]">{codigo}</p>
-        {linea && <p className="text-cuerpo font-bold">{linea}</p>}
+        <p className={cn("codigo [overflow-wrap:anywhere]", grande ? "text-cuerpo-l" : "text-h2")}>{codigo}</p>
+        {linea && <p className={grande ? "text-h2 font-bold" : "text-cuerpo font-bold"}>{linea}</p>}
         {sublinea && <p className="text-secundario text-tinta-media">{sublinea}</p>}
       </div>
     </div>
@@ -535,6 +541,9 @@ function TarjetaTubo({
     },
   });
   const sugerida = acciones[0];
+  // Lo tiene un cliente: casi siempre se escanea para saber dónde está o contar. Retirarlo queda segundo y pregunta.
+  const loTiene = tubo.estado === "cliente" && tubo.clienteNombre !== null;
+  const [retirando, setRetirando] = useState(false);
   const o = sugerida ? opcionTubo(sugerida, tubo.estado, cliente?.nombre ?? null) : null;
 
   return (
@@ -544,8 +553,9 @@ function TarjetaTubo({
         icono={vencida(tubo) ? <CircleAlert strokeWidth={2.6} /> : porVencer ? <TriangleAlert strokeWidth={2.6} /> : <Check strokeWidth={3} />}
         tono={vencida(tubo) ? "bg-peligro-bg text-peligro" : porVencer ? "bg-alerta-bg text-alerta" : "bg-ok-bg text-ok"}
         codigo={tubo.codigo}
-        linea={dondeEsta(tubo.estado, tubo.clienteNombre, dias)}
-        sublinea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`}
+        linea={loTiene ? `Lo tiene ${tubo.clienteNombre}` : dondeEsta(tubo.estado, tubo.clienteNombre, dias)}
+        sublinea={[loTiene && dias !== null && desdeCuando(dias), tubo.gas, tubo.capacidad].filter(Boolean).join(" · ")}
+        grande={loTiene}
       />
       {tubo.duenioNombre && <p className="text-cuerpo font-bold">Es de {tubo.duenioNombre}</p>}
       <AlertaPrueba tubo={tubo} porVencer={porVencer} />
@@ -554,7 +564,24 @@ function TarjetaTubo({
           {error}
         </p>
       )}
-      {sugerida && o ? (
+      {loTiene && (
+        <Button tamanio="L" ancho onClick={onOtro}>
+          Escanear otro
+        </Button>
+      )}
+      {sugerida && o && loTiene ? (
+        <Button
+          tamanio="M"
+          variante="outline"
+          ancho
+          icono={o.icono}
+          procesando={eligiendo === sugerida}
+          disabled={procesando || (eligiendo !== null && eligiendo !== sugerida)}
+          onClick={() => (sugerida === "retiro" ? setRetirando(true) : void ejecutar(sugerida))}
+        >
+          {o.titulo}
+        </Button>
+      ) : sugerida && o ? (
         <Button tamanio="L" ancho icono={o.icono} procesando={eligiendo === sugerida} disabled={procesando || (eligiendo !== null && eligiendo !== sugerida)} onClick={() => void ejecutar(sugerida)}>
           {o.titulo}
         </Button>
@@ -564,8 +591,19 @@ function TarjetaTubo({
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         {/* Sin nada para hacer, el empleado no tiene "Otras opciones": llevaba a una pantalla vacía (21/12). */}
         {acciones.length > 1 || (!sugerida && esDuenio) ? <LinkText href={`/tubos/${tubo.id}/accion${sufijo}`}>Otras opciones</LinkText> : <span />}
-        <LinkTextButton onClick={onOtro}>Escanear otro</LinkTextButton>
+        {!loTiene && <LinkTextButton onClick={onOtro}>Escanear otro</LinkTextButton>}
       </div>
+      <ConfirmDialog
+        abierto={retirando}
+        titulo={`¿Lo retirás de ${tubo.clienteNombre ?? "el cliente"}?`}
+        mensaje={`El ${tubo.codigo} deja de figurar ahí. Si solo estás mirando qué tubos tiene, tocá Cancelar.`}
+        textoConfirmar="Sí, lo retiro"
+        onCancelar={() => setRetirando(false)}
+        onConfirmar={() => {
+          setRetirando(false);
+          void ejecutar("retiro");
+        }}
+      />
       <ConfirmDialog
         abierto={confirmacion !== null}
         titulo="¿Seguís?"
@@ -587,6 +625,7 @@ function TarjetaTubo({
 function TarjetaVisita({
   resultado,
   esDuenio,
+  clienteNombre,
   procesando,
   onSumar,
   onAlta,
@@ -597,6 +636,7 @@ function TarjetaVisita({
 }: {
   resultado: Resultado;
   esDuenio: boolean;
+  clienteNombre: string;
   procesando: boolean;
   onSumar: (t: Tubo, accion: "entrega" | "retiro", confirmado?: boolean) => void;
   onAlta: (codigo: string) => void;
@@ -613,9 +653,22 @@ function TarjetaVisita({
             icono={resultado.accion === "entrega" ? <Truck /> : <Undo2 />}
             tono="bg-ok-bg text-ok"
             codigo={resultado.tubo.codigo}
-            linea={resultado.accion === "entrega" ? "Sumado: lo entregás" : "Sumado: lo retirás"}
-            sublinea="Escaneá el que sigue"
+            linea={resultado.accion === "entrega" ? `Listo: ya quedó en ${clienteNombre}` : "Sumado: lo retirás"}
+            sublinea={resultado.accion === "entrega" ? "No hace falta volver a escanearlo. Seguí con otro." : "Escaneá el que sigue"}
+            grande
           />
+        </div>
+      );
+    case "lo-tiene":
+      return (
+        <div className={CLASE_TARJETA}>
+          <Encabezado icono={<Check strokeWidth={3} />} tono="bg-info-bg text-info" codigo={resultado.tubo.codigo} linea={`Lo tiene ${clienteNombre}`} sublinea={`${resultado.tubo.gas} · Ya está cargado`} grande />
+          <Button variante="dark" tamanio="L" ancho onClick={onOtro}>
+            Escanear otro
+          </Button>
+          <Button variante="outline" tamanio="M" ancho disabled={procesando} icono={<Undo2 aria-hidden />} onClick={() => onSumar(resultado.tubo, "retiro")}>
+            Lo retiro vacío
+          </Button>
         </div>
       );
     case "ya-esta":

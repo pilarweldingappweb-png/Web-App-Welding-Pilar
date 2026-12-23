@@ -9,8 +9,9 @@ test("F2 · retiro con el cliente sugerido por GPS y firma", async ({ page, cont
   await context.setGeolocation(EN_CLIENTE_1);
   await ir(page, "/escanear", "empleado");
   await escribirNumero(page, numero(n));
-  await expect(page.getByText("En QA-TEST Cliente 1")).toBeVisible();
+  await expect(page.getByText("Lo tiene QA-TEST Cliente 1")).toBeVisible();
   await page.getByRole("button", { name: /Lo retiro vacío/ }).click();
+  await page.getByRole("button", { name: "Sí, lo retiro" }).click();
   await expect(page.getByRole("heading", { name: "¿De dónde lo retirás?" })).toBeVisible();
   await siEsAca(page);
   await firmar(page, "QA-TEST Entrega");

@@ -63,5 +63,10 @@ const DONDE: Record<EstadoTubo, string> = {
 export function dondeEsta(estado: EstadoTubo, cliente: string | null, dias: number | null): string {
   const donde = estado === "cliente" && cliente ? `En ${cliente}` : DONDE[estado];
   if (dias === null || estado === "baja") return donde;
-  return `${donde} ${dias <= 0 ? "desde hoy" : dias === 1 ? "desde ayer" : `hace ${dias} días`}`;
+  return `${donde} ${desdeCuando(dias)}`;
+}
+
+/** "desde hoy", "desde ayer" o "hace N días". */
+export function desdeCuando(dias: number): string {
+  return dias <= 0 ? "desde hoy" : dias === 1 ? "desde ayer" : `hace ${dias} días`;
 }
