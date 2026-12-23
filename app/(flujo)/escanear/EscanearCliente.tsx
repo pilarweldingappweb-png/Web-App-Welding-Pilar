@@ -130,6 +130,13 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   if (visita) contexto.set("visita", visita);
   if (cliente) contexto.set("cliente", cliente);
   const sufijo = contexto.size ? `?${contexto}` : "";
+  /** Alta de un tubo nuestro; al terminar se vuelve acá, a la misma entrega. */
+  const deAlta = (codigo: string) => {
+    const q = new URLSearchParams(contexto);
+    q.set("codigo", codigo);
+    if (!censo) q.set("desde", "escanear");
+    return `/tubos/nuevo?${q}`;
+  };
   const deCliente = (codigo?: string) => {
     const q = new URLSearchParams();
     if (visita) q.set("visita", visita);
@@ -344,7 +351,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               esDuenio={esDuenio}
               procesando={buscando}
               onSumar={(t, a, confirmado) => void sumar(t, a, confirmado)}
-              onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}`)}
+              onAlta={(codigo) => router.push(deAlta(codigo))}
               onDeCliente={(codigo) => router.push(deCliente(codigo))}
               onElegir={(codigo) => void buscar(codigo, true)}
               onOtro={seguirEscaneando}
@@ -366,7 +373,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               resultado={resultado}
               esDuenio={esDuenio}
               censo={censo}
-              onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}`)}
+              onAlta={(codigo) => router.push(deAlta(codigo))}
               onDeCliente={(codigo) => router.push(deCliente(codigo))}
               onElegir={(codigo) => void buscar(codigo, true)}
               onOtro={seguirEscaneando}

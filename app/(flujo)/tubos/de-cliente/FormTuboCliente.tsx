@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CircleCheck } from "lucide-react";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { Button, ButtonLink, claseOpcion } from "@/components/ui/Button";
@@ -38,6 +39,14 @@ export function FormTuboCliente({ gases, clientes, visita, numeroInicial }: Prop
   const [hecho, setHecho] = useState<{ codigo: string; conNumero: boolean } | null>(null);
   // Un reintento sin señal no carga dos veces el mismo tubo.
   const clave = useRef<string | null>(null);
+
+  // Next conserva la pantalla al navegar: al volver a entrar no puede quedar el "Listo" del tubo anterior.
+  useAlMostrar(() => {
+    if (!hecho) return;
+    clave.current = null;
+    setHecho(null);
+    setDatos(vacio);
+  });
 
   function cambiar<K extends keyof DatosTuboCliente>(k: K, v: DatosTuboCliente[K]) {
     clave.current = null;

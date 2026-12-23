@@ -37,6 +37,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos/de-
       <BackLink href={visita ? `/escanear?visita=${visita.id}` : sesion.rol === "duenio" ? "/tubos" : "/escanear"} texto={!visita && sesion.rol === "duenio" ? "Tubos" : "Volver"} />
       <h1 className="text-display compu:text-h1-compu">Tubo de un cliente</h1>
       <FormTuboCliente
+        // Con otro código u otra entrega arranca de cero (Next conserva la pantalla al navegar).
+        key={`${visita?.id ?? ""}|${codigo}`}
         gases={gases ?? []}
         clientes={(clientes ?? []).flatMap((c) => (c.id && c.nombre ? [{ id: c.id, nombre: nombreParaMostrar(c.nombre) }] : []))}
         visita={visita}

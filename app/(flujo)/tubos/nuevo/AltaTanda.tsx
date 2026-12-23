@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CircleCheck, Pencil, Printer, ScanLine, Trash2 } from "lucide-react";
 import { EscaneoSerie, type RespuestaSerie } from "@/components/features/escaneo/EscaneoSerie";
+import { useAlMostrar } from "@/components/features/escaneo/useAlMostrar";
 import { useLectorTeclado } from "@/components/features/escaneo/useLectorTeclado";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { AlertRow } from "@/components/ui/AlertRow";
@@ -36,7 +37,16 @@ const VACIOS: DatosTanda = { gasId: "", capacidad: "", material: "", anio: "", p
  * Alta de tubos nuevos en tanda (18/12): los datos que comparten se cargan una vez y después cada código, con la
  * cámara, el lector USB o a mano. Se guardan todos juntos con "Guardar N tubos".
  */
-export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicial: string }) {
+export function AltaTanda({
+  gases,
+  codigoInicial,
+  seguir,
+}: {
+  gases: Gas[];
+  codigoInicial: string;
+  /** Vino de Escanear: al terminar vuelve ahí, con la entrega que estaba haciendo. */
+  seguir: { contexto: string; enVisita: boolean } | null;
+}) {
   const [datos, setDatos] = useState<DatosTanda>(VACIOS);
   const [errores, setErrores] = useState<Partial<Record<keyof DatosTanda, string>>>({});
   const [items, setItems] = useState<Item[]>([]);
@@ -48,6 +58,8 @@ export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicia
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hechos, setHechos] = useState<{ id: string; codigo: string }[] | null>(null);
+  // Next conserva la pantalla al navegar: al volver a entrar no puede quedar el "Listo" de la vez anterior.
+  useAlMostrar(() => setHechos(null));
   const campo = useRef<HTMLInputElement>(null);
   const enCurso = useRef(false);
   // El último estado de la lista, para las validaciones que llegan seguidas del lector o la cámara.
@@ -176,13 +188,20 @@ export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicia
 
   if (hechos) {
     const ids = hechos.map((h) => h.id).join(",");
+    const q = new URLSearchParams(seguir?.contexto);
+    if (hechos.length === 1) q.set("codigo", hechos[0]!.codigo);
     return (
       <div className="flex flex-col gap-5">
         <div role="status" className="flex items-center gap-3 rounded-tarjeta bg-ok-bg p-5 text-ok-texto">
           <CircleCheck aria-hidden className="size-8 shrink-0" />
           <p className="text-h2">Listo: {hechos.length === 1 ? "1 tubo dado de alta" : `${hechos.length} tubos dados de alta`}.</p>
         </div>
-        <ButtonLink href={`/api/tubos/etiquetas?ids=${ids}`} target="_blank" tamanio="L" variante="dark" icono={<Printer aria-hidden />} className="compu:self-start">
+        {seguir && (
+          <ButtonLink href={`/escanear?${q}`} tamanio="L" ancho>
+            {seguir.enVisita ? "Seguir con la entrega" : hechos.length === 1 ? "Seguir con este tubo" : "Seguir escaneando"}
+          </ButtonLink>
+        )}
+        <ButtonLink href={`/api/tubos/etiquetas?ids=${ids}`} target="_blank" tamanio="L" variante={seguir ? "outline" : "dark"} icono={<Printer aria-hidden />} className="compu:self-start">
           {hechos.length === 1 ? "Imprimir 1 etiqueta" : `Imprimir ${hechos.length} etiquetas`}
         </ButtonLink>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
