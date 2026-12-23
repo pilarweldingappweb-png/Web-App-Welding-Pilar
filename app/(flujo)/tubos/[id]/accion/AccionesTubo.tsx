@@ -22,6 +22,8 @@ type Props = {
     estado: EstadoTubo;
     clienteId: string | null;
     clienteNombre: string | null;
+    /** Cliente dueño del tubo; null = es nuestro. */
+    duenioNombre: string | null;
     phVence: string | null;
     /** Calculado en el servidor con la fecha de Argentina. */
     phVencida: boolean;
@@ -76,6 +78,7 @@ export function AccionesTubo({ tubo, esDuenio, prueba, telefonoNegocio = null, v
             {tubo.gas}
             {tubo.capacidad ? ` · ${tubo.capacidad}` : ""}
           </p>
+          {tubo.duenioNombre && <p className="text-cuerpo font-bold">Es de {tubo.duenioNombre}</p>}
           {vence && !porVencer && !vencida && (
             <p className="text-secundario text-sobre-oscuro-suave">{`Prueba hidráulica al día hasta ${MESES[vence.getUTCMonth()]} ${vence.getUTCFullYear()}`}</p>
           )}

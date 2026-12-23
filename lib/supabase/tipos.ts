@@ -635,6 +635,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"tubos_de_clientes": {
+                  Row: {
+                    "cliente_id": string,"created_at": string,"created_by": string | null,"tubo_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cliente_id": string,"created_at"?: string,"created_by"?: string | null,"tubo_id": string
+                  }
+                  Update: {
+                    "cliente_id"?: string,"created_at"?: string,"created_by"?: string | null,"tubo_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tubos_de_clientes_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tubos_de_clientes_tubo_id_fkey"
+      columns: ["tubo_id"]
+isOneToOne: true
+      referencedRelation: "tubos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tubos": {
                   Row: {
                     "anio_fabricacion": number | null,"capacidad": string | null,"certificado_path": string | null,"cliente_id": string | null,"codigo": string,"created_at": string,"created_by": string | null,"desde": string,"estado": Database["public"]['Enums']["estado_tubo"],"gas_id": string,"id": string,"material": string | null,"motivo_baja": string | null,"numero_grabado": string | null,"ph_ultima": string | null,"ph_vence": string | null
@@ -760,7 +786,7 @@ isOneToOne: false
                   ]
                 },"v_tubo_publico": {
                   Row: {
-                    "capacidad": string | null,"cliente_id": string | null,"cliente_nombre": string | null,"codigo": string,"estado": Database["public"]['Enums']["estado_tubo"],"gas": string,"id": string,"numero_grabado": string | null,"ph_vence": string | null
+                    "capacidad": string | null,"cliente_id": string | null,"cliente_nombre": string | null,"codigo": string,"estado": Database["public"]['Enums']["estado_tubo"],"gas": string,"id": string,"numero_grabado": string | null,"ph_vence": string | null,"propietario_id": string | null,"propietario_nombre": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -802,6 +828,9 @@ isOneToOne: false
 "alta_tubo":
 { Args: { "p_anio"?: number,"p_capacidad"?: string,"p_codigo": string,"p_estado"?: Database["public"]['Enums']["estado_tubo"],"p_gas": string,"p_idempotency"?: string,"p_material"?: string,"p_numero_grabado"?: string,"p_ph_ultima"?: string }; Returns: string
                            },
+"alta_tubo_cliente":
+{ Args: { "p_capacidad"?: string,"p_cliente": string,"p_confirmado"?: boolean,"p_estado"?: Database["public"]['Enums']["estado_tubo"],"p_gas": string,"p_idempotency"?: string,"p_numero"?: string,"p_ph_ultima"?: string }; Returns: Json
+                           },
 "anular_pago":
 { Args: { "p_motivo": string,"p_pago": string }; Returns: undefined
                            },
@@ -832,7 +861,9 @@ isOneToOne: false
 "gas": string,
 "id": string,
 "numero_grabado": string | null,
-"ph_vence": string | null
+"ph_vence": string | null,
+"propietario_id": string | null,
+"propietario_nombre": string | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -840,6 +871,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"cambiar_propietario":
+{ Args: { "p_cliente"?: string,"p_tubo": string }; Returns: undefined
+                           },
 "cargos_acarreo":
 { Args: { "p_anio": number,"p_mes": number }; Returns: {
               "cliente": string,"cliente_id": string,"codigo": string,"fecha": string,"gas": string,"movimiento_id": string,"precio": number,"remito_numero": number,"tubo_id": string

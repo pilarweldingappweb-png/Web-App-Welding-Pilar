@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BackLink } from "@/components/ui/LinkText";
+import { BackLink, LinkText } from "@/components/ui/LinkText";
 import { SkeletonLista } from "@/components/ui/Skeleton";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { AltaTanda } from "./AltaTanda";
@@ -22,6 +22,7 @@ export default function PaginaAgregarTubos({ searchParams }: PageProps<"/tubos/n
     <div className="flujo-ancho flex flex-col gap-4 compu:max-w-[60rem]">
       <BackLink href="/tubos" texto="Tubos" />
       <h1 className="text-display compu:text-h1-compu">Agregar tubos</h1>
+      <LinkText href="/tubos/de-cliente" className="self-start">¿El tubo es de un cliente? Cargalo acá</LinkText>
       <Suspense fallback={<SkeletonLista filas={5} />}>
         <Contenido searchParams={searchParams} />
       </Suspense>

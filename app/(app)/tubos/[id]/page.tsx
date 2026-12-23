@@ -34,7 +34,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await supabaseServidor();
   const [{ data: tubo }, { data: movs }, { data: estadias }, { data: perfiles }, { data: cfg }, { data: auditoria }] = await Promise.all([
-    supabase.from("tubos").select("*, tipos_gas(nombre), clientes(nombre, paga_alquiler)").eq("id", id).maybeSingle(),
+    supabase.from("tubos").select("*, tipos_gas(nombre), clientes(nombre, paga_alquiler), tubos_de_clientes(cliente_id, clientes(nombre))").eq("id", id).maybeSingle(),
     supabase
       .from("movimientos")
       .select("id, tipo, ocurrido_en, lat, lng, notas, usuario_id, clientes(nombre)")
@@ -46,9 +46,13 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
     supabase.from("negocio_config").select("periodo_alquiler_dias, aviso_ph_dias").maybeSingle(),
     supabase.from("auditoria").select("id, antes, despues, usuario_id, motivo, created_at").eq("tabla", "tubos").eq("registro_id", id),
   ]);
-  const { data: alquilerAnio } = await supabase.rpc("alquiler_tubo_anio", { p_tubo: id, p_anio: Number(hoyAr().slice(0, 4)) });
+  const [{ data: alquilerAnio }, { data: clientes }] = await Promise.all([
+    supabase.rpc("alquiler_tubo_anio", { p_tubo: id, p_anio: Number(hoyAr().slice(0, 4)) }),
+    supabase.from("clientes").select("id, nombre").eq("activo", true).order("nombre"),
+  ]);
   if (!tubo) notFound();
 
+  const duenio = tubo.tubos_de_clientes ? { id: tubo.tubos_de_clientes.cliente_id, nombre: nm(tubo.tubos_de_clientes.clientes?.nombre) ?? "un cliente" } : null;
   const hoy = hoyAr();
   const nombres = new Map((perfiles ?? []).map((p) => [p.id, p.nombre]));
   const movimientos = movs ?? [];
@@ -120,6 +124,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
           <h1 className="codigo text-codigo-titulo [overflow-wrap:anywhere]">{tubo.codigo}</h1>
           <p className="text-cuerpo text-sobre-oscuro-suave">{detalleTubo}</p>
           {tubo.numero_grabado && <p className="text-secundario text-sobre-oscuro-suave">N° grabado {tubo.numero_grabado}</p>}
+          {duenio && <p className="text-cuerpo font-bold">Es de {duenio.nombre}</p>}
           <StatusBadge estado={estadoVisible({ estado: tubo.estado, cliente: nm(tubo.clientes?.nombre), phVence: tubo.ph_vence }, hoy).tono} solido className="self-start">
             {estadoVisible({ estado: tubo.estado, cliente: nm(tubo.clientes?.nombre), phVence: tubo.ph_vence }, hoy).texto}
           </StatusBadge>
@@ -134,7 +139,9 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
             <p className="text-cuerpo-l">
               En <strong>{nm(tubo.clientes?.nombre)}</strong> desde el {fechaCorta(dia(abierta.desde))} ({alquiler.dias} {alquiler.dias === 1 ? "día" : "días"}).
             </p>
-            {tubo.clientes?.paga_alquiler ? (
+            {duenio ? (
+              <p className="text-cuerpo text-tinta-media">Es un tubo de un cliente: no paga alquiler.</p>
+            ) : tubo.clientes?.paga_alquiler ? (
               <p className="text-cuerpo text-tinta-media">
                 Lleva {alquiler.meses === 1 ? "1 mes de alquiler generado" : `${alquiler.meses} meses de alquiler generados`}; el próximo se cumple el {fechaCorta(dia(alquiler.proximo))}.
               </p>
@@ -197,7 +204,7 @@ async function Contenido({ params }: { params: PageProps<"/tubos/[id]">["params"
         </div>
       )}
 
-      <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja" }} />
+      <AccionesHoja tubo={{ id: tubo.id, codigo: tubo.codigo, phUltima: tubo.ph_ultima, baja: tubo.estado === "baja", duenio }} clientes={(clientes ?? []).map((c) => ({ id: c.id, nombre: nm(c.nombre) }))} />
 
       {/* Lo que más se usa va antes del historial: abajo de todo quedaba tapado por 10 o 20 movimientos. */}
       <div className="flex flex-col gap-3">

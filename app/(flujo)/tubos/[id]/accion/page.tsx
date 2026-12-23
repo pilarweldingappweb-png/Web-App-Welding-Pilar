@@ -115,6 +115,7 @@ async function Contenido({ params, searchParams }: PageProps<"/tubos/[id]/accion
         estado: tubo.estado ?? "galpon_lleno",
         clienteId: tubo.cliente_id,
         clienteNombre: tubo.cliente_nombre,
+        duenioNombre: tubo.propietario_nombre ? nombreParaMostrar(tubo.propietario_nombre) : null,
         phVence: tubo.ph_vence,
         phVencida: tubo.ph_vence !== null && tubo.ph_vence < hoyAr(),
         dias,

@@ -77,10 +77,12 @@ const UUID_RUTA = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
  * Lo que el empleado puede abrir dentro de /tubos y /clientes. Todo lo demás ahí adentro es del dueño,
  * aunque no exista (QA 14/12: /clientes/cargar daba 404 al empleado y no lo mandaba al Inicio como las otras).
  *  - "¿Qué hacés con este tubo?" (no la lista ni la hoja de vida).
+ *  - Cargar un tubo de un cliente (23/12): se lo pueden dar en la calle.
  *  - La lista de clientes (para cargar un pago), la ficha simple y Cargar un pago.
  */
 const DEL_EMPLEADO = [
   new RegExp(`^/tubos/${UUID_RUTA}/accion/?$`, "i"),
+  /^\/tubos\/de-cliente\/?$/,
   /^\/clientes\/?$/,
   new RegExp(`^/clientes/${UUID_RUTA}/?$`, "i"),
   new RegExp(`^/clientes/${UUID_RUTA}/pago/?$`, "i"),

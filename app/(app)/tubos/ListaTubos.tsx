@@ -29,6 +29,8 @@ export type FilaTubo = {
   capacidad: string | null;
   gas: string;
   cliente: string | null;
+  /** Cliente dueño del tubo; null = es nuestro. */
+  duenio: string | null;
 };
 
 /** Lista de tubos del dueño (§9 compu "Tubos"): filtros con contador y búsqueda (también por lector USB). */
@@ -87,6 +89,8 @@ export function ListaTubos({
         ? t.estado === "recarga" || t.estado === "prueba"
         : f === "ph"
             ? porVencer(t)
+            : f === "ajenos"
+            ? t.duenio !== null
             : t.estado === f);
   }, [hoy, avisoPhDias]);
 
@@ -98,6 +102,7 @@ export function ListaTubos({
         t.codigo.toUpperCase().includes(texto) ||
         (t.numeroGrabado ?? "").includes(texto) ||
         (t.cliente ?? "").toUpperCase().includes(buscar.trim().toUpperCase()) ||
+        (t.duenio ?? "").toUpperCase().includes(buscar.trim().toUpperCase()) ||
         t.gas.toUpperCase().includes(buscar.trim().toUpperCase())),
   );
   const bajas = tubos.length - activos.length;
@@ -189,6 +194,7 @@ export function ListaTubos({
                   bajada={
                     <>
                       {`${t.gas}${t.capacidad ? ` · ${t.capacidad}` : ""} · ${dias === 0 ? "desde hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}`}
+                      {t.duenio && <span className="block font-bold text-tinta-media">Es de {t.duenio}</span>}
                       {/* El estado abajo, a la izquierda y en un renglón: la pastilla a la derecha se partía en dos (QA 14/12). */}
                       <EstadoLinea estado={estadoVisible(t, hoy).tono} className="mt-0.5">
                         {estadoVisible(t, hoy).texto}
@@ -339,6 +345,7 @@ function TablaTubos({
                     >
                       {t.codigo}
                     </Link>
+                    {t.duenio && <p className="pb-1 text-secundario text-tinta-media">Es de {t.duenio}</p>}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
                     {t.gas}
@@ -374,6 +381,7 @@ function TablaTubos({
           {actual.capacidad ? ` · ${actual.capacidad}` : ""}
           {actual.numeroGrabado ? ` · N° ${actual.numeroGrabado}` : ""}
         </p>
+        {actual.duenio && <p className="text-cuerpo font-bold">Es de {actual.duenio}</p>}
         <StatusBadge estado={estadoVisible(actual, hoy).tono}>{estadoVisible(actual, hoy).texto}</StatusBadge>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-cuerpo">
           <dt className="text-tinta-media">Desde</dt>

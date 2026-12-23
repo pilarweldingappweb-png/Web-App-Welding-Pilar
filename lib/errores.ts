@@ -15,6 +15,7 @@ const FRASES: Record<string, string> = {
   requiere_confirmacion: "Confirmá para seguir.",
   ph_vencida: "Este tubo tiene la prueba hidráulica vencida: no se puede entregar.",
   falta_cliente: "Elegí a qué cliente se lo dejás.",
+  numero_invalido: "Revisá el número: usá solo números, letras y guiones.",
   falta_nombre: "Escribí el nombre del cliente.",
   falta_motivo: "Escribí el motivo para seguir.",
   falta_fecha_prueba: "Poné la fecha de la prueba hidráulica nueva.",

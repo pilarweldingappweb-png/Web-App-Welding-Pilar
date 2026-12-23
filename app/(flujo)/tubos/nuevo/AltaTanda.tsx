@@ -73,11 +73,13 @@ export function AltaTanda({ gases, codigoInicial }: { gases: Gas[]; codigoInicia
     setRevisando(true);
     try {
       const filtro = leido.numero ? `codigo.eq.${leido.codigo},numero_grabado.eq.${leido.numero}` : `codigo.eq.${leido.codigo}`;
-      const { data, error: e } = await supabaseNavegador().from("tubos").select("id, codigo").or(filtro).limit(1);
+      const { data, error: e } = await supabaseNavegador().from("tubos").select("id, codigo, tubos_de_clientes(cliente_id)").or(filtro);
       if (e) throw e;
-      if (data && data.length > 0) {
-        setAviso({ tono: "peligro", texto: `Ya está cargado: ${data[0]!.codigo}.`, tuboId: data[0]!.id });
-        return { tono: "peligro", titulo: "Ya está cargado", bajada: data[0]!.codigo };
+      // El tubo de un cliente puede tener el mismo número que uno nuestro: no es el mismo tubo.
+      const cargado = data?.find((t) => t.codigo === leido.codigo || !t.tubos_de_clientes);
+      if (cargado) {
+        setAviso({ tono: "peligro", texto: `Ya está cargado: ${cargado.codigo}.`, tuboId: cargado.id });
+        return { tono: "peligro", titulo: "Ya está cargado", bajada: cargado.codigo };
       }
     } catch (e) {
       setAviso({ tono: "peligro", texto: mensajeDeError(e) });

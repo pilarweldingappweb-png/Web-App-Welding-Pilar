@@ -47,6 +47,20 @@ export const esquemaDatosTanda = z.object({
 });
 export type DatosTanda = z.infer<typeof esquemaDatosTanda>;
 
+/** Tubo de un cliente (23/12): el número puede faltar o tener letras. */
+export const esquemaTuboCliente = z.object({
+  clienteId: z.uuid("Elegí de qué cliente es."),
+  numero: z
+    .string()
+    .transform((v) => v.replace(/\s+/g, "").toUpperCase())
+    .refine((v) => /^[A-Z0-9-]{0,20}$/.test(v), "Usá solo números, letras y guiones (hasta 20)."),
+  gasId: z.uuid("Elegí el gas."),
+  capacidad: esquemaDatosTanda.shape.capacidad,
+  phUltima: esquemaAltaTubo.shape.phUltima,
+  estado: z.enum(["cliente", "galpon_lleno", "galpon_vacio"]),
+});
+export type DatosTuboCliente = z.infer<typeof esquemaTuboCliente>;
+
 /**
  * Lo escaneado o escrito, como se guarda: solo números = número grabado y la etiqueta es número + WP (como las
  * que imprime la cargadora, 15/12); con letras = el código tal cual (y el número, si es número + WP).

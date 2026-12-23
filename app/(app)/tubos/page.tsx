@@ -18,7 +18,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos">["
   const sp = await searchParams;
   const supabase = await supabaseServidor();
   const [{ data, error }, { data: cfg }] = await Promise.all([
-    supabase.from("tubos").select("id, codigo, numero_grabado, estado, desde, ph_vence, capacidad, tipos_gas(nombre), clientes(nombre)").order("codigo"),
+    supabase.from("tubos").select("id, codigo, numero_grabado, estado, desde, ph_vence, capacidad, tipos_gas(nombre), clientes(nombre), tubos_de_clientes(clientes(nombre))").order("codigo"),
     supabase.from("negocio_config").select("aviso_ph_dias").maybeSingle(),
   ]);
   if (error) throw error;
@@ -38,6 +38,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/tubos">["
     capacidad: t.capacidad,
     gas: t.tipos_gas?.nombre ?? "",
     cliente: t.clientes?.nombre ? nombreParaMostrar(t.clientes.nombre) : null,
+    duenio: t.tubos_de_clientes?.clientes?.nombre ? nombreParaMostrar(t.tubos_de_clientes.clientes.nombre) : null,
   }));
   return (
     <ListaTubos

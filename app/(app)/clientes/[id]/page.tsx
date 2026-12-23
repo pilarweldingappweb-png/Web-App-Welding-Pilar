@@ -114,7 +114,7 @@ async function Contenido({
     const [{ data: c }, { data: tubosCliente }] = await Promise.all([
       supabase.from("v_cliente_publico").select("*").eq("id", id).maybeSingle(),
       // Gas y capacidad, como en la ficha del dueño; sin días ni alquiler, que son del dueño (21/12).
-      supabase.from("v_tubo_publico").select("id, codigo, gas, capacidad").eq("cliente_id", id).eq("estado", "cliente").order("codigo"),
+      supabase.from("v_tubo_publico").select("id, codigo, gas, capacidad, propietario_id").eq("cliente_id", id).eq("estado", "cliente").order("codigo"),
     ]);
     if (!c?.nombre) notFound();
     const tubosEmp = tubosCliente ?? [];
@@ -150,7 +150,7 @@ async function Contenido({
                 key={t.id}
                 href={t.id ? `/tubos/${t.id}/accion?desde=${encodeURIComponent(`/clientes/${id}`)}` : undefined}
                 titulo={<span className="codigo">{t.codigo}</span>}
-                bajada={`${t.gas ?? ""}${t.capacidad ? ` · ${t.capacidad}` : ""}`}
+                bajada={`${t.gas ?? ""}${t.capacidad ? ` · ${t.capacidad}` : ""}${t.propietario_id ? (t.propietario_id === id ? " · Es suyo" : " · Es de otro cliente") : ""}`}
               />
             ))}
           </ListGroup>
@@ -165,7 +165,7 @@ async function Contenido({
       supabase
         .from("tubos")
         .select(
-          "id, codigo, capacidad, desde, tipos_gas(nombre), estadias(desde, hasta)",
+          "id, codigo, capacidad, desde, tipos_gas(nombre), estadias(desde, hasta), tubos_de_clientes(cliente_id, clientes(nombre))",
         )
         .eq("cliente_id", id)
         .eq("estado", "cliente")
@@ -216,8 +216,12 @@ async function Contenido({
       desde,
       dias,
       enPeriodo: dias % periodo,
+      // Tubos de clientes (23/12): no pagan alquiler ni cuentan como parados.
+      ajeno: t.tubos_de_clientes ? (t.tubos_de_clientes.cliente_id === id ? "Es suyo" : `Es de ${nombreParaMostrar(t.tubos_de_clientes.clientes?.nombre ?? "otro cliente")}`) : null,
     };
   });
+  const nuestros = filas.filter((f) => f.ajeno === null);
+  const ajenos = filas.filter((f) => f.ajeno !== null);
 
   return (
     <>
@@ -272,7 +276,7 @@ async function Contenido({
         texto={
           saldoCliente > 0 && facturasImpagas.length
             ? textoRecordatorio({ cliente: c.nombre, facturas: facturasImpagas, hoy })
-            : textoSaludoCliente({ cliente: c.nombre, negocio: cfg?.nombre ?? null, tubos: filas.map((f) => f.codigo) })
+            : textoSaludoCliente({ cliente: c.nombre, negocio: cfg?.nombre ?? null, tubos: nuestros.map((f) => f.codigo) })
         }
       />
       {c.telefono_e164 && (
@@ -374,9 +378,9 @@ async function Contenido({
           />
           {filas.length === 0 ? (
             <EmptyState titulo="No tiene tubos tuyos ahora" bajada="Para dejarle uno, escaneá el tubo y elegí Entregar." accion={<ButtonLink href="/escanear" variante="outline" tamanio="M">Escanear un tubo</ButtonLink>} />
-          ) : c.paga_alquiler ? (
+          ) : nuestros.length === 0 ? null : c.paga_alquiler ? (
             <FiltroTubos
-              tubos={filas.map((f) => ({
+              tubos={nuestros.map((f) => ({
                 id: f.id,
                 codigo: f.codigo,
                 detalle: `${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""}`,
@@ -389,7 +393,7 @@ async function Contenido({
             />
           ) : (
             <ListGroup>
-              {filas.map((f) => (
+              {nuestros.map((f) => (
                 <ListRow
                   key={f.id}
                   href={`/tubos/${f.id}?desde=${encodeURIComponent(`/clientes/${c.id}`)}`}
@@ -412,6 +416,21 @@ async function Contenido({
                 />
               ))}
             </ListGroup>
+          )}
+          {ajenos.length > 0 && (
+            <>
+              <h3 className="text-cuerpo-l font-bold">Tubos de clientes · no pagan alquiler</h3>
+              <ListGroup>
+                {ajenos.map((f) => (
+                  <ListRow
+                    key={f.id}
+                    href={`/tubos/${f.id}?desde=${encodeURIComponent(`/clientes/${c.id}`)}`}
+                    titulo={<span className="codigo">{f.codigo}</span>}
+                    bajada={`${f.gas}${f.capacidad ? ` · ${f.capacidad}` : ""} · ${f.ajeno}`}
+                  />
+                ))}
+              </ListGroup>
+            </>
           )}
         </section>
       )}

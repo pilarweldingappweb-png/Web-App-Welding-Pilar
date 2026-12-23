@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Trash2 } from "lucide-react";
+import { CalendarClock, Trash2, UserRound } from "lucide-react";
 import { useMovimiento } from "@/components/features/movimientos/useMovimiento";
 import { AlertRow } from "@/components/ui/AlertRow";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
+import { Button, claseOpcion } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
+import { ElegirDeLista, type OpcionCliente } from "@/components/ui/ElegirDeLista";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { mensajeDeError } from "@/lib/errores";
@@ -14,12 +15,16 @@ import { hoyAr } from "@/lib/fechas";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { useRefrescar } from "@/lib/use-refrescar";
 
-type Props = { tubo: { id: string; codigo: string; phUltima: string | null; baja: boolean } };
+type Props = { tubo: { id: string; codigo: string; phUltima: string | null; baja: boolean; duenio: OpcionCliente | null }; clientes: OpcionCliente[] };
 
-/** Cambiar la fecha de la prueba (4.4) y dar de baja con motivo (2.18). Solo dueño. */
-export function AccionesHoja({ tubo }: Props) {
+/** Cambiar la fecha de la prueba (4.4), de quién es el tubo (23/12) y dar de baja con motivo (2.18). Solo dueño. */
+export function AccionesHoja({ tubo, clientes }: Props) {
   const { refrescar, refrescando } = useRefrescar();
-  const [hecho, setHecho] = useState<"ph" | "baja" | null>(null);
+  const [hecho, setHecho] = useState<"ph" | "baja" | "duenio" | null>(null);
+  const [editarDuenio, setEditarDuenio] = useState(false);
+  const [deCliente, setDeCliente] = useState(tubo.duenio !== null);
+  const [clienteElegido, setClienteElegido] = useState<string | null>(tubo.duenio?.id ?? null);
+  const [errorDuenio, setErrorDuenio] = useState<string | null>(null);
   const ocupado = refrescando ? hecho : null;
   const { mostrar } = useToast();
   const { registrar, procesando } = useMovimiento();
@@ -56,6 +61,27 @@ export function AccionesHoja({ tubo }: Props) {
     }
   }
 
+  async function guardarDuenio() {
+    setErrorDuenio(null);
+    if (deCliente && !clienteElegido) {
+      setErrorDuenio("Elegí de qué cliente es.");
+      return;
+    }
+    setGuardando(true);
+    try {
+      const { error: e } = await supabaseNavegador().rpc("cambiar_propietario", { p_tubo: tubo.id, p_cliente: deCliente && clienteElegido ? clienteElegido : undefined });
+      if (e) throw e;
+      setEditarDuenio(false);
+      setHecho("duenio");
+      mostrar("Listo: quedó guardado de quién es");
+      refrescar();
+    } catch (e) {
+      setErrorDuenio(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
   async function darDeBaja(motivo: string) {
     setErrorBaja(null);
     const r = await registrar({ tubo: tubo.id, tipo: "baja", notas: motivo }, true);
@@ -81,6 +107,21 @@ export function AccionesHoja({ tubo }: Props) {
         <Button variante="outline" tamanio="M" icono={<CalendarClock aria-hidden />} procesando={ocupado === "ph"} disabled={ocupado !== null} onClick={() => setEditarPh(true)}>
           Cambiar fecha de prueba
         </Button>
+        <Button
+          variante="outline"
+          tamanio="M"
+          icono={<UserRound aria-hidden />}
+          procesando={ocupado === "duenio"}
+          disabled={ocupado !== null}
+          onClick={() => {
+            setDeCliente(tubo.duenio !== null);
+            setClienteElegido(tubo.duenio?.id ?? null);
+            setErrorDuenio(null);
+            setEditarDuenio(true);
+          }}
+        >
+          Cambiar de quién es
+        </Button>
         {!tubo.baja && (
           <Button variante="outline" tamanio="M" className="text-peligro-texto!" icono={<Trash2 aria-hidden />} procesando={ocupado === "baja"} disabled={ocupado !== null} onClick={() => setBaja(true)}>
             Dar de baja
@@ -99,6 +140,29 @@ export function AccionesHoja({ tubo }: Props) {
           <Campo etiqueta="Motivo del cambio (opcional)" value={motivoPh} onChange={(e) => setMotivoPh(e.target.value)} autoComplete="off" />
           <Button tamanio="L" ancho procesando={guardando} onClick={guardarPh}>
             Guardar fecha
+          </Button>
+        </div>
+      </BottomSheet>
+
+      <BottomSheet abierto={editarDuenio} onCerrar={() => setEditarDuenio(false)} titulo="¿De quién es este tubo?">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="De quién es">
+            <button type="button" aria-pressed={!deCliente} onClick={() => setDeCliente(false)} className={claseOpcion(!deCliente)}>
+              Nuestro
+            </button>
+            <button type="button" aria-pressed={deCliente} onClick={() => setDeCliente(true)} className={claseOpcion(deCliente)}>
+              De un cliente
+            </button>
+          </div>
+          {deCliente && <ElegirDeLista clientes={clientes} elegido={clienteElegido} onElegir={setClienteElegido} />}
+          <p className="text-cuerpo text-tinta-media">Los tubos de clientes no pagan alquiler.</p>
+          {errorDuenio && (
+            <div role="alert">
+              <AlertRow tono="peligro" titulo={errorDuenio} />
+            </div>
+          )}
+          <Button tamanio="L" ancho procesando={guardando} onClick={() => void guardarDuenio()}>
+            Guardar
           </Button>
         </div>
       </BottomSheet>

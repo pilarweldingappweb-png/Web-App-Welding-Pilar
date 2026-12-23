@@ -49,7 +49,7 @@ describe("rutas (§7)", () => {
     }
   });
   it("el empleado puede escanear, accionar, visitar y cargar pagos", () => {
-    for (const r of ["/", "/escanear", "/tubos/00000000-0000-4000-b000-000000000001/accion", "/visita/cliente", "/visita/cliente/nuevo", "/visita/1", "/remitos/1", "/clientes", "/clientes/00000000-0000-4000-b000-000000000001", "/clientes/00000000-0000-4000-b000-000000000001/pago", "/camion", "/avisos", "/clave"]) {
+    for (const r of ["/", "/escanear", "/tubos/00000000-0000-4000-b000-000000000001/accion", "/tubos/de-cliente", "/visita/cliente", "/visita/cliente/nuevo", "/visita/1", "/remitos/1", "/clientes", "/clientes/00000000-0000-4000-b000-000000000001", "/clientes/00000000-0000-4000-b000-000000000001/pago", "/camion", "/avisos", "/clave"]) {
       expect(esRutaSoloDuenio(r), r).toBe(false);
     }
   });

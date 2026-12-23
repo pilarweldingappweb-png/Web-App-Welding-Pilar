@@ -16,7 +16,7 @@ import { LinkText, LinkTextButton } from "@/components/ui/LinkText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
-import { normalizarCodigo } from "@/lib/codigo";
+import { esSoloNumeros, normalizarCodigo } from "@/lib/codigo";
 import { mensajeDeError } from "@/lib/errores";
 import { ESTADOS_TUBO, dondeEsta, textoEstado, type EstadoTubo } from "@/lib/estados";
 import { fechaAr, hoyAr } from "@/lib/fechas";
@@ -53,11 +53,14 @@ type Tubo = {
   clienteId: string | null;
   clienteNombre: string | null;
   phVence: string | null;
+  /** Cliente dueño del tubo; null = es nuestro. */
+  duenioNombre: string | null;
 };
 
 type Resultado =
   | { tipo: "encontrado"; tubo: Tubo; dias: number | null }
   | { tipo: "no-existe"; codigo: string }
+  | { tipo: "varios"; opciones: { codigo: string; detalle: string }[] }
   | { tipo: "error"; mensaje: string }
   | { tipo: "sumado"; tubo: Tubo; accion: "entrega" | "retiro" }
   | { tipo: "ya-esta"; tubo: Tubo }
@@ -122,6 +125,12 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   if (visita) contexto.set("visita", visita);
   if (cliente) contexto.set("cliente", cliente);
   const sufijo = contexto.size ? `?${contexto}` : "";
+  const deCliente = (codigo?: string) => {
+    const q = new URLSearchParams();
+    if (visita) q.set("visita", visita);
+    if (codigo) q.set("codigo", codigo);
+    return `/tubos/de-cliente${q.size ? `?${q}` : ""}`;
+  };
 
   const sumar = useCallback(
     async (tubo: Tubo, accion: "entrega" | "retiro", confirmado = false) => {
@@ -167,6 +176,14 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           setResultado({ tipo: "no-existe", codigo });
           return;
         }
+        // El mismo número en uno nuestro y en uno de un cliente (o de dos clientes): se pregunta cuál es.
+        if (data.length > 1 && esSoloNumeros(codigo)) {
+          setResultado({
+            tipo: "varios",
+            opciones: data.map((x) => ({ codigo: x.codigo, detalle: `${x.propietario_nombre ? `Es de ${nombreParaMostrar(x.propietario_nombre)}` : "Nuestro"} · ${x.gas}` })),
+          });
+          return;
+        }
         const tubo: Tubo = {
           id: t.id,
           codigo: t.codigo,
@@ -176,6 +193,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           clienteId: t.cliente_id,
           clienteNombre: t.cliente_nombre ? nombreParaMostrar(t.cliente_nombre) : t.cliente_nombre,
           phVence: t.ph_vence,
+          duenioNombre: t.propietario_nombre ? nombreParaMostrar(t.propietario_nombre) : null,
         };
         if (modoVisita && enCurso) {
           if (items.some((i) => i.tuboId === tubo.id)) {
@@ -321,6 +339,8 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               procesando={buscando}
               onSumar={(t, a, confirmado) => void sumar(t, a, confirmado)}
               onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}`)}
+              onDeCliente={(codigo) => router.push(deCliente(codigo))}
+              onElegir={(codigo) => void buscar(codigo, true)}
               onOtro={seguirEscaneando}
               sufijo={sufijo}
             />
@@ -341,6 +361,8 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
               esDuenio={esDuenio}
               censo={censo}
               onAlta={(codigo) => router.push(`/tubos/nuevo?codigo=${encodeURIComponent(codigo)}`)}
+              onDeCliente={(codigo) => router.push(deCliente(codigo))}
+              onElegir={(codigo) => void buscar(codigo, true)}
               onOtro={seguirEscaneando}
             />
           )
@@ -379,6 +401,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
           void buscar(t, true);
         }}
         buscando={buscando}
+        sinNumero={censo ? undefined : deCliente()}
         aviso={resultado?.tipo === "sumado" ? `Listo: ${resultado.tubo.codigo} ${resultado.accion === "entrega" ? "lo entregás" : "lo retirás"}` : null}
       />
 
@@ -501,6 +524,7 @@ function TarjetaTubo({
         linea={dondeEsta(tubo.estado, tubo.clienteNombre, dias)}
         sublinea={`${tubo.gas}${tubo.capacidad ? ` · ${tubo.capacidad}` : ""}`}
       />
+      {tubo.duenioNombre && <p className="text-cuerpo font-bold">Es de {tubo.duenioNombre}</p>}
       <AlertaPrueba tubo={tubo} porVencer={porVencer} />
       {error && (
         <p role="alert" className="text-cuerpo font-bold text-peligro-texto">
@@ -543,6 +567,8 @@ function TarjetaVisita({
   procesando,
   onSumar,
   onAlta,
+  onDeCliente,
+  onElegir,
   onOtro,
   sufijo,
 }: {
@@ -551,6 +577,8 @@ function TarjetaVisita({
   procesando: boolean;
   onSumar: (t: Tubo, accion: "entrega" | "retiro", confirmado?: boolean) => void;
   onAlta: (codigo: string) => void;
+  onDeCliente: (codigo: string) => void;
+  onElegir: (codigo: string) => void;
   onOtro: () => void;
   sufijo: string;
 }) {
@@ -613,7 +641,7 @@ function TarjetaVisita({
         </div>
       );
     default:
-      return <TarjetaSimple resultado={resultado} esDuenio={esDuenio} censo={false} onAlta={onAlta} onOtro={onOtro} sinNaranja />;
+      return <TarjetaSimple resultado={resultado} esDuenio={esDuenio} censo={false} onAlta={onAlta} onDeCliente={onDeCliente} onElegir={onElegir} onOtro={onOtro} sinNaranja />;
   }
 }
 
@@ -623,6 +651,8 @@ function TarjetaSimple({
   esDuenio,
   censo,
   onAlta,
+  onDeCliente,
+  onElegir,
   onOtro,
   sinNaranja = false,
 }: {
@@ -630,6 +660,8 @@ function TarjetaSimple({
   esDuenio: boolean;
   censo: boolean;
   onAlta: (codigo: string) => void;
+  onDeCliente: (codigo: string) => void;
+  onElegir: (codigo: string) => void;
   onOtro: () => void;
   /** Con "Terminar y firmar" abajo (modo visita), las acciones de la tarjeta no van en naranja. */
   sinNaranja?: boolean;
@@ -647,6 +679,24 @@ function TarjetaSimple({
       </div>
     );
   }
+  if (resultado.tipo === "varios") {
+    return (
+      <div className={CLASE_TARJETA}>
+        <p role="status" className="text-cuerpo-l font-bold">Hay más de un tubo con ese número. ¿Cuál es?</p>
+        {resultado.opciones.map((o) => (
+          <Button key={o.codigo} variante="outline" tamanio="L" ancho onClick={() => onElegir(o.codigo)}>
+            <span className="flex flex-col items-center">
+              <span className="codigo">{o.codigo}</span>
+              <span className="text-secundario font-normal">{o.detalle}</span>
+            </span>
+          </Button>
+        ))}
+        <LinkTextButton className="self-center" onClick={onOtro}>
+          Escanear otro
+        </LinkTextButton>
+      </div>
+    );
+  }
   if (resultado.tipo === "no-existe") {
     return (
       <div className={CLASE_TARJETA}>
@@ -654,12 +704,17 @@ function TarjetaSimple({
           icono={<CircleAlert />}
           tono="bg-alerta-bg text-alerta-texto"
           codigo={resultado.codigo}
-          linea={esDuenio ? "Este tubo no está cargado" : "Este tubo no está cargado. Avisale al dueño."}
+          linea={esDuenio ? "Este tubo no está cargado" : "Este tubo no está cargado. Si es nuestro, avisale al dueño."}
           sublinea={pareceDeProducto(resultado.codigo) ? "Ojo: parece el código de barras de un producto, no la etiqueta del tubo." : undefined}
         />
         {esDuenio && (
           <Button tamanio="L" ancho variante={variante} onClick={() => onAlta(resultado.codigo)}>
-            Darlo de alta
+            Es nuestro: darlo de alta
+          </Button>
+        )}
+        {!censo && (
+          <Button tamanio={esDuenio ? "M" : "L"} ancho variante={esDuenio ? "outline" : variante} onClick={() => onDeCliente(resultado.codigo)}>
+            Es de un cliente: cargarlo
           </Button>
         )}
         <Button variante="outline" tamanio="M" ancho onClick={onOtro}>

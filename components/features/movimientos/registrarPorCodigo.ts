@@ -1,5 +1,6 @@
 "use client";
 
+import { esSoloNumeros } from "@/lib/codigo";
 import { codigoDeError, detalleDeError, frase } from "@/lib/errores";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import type { TipoMovimiento } from "./useMovimiento";
@@ -10,10 +11,15 @@ export type ResultadoPorCodigo =
   | { ok: true; tubo: TuboLeido; estado: string }
   | { ok: false; tubo: TuboLeido | null; codigo: string; mensaje: string };
 
+/** Dos tubos con el mismo número (uno nuestro y uno de un cliente): hay que escribir el código completo. */
+class NumeroRepetido extends Error {}
+
 /** Busca el tubo por lo leído o escrito. */
 export async function buscarTubo(texto: string): Promise<TuboLeido | null> {
   const { data, error } = await supabaseNavegador().rpc("buscar_tubo", { p_texto: texto });
   if (error) throw error;
+  if (data && data.length > 1 && esSoloNumeros(texto))
+    throw new NumeroRepetido(`Hay más de un tubo con ese número: ${data.map((x) => x.codigo).join(", ")}. Escribí el código completo.`);
   const t = data?.[0];
   return t?.id && t.codigo ? { id: t.id, codigo: t.codigo, gas: t.gas ?? "", capacidad: t.capacidad, estado: t.estado ?? "" } : null;
 }
@@ -52,6 +58,7 @@ export async function registrarPorCodigo(
     const estado = typeof data === "object" && data !== null && "estado" in data ? String(data.estado) : "";
     return { ok: true, tubo, estado };
   } catch (e) {
+    if (e instanceof NumeroRepetido) return { ok: false, tubo: null, codigo: "numero_repetido", mensaje: e.message };
     const codigo = codigoDeError(e);
     return { ok: false, tubo, codigo, mensaje: frase(codigo === "desconocido" ? "sin_conexion" : codigo) };
   }
