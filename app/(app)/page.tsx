@@ -3,7 +3,7 @@ import { Suspense, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
-import { Banknote, Bell, Upload, ChevronDown, ChevronRight, CircleAlert, Hourglass, CircleCheck, Clock, PackageOpen, Phone, Route, ScanLine, TriangleAlert } from "lucide-react";
+import { Banknote, Bell, Upload, ChevronDown, ChevronRight, CircleAlert, Hourglass, CircleCheck, Clock, PackageOpen, Phone, Route, Keyboard, ScanLine, TriangleAlert } from "lucide-react";
 import { DosColumnas } from "@/components/layout/AppShell";
 import { EncabezadoCelu } from "@/components/layout/EncabezadoCelu";
 import { MenuSesion } from "@/components/layout/MenuSesion";
@@ -19,6 +19,7 @@ import { esquemaCamion, textoHecho } from "@/lib/camion";
 import { StatusRow, type TonoFila } from "@/components/ui/StatusRow";
 import { Money } from "@/components/ui/Texto";
 import { leerAvisos, ORDEN_AVISOS, textoAviso, TONO_AVISO } from "@/lib/avisos";
+import { BotonesTubo } from "@/components/features/escaneo/BotonesTubo";
 import { cn } from "@/lib/cn";
 import { esquemaCobro, mesPorDefecto } from "@/lib/cobro";
 import { formatearDinero } from "@/lib/dinero";
@@ -35,25 +36,6 @@ export const metadata: Metadata = { title: "Hoy" };
 function saludo(ahora: Date): string {
   const h = Number(formatInTimeZone(ahora, ZONA_AR, "H"));
   return h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
-}
-
-/** Botón grande "Escanear un tubo" (§9.2): tarjeta naranja con ícono blanco en cuadrado de 58 px. */
-function BotonEscanear() {
-  return (
-    <Link
-      href="/escanear"
-      data-variant="primary"
-      className="flex min-h-19 items-center gap-4 rounded-tarjeta bg-accion px-4 py-3 text-blanco shadow-accion transition-transform hover:bg-accion-hover active:translate-y-0.5"
-    >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-boton-m bg-blanco/15">
-        <ScanLine aria-hidden className="size-7.5" strokeWidth={2.4} />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-h2 font-extrabold">Escanear un tubo</span>
-        <span className="block text-secundario">Apuntá la cámara a la etiqueta</span>
-      </span>
-    </Link>
-  );
 }
 
 function FilaHoy({
@@ -355,7 +337,7 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
               {saludo(ahora)}, {sesion.nombre.split(" ")[0]}.
             </h1>
           </div>
-          <BotonEscanear />
+          <BotonesTubo />
         </div>
         {paraHoy("para-hoy-celu", false)}
         <section data-inicio-ultimo aria-labelledby="tus-tubos" className="flex flex-col gap-2">
@@ -411,9 +393,14 @@ async function InicioDuenio({ sesion }: { sesion: Sesion }) {
             </h1>
             <p className="text-cuerpo-l text-tinta-media">así están tus tubos hoy · {fechaLarga(ahora)}</p>
           </div>
-          <ButtonLink href="/escanear" tamanio="L" icono={<ScanLine aria-hidden />}>
-            Registrar un movimiento
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/escanear?manual=1" variante="outline" tamanio="L" icono={<Keyboard aria-hidden />}>
+              Escribir el número
+            </ButtonLink>
+            <ButtonLink href="/escanear" tamanio="L" icono={<ScanLine aria-hidden />}>
+              Registrar un movimiento
+            </ButtonLink>
+          </div>
         </div>
         {tiles(true)}
         <DosColumnas
@@ -581,7 +568,7 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
             {saludo(ahora)}, {nombre}.
           </h1>
         </div>
-        <BotonEscanear />
+        <BotonesTubo />
         {entregas}
         <ButtonLink href="/clientes?para=pago" variante="outline" tamanio="L" ancho icono={<Banknote aria-hidden />}>
           Cargar un pago
@@ -597,9 +584,14 @@ async function InicioEmpleado({ sesion }: { sesion: Sesion }) {
             </h1>
             <p className="text-cuerpo-l text-tinta-media">tu día · {fechaLarga(ahora)}</p>
           </div>
-          <ButtonLink href="/escanear" tamanio="L" icono={<ScanLine aria-hidden />}>
-            Registrar un movimiento
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/escanear?manual=1" variante="outline" tamanio="L" icono={<Keyboard aria-hidden />}>
+              Escribir el número
+            </ButtonLink>
+            <ButtonLink href="/escanear" tamanio="L" icono={<ScanLine aria-hidden />}>
+              Registrar un movimiento
+            </ButtonLink>
+          </div>
         </div>
         <div className="grid grid-cols-4 gap-2.5">
           <StatTile href="/camion" tono="marca" cifra={llenosArriba} etiqueta="Llenos en el camión" orden="arriba" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonesTubo } from "@/components/features/escaneo/BotonesTubo";
 import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -257,6 +258,8 @@ export function Catalogo() {
             <Button tamanio="S">Confirmar (S · 44 px)</Button>
           </div>
         </div>
+        <Sub>Registrar un tubo (Inicio)</Sub>
+        <BotonesTubo />
         <Sub>Variantes</Sub>
         <div className="flex flex-wrap gap-3">
           <Button variante="dark" icono={<Navigation aria-hidden />}>

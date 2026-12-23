@@ -42,6 +42,8 @@ type Props = {
   diagnostico?: boolean;
   /** /escanear?codigo=…: lo leído con el lector USB o el buscador de la compu (empleado, 21/12). */
   codigoInicial?: string | null;
+  /** /escanear?manual=1 ("Escribir el número" del Inicio): abre directo el teclado, sin prender la cámara. */
+  abrirManual?: boolean;
 };
 
 type Tubo = {
@@ -77,14 +79,16 @@ const cuantos = (n: number) => (n === 1 ? "1 tubo" : `${n} tubos`);
  * cámara, con dónde está el tubo y la acción sugerida. Con una visita abierta, la cámara sigue abierta: cada
  * tubo se suma con su acción y abajo queda "Terminar y firmar".
  */
-export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false, codigoInicial = null }: Props) {
+export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, clienteNombre = null, censo, diagnostico = false, codigoInicial = null, abrirManual = false }: Props) {
   const router = useRouter();
   const { registrar, reiniciar } = useMovimiento();
   const [estadoCamara, setEstadoCamara] = useState<EstadoCamara>("iniciando");
   const [segundos, setSegundos] = useState(0);
   const [buscando, setBuscando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = useState(abrirManual);
+  // La cámara (y el permiso que pide el celu) recién cuando se la necesita.
+  const [conCamara, setConCamara] = useState(!abrirManual);
   // En la visita, si el tubo se escribió a mano, el teclado se vuelve a abrir para el siguiente (QA 18/12).
   const porTeclado = useRef(false);
   const [items, setItems] = useState<ItemVisita[]>(enCurso?.items ?? []);
@@ -115,7 +119,8 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   // Next conserva la pantalla al navegar (Activity): al volver a mostrarse, arranca de cero.
   useAlMostrar(() => {
     setResultado(null);
-    setManual(false);
+    setManual(abrirManual);
+    setConCamara(!abrirManual);
     setSegundos(0);
     setItems(enCurso?.items ?? []);
     ultimo.current = null;
@@ -244,6 +249,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
   }
 
   function seguirEscaneando() {
+    setConCamara(true);
     setResultado(null);
     setSegundos(0);
     ultimo.current = null;
@@ -269,7 +275,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
 
   return (
     <div className="superficie-oscura fixed inset-0 z-50 flex flex-col bg-tinta text-blanco compu:[&>.relative]:mx-auto compu:[&>.relative]:w-full compu:[&>.relative]:max-w-[40rem]">
-      {!sinCamara && <Camara pausada={pausada} onLeido={buscar} onEstado={setEstadoCamara} onSegundos={setSegundos} diagnostico={diagnostico} />}
+      {!sinCamara && conCamara && <Camara pausada={pausada} onLeido={buscar} onEstado={setEstadoCamara} onSegundos={setSegundos} diagnostico={diagnostico} />}
 
       <div className="relative z-10 flex flex-col items-center gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex w-full items-center justify-between gap-2">
@@ -294,7 +300,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
         <h1 className="max-w-80 text-center text-h2 text-balance">
           {censo ? "Modo censo: escaneá un tubo para darlo de alta" : modoVisita ? "Escaneá los tubos de esta entrega" : "Apuntá a la etiqueta con código de barras"}
         </h1>
-        {estadoCamara === "iniciando" && !resultado && (
+        {conCamara && estadoCamara === "iniciando" && !resultado && (
           <p role="status" className="max-w-80 rounded-tarjeta bg-tinta px-4 py-2 text-center text-cuerpo font-bold text-balance">
             Si el celu te pregunta, tocá «Permitir» para usar la cámara.
           </p>
@@ -394,6 +400,7 @@ export function EscanearCliente({ esDuenio, plazos, enCurso, visita, cliente, cl
         abierta={manual}
         onCerrar={() => {
           porTeclado.current = false;
+          setConCamara(true);
           setManual(false);
         }}
         onBuscar={(t) => {
